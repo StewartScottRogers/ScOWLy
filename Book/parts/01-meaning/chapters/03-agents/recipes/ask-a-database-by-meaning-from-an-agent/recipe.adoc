@@ -17,17 +17,19 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`scowl-mcp` is a server for the Model Context Protocol (MCP), which AI programs use to call tools; see <<mcp>>. The program here stands in for the agent: it makes the calls that an agent would, in a fixed order, with no AI model. To run it you need the .NET 10 SDK, `sqlite3` (see <<sqlite-cli>>) and `scowl-mcp` on your `PATH`.
+`scowl-mcp` is a server for the Model Context Protocol (MCP), which AI programs use to call tools; see <<mcp>>. The program here stands in for the agent: it makes the calls that an agent would, in a fixed order, with no AI model. To run it you need the .NET 10 software development kit (SDK), `sqlite3` (see <<sqlite-cli>>) and `scowl-mcp` on your `PATH`.
 
-To use a real agent, give the same command and options to your AI program. Many keep them in a file of settings in JavaScript Object Notation (JSON). `mcp.json`, beside this recipe{apos}s source, has them in a common form. Use full paths there, because the program may start the server from another folder.
+To use a real agent, give the same command and options to your AI program. Many keep them in a file of settings in JavaScript Object Notation (JSON). `mcp.json`, beside this recipe{apos}s source, has them in a common form. Use full paths there, because the program may start the server from another folder. To keep a password out of that file, leave out `--connection` and set the variable `SCOWL_CONNECTION`; see <<scowl-readme>>.
+
+The server starts even if the path of the database is wrong. Then `describe` works and `ask` gives an error, so try both tools first.
 
 `--ontology`, `--database` and `--connection` mean what they mean to `scowl ask`. You set them when the server starts, and no tool takes them, so the agent cannot choose another database.
 
 There are two tools. `describe` takes a `name`, a class or a table, and says what it means. Without a name it lists every class, which is where an agent that knows nothing can start. The answer has the full identifier of each property, and the agent needs those for its question.
 
-`ask` takes a `query`, in the language SPARQL; see <<sparql11>>. The answer is comma-separated values, with the names first. An agent can get the words right and still write the wrong question, so read the question as well as the answer.
+`ask` takes a `query`, in the language SPARQL; see <<sparql11>>. The answer is comma-separated values, with the names first. An agent can get the words right and still write the wrong question: one misspelled variable can list every store, with no error. Read the question as well as the answer; see <<ask-a-database-by-meaning>>.
 
-Each result says whether it is an error. A class that the ontology does not have is one, and so is a property that no file links to a table. The message names the word, so the agent can look it up and try again. A question with no answers is not an error: the agent gets the line of names and nothing below it.
+Each result says whether it is an error. A class that the ontology does not have is one, and so is a property that no file links to a table. The message names the word. The agent can then list the classes, look up the right one, and try again. A question with no answers is not an error: the agent gets the line of names and nothing below it.
 
 `ask` gives at most 200 answers. If there are more, a message after the last one says so, but the result is not marked as an error. An agent that skips the message may add up part of the data. Ask it to count and add in the question, with `COUNT` and `SUM`.
 

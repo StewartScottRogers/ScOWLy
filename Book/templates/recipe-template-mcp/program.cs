@@ -7,12 +7,13 @@
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
-await using McpClient scowl = await McpClient.CreateAsync(new StdioClientTransport(new StdioClientTransportOptions
+var server = new StdioClientTransportOptions
 {
     Name = "scowl-mcp",
     Command = "scowl-mcp",
     Arguments = ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"],
-}));
+};
+await using McpClient scowl = await McpClient.CreateAsync(new StdioClientTransport(server));
 
 CallToolResult answer = await scowl.CallToolAsync("TOOL", new Dictionary<string, object?>());
 foreach (TextContentBlock block in answer.Content.OfType<TextContentBlock>())

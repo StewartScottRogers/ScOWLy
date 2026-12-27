@@ -1,24 +1,27 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 // Calls one tool of scowl-mcp and prints whether it is an error, then its text.
 // Run it with: dotnet run call.cs -- describe Store
-// Without a tool, it lists the tools.
+// A third argument is another database file. Without any, it lists the tools and what each takes.
 #:package ModelContextProtocol.Core@2.4.0
 
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
-await using McpClient scowl = await McpClient.CreateAsync(new StdioClientTransport(new StdioClientTransportOptions
+string database = args.Length > 2 ? args[2] : "shop.db";
+var server = new StdioClientTransportOptions
 {
     Name = "scowl-mcp",
     Command = "scowl-mcp",
-    Arguments = ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"],
-}));
+    Arguments = ["--ontology", "ontology", "--database", "sqlite", "--connection", database],
+};
+await using McpClient scowl = await McpClient.CreateAsync(new StdioClientTransport(server));
 
 if (args.Length == 0)
 {
     foreach (McpClientTool tool in await scowl.ListToolsAsync())
     {
-        Console.WriteLine(tool.Name);
+        IEnumerable<string> parameters = tool.JsonSchema.GetProperty("properties").EnumerateObject().Select(p => p.Name);
+        Console.WriteLine($"{tool.Name}: {string.Join(", ", parameters)}");
     }
 
     return;

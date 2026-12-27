@@ -88,14 +88,15 @@ cases:
         Lake Cycles,120
 
   - id: tools
-    claim: The server has two tools, describe and ask.
+    claim: >-
+      The server has two tools: describe, which takes a name, and ask, which takes a query. Neither takes a database.
     program: call.cs
     args: []
     expect:
       exit: 0
       stdout: |
-        describe
-        ask
+        describe: name
+        ask: query
 
   - id: every-class
     claim: Without a name, describe lists every class, so an agent can start with no word at all.
@@ -108,6 +109,14 @@ cases:
         Company  (Store)
         Order  (Orders)
         Store  (Store)
+
+  - id: table-name
+    claim: The name can be a table's. Orders is explained as the class Order.
+    program: call.cs
+    args: [describe, Orders]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: false\nOrder  <http://example.com/shop/Order>\n'
 
   - id: unknown-class
     claim: A name that the ontology does not have is an error, with a message that names it.
@@ -143,6 +152,47 @@ cases:
     expect:
       exit: 0
       stdout-matches: '^isError: false\na,b,c,d\n(\d+,\d+,\d+,\d+\n){200}[^\n]*there are more answers'
+
+  - id: count-and-add
+    claim: COUNT and SUM in the question work on all 256 answers, not on the first 200.
+    program: call.cs
+    args: [ask, "SELECT (COUNT(?a) AS ?count) (SUM(?a) AS ?sum) WHERE { ?w <http://example.com/shop/total> ?a . ?x <http://example.com/shop/total> ?b . ?y <http://example.com/shop/total> ?c . ?z <http://example.com/shop/total> ?d }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        count,sum
+        256,31360
+
+  - id: wrong-question
+    claim: >-
+      A misspelled variable, ?stroe for ?store, is not an error, and the answer is wrong: every store is listed, not only the one with an order for more than 200.
+    program: call.cs
+    args: [ask, "SELECT ?name WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?stroe <http://example.com/shop/name> ?name FILTER(?total > 200) } ORDER BY ?name"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        name
+        Hill Bikes
+        Lake Cycles
+        Town Wheels
+
+  - id: wrong-database-describe
+    claim: With the path of a database that does not exist, the server starts, and describe still works.
+    program: call.cs
+    args: [describe, Order, missing.db]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: false\nOrder  '
+
+  - id: wrong-database-ask
+    claim: With the path of a database that does not exist, ask gives an error.
+    program: call.cs
+    args: [ask, "SELECT ?total WHERE { ?order <http://example.com/shop/total> ?total }", missing.db]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: true\n'
 
   - id: read-only
     claim: A request to delete is refused, as an error.
