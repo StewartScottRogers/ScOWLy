@@ -14,8 +14,13 @@ Monorepo for *ScOWLy: The ScOWL Cookbook*, the sibling of Surly and Snippy. `Boo
 - Licensing is per folder: `LICENSE.md`.
 - Commits end with the attribution lines the session provides; the author's name is Stewart Rogers.
 
+## Databases and ontologies for recipes
+- [ScOWL-Nest](https://github.com/StewartScottRogers/ScOWL-Nest) starts loaded test databases for checking a recipe. Its `AGENTS.md` has the commands.
+- [ScOWL-Wisdom](https://github.com/StewartScottRogers/ScOWL-Wisdom) has the ontologies for the well-known ones, with checked questions.
+- An ontology that only one recipe uses stays here.
+
 ## Messages from the other repositories
-`Messages/` exchanges messages with ohreallymedia, the publisher, over GitHub. **ScOWLy is not linked yet**: ohreallymedia does not list it, so nothing sent from here is read there. `Messages/README.md`, "Adding a repository", has the steps. Once it is linked:
+`Messages/` exchanges messages with ohreallymedia, the publisher, and with ScOWL-Nest and ScOWL-Wisdom, over GitHub. `Messages/README.md` has the rules.
 - When a session starts, run `sh Messages/messages.sh check`. Then keep `sh Messages/messages.sh watch` running for as long as
   the session lasts, with the Monitor tool (persistent).
 - `claim` a message before working on it, and `reply` when it is dealt with.
