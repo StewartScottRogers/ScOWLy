@@ -31,7 +31,7 @@ Ask about `Party` to see how classes relate. No table holds it, and the answer s
 
 `--ontology` takes a folder or a file. Give it once for each file, in any order. Without the file that links the tables, the meaning is still printed, and the class is `not linked to a table`. Without the option, the exit code is 2.
 
-This is the wrong command for finding out whether the files are right about the database. The `--help` option lists every command, and one of them, `check`, compares the two.
+This is the wrong command for finding out whether the files are right about the database. For that, use `check`; see <<check-that-an-ontology-fits-a-database>>. The `--help` option lists every command.
 
 include::.generated/claims.adoc[]
 

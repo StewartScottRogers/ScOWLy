@@ -1,0 +1,14 @@
+@prefix ex: <http://example.com/shop/> .
+@prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+ex:CustomerTable
+    rr:logicalTable [ rr:tableName "customer" ] ;
+    rr:subjectMap [ rr:template "http://example.com/shop/customer/{customerid}" ; rr:class ex:Customer ] ;
+    rr:predicateObjectMap [
+        rr:predicate ex:buyer ;
+        rr:objectMap [ rr:template "http://example.com/shop/store/{ShopID}" ]
+    ] .
+
+ex:InvoiceTable
+    rr:logicalTable [ rr:tableName "Invoice" ] ;
+    rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ; rr:class ex:Invoice ] .

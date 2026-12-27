@@ -15,7 +15,7 @@
 
 ---
 
-**Status: just started.** One recipe is written, accepted by the author, and checked on Linux, macOS and Windows. The tools that build, check and publish the book are in place.
+**Status: just started.** The first recipes are written, and each is checked on Linux, macOS and Windows. The tools that build, check and publish the book are in place.
 
 ## What this book will be
 
@@ -40,6 +40,7 @@ ScOWL is an early version, with no release yet. It reads ontology files in Turtl
 | Recipe | Status |
 |---|---|
 | [Asking What a Table Means](Book/parts/01-meaning/chapters/01-tables/recipes/ask-what-a-table-means/recipe.adoc) | Accepted |
+| [Checking That an Ontology Fits a Database](Book/parts/01-meaning/chapters/01-tables/recipes/check-that-an-ontology-fits-a-database/recipe.adoc) | Draft |
 
 ## Where the databases and ontologies come from
 

@@ -1,0 +1,128 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: check-that-an-ontology-fits-a-database
+title: Checking That an Ontology Fits a Database
+protocols: [check]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection"]
+exit-codes: [0, 1, 2]
+references: [scowl-readme, r2rml, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Customer (CustomerID INTEGER PRIMARY KEY, StoreID INTEGER);
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Customer a owl:Class ;
+        rdfs:comment "Someone who buys from us." .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:buyer a owl:ObjectProperty ;
+        rdfs:domain ex:Customer ;
+        rdfs:range ex:Store .
+
+    ex:name a owl:DatatypeProperty ;
+        rdfs:domain ex:Store .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:CustomerTable
+        rr:logicalTable [ rr:tableName "Customer" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustomerID}" ; rr:class ex:Customer ] ;
+        rr:predicateObjectMap [
+            rr:predicate ex:buyer ;
+            rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ]
+        ] .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [
+            rr:predicate ex:name ;
+            rr:objectMap [ rr:column "Name" ]
+        ] .
+  old-tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:CustomerTable
+        rr:logicalTable [ rr:tableName "customer" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/customer/{customerid}" ; rr:class ex:Customer ] ;
+        rr:predicateObjectMap [
+            rr:predicate ex:buyer ;
+            rr:objectMap [ rr:template "http://example.com/shop/store/{ShopID}" ]
+        ] .
+
+    ex:InvoiceTable
+        rr:logicalTable [ rr:tableName "Invoice" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ; rr:class ex:Invoice ] .
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: When every column that the files name is in the database, scowl check says so and ends with exit code 0.
+    run: scowl check --ontology ontology --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        4 of 4 linked columns are in the database.
+
+  - id: missing
+    claim: >-
+      Each column that is not in the database gets a line with its table, and the exit code is 1. A missing table
+      shows as its missing columns. Capitals do not matter.
+    run: scowl check --ontology old-tables.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 1
+      stdout: |
+        Missing: customer, column ShopID
+        Missing: Invoice, column InvoiceID
+        1 of 3 linked columns are in the database.
+
+  - id: no-links
+    claim: Files that link no table give 0 of 0 and exit code 0.
+    run: scowl check --ontology ontology/meaning.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        0 of 0 linked columns are in the database.
+
+  - id: classes-not-checked
+    claim: The classes are not checked. Links to classes that no file declares still pass.
+    run: scowl check --ontology ontology/tables.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        4 of 4 linked columns are in the database.
+
+  - id: no-such-file
+    claim: A SQLite file that does not exist ends with exit code 1 and a message.
+    run: scowl check --ontology ontology --database sqlite --connection shpo.db
+    expect:
+      exit: 1
+      stderr-contains: "unable to open database file"
+
+  - id: kinds
+    claim: The kinds of database are sqlserver and sqlite. Any other ends with exit code 2.
+    run: scowl check --ontology ontology --database oracle --connection shop.db
+    expect:
+      exit: 2
+      stderr-contains: "unknown database 'oracle'. Supported: sqlserver, sqlite."
+
+  - id: no-connection
+    claim: Without --connection the exit code is 2, and the message names the variable SCOWL_CONNECTION.
+    run: scowl check --ontology ontology --database sqlite
+    expect:
+      exit: 2
+      stderr-contains: "set the variable SCOWL_CONNECTION instead"

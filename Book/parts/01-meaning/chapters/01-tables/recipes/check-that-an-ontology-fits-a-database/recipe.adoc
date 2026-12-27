@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[check-that-an-ontology-fits-a-database]]
+=== Checking That an Ontology Fits a Database
+
+==== Problem
+
+You have a database, and ontology files that link its tables to what they mean. You want to know whether every column that the files name is really in the database.
+
+==== Solution
+
+Give `scowl check` the ontology files and the database:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on, with SQLite's own `sqlite3` program; see <<sqlite-cli>>. With a database of your own, you need only the last one.
+
+`tables.ttl` holds the links, in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF is the Resource Description Framework. The command collects every column in those links and looks for each in the database.
+
+Databases change, and ontology files do not follow by themselves. `old-tables.ttl` names a column that is now called something else, and a table that is gone. Each gets a `Missing` line, and the exit code is 1, so a script can stop there. A difference in capitals is not a fault.
+
+Read the count as well as the exit code. Files that link no table give `0 of 0` and exit code 0: nothing is missing, because nothing was looked for. If you see that, you left out the file with the links.
+
+The command compares names of tables and columns, and nothing else. A link to a class that no file declares passes. To see what the files say about a table, use <<ask-what-a-table-means>>.
+
+`--ontology` takes a file or a folder. `--database` is the kind, `sqlite` or `sqlserver`; any other ends with exit code 2. `--connection` says which database: for SQLite, the path of the file. A path that does not exist ends with exit code 1.
+
+For SQL Server, `--connection` takes a connection string, which can hold a password. The message you get without the option names the way to keep one off the command line: the variable `SCOWL_CONNECTION`. This recipe was not run on SQL Server; see <<scowl-readme>> for the string.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-what-a-table-means>> for reading the meaning of a table, with no database.
+* <<r2rml>> for the language that links tables to classes.

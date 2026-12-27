@@ -15,6 +15,9 @@ parts/**/recipes/**/*_key.pub
 parts/**/recipes/**/*.keytab
 parts/**/recipes/**/fingerprint.txt
 
+# The databases a recipe's setup: makes, the same way.
+parts/**/recipes/**/*.db
+
 # Leftovers of running a recipe by hand from Book/ itself; never committed.
 /*.key
 /*.pem

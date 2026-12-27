@@ -4,7 +4,7 @@ Copyright © 2026 Stewart Rogers. The prose is under Creative Commons Attributio
 
 Published under the **Oh Really Media** imprint. The title, subtitle, author, imprint and stage are set in `book.yml` and nowhere else.
 
-A cookbook in the Problem / Solution / Discussion form. One recipe is written.
+A cookbook in the Problem / Solution / Discussion form. The first recipes are written.
 
 | Where | What |
 |---|---|

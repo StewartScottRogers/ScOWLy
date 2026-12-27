@@ -32,6 +32,10 @@ jobs:
       - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: pip install pyyaml
+      - name: Get sqlite3, which makes the recipes' databases (Linux and macOS have it)
+        if: runner.os == 'Windows'
+        run: choco install sqlite -y --no-progress
+      - run: sqlite3 --version
       - name: Get the pinned ScOWL
         run: python Book/build/fetch_pins.py --out programs/pins --scowl-src programs/ScOWL --github-env
       - name: Verify every recipe
