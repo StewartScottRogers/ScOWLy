@@ -34,4 +34,4 @@ recipes:
     store placed each. You have ontology files
     that link its tables to what they mean, and you do not want to work out the tables and joins yourself.
   batch: part-1
-  status: drafted
+  status: accepted
