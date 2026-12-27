@@ -48,4 +48,4 @@ recipes:
     never seen the database, and you do not want it to guess what the tables mean.
   batch: part-1
   triplet: ask-a-database-by-meaning
-  status: drafted
+  status: accepted
