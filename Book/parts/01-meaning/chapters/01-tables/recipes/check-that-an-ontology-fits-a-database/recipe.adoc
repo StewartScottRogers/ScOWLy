@@ -27,7 +27,7 @@ The check goes one way, from the files to the database. The database has a colum
 
 Read the count as well as the exit code. Files that link no table give `0 of 0` and exit code 0: nothing is missing, because nothing was looked for. If you see that, either you left out the file with the links, or nobody has written one.
 
-A good count is not proof that the meaning is right. A link to a class that no file declares passes. To see what the files say about a table, use <<ask-what-a-table-means>>. Files that link the same thing in different ways do not: they end with exit code 1 and a message, and no count.
+A good count is not proof that the meaning is right. A link to a class that no file declares passes. Files that link the same thing in different ways do not: they end with exit code 1 and a message, and no count. To see what the files say about a table, use <<ask-what-a-table-means>>.
 
 A link to a query in the Structured Query Language (SQL), as in `query.ttl`, ends the same way. R2RML allows one, and `scowl` does not support it yet.
 
