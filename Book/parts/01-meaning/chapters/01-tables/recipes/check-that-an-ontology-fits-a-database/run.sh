@@ -5,7 +5,7 @@ set -e
 case "$0" in *run.sh) cd "$(dirname "$0")" ;; esac
 mkdir -p ontology
 cat > shop.sql <<'EOF'
-CREATE TABLE IF NOT EXISTS Customer (CustomerID INTEGER PRIMARY KEY, StoreID INTEGER);
+CREATE TABLE IF NOT EXISTS Customer (CustomerID INTEGER PRIMARY KEY, StoreID INTEGER, Phone TEXT);
 CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
 EOF
 cat > ontology/meaning.ttl <<'EOF'
@@ -61,6 +61,14 @@ ex:CustomerTable
 ex:InvoiceTable
     rr:logicalTable [ rr:tableName "Invoice" ] ;
     rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ; rr:class ex:Invoice ] .
+EOF
+cat > query.ttl <<'EOF'
+@prefix ex: <http://example.com/shop/> .
+@prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+ex:BuyerTable
+    rr:logicalTable [ rr:sqlQuery "SELECT CustomerID FROM Customer" ] ;
+    rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustomerID}" ; rr:class ex:Customer ] .
 EOF
 sqlite3 shop.db ".read shop.sql"
 scowl check --ontology ontology --database sqlite --connection shop.db

@@ -11,7 +11,7 @@ references: [scowl-readme, r2rml, sqlite-cli]
 
 fixtures:
   shop.sql: |
-    CREATE TABLE IF NOT EXISTS Customer (CustomerID INTEGER PRIMARY KEY, StoreID INTEGER);
+    CREATE TABLE IF NOT EXISTS Customer (CustomerID INTEGER PRIMARY KEY, StoreID INTEGER, Phone TEXT);
     CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
   ontology/meaning.ttl: |
     @prefix ex:   <http://example.com/shop/> .
@@ -64,6 +64,13 @@ fixtures:
     ex:InvoiceTable
         rr:logicalTable [ rr:tableName "Invoice" ] ;
         rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ; rr:class ex:Invoice ] .
+  query.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:BuyerTable
+        rr:logicalTable [ rr:sqlQuery "SELECT CustomerID FROM Customer" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustomerID}" ; rr:class ex:Customer ] .
 
 setup:
   - sqlite3 shop.db ".read shop.sql"
@@ -81,7 +88,7 @@ cases:
   - id: missing
     claim: >-
       Each column that is not in the database gets a line with its table, and the exit code is 1. A missing table
-      shows as its missing columns. Capitals do not matter.
+      gets one line for each of its columns that the file names. Capitals do not matter.
     run: scowl check --ontology old-tables.ttl --database sqlite --connection shop.db
     expect:
       exit: 1
@@ -89,6 +96,38 @@ cases:
         Missing: customer, column ShopID
         Missing: Invoice, column InvoiceID
         1 of 3 linked columns are in the database.
+
+  - id: one-way
+    claim: A column that the database has and no file names, such as Phone, is not reported.
+    run: scowl check --ontology ontology --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        4 of 4 linked columns are in the database.
+
+  - id: two-files
+    claim: Files can be named one by one, with --ontology before each.
+    run: scowl check --ontology ontology/tables.ttl --ontology ontology/meaning.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        4 of 4 linked columns are in the database.
+
+  - id: contradiction
+    claim: Two files that link the same thing in different ways end with exit code 1 and a message, before anything is counted.
+    run: scowl check --ontology ontology --ontology old-tables.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "contradicts itself"
+
+  - id: sql-query
+    claim: A link to a SQL query, which R2RML allows and scowl does not support yet, ends with exit code 1 and a message, and nothing is counted.
+    run: scowl check --ontology query.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not support rr:sqlQuery here yet"
 
   - id: no-links
     claim: Files that link no table give 0 of 0 and exit code 0.
@@ -119,6 +158,13 @@ cases:
     expect:
       exit: 2
       stderr-contains: "unknown database 'oracle'. Supported: sqlserver, sqlite."
+
+  - id: kind-capitals
+    claim: Capitals do matter in the kind of database.
+    run: scowl check --ontology ontology --database SQLite --connection shop.db
+    expect:
+      exit: 2
+      stderr-contains: "unknown database 'SQLite'"
 
   - id: no-connection
     claim: Without --connection the exit code is 2, and the message names the variable SCOWL_CONNECTION.
