@@ -78,7 +78,7 @@ jobs:
           foreach ($i in 1..30) { sqlcmd -C -b -S 127.0.0.1,1433 -U sa -Q "SELECT @@VERSION"; if ($LASTEXITCODE -eq 0) { break }; Start-Sleep 2 }
           if ($LASTEXITCODE -ne 0) { exit 1 }
           "SCOWLY_SQLSERVER=127.0.0.1,1433", "SQLCMDPASSWORD=$env:SQLCMDPASSWORD" >> $env:GITHUB_ENV
-      # SQL Server has no macOS version, so it runs in a virtual machine there. About 12 minutes. Homebrew would
+      # SQL Server has no macOS version, so it runs in a virtual machine there. About 20 minutes. Homebrew would
       # compile these programs for this computer, which takes longer than the job may, so they are downloaded.
       - name: Start a SQL Server (macOS)
         if: runner.os == 'macOS'
