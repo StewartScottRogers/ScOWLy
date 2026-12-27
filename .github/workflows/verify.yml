@@ -23,7 +23,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Read the pinned ScOWL commit
         shell: bash
-        run: echo "SCOWL_REF=$(sed -n 's/^scowl: *\([0-9a-f]*\).*/\1/p' Book/build/pins.yml)" >> "$GITHUB_ENV"
+        run: |
+          echo "SCOWL_REF=$(sed -n 's/^scowl: *\([0-9a-f]*\).*/\1/p' Book/build/pins.yml)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with: { repository: StewartScottRogers/ScOWL, ref: "${{ env.SCOWL_REF }}", path: programs/ScOWL }
       - uses: actions/setup-dotnet@v6
