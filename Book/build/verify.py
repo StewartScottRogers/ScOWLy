@@ -34,7 +34,7 @@ import collections, datetime, os, platform, random, re, shlex, shutil, socket, s
 from pathlib import Path
 import yaml
 from recipes import (PORT_NAMES, fixture_times, recipes, substitute, book_values, dir_url_path, posix_values, windows_values, programs,
-                     program_packages, mcp_hosts, MCP_HOSTS, MCP_HOST_ARGS)
+                     program_packages, mcp_hosts, MCP_HOSTS, MCP_HOST_ARGS, case_env)
 from mcp import Host, McpError
 
 WINDOWS = os.name == "nt"
@@ -313,7 +313,10 @@ def run_case(case, recipe, root, values, bins, built, program_env=None):
     else:
         cmd = resolve(substitute(case["run"], values), bins)
         shell, timeout = True, case.get("timeout", 30)
-    r = run_bounded(cmd, shell, root, timeout, program_env if "program" in case else None)
+    env = program_env if "program" in case else None
+    if case.get("env"):
+        env = {**(env or os.environ), **case_env(case, values)}
+    r = run_bounded(cmd, shell, root, timeout, env)
     if isinstance(r, StillRunning):
         return False, f"timed out after {timeout} s{r}", None
     exp = case["expect"]
@@ -372,11 +375,24 @@ def run_lines(lines, what, root, values, bins):
     return None
 
 
+def missing_server(spec):
+    """Why this recipe cannot run on this computer, or None. A recipe that needs a SQL Server runs only where
+    SCOWLY_SQLSERVER has the address of one, and SQLCMDPASSWORD the password of its administrator, sa."""
+    if "sqlserver" in (spec.get("needs") or []):
+        unset = [v for v in ("SCOWLY_SQLSERVER", "SQLCMDPASSWORD") if not os.environ.get(v)]
+        if unset:
+            return f"needs a SQL Server, and {' and '.join(unset)} {'are' if len(unset) > 1 else 'is'} not set"
+        if not shutil.which("sqlcmd"):
+            return "needs sqlcmd, which is not on PATH"
+    return None
+
+
 def verify_recipe(recipe, spec, bins):
     # resolve(): the real path, not Windows' short one (RUNNER~1), in which preview.2's `disk -I` matches nothing.
     root = Path(tempfile.mkdtemp(prefix=f"scowly-{spec['key']}-")).resolve()
     ports = {name: free_port() for name in PORT_NAMES}
     values = windows_values(ports, root) if WINDOWS else posix_values(ports, root)
+    values["sqlserver"] = os.environ.get("SCOWLY_SQLSERVER", "")
     write_fixtures(root, spec.get("fixtures"))
     set_fixture_times(root, fixture_times(spec))
     servers = spec.get("servers") or {}
@@ -548,6 +564,11 @@ def main():
         if not 1 <= i <= n:
             sys.exit(f"--shard {opts.shard}: I must be between 1 and N")
         selected = selected[i - 1::n]
+    # Not run is not broken: it leaves no result, so the website says which platform is missing.
+    for recipe, spec in selected:
+        if why := missing_server(spec):
+            print(f"{spec['key']}: not run: {why}", flush=True)
+    selected = [(recipe, spec) for recipe, spec in selected if not missing_server(spec)]
     bins = {t: binary(t) for t in sorted(set().union(*(tools(spec) for _, spec in selected)))}
     BINS.update(bins)
     put_pinned_first(bins)

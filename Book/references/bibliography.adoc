@@ -13,5 +13,8 @@ Every off-site source the recipes lean on, under a stable key. A recipe cites th
 * [[[sparql11]]] _SPARQL 1.1 Query Language_, World Wide Web Consortium. https://www.w3.org/TR/sparql11-query/
 * [[[mcp]]] _Model Context Protocol_, the specification. https://modelcontextprotocol.io/specification/
 * [[[sqlite-cli]]] _Command Line Shell For SQLite_, SQLite. https://sqlite.org/cli.html
+* [[[odbc-driver]]] _Download ODBC Driver for SQL Server_, Microsoft. https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server
+* [[[odbc-keywords]]] _DSN and Connection String Keywords and Attributes_, Microsoft. https://learn.microsoft.com/sql/connect/odbc/dsn-connection-string-attribute
+* [[[sqlcmd]]] _sqlcmd utility_, Microsoft. https://learn.microsoft.com/sql/tools/sqlcmd/sqlcmd-utility
 * [[[adventureworks]]] _AdventureWorks sample databases_, Microsoft. https://learn.microsoft.com/sql/samples/adventureworks-install-configure
 * [[[dotnet-api]]] _.NET API browser_, Microsoft. https://learn.microsoft.com/dotnet/api/

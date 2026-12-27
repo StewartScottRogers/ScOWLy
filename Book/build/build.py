@@ -25,7 +25,7 @@ import json, re, shlex, shutil, subprocess, sys
 from pathlib import Path
 import yaml
 from recipes import (BOOK, without_asciidoc_marks, PS_DIR, recipes, book_values, server_commands, solution_servers, setup_commands, seed_commands, solution_case, case_command,
-                     programs, versions_text, mcp_hosts, fixture_times, protocols_and_features)
+                     programs, case_env, versions_text, mcp_hosts, fixture_times, protocols_and_features)
 
 GEN, OUT = BOOK / "generated", BOOK / "out"
 
@@ -276,6 +276,8 @@ def write_recipe_files(recipe, spec):
         if c.get("platforms"):
             names = {"windows": "Windows", "linux": "Linux", "macos": "macOS"}
             command = command + " (" + " and ".join(names[p] for p in c["platforms"]) + " only)"
+        if c.get("env"):
+            command += ", with " + " and ".join(f"`{k}` set to {mono(v)}" for k, v in case_env(c, values).items())
         if c.get("restart"):
             command = "after restarting " + ", ".join(f"`{n}`" for n in c["restart"]) + ": " + command
         rows.append(f"| {mark} | {str(c['claim']).replace('|', chr(92) + '|')} | {command} | {result}")

@@ -24,7 +24,7 @@ from pathlib import Path
 
 from api_reference import LIBRARIES, described, recipe_fact, write_markdown as write_api_markdown
 from agent import SCHEMA_PATH, SMALL_INDEX_PATH, related_keys, side_effects, write_agent_files
-from recipes import (book_parts, BOOK, BOOK_PORT, book_values, case_command, load_spec, mcp_tools_used, pinned_packages, without_asciidoc_marks,
+from recipes import (book_parts, case_env, BOOK, BOOK_PORT, book_values, case_command, load_spec, mcp_tools_used, pinned_packages, without_asciidoc_marks,
                      programs, substitute, version_label)
 from xml.sax.saxutils import escape as xml_escape
 
@@ -328,6 +328,7 @@ def recipe_markdown(r, body, ctx):
         result = RESULT_WORD.get(results.get(c["id"]), "not run")
         when = []
         when += [" and ".join(c["platforms"]) + " only"] if c.get("platforms") else []
+        when += [f"with {k}={v}" for k, v in case_env(c, shown).items()]
         when += ["after restarting " + ", ".join(c["restart"])] if c.get("restart") else []
         line, blocks = expectation(c["expect"])
         item = (f"{n}. {c['id']} [{result}]{' (' + '; '.join(when) + ')' if when else ''}: "

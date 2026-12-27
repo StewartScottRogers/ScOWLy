@@ -27,6 +27,7 @@ REQUIRED = ["schema", "key", "title", "protocols", "tier", "cases"]
 TIERS = ["meaning"]   # a part folder names its tier (01-meaning -> meaning); add each new part here
 SCHEMAS = [1, 2, 3]
 SURFACES = ["console", "csharp", "mcp"]
+NEEDS = ["sqlserver"]   # servers that verify does not start itself: build/README.md, "Recipes that need a server"
 CASE_KINDS = ["run", "program", "mcp"]
 PACKAGE_LINE = re.compile(r"^#:package\s+([A-Za-z0-9_.-]+)(?:@(\S+))?\s*$", re.M)
 PROJECT_LINE = re.compile(r"^#:project\s+(\S+)", re.M)
@@ -115,12 +116,16 @@ def load_spec(recipe_dir):
             bad = [p for p in c["platforms"] if p not in ("windows", "linux", "macos")] if isinstance(c["platforms"], list) else [c["platforms"]]
             if bad or not c["platforms"]:
                 sys.exit(f"{where}: case {c['id']}: platforms is a list of windows, linux, macos; not {bad}")
+        if "env" in c and (not isinstance(c["env"], dict) or not all(isinstance(v, str) for v in c["env"].values())):
+            sys.exit(f"{where}: case {c['id']}: env is a map of variable names to texts")
         if "restart" in c:
             names = c["restart"] if isinstance(c["restart"], list) else [c["restart"]]
             unknown = [n for n in names if n not in (spec.get("servers") or {})]
             if unknown or spec["schema"] < 2:
                 sys.exit(f"{where}: case {c['id']}: restart names a server under servers: (schema 2); not {unknown}")
             c["restart"] = names
+    if set(spec.get("needs") or []) - set(NEEDS):
+        sys.exit(f"{where}: needs is a list of {NEEDS}")
     host_args = spec.get("mcp-args")
     if spec["surface"] == "mcp" and not (isinstance(host_args, list) and all(isinstance(a, str) for a in host_args or [])):
         sys.exit(f"{where}: an mcp recipe needs mcp-args, the list of options its programs start scowl-mcp with")
@@ -158,6 +163,7 @@ def book_values(spec=None):
     values = {name: str(int(BOOK_PORT) + i) for i, name in enumerate(PORT_NAMES)}
     values["null"] = "/dev/null"
     values["dir"] = BOOK_DIR
+    values["sqlserver"] = "localhost"
     return values
 
 
@@ -236,6 +242,11 @@ def case_command(case, values):
         return substitute(case["run"], values)
     args = [quote(substitute(a, values)) for a in case.get("args", [])]
     return " ".join(["dotnet", "run", case["program"]] + (["--"] + args if args else []))
+
+
+def case_env(case, values):
+    """The environment variables a case sets for its command: {name: text}."""
+    return {name: substitute(text, values) for name, text in (case.get("env") or {}).items()}
 
 
 def programs(spec):

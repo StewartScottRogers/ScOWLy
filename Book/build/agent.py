@@ -126,7 +126,7 @@ def case_record(c, recipe_dir):
         e.update({"kind": "program", "program": c["program"], "args": [str(a) for a in c.get("args") or []],
                   "command": "dotnet run " + c["program"] + (" -- " + " ".join(map(str, c["args"])) if c.get("args") else ""),
                   "timeoutSeconds": c.get("timeout", 60)})
-    for k in ("platforms", "restart"):
+    for k in ("platforms", "restart", "env"):
         if c.get(k):
             e[k] = c[k]
     if c.get("fixtures"):
@@ -214,6 +214,7 @@ def schema(site):
                            "program": {"type": "string"}, "args": strs,
                            "timeoutSeconds": s("Kill the case and count it failed after this long.", type="integer"),
                            "platforms": s("Run only on these (windows, linux, macos); skip elsewhere.", **strs),
+                           "env": s("Environment variables to set for this case only: name to text.", type="object"),
                            "restart": s("Servers to stop and start again before this case.", **strs),
                            "fixtures": s("Files written before this case: path to content.", type="object"),
                            "expect": expect}}

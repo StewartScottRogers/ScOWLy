@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[connect-to-sql-server]]
+=== Connecting to SQL Server
+
+==== Problem
+
+Your data is in Microsoft SQL Server, and you have ontology files that link its tables to what they mean. You want `scowl` to open the database with a login that can only read.
+
+==== Solution
+
+Give `scowl check` the kind `sqlserver` and a connection string:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+You need Microsoft{apos}s driver for Open Database Connectivity (ODBC), version 17 or 18; see <<odbc-driver>>. `scowl` finds it by itself, and takes 18 if you have both.
+
+The first commands are for trying this on a test server. `sqlcmd` asks for the password of the administrator, `sa`, and runs `shop.sql`; see <<sqlcmd>>. `-C` trusts the server{apos}s certificate without checking it, and `-b` stops at an error. The script makes a small database, and a login, `shop_reader`, that can read it and not change it.
+
+With a database of your own, you need the last command, your own ontology files, and a login that can only read. The last lines of `shop.sql` show how an administrator makes one: `CREATE LOGIN`, `CREATE USER` in your database, and the role `db_datareader`. Choose your own password; the one here is printed in this book. `scowl` never writes, but a login that cannot is protection that does not depend on `scowl`.
+
+`--database` is the kind of database, and `--connection` says which one. The string has parts with semicolons between them: `Server`, `Database`, and `UID` and `PWD` for the login. A port follows a comma, as in `localhost,1433`. `--ontology` takes the files, as in <<check-that-an-ontology-fits-a-database>>.
+
+These are ODBC{apos}s names; see <<odbc-keywords>>. A string copied from a .NET program can fail: `Password` is not `PWD`, and `True` is not `yes`. For `Password`, the message says that the login failed, and also `Invalid connection string attribute`: look for that part. For `True`, it names `TrustServerCertificate`. Put braces around a password that contains a semicolon: `PWD={...}`.
+
+`TrustServerCertificate=yes` accepts a server that made its own certificate, as most test servers do. Without it, driver 18 refuses such a server. For a server that matters, leave it out and give the server a certificate that your computer trusts. With this part, you do not know that you reached the right server.
+
+Driver 17 does not check the certificate unless you add `Encrypt=yes`. Without that, it connects, and the connection may not be encrypted. Add it for a server that matters.
+
+Do not leave out `Database`. The login then opens its default database, here `master`, which has none of these tables, so `scowl check` reports every column as missing. The files are not wrong; the place is.
+
+A password on the command line can be seen by others on the computer, and stays in the shell{apos}s history. For a real one, put the whole string in the variable `SCOWL_CONNECTION` and leave out `--connection`; see <<scowl-readme>>. Do not type the string into the command that sets the variable, or it stays in the history too. In `sh`, `IFS= read -r SCOWL_CONNECTION` waits for you to paste it; then `export SCOWL_CONNECTION`.
+
+`scowl ask` takes the same options, and a question too, here with `--query`. Text is compared by the database{apos}s own rules. In this one `hill bikes` finds `Hill Bikes`, which SQLite would not.
+
+This recipe uses a login with a password. A Windows login, with `Trusted_Connection=yes`, was not tried.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<check-that-an-ontology-fits-a-database>> for what `scowl check` tells you.
+* <<ask-a-database-by-meaning>> for writing the question.
+* <<odbc-keywords>> for every part of a connection string.

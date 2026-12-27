@@ -53,6 +53,16 @@ SCOWLY_NUGET_SOURCE=/path/to/feed python3 build/verify.py <key>   # add a local 
 
 `build/packages.yml` is the one place package versions are pinned. Every `#:package` line must name its package at that version (lint checks it), so a reader can copy a program and run it as printed. `#:project` is refused: the book tests what a reader can install. NuGet caches a package by version, so after repacking the same version into a local feed, delete it from `~/.nuget/packages/` before verifying again.
 
+## Cases that set a variable
+
+`env:` on a case is a map of environment variables, name to text, set for that case's command only. The book prints them beside the command.
+
+## Recipes that need a server
+
+`needs: [sqlserver]` in `recipe.yml` says that a recipe runs against a SQL Server that verify does not start. Give it a throwaway one, never a real one, because `setup:` makes databases and logins: set `SCOWLY_SQLSERVER` to its address, such as `127.0.0.1,1433`, and `SQLCMDPASSWORD` to the password of `sa`. `sqlcmd` reads the second by itself. In the recipe the address is `{{sqlserver}}`, which the book prints as `localhost`. Setup must be able to run twice on one server. Without the variables, verify says `not run` and writes no result, and the website then names the platform that is missing.
+
+On a developer's computer, ScOWL-Nest starts one: `scowl-nest up sqlserver/chinook`, then use the address and the password in `adminConnection`.
+
 ## MCP recipes (schema 2, ADR-0008 as amended)
 
 An `mcp` recipe is written like a `csharp` one: each case is a `program:`, a C# file-based app on the official MCP SDK (`ModelContextProtocol.Core`, pinned in `packages.yml`). The program starts `scowl-mcp` by name with `StdioClientTransport`, calls its tools, and prints what the claims check. verify finds the host on PATH or through `SCOWLY_SCOWL_MCP`, and puts a small `scowl-mcp` shim first on PATH for these programs only. It records the host's version from the MCP handshake. lint reads the tools a program calls from its `CallToolAsync("...")` calls and checks each is in `mcp-tools` and explained. `scowl-mcp` does not start without `--ontology` and `--database`: `mcp-args` in `recipe.yml` repeats the options that the programs give it, and `mcp.json` is made from them.
