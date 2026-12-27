@@ -19,7 +19,7 @@ include::.generated/solution.adoc[]
 
 `scowl-mcp` is a server for the Model Context Protocol (MCP), which AI programs use to call tools; see <<mcp>>. The program here stands in for the agent: it makes the calls that an agent would, in a fixed order, with no AI model. To run it you need the .NET 10 software development kit (SDK), `sqlite3` (see <<sqlite-cli>>) and `scowl-mcp` on your `PATH`.
 
-To use a real agent, give the same command and options to your AI program. Many keep them in a file of settings in JavaScript Object Notation (JSON). `mcp.json`, beside this recipe{apos}s source, has them in a common form. Use full paths there, because the program may start the server from another folder. To keep a password out of that file, leave out `--connection` and set the variable `SCOWL_CONNECTION`; see <<scowl-readme>>.
+To use a real agent, give the same command and options to your AI program. Many keep them in a file of settings in JavaScript Object Notation (JSON). `mcp.json`, beside this recipe{apos}s source, has them in a common form. Use full paths there, because the program may start the server from another folder. To keep a password out of that file, leave out `--connection` and set the variable `SCOWL_CONNECTION` where the server can read it; see <<scowl-readme>>.
 
 The server starts even if the path of the database is wrong. Then `describe` works and `ask` gives an error, so try both tools first.
 

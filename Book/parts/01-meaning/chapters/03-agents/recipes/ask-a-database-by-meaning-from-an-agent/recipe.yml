@@ -192,7 +192,7 @@ cases:
     args: [ask, "SELECT ?total WHERE { ?order <http://example.com/shop/total> ?total }", missing.db]
     expect:
       exit: 0
-      stdout-matches: '^isError: true\n'
+      stdout-matches: '^isError: true\n.*unable to open database file'
 
   - id: read-only
     claim: A request to delete is refused, as an error.
