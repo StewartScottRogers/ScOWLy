@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-12-27, with the first recipe that uses it, `connect-to-sql-server`. It is accepted when the author accepts that recipe.
+Accepted, 2026-12-27, with the first recipe that uses it, `connect-to-sql-server`: "accept".
 
 ## Context
 

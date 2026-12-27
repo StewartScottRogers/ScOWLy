@@ -34,6 +34,13 @@ def shell_block(lines, lang="shell"):
     return f"[source,{lang}]\n----\n" + "\n".join(lines) + "\n----\n"
 
 
+def partial_words(reason):
+    """A reason from verify_results.py as it reads after "it": "not run on macos" -> "was not run on macOS"."""
+    for plain, name in {"windows": "Windows", "linux": "Linux", "macos": "macOS"}.items():
+        reason = re.sub(rf"\b{plain}\b", name, reason)
+    return "was " + reason if reason.startswith("not run") else reason
+
+
 def mcp_config(spec):
     """mcp.json: scowl-mcp as an MCP client starts it."""
     # A host build/packages.yml pins at a version is started from nuget.org, as a reader would
@@ -241,7 +248,7 @@ def write_recipe_files(recipe, spec):
                        f"{', '.join(v['platforms'])}, {v['date']}._\n")
     elif v.get("status") == "partial":
         status_note = (f"\nNOTE: Every claim passed against {versions_text(v)}, {v['date']}, but this recipe is not "
-                       f"counted as verified: it {' and '.join(v['partial'])}.\n")
+                       f"counted as verified: it {' and '.join(partial_words(r) for r in v['partial'])}.\n")
     elif v.get("status") == "broken":
         status_note = (f"\nWARNING: This recipe failed verification against {versions_text(v)} on "
                        f"{', '.join(v['platforms'])}, {v['date']}; do not rely on it until it is fixed.\n")

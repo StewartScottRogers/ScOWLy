@@ -12,3 +12,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-27 | Commands to Come, the first round: 31 candidates in seven groups (ADR-0004) | Accept | "accept", in reply to the draft; merging and publishing were named as part of it |
 | 2026-12-27 | Features to Come, the first round: 43 candidates in nine groups (ADR-0005) | Accept | "accept", in reply to the draft; publishing was named as part of it |
 | 2026-12-27 | `ask-a-database-by-meaning-from-an-agent`, the first agent recipe | Accept | "accept", in reply to the finished recipe; publishing was named as part of it |
+| 2026-12-27 | `connect-to-sql-server`, and ADR-0006 with it | Accept | "accept", after its review and after it passed on Linux and Windows; macOS had not been run, and both outcomes for it were described first |
