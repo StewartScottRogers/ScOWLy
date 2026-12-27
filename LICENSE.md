@@ -1,0 +1,10 @@
+# Licensing
+
+This repository is not under one licence. Nothing outside `Book/` is licensed.
+
+| Folder | Terms |
+|---|---|
+| `Book/` | Copyright © 2026 Stewart Rogers. Prose: Creative Commons Attribution-NoDerivatives 4.0; example code: Apache 2.0. See `Book/LICENSE.txt` and `Book/LICENSE-CODE.txt` |
+| Everything else | Copyright © 2026 Stewart Rogers, all rights reserved |
+
+ScOWL itself is under the MIT licence in [StewartScottRogers/ScOWL](https://github.com/StewartScottRogers/ScOWL).

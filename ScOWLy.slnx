@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="LICENSE.md" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Book/">
+    <File Path="Book/LICENSE-CODE.txt" />
+    <File Path="Book/LICENSE.txt" />
+    <File Path="Book/parts/01-meaning/chapters/01-tables/recipes/ask-what-a-table-means/recipe.adoc" />
+  </Folder>
+</Solution>
