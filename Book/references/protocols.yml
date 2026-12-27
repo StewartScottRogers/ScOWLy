@@ -5,6 +5,21 @@
 # it is; cites: the bibliography keys. build.py makes the appendix from this file, with each command's
 # recipe count. List only commands the program has: build/coverage.py checks it against `scowl --help`.
 protocols:
+  - name: describe (what a table or class means)
+    schemes: [describe]
+    standard: ScOWL's own command
+    summary: Says what a table or class means, from the ontology alone. It needs no database.
+    cites: [scowl-readme]
+  - name: check (whether an ontology fits a database)
+    schemes: [check]
+    standard: ScOWL's own command
+    summary: Compares the tables and columns an ontology names with those a database has.
+    cites: [scowl-readme]
+  - name: ask (a question, answered from a database)
+    schemes: [ask]
+    standard: ScOWL's own command, which takes a small part of SPARQL 1.1
+    summary: Answers a question written in the ontology's words, as CSV or JSON.
+    cites: [scowl-readme]
   - name: status (how far along ScOWL is)
     schemes: [status]
     standard: ScOWL's own command

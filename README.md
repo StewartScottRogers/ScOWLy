@@ -19,7 +19,7 @@
 
 ## What this book will be
 
-A cookbook for [ScOWL](https://github.com/StewartScottRogers/ScOWL), a C# program that will put an *ontology* on top of a database you already have. An ontology is a map of what the data means.
+A cookbook for [ScOWL](https://github.com/StewartScottRogers/ScOWL), a C# program that puts an *ontology* on top of a database you already have. An ontology is a map of what the data means.
 
 Each recipe will solve one small problem, run for real, and show what happened beside what the book says should happen. It is for people and AI agents. Each will come three ways:
 
@@ -29,7 +29,7 @@ Each recipe will solve one small problem, run for real, and show what happened b
 | 🧩 | **C#** | A single-file .NET program |
 | 🤖 | **AI agent** | The same task through the MCP host, `scowl-mcp` |
 
-ScOWL itself has just started too: its only command today is `scowl status`.
+ScOWL is an early version, with no release yet. It reads ontology files in Turtle and RDF/XML, and answers questions from SQL Server and SQLite. It only reads: it never changes a database. It has four commands: `describe` says what a table or class means, `check` compares an ontology with a database, `ask` answers a question, and `status` says how far along ScOWL is.
 
 ## Watch it being built
 

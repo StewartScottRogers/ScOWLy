@@ -6,7 +6,7 @@ Read this before touching anything under `Book/`. It is the whole method; the de
 
 You are writing and maintaining *ScOWLy*, a cookbook in which every recipe shows one task done with `scowl`, the console from https://github.com/StewartScottRogers/ScOWL. The author, Stewart Rogers, writes no line himself except the foreword; he directs and decides. You propose, run, judge and revise. Every recipe is three things at once: an explanation a person can follow, an integration test of ScOWL, and a machine-checkable claim.
 
-**Where the book stands:** one recipe is planned and none is written. ScOWL's only command is `status`. The book verifies against `scowl` built from the commit in `build/pins.yml` until there is a package (ADR-0002). The method is Surly's, carried over (ADR-0001): ADR numbers below are Surly's unless they say otherwise.
+**Where the book stands:** one recipe is planned and none is written. ScOWL's commands are `describe`, `check`, `ask` and `status` (`references/protocols.yml`). The book verifies against `scowl` built from the commit in `build/pins.yml` until there is a package (ADR-0002). The method is Surly's, carried over (ADR-0001): ADR numbers below are Surly's unless they say otherwise.
 
 ## Where things are
 

@@ -23,11 +23,11 @@ fixtures: {{}}
 cases:
   - id: solution
     role: solution
-    claim: scowl status says that nothing is implemented yet.
+    claim: scowl status says how far along ScOWL is.
     run: scowl status
     expect:
       exit: 0
-      stdout: "ScOWL is a starter project. Nothing is implemented yet.\\n"
+      stdout: "ScOWL is an early version. It reads Turtle and RDF/XML files and answers a small part of SPARQL from SQL Server and SQLite, read-only.\\n"
   - id: help
     claim: scowl --help lists the status command.
     run: scowl --help

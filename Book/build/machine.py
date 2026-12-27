@@ -457,10 +457,10 @@ def getting_started_markdown(site, index):
         packages = ("No ScOWL package is on nuget.org yet. Build it from source:\n\n```\n"
                     "git clone https://github.com/StewartScottRogers/ScOWL\ncd ScOWL\n"
                     "dotnet run --project Hosts/ScOWL/ScOWL.Console -- status\n```\n\n"
-                    "Today `status` is its only command.")
+                    "Its commands: `describe` says what a table or class means, `check` compares an ontology with a database, `ask` answers a question, and `status` says how far along ScOWL is.")
     return f"""# Getting started
 
-> ScOWLy: the ScOWL cookbook. ScOWL is a C# program (.NET 10) that will put an ontology, a map of what
+> ScOWLy: the ScOWL cookbook. ScOWL is a C# program (.NET 10) that puts an ontology, a map of what
 > the data means, on top of a database you already have. It is built at https://github.com/StewartScottRogers/ScOWL.
 
 ## What you need
@@ -578,11 +578,11 @@ def write_machine_files(out, values, index, titles, bodies, protocols, part_numb
     small, full = size(out / SMALL_INDEX_PATH), size(out / "index.json")
     llms = [f"# {values['title']}: {values['subtitle']}{values['stage_in_title']}",
             *([values["stage_note"]] if values["stage_note"] else []),
-            f"> A cookbook for ScOWL, a C# program (.NET 10) that will put an ontology, a map of what the data "
+            f"> A cookbook for ScOWL, a C# program (.NET 10) that puts an ontology, a map of what the data "
             f"means, on top of a database you already have. Each recipe will show one task as a `scowl` command, as a C# program, or as an AI agent driving "
             f"`scowl-mcp`. Every claim a recipe makes is a test, and the recipe shows the command that checks it "
             f"and the result.",
-            f"Status: in the works. ScOWL's only command today is `status`; it has no ontology feature yet. {status} The chapters below marked planned have no recipe yet. The program is "
+            f"Status: in the works. ScOWL is an early version with no release yet; its commands are `describe`, `check`, `ask` and `status`. {status} The chapters below marked planned have no recipe yet. The program is "
             "built at https://github.com/StewartScottRogers/ScOWL.",
             "## For agents",
             "\n".join([

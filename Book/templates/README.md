@@ -8,7 +8,7 @@ To add a recipe: copy `recipe-template/` to `parts/<part>/chapters/<chapter>/rec
 | `recipe-template-csharp/` | ScOWL's .NET API, `ScOWLy.ScOWL.Api` (Surly's ADR-0008) | `program:`, a C# file-based app beside `recipe.yml`, run with `dotnet run` |
 | `recipe-template-mcp/` | `scowl-mcp`, driven by an AI agent (Surly's ADR-0008) | `program:`, a C# file-based app on the official MCP SDK that starts the host from PATH and calls its tools |
 
-The C# and MCP templates cannot run yet: they wait for `ScOWLy.ScOWL.Api` on nuget.org and for a working `scowl-mcp` (ADR-0002).
+The C# and MCP templates cannot run yet: the C# one waits for `ScOWLy.ScOWL.Api` on nuget.org. `scowl-mcp` now has the tools `describe` and `ask`, but it has not been tried with the official MCP SDK (ADR-0002).
 
 For a C# recipe, also: rename `program.cs` to what it does (`fetch.cs`), list every public type it uses in `api-types` and explain each in the Discussion, put it in a chapter of its own inside its tier, and run `python3 build/pin.py <package> <version>` rather than typing a version: the `VERSION` placeholders become the book's pins.
 

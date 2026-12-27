@@ -694,7 +694,7 @@ def main():
     total, verified = len(index), sum(1 for r in index if r.get("status") == "verified")
     # Counted from the verify results this build has, as the status sentence is (machine.status_sentence).
     headline = (f"In the works: {plural(total, 'executable recipe')} so far · {verified:,} verified" if total else
-                "Coming soon: the recipes are written as ScOWL gains the features they need")
+                "Coming soon: ScOWL answers questions now, and the recipes come next")
     titles = part_and_chapter_titles()
     status_html, parts_html = status_and_parts(index, titles)
     values = {**ident, "pitch": pitch, "tagline": tagline, "headline": headline, "recipe_total": f"{total:,}",
@@ -760,10 +760,10 @@ The same recipe is documentation, a test and an AI's source.
 
 ## What it is
 
-[ScOWL]({SCOWL}) is a C# program that will put an ontology, a map of what the data means, on top of a database you already have. Today its only command is `status`. Each recipe will show one task done with `scowl`, as a command, as a C# program, or as an AI agent driving the `scowl-mcp` host. ScOWLy is the sibling of [Surly]({SURLY}) and [Snippy]({SNIPPY}): the same method, for what a database means.
+[ScOWL]({SCOWL}) is a C# program that puts an ontology, a map of what the data means, on top of a database you already have. It reads ontology files in Turtle and RDF/XML, and answers questions from SQL Server and SQLite. It only reads: it never changes a database. Each recipe will show one task done with `scowl`, as a command, as a C# program, or as an AI agent driving the `scowl-mcp` host. ScOWLy is the sibling of [Surly]({SURLY}) and [Snippy]({SNIPPY}): the same method, for what a database means.
 
 - **Recipes that run.** A recipe is an executable specification. Every claim the text makes is a test case run against a pinned build, and the book prints the result beside the claim.
-- **In the works.** ScOWL has no ontology feature and no release yet, and no recipe is written yet.
+- **In the works.** ScOWL is an early version with no release yet, and no recipe is written yet.
 
 ## How it is made
 

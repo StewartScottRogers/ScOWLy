@@ -2,7 +2,7 @@
 
 Monorepo for *ScOWLy: The ScOWL Cookbook*, the sibling of Surly and Snippy. `Book/` and `Factory/` are active; `ScOWL/` is a placeholder: the program lives in https://github.com/StewartScottRogers/ScOWL.
 
-- Status: one recipe is planned and none is written. ScOWL's only command is `status`, and it has no ontology feature yet. Never write that something works until a verified recipe shows it.
+- Status: one recipe is planned and none is written. ScOWL has the commands `describe`, `check`, `ask` and `status`, and no release yet. Never write that something works until a verified recipe shows it.
 - Starting a session: a hook updates this checkout from GitHub (`.claude/settings.json`). If it says the checkout was not updated, tell Stewart why before starting work. Then read `Documentation/Working/In-Progress.md` and follow `Documentation/Working/Working-Rules.md`.
 - Working on the book: read `Book/AI.md` first. It is the whole method.
 - Running or working as the factory: `Factory/README.md` and `Factory/Policy/`.

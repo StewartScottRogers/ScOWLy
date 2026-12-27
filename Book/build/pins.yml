@@ -2,4 +2,4 @@
 # The ScOWL commit the book is verified against, on this machine and in CI (.github/workflows/verify.yml).
 # A full 40-character commit. While ScOWL publishes no package, build/fetch_pins.py builds scowl from it.
 # https://github.com/StewartScottRogers/ScOWL
-scowl: 722c7289ba0d60571265ffdf2c64a4f776d5230a   # ScOWL 0.1.0 from source, no release yet
+scowl: ebfcbc8eb003ece9647ee03e66a8e7b53177f09f   # ScOWL 0.1.0 from source, no release yet

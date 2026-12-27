@@ -10,7 +10,7 @@ You have a database with a table called `Customer`, and you want to know what a 
 
 ==== Solution
 
-To be written when ScOWL can answer the question.
+To be written, with `scowl describe`.
 
 ==== Discussion
 
