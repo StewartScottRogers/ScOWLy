@@ -377,8 +377,8 @@ def protocols_appendix(by_proto):
             + f"Command:: {', '.join(f'`scowl {s}`' for s in p['schemes'])}\n"
             + f"Kind:: {p['standard']}\n"
             f"Sources:: {', '.join(f'<<{c}>>' for c in p['cites'])}\n\n"
-            f".The {len(p['recipes'])} recipe{'s' if len(p['recipes']) != 1 else ''} that use it\n"
-            + "".join(f"* <<{k}>>\n" for k in p["recipes"]))
+            + (f".Recipes that use it: {len(p['recipes'])}\n" + "".join(f"* <<{k}>>\n" for k in p["recipes"])
+               if p["recipes"] else "No recipe uses it yet.\n"))
     return ("[appendix]\n[[_the_protocols]]\n== The Commands\n\n"
             f"The {len(wire)} `scowl` commands, each with what it does and its "
             "sources in the bibliography. Each has a section of its own below, with the recipes that use it. "
