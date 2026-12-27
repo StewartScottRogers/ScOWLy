@@ -41,6 +41,17 @@ ScOWL itself has just started too: its only command today is `scowl status`.
 |---|---|
 | [Asking What a Table Means](Book/parts/01-meaning/chapters/01-tables/recipes/ask-what-a-table-means/recipe.adoc) | Planned |
 
+## Where the databases and ontologies come from
+
+Two sister repositories supply what the recipes run against:
+
+| Repository | Gives a recipe |
+|---|---|
+| [ScOWL-Nest](https://github.com/StewartScottRogers/ScOWL-Nest) | A loaded, throwaway test database, SQL Server or SQLite |
+| [ScOWL-Wisdom](https://github.com/StewartScottRogers/ScOWL-Wisdom) | The ontology of a well-known database, with checked questions and answers. AdventureWorks is the first |
+
+An ontology that only one recipe uses stays in this repository, with that recipe.
+
 ## Build the book
 
 You need Python 3.12 with `pyyaml`, `pygments` and `segno`, Node.js with `asciidoctor`, and the .NET 10 SDK. [New-Computer.md](Documentation/New-Computer.md) has the steps.

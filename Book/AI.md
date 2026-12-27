@@ -24,6 +24,13 @@ You are writing and maintaining *ScOWLy*, a cookbook in which every recipe shows
 6. Review the recipe against `REVIEW.md` as if you had not written it, and write `review.md` beside it with the verdict and findings. Fix what you can; leave what needs the author.
 7. Add a line to `editorial/log.md` proposing it, with the verdict, for the author's decision. Commit with a message that names the key.
 
+## Where a recipe gets its database and ontology
+
+- **The database: [ScOWL-Nest](https://github.com/StewartScottRogers/ScOWL-Nest).** Its `AGENTS.md` has the commands. `scowl-nest list` shows every database, `prepare` builds one once per computer, `up` starts a fresh copy and prints an ID and its connection strings, and `down <id>` stops it. Use `connection`, which can only read, not `adminConnection`. A SQLite string is written for another library: give a program that wants a path only the part after `Data Source=`.
+- **The ontology: [ScOWL-Wisdom](https://github.com/StewartScottRogers/ScOWL-Wisdom).** Each folder in `Ontologies/` has the name of its dataset in ScOWL-Nest. Read its `README.md` first, then start from a question in `questions/`, whose answer is checked.
+- An ontology that only one recipe uses stays here, as a fixture of that recipe.
+- Never copy a database or a shared ontology into this repository. If one is missing or wrong, send its repository a message (`../Messages/README.md`).
+
 ## To add a command
 
 A command that ScOWL gains gets an entry in `references/protocols.yml` (ADR-0003 here), a chapter in the part its task belongs to, and its first recipes. `build/coverage.py` lists commands that lack an entry or a triplet of recipes.
