@@ -11,4 +11,4 @@ recipes:
   task: You have a database with a table called `Customer`, and you want to know what a customer is, not just which
     columns the table has.
   batch: part-1
-  status: planned
+  status: drafted

@@ -9,5 +9,6 @@ Every off-site source the recipes lean on, under a stable key. A recipe cites th
 * [[[snippy]]] _Snippy: The Snip Cookbook_, Stewart Rogers, Oh Really Media. https://snippy.ohreallymedia.com/
 * [[[owl2]]] _OWL 2 Web Ontology Language Document Overview_, World Wide Web Consortium. https://www.w3.org/TR/owl2-overview/
 * [[[rdf11]]] _RDF 1.1 Concepts and Abstract Syntax_, World Wide Web Consortium. https://www.w3.org/TR/rdf11-concepts/
+* [[[r2rml]]] _R2RML: RDB to RDF Mapping Language_, World Wide Web Consortium. https://www.w3.org/TR/r2rml/
 * [[[adventureworks]]] _AdventureWorks sample databases_, Microsoft. https://learn.microsoft.com/sql/samples/adventureworks-install-configure
 * [[[dotnet-api]]] _.NET API browser_, Microsoft. https://learn.microsoft.com/dotnet/api/

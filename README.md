@@ -15,7 +15,7 @@
 
 ---
 
-**Status: just started.** One recipe is planned. None are written or checked yet. The tools that build, check and publish the book are in place.
+**Status: just started.** One recipe is written. It is a draft until the author accepts it. The tools that build, check and publish the book are in place.
 
 ## What this book will be
 
@@ -39,7 +39,7 @@ ScOWL is an early version, with no release yet. It reads ontology files in Turtl
 
 | Recipe | Status |
 |---|---|
-| [Asking What a Table Means](Book/parts/01-meaning/chapters/01-tables/recipes/ask-what-a-table-means/recipe.adoc) | Planned |
+| [Asking What a Table Means](Book/parts/01-meaning/chapters/01-tables/recipes/ask-what-a-table-means/recipe.adoc) | Draft |
 
 ## Where the databases and ontologies come from
 

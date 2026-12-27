@@ -1,0 +1,131 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: ask-what-a-table-means
+title: Asking What a Table Means
+protocols: [describe]
+tier: meaning
+scowl-options: ["--ontology", "--help"]
+exit-codes: [0, 1, 2]
+references: [scowl-readme, owl2, r2rml, adventureworks]
+
+fixtures:
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Party a owl:Class ;
+        rdfs:comment "Anyone the shop deals with." .
+
+    ex:Person a owl:Class ;
+        rdfs:subClassOf ex:Party ;
+        rdfs:comment "One human being." .
+
+    ex:Store a owl:Class ;
+        rdfs:subClassOf ex:Party ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Customer a owl:Class ;
+        rdfs:comment "Someone who buys from us: a person or a store." .
+
+    ex:buyer a owl:ObjectProperty ;
+        rdfs:domain ex:Customer ;
+        rdfs:range ex:Party ;
+        rdfs:comment "Who the customer is." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:CustomerTable
+        rr:logicalTable [ rr:tableName "Sales.Customer" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustomerID}" ; rr:class ex:Customer ] ;
+        rr:predicateObjectMap [
+            rr:predicate ex:buyer ;
+            rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ]
+        ] .
+
+cases:
+  - id: solution
+    role: solution
+    claim: scowl describe says what a customer is, which table holds customers, and what a customer has.
+    run: scowl describe Customer --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        Customer  <http://example.com/shop/Customer>
+          Someone who buys from us: a person or a store.
+          In the database: Sales.Customer
+          - buyer  <http://example.com/shop/buyer>: Party  Who the customer is.
+
+  - id: table-name
+    claim: The full name of the table, in any mix of capitals, gives the same answer as the name of the class.
+    run: scowl describe sales.customer --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        Customer  <http://example.com/shop/Customer>
+          Someone who buys from us: a person or a store.
+          In the database: Sales.Customer
+          - buyer  <http://example.com/shop/buyer>: Party  Who the customer is.
+
+  - id: list
+    claim: Without a name, scowl describe lists every class, with its table where it has one.
+    run: scowl describe --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        Customer  (Sales.Customer)
+        Party
+        Person
+        Store
+
+  - id: kinds
+    claim: A class with narrower classes lists them, and a class that no table holds says so.
+    run: scowl describe Party --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        Party  <http://example.com/shop/Party>
+          Anyone the shop deals with.
+          In the database: not linked to a table
+          Kinds of it: Person, Store
+
+  - id: two-files
+    claim: Files can be named one by one, in any order, with --ontology before each.
+    run: scowl describe Customer --ontology ontology/tables.ttl --ontology ontology/meaning.ttl
+    expect:
+      exit: 0
+      stdout: |
+        Customer  <http://example.com/shop/Customer>
+          Someone who buys from us: a person or a store.
+          In the database: Sales.Customer
+          - buyer  <http://example.com/shop/buyer>: Party  Who the customer is.
+
+  - id: meaning-only
+    claim: Without the file that links classes to tables, the meaning is still there and the table is not.
+    run: scowl describe Customer --ontology ontology/meaning.ttl
+    expect:
+      exit: 0
+      stdout-matches: "a person or a store[.]\\s+In the database: not linked to a table"
+
+  - id: unknown
+    claim: A name that the files do not explain ends with exit code 1 and a message, not a guess.
+    run: scowl describe Invoice --ontology ontology
+    expect:
+      exit: 1
+      stderr-contains: "The ontology files say nothing about 'Invoice'."
+
+  - id: no-ontology
+    claim: Without --ontology the command ends with exit code 2.
+    run: scowl describe Customer
+    expect:
+      exit: 2
+      stderr-contains: "--ontology is missing"
+
+  - id: check-exists
+    claim: scowl has a separate command, check, that compares an ontology with a database.
+    run: scowl --help
+    expect:
+      exit: 0
+      stdout-matches: "check +Compare the ontology with a database"

@@ -5,10 +5,11 @@ Work that is started and not finished. Update it when work stops or moves on, an
 
 ## The first recipe
 
-`ask-what-a-table-means` is planned, and nothing blocks it now: the pinned ScOWL has `describe`, which answers the question, and `check` and `ask` beside it. Its folder holds a placeholder `recipe.adoc` and no `recipe.yml`, so the build leaves it out. To write it:
+`ask-what-a-table-means` is written and its status in `Book/editorial/plan.yml` is `drafted`. It is on the branch `verify-run/ask-what-a-table-means`, not on `master`. Three things are left:
 
-1. Start from the `adventureworks` database in [ScOWL-Nest](https://github.com/StewartScottRogers/ScOWL-Nest) and its ontology and checked questions in [ScOWL-Wisdom](https://github.com/StewartScottRogers/ScOWL-Wisdom). If the recipe needs something smaller, use another ScOWL-Nest dataset and keep the ontology with the recipe.
-2. Write the recipe by `Book/AI.md`.
+1. A review by a run that did not write it (`Factory/Policy/Gates.md`). Its `review.md` is the writer's own.
+2. The author's decision, in `Book/editorial/log.md`.
+3. With the author's yes, the banner of the `alpha` stage in `Book/book.yml`, which says that no recipe is written yet. Then merge.
 
 ## Waiting for the author
 
