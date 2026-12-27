@@ -8,6 +8,7 @@ Architecture decision records for the ScOWLy repository. One file per decision, 
 - [ADR-0002](ADR-0002-verify-against-a-pinned-source-build.md) - Until ScOWL publishes packages, the book verifies against `scowl` built from a pinned commit.
 - [ADR-0003](ADR-0003-commands-where-surly-has-protocols.md) - `protocols.yml` lists the `scowl` commands; parts are by task.
 - [ADR-0004](ADR-0004-commands-to-come-in-groups.md) - Commands to Come is in groups by a reader's need; the rank says what to build first.
+- [ADR-0005](ADR-0005-features-to-come.md) - Features to Come is a second list, for what the commands that exist could learn.
 
 ## Inherited
 

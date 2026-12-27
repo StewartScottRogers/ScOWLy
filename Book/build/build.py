@@ -393,24 +393,50 @@ def protocols_appendix(by_proto):
 SCORE_WEIGHTS = {"use": 0.4, "need": 0.3, "open": 0.15, "ease": 0.15}
 
 
-def candidate_data():
-    return yaml.safe_load((BOOK / "references" / "candidate-protocols.yml").read_text(encoding="utf-8"))
+# The two lists of what might come: commands (ADR-0004) and features of the commands there are (ADR-0005).
+TO_COME = {
+    "command": {
+        "file": "candidate-protocols.yml", "title": "Commands to Come", "anchor": "_commands_to_come", "prefix": "candidate-",
+        "column": "Command", "count": "candidates",
+        "intro": "Commands that ScOWL and this book do not have yet: a list to pick from when adding new ones. "
+                 "Every name is a proposal, and none is promised. An entry leaves the list when ScOWL adopts it, "
+                 "for The Commands appendix and recipes of its own.",
+        "order": "in the order that a reader needs them: get an ontology, trust it, look around in it, ask, keep it true, "
+                 "share it, and go beyond one database",
+    },
+    "feature": {
+        "file": "features-to-come.yml", "title": "Features to Come", "anchor": "_features_to_come", "prefix": "feature-",
+        "column": "Feature", "count": "candidates",
+        "intro": "What the commands that ScOWL has could learn: more databases, more file formats, and more kinds of question. "
+                 "A new command belongs in <<_commands_to_come>>. Nothing here is promised. Each entry says what ScOWL does today, "
+                 "and leaves the list when ScOWL can do it.",
+        "order": "in the order that ScOWL does its work: install it, connect to a database, read the ontology, link the tables, "
+                 "understand the words, ask, and read the answers. Working safely and working with agents come after, because they "
+                 "add to all of the rest",
+    },
+}
 
 
-def candidate_rows():
-    """references/candidate-protocols.yml (Surly's ADR-0024), each with its score and anchor id: candidates
+def to_come_data(kind):
+    return yaml.safe_load((BOOK / "references" / TO_COME[kind]["file"]).read_text(encoding="utf-8"))
+
+
+def to_come_rows(kind):
+    """The entries of one list (Surly's ADR-0024), each with its score and anchor id: candidates
     ranked by score, highest first, then the rejected ones, also by score. Ties go by name."""
-    data = candidate_data()
+    data, where = to_come_data(kind), TO_COME[kind]["file"]
     groups = {g["id"] for g in data.get("groups") or []}
     rows = []
     for c in data["candidates"]:
         if set(c["scores"]) != set(SCORE_WEIGHTS) or c["status"] not in ("candidate", "rejected"):
-            sys.exit(f"candidate-protocols.yml: {c['name']} needs scores {sorted(SCORE_WEIGHTS)} "
-                     "and status candidate or rejected")
+            sys.exit(f"{where}: {c['name']} needs scores {sorted(SCORE_WEIGHTS)} and status candidate or rejected")
         if c["status"] == "candidate" and c.get("group") not in groups:
-            sys.exit(f"candidate-protocols.yml: {c['name']} needs a group that is listed under groups")
+            sys.exit(f"{where}: {c['name']} needs a group that is listed under groups")
         score = round(sum(c["scores"][k] * w for k, w in SCORE_WEIGHTS.items()), 2)
-        rows.append({**c, "score": score, "id": "candidate-" + c["schemes"][0]})
+        rows.append({**c, "score": score, "id": TO_COME[kind]["prefix"] + c["schemes"][0]})
+    ids = [c["id"] for c in rows]
+    if len(ids) != len(set(ids)):
+        sys.exit(f"{where}: two entries have the same schemes")
     rows.sort(key=lambda c: (c["status"] != "candidate", -c["score"], c["name"].lower()))
     rank = 0
     for c in rows:
@@ -420,32 +446,36 @@ def candidate_rows():
     return rows
 
 
-def candidate_groups():
-    """The groups in the file's order, which is the order a reader needs them (ADR-0004), each with its
-    candidates by rank. A group with none left is not shown."""
-    chosen = [c for c in candidate_rows() if c["status"] == "candidate"]
-    groups = [{**g, "candidates": [c for c in chosen if c["group"] == g["id"]]} for g in candidate_data().get("groups") or []]
+def to_come_groups(kind):
+    """The groups in the file's order, each with its candidates by rank. A group with none left is not shown."""
+    chosen = [c for c in to_come_rows(kind) if c["status"] == "candidate"]
+    groups = [{**g, "candidates": [c for c in chosen if c["group"] == g["id"]]} for g in to_come_data(kind).get("groups") or []]
     return [g for g in groups if g["candidates"]]
 
 
-def candidates_appendix():
-    """Commands to Come: the commands ScOWL might gain, in groups, each ranked (ADR-0004)."""
-    rows = candidate_rows()
+def to_come_appendix(kind):
+    """One of the two appendices of what might come: the groups, each ranked, then the rejected."""
+    about = TO_COME[kind]
+    rows = to_come_rows(kind)
     chosen = [c for c in rows if c["status"] == "candidate"]
     rejected = [c for c in rows if c["status"] == "rejected"]
+    head = f"[appendix]\n[[{about['anchor']}]]\n== {about['title']}\n\n"
     if not rows:
-        return "[appendix]\n== Commands to Come\n\nNone are listed yet: the first round of research fills this list.\n"
-    groups = candidate_groups()
-    cell = lambda t: str(t).replace("|", "\\|")
+        return head + "None are listed yet: the first round of research fills this list.\n"
+    groups = to_come_groups(kind)
+    # The text is plain: no character of it is AsciiDoc's.
+    cell = lambda text: str(text).replace("|", "{vbar}")
     serves = {"scowl": "The scowl command line", "mcp": "AI agents (scowl-mcp)", "both": "The scowl command line and AI agents (scowl-mcp)"}
 
     def section(c):
         s = c["scores"]
         is_rejected = c["status"] == "rejected"
         place = "" if is_rejected else f"Rank:: {c['rank']} of {len(chosen)}\n"
+        today = f"Today:: {cell(c['today'])}\n" if "today" in c else ""
         return (f"\n[[{c['id']}]]\n==== {c['name']}\n\n"
-                f"What it is:: {c['what']}\n"
-                f"{'Why it was rejected' if is_rejected else 'Why it was chosen'}:: {c['why']}\n"
+                f"What it is:: {cell(c['what'])}\n"
+                f"{today}"
+                f"{'Why it was rejected' if is_rejected else 'Why it was chosen'}:: {cell(c['why'])}\n"
                 f"{place}"
                 f"Score:: {c['score']:.2f} (use {s['use']}, need {s['need']}, open {s['open']}, ease {s['ease']})\n"
                 f"Standard:: {c['standard']}\n"
@@ -455,16 +485,12 @@ def candidates_appendix():
     def group_section(g):
         table = "\n".join(f"| <<{c['id']},{cell(c['name'])}>> | {cell(c['what'])} | {c['rank']}" for c in g["candidates"])
         return (f"\n=== {g['title']}\n\n{g['about']}\n\n"
-                f"[cols=\"4,8,1\",options=\"header\"]\n|===\n| Command | What it is | Rank\n{table}\n|===\n"
+                f"[cols=\"4,8,1\",options=\"header\"]\n|===\n| {about['column']} | What it is | Rank\n{table}\n|===\n"
                 + "".join(section(c) for c in g["candidates"]))
 
     first = "".join(f". <<{c['id']},{c['name']}>>\n" for c in chosen[:5])
-    return ("[appendix]\n[[_commands_to_come]]\n== Commands to Come\n\n"
-            "Commands that ScOWL and this book do not have yet: a list to pick from when adding new ones. "
-            "Every name is a proposal, and none is promised. An entry leaves the list when ScOWL adopts it, "
-            "for The Commands appendix and recipes of its own.\n\n"
-            f"The {len(chosen)} candidates are in {len(groups)} groups, in the order that a reader needs them: get an ontology, trust it, "
-            "look around in it, ask, keep it true, share it, and go beyond one database. "
+    return (head + f"{about['intro']}\n\n"
+            f"The {len(chosen)} candidates are in {len(groups)} groups, {about['order']}. "
             f"The {len(rejected)} rejected ideas come last, with the reasons, so that nobody has to think of them again.\n\n"
             "The rank is another order: what to build first. Each entry is scored from 1 to 10 on four questions, and ranked by the weighted sum: "
             "how many people would use it (use, 40%); how much a reader needs it (need, 30%); "
@@ -573,7 +599,8 @@ def main():
     (GEN / "spine.adoc").write_text("".join(spine), encoding="utf-8")
     (GEN / "index.json").write_text(json.dumps({"book": ident, "recipes": index}, indent=2), encoding="utf-8")
     (GEN / "by-protocol.adoc").write_text("// Generated. Do not edit.\n" + protocols_appendix(by_proto), encoding="utf-8")
-    (GEN / "candidate-protocols.adoc").write_text("// Generated. Do not edit.\n" + candidates_appendix(), encoding="utf-8")
+    (GEN / "candidate-protocols.adoc").write_text("// Generated. Do not edit.\n" + to_come_appendix("command"), encoding="utf-8")
+    (GEN / "features-to-come.adoc").write_text("// Generated. Do not edit.\n" + to_come_appendix("feature"), encoding="utf-8")
     run(["asciidoctor", "-o", str(OUT / "scowly.html"), str(BOOK / "book.adoc")])
     print(f"{len(index)} recipe(s); book at {OUT / 'scowly.html'}; index at {GEN / 'index.json'}")
 

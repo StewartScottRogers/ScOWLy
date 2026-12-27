@@ -26,7 +26,7 @@ Standing rules for anyone, person or AI session, working here, carried over from
 
 - C# reads like clear prose (Surly ADR-0022): `var` only when the type is visible on the right, guard clauses first, nesting no deeper than two levels, booleans named as questions, no nested ternaries, comments only for why. Unit tests are MSTest (Surly ADR-0019).
 - Every command needs its triplet of recipes, console, C# and MCP (Surly ADR-0023), once a reader can run all three (ADR-0002). `Book/build/coverage.py` lists what is missing.
-- Candidate commands go in `Book/references/candidate-protocols.yml`, never in a new list.
+- Candidate commands go in `Book/references/candidate-protocols.yml`, and other features in `Book/references/features-to-come.yml` (ADR-0005), never in a new list.
 
 ## Pitfalls
 

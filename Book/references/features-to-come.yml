@@ -1,0 +1,604 @@
+# Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; see ../LICENSE.txt.
+# Features to Come (ADR-0005): what the commands ScOWL has could learn. A new command goes in
+# candidate-protocols.yml. The form is the same, with one more field, today: what ScOWL does now, tried with
+# ScOWL ebfcbc8 on 2026-12-27, or read in its README. schemes holds a short key, for the entry's address only.
+groups:
+  - id: install
+    title: "Getting ScOWL"
+    about: "First, because nobody can use a program that they cannot install."
+  - id: connect
+    title: "Connecting to a Database"
+    about: "The database is the reason to use ScOWL. If it cannot open yours, nothing after this matters."
+  - id: read
+    title: "Reading Ontology Files"
+    about: "The ontology comes next. Many exist already, in formats that ScOWL does not read."
+  - id: tables
+    title: "Linking Tables"
+    about: "The links join the ontology to the database. Tables that were not designed for this need more ways to link."
+  - id: infer
+    title: "Understanding More of an Ontology"
+    about: "What an ontology says is only useful when the program acts on it."
+  - id: ask
+    title: "Asking Richer Questions"
+    about: "The largest group, because questions are what people come for. It stands on the five before it."
+  - id: answers
+    title: "Reading the Answers"
+    about: "An answer is for somebody. These fit it to a person, a file or a program."
+  - id: safe
+    title: "Working Safely"
+    about: "Before ScOWL is used on a database that other people depend on."
+  - id: agents
+    title: "Working with AI Agents"
+    about: "Last in the order, because an agent gains from everything before it, and these add only what is special to agents."
+candidates:
+  - name: "A package to install"
+    schemes: [package]
+    kind: feature
+    for: both
+    standard: "NuGet, and .NET tools"
+    what: "Would install scowl and scowl-mcp with one command."
+    today: "There is no release. You build it from source."
+    why: "Every reader must have the program first. The book's own C# recipes wait for this too."
+    scores: {use: 10, need: 10, open: 7, ease: 8}
+    status: candidate
+    group: install
+    researched: 2026-12-27
+  - name: "A single file to download"
+    schemes: [binaries]
+    kind: feature
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would give one file for each of Windows, Linux and macOS, with no .NET to install."
+    today: "You need the .NET 10 SDK."
+    why: "Many people who work with data do not have .NET."
+    scores: {use: 8, need: 7, open: 5, ease: 7}
+    status: candidate
+    group: install
+    researched: 2026-12-27
+  - name: "A container image"
+    schemes: [container]
+    kind: feature
+    for: both
+    standard: "Open Container Initiative image format"
+    what: "Would run ScOWL in a container, for a build server or an agent."
+    today: "There is no image."
+    why: "It is a common way to run a tool on a server. The package comes first."
+    scores: {use: 5, need: 4, open: 9, ease: 7}
+    status: candidate
+    group: install
+    researched: 2026-12-27
+  - name: "PostgreSQL"
+    schemes: [postgres]
+    kind: feature
+    for: both
+    standard: "PostgreSQL, open source"
+    what: "Would describe, check and ask with a PostgreSQL database."
+    today: "The kinds are sqlserver and sqlite."
+    why: "It is one of the most used databases, it is open source, and ScOWL-Nest has one to test with."
+    scores: {use: 9, need: 9, open: 10, ease: 7}
+    status: candidate
+    group: connect
+    researched: 2026-12-27
+  - name: "MySQL and MariaDB"
+    schemes: [mysql]
+    kind: feature
+    for: both
+    standard: "MySQL and MariaDB, open source"
+    what: "Would do the same for MySQL and MariaDB."
+    today: "The kinds are sqlserver and sqlite."
+    why: "A great many websites and older systems keep their data in one of them."
+    scores: {use: 8, need: 8, open: 9, ease: 6}
+    status: candidate
+    group: connect
+    researched: 2026-12-27
+  - name: "CSV and Parquet files"
+    schemes: [files]
+    kind: feature
+    for: both
+    standard: "RFC 4180 for CSV, and Apache Parquet"
+    what: "Would treat a folder of data files as a database."
+    today: "The data must be in a database."
+    why: "Much data is in files. It would let a person try ScOWL with no database at all."
+    scores: {use: 7, need: 7, open: 7, ease: 4}
+    status: candidate
+    group: connect
+    researched: 2026-12-27
+  - name: "Oracle Database"
+    schemes: [oracle]
+    kind: feature
+    for: both
+    standard: "Oracle Database, a commercial product"
+    what: "Would do the same for Oracle."
+    today: "The kinds are sqlserver and sqlite."
+    why: "Large, old databases with unclear names need an ontology most, and many of them are Oracle."
+    scores: {use: 6, need: 7, open: 3, ease: 5}
+    status: candidate
+    group: connect
+    researched: 2026-12-27
+  - name: "Cloud data warehouses"
+    schemes: [warehouses]
+    kind: feature
+    for: both
+    standard: "None shared: each product has its own SQL"
+    what: "Would do the same for services such as Snowflake, BigQuery and Databricks."
+    today: "The kinds are sqlserver and sqlite."
+    why: "Company reports often come from one. Each is work of its own, and tests cost money."
+    scores: {use: 6, need: 6, open: 3, ease: 3}
+    status: candidate
+    group: connect
+    researched: 2026-12-27
+  - name: "JSON-LD files"
+    schemes: [jsonld]
+    kind: feature
+    for: both
+    standard: "JSON-LD 1.1 (W3C)"
+    what: "Would read an ontology written as JSON-LD."
+    today: "Refused: no reader for .jsonld files."
+    why: "It is the format that web developers and AI agents write most easily."
+    scores: {use: 6, need: 6, open: 10, ease: 6}
+    status: candidate
+    group: read
+    researched: 2026-12-27
+  - name: "Imported ontologies"
+    schemes: [imports]
+    kind: feature
+    for: both
+    standard: "OWL 2 (W3C)"
+    what: "Would follow an ontology's own list of the files it needs."
+    today: "You name every file or folder yourself."
+    why: "Published ontologies are often split in this way."
+    scores: {use: 5, need: 6, open: 10, ease: 6}
+    status: candidate
+    group: read
+    researched: 2026-12-27
+  - name: "N-Triples files"
+    schemes: [ntriples]
+    kind: feature
+    for: both
+    standard: "RDF 1.1 N-Triples (W3C)"
+    what: "Would read the plainest format, one statement on each line."
+    today: "Refused: no reader for .nt files."
+    why: "Other tools write it. It is close to a part of Turtle, so it is little work."
+    scores: {use: 4, need: 4, open: 10, ease: 9}
+    status: candidate
+    group: read
+    researched: 2026-12-27
+  - name: "OWL/XML files"
+    schemes: [owlxml]
+    kind: feature
+    for: both
+    standard: "OWL 2 XML Serialization (W3C)"
+    what: "Would read the XML format made for OWL."
+    today: "Not supported, by ScOWL's own list."
+    why: "Some ontology editors save it. Most can also save a format that ScOWL reads."
+    scores: {use: 4, need: 4, open: 10, ease: 5}
+    status: candidate
+    group: read
+    researched: 2026-12-27
+  - name: "Links to a query"
+    schemes: [query]
+    kind: feature
+    for: both
+    standard: "R2RML (W3C)"
+    what: "Would link a class to the result of a SQL query, not only to a table."
+    today: "Refused: rr:sqlQuery is not supported."
+    why: "It is how you link a table that mixes two kinds of thing, or needs a join first. The check recipe shows the refusal."
+    scores: {use: 7, need: 9, open: 10, ease: 5}
+    status: candidate
+    group: tables
+    researched: 2026-12-27
+  - name: "Fixed values"
+    schemes: [constant]
+    kind: feature
+    for: both
+    standard: "R2RML (W3C)"
+    what: "Would give every row of a table the same value, such as a country."
+    today: "Not supported, by ScOWL's own list."
+    why: "A database for one country does not say which. The ontology should."
+    scores: {use: 5, need: 6, open: 10, ease: 8}
+    status: candidate
+    group: tables
+    researched: 2026-12-27
+  - name: "Links to some of the rows"
+    schemes: [where]
+    kind: feature
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would link a class to the rows of a table that match a condition, such as customers of type S."
+    today: "A link takes every row. R2RML has no condition except in a query."
+    why: "One table for several kinds of thing is common. This would be simpler than writing a query."
+    scores: {use: 7, need: 7, open: 5, ease: 6}
+    status: candidate
+    group: tables
+    researched: 2026-12-27
+  - name: "Links to files and web services"
+    schemes: [rml]
+    kind: feature
+    for: scowl
+    standard: "RML, the RDF Mapping Language"
+    what: "Would link JSON, XML and CSV sources in the same way as tables."
+    today: "Only database tables can be linked."
+    why: "It suits data that never was in a database. It needs a reader for each source."
+    scores: {use: 3, need: 4, open: 7, ease: 2}
+    status: candidate
+    group: tables
+    researched: 2026-12-27
+  - name: "Properties that run both ways"
+    schemes: [inverse]
+    kind: feature
+    for: both
+    standard: "OWL 2 (W3C)"
+    what: "Would let you ask from either end: an order placed by a store, or a store that placed an order."
+    today: "The other direction is an error: no table is linked to it."
+    why: "People ask in both directions. Without this, the author of the ontology must link the table twice."
+    scores: {use: 6, need: 8, open: 10, ease: 7}
+    status: candidate
+    group: infer
+    researched: 2026-12-27
+  - name: "Two words for one class"
+    schemes: [equivalent]
+    kind: feature
+    for: both
+    standard: "OWL 2 (W3C)"
+    what: "Would treat two classes as the same when the ontology says so."
+    today: "The second word is an error: no table is linked to it."
+    why: "It joins your words to somebody else's, and lets two departments keep their own."
+    scores: {use: 6, need: 7, open: 10, ease: 7}
+    status: candidate
+    group: infer
+    researched: 2026-12-27
+  - name: "Names in several languages"
+    schemes: [languages]
+    kind: feature
+    for: both
+    standard: "RDF 1.1 language tags (W3C)"
+    what: "Would find and describe a class by its name in any language that the ontology has."
+    today: "Only one name is found. With names in English and German, the German one is not explained."
+    why: "Many companies work in more than one language."
+    scores: {use: 5, need: 6, open: 10, ease: 7}
+    status: candidate
+    group: infer
+    researched: 2026-12-27
+  - name: "Classes defined by a rule"
+    schemes: [defined]
+    kind: feature
+    for: both
+    standard: "OWL 2 (W3C)"
+    what: "Would find the members of a class such as Large Order, defined as an order over 1,000."
+    today: "A class has members only through its links and its narrower classes."
+    why: "It puts a business rule in one place, where every question uses it."
+    scores: {use: 6, need: 8, open: 10, ease: 3}
+    status: candidate
+    group: infer
+    researched: 2026-12-27
+  - name: "Chains of the same property"
+    schemes: [transitive]
+    kind: feature
+    for: both
+    standard: "OWL 2 (W3C)"
+    what: "Would follow a property as far as it goes, such as every part inside a part."
+    today: "Each step has to be written in the question."
+    why: "Parts lists, regions and managers are all like this. Long chains can be slow."
+    scores: {use: 5, need: 6, open: 10, ease: 4}
+    status: candidate
+    group: infer
+    researched: 2026-12-27
+  - name: "Text matching"
+    schemes: [text]
+    kind: feature
+    for: both
+    standard: "SPARQL 1.1 (W3C)"
+    what: "Would find values that contain, start with or match a text."
+    today: "An error: a filter takes only comparisons."
+    why: "People rarely know the exact spelling of a name. This is the plainest gap in a question."
+    scores: {use: 9, need: 10, open: 10, ease: 7}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "Either, or"
+    schemes: [or]
+    kind: feature
+    for: both
+    standard: "SPARQL 1.1 (W3C)"
+    what: "Would accept a value that meets one condition or another, or is in a list."
+    today: "|| is refused, and IN is an error. UNION can do some of it, at more length."
+    why: "It is in everyday questions: orders from Ohio or Texas."
+    scores: {use: 8, need: 9, open: 10, ease: 8}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "Parts of a date"
+    schemes: [dates]
+    kind: feature
+    for: both
+    standard: "SPARQL 1.1 (W3C)"
+    what: "Would take the year, month or day from a date, to compare or to group by."
+    today: "No functions are supported."
+    why: "Most reports are by month or by year."
+    scores: {use: 8, need: 8, open: 10, ease: 6}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "Arithmetic"
+    schemes: [math]
+    kind: feature
+    for: both
+    standard: "SPARQL 1.1 (W3C)"
+    what: "Would calculate with values, such as price times quantity, and name the result."
+    today: "BIND is refused, and a calculation in a filter is an error."
+    why: "The number that people want is often not stored."
+    scores: {use: 7, need: 7, open: 10, ease: 6}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "Paths through several properties"
+    schemes: [path]
+    kind: feature
+    for: both
+    standard: "SPARQL 1.1 (W3C)"
+    what: "Would go from an order to the city of its store in one step."
+    today: "An error at the first slash."
+    why: "It makes questions shorter, and removes variables that can be misspelled."
+    scores: {use: 6, need: 7, open: 10, ease: 6}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "Asking what is known"
+    schemes: [unknown]
+    kind: feature
+    for: both
+    standard: "SPARQL 1.1 (W3C)"
+    what: "Would let the property or the class be the unknown, as in: what do you know about this store?"
+    today: "Refused: a variable as the property, and the class of a thing."
+    why: "An agent explores this way. It can touch every table, so it needs limits."
+    scores: {use: 6, need: 7, open: 10, ease: 4}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "Only where something exists, and all but"
+    schemes: [exists]
+    kind: feature
+    for: both
+    standard: "SPARQL 1.1 (W3C)"
+    what: "Would keep things that have a match, with FILTER EXISTS, or remove those that do, with MINUS."
+    today: "Both are refused. FILTER NOT EXISTS works, and does much of what MINUS does."
+    why: "It completes a set that is half there."
+    scores: {use: 5, need: 5, open: 10, ease: 8}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "A question inside a question"
+    schemes: [subquery]
+    kind: feature
+    for: both
+    standard: "SPARQL 1.1 (W3C)"
+    what: "Would use the result of one question in another, such as stores above the average."
+    today: "An error: a SELECT inside braces is not read."
+    why: "Comparing with an average or a top ten needs it."
+    scores: {use: 5, need: 7, open: 10, ease: 4}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "A list of values to start from"
+    schemes: [values]
+    kind: feature
+    for: both
+    standard: "SPARQL 1.1 (W3C)"
+    what: "Would take a list of values in the question, such as twenty order numbers."
+    today: "VALUES is refused."
+    why: "Programs and agents often have a list from somewhere else."
+    scores: {use: 5, need: 6, open: 10, ease: 8}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "Yes or no, and answers as statements"
+    schemes: [forms]
+    kind: feature
+    for: both
+    standard: "SPARQL 1.1 (W3C)"
+    what: "Would answer yes or no with ASK, and with statements in place of a table with CONSTRUCT."
+    today: "ASK, CONSTRUCT and DESCRIBE are refused."
+    why: "Other SPARQL tools expect all the forms. A SELECT can do most of the work."
+    scores: {use: 4, need: 4, open: 10, ease: 6}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "Values joined into one"
+    schemes: [lists]
+    kind: feature
+    for: both
+    standard: "SPARQL 1.1 (W3C)"
+    what: "Would put the values of a group in one cell, such as every product on an order."
+    today: "Refused: the calculations are COUNT, SUM, AVG, MIN and MAX."
+    why: "It gives one line for each order in place of one for each product."
+    scores: {use: 5, need: 5, open: 10, ease: 7}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "Names in place of identifiers"
+    schemes: [names]
+    kind: feature
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would show Hill Bikes where the answer is now a long identifier."
+    today: "A thing is shown as its full identifier, unless the question asks for its name."
+    why: "It is the first thing a new reader wonders about."
+    scores: {use: 8, need: 8, open: 5, ease: 7}
+    status: candidate
+    group: answers
+    researched: 2026-12-27
+  - name: "A table for people"
+    schemes: [table]
+    kind: feature
+    for: scowl
+    standard: "None: ScOWL's own idea"
+    what: "Would line the answers up in columns on the screen."
+    today: "The formats are csv and json."
+    why: "A person at a terminal reads a table faster than commas."
+    scores: {use: 8, need: 6, open: 5, ease: 9}
+    status: candidate
+    group: answers
+    researched: 2026-12-27
+  - name: "Answers to a file"
+    schemes: [output]
+    kind: feature
+    for: scowl
+    standard: "None: ScOWL's own idea"
+    what: "Would write the answers to a file by name."
+    today: "Use the shell's own redirection."
+    why: "It avoids the differences between shells. The shell does most of this already."
+    scores: {use: 5, need: 3, open: 5, ease: 9}
+    status: candidate
+    group: answers
+    researched: 2026-12-27
+  - name: "TSV, XML and JSON Lines"
+    schemes: [formats]
+    kind: feature
+    for: scowl
+    standard: "SPARQL 1.1 results formats (W3C), and JSON Lines"
+    what: "Would write the other standard formats, and one JSON object on each line for long answers."
+    today: "Refused: the formats are csv and json."
+    why: "Some tools want one of them. Few people do."
+    scores: {use: 4, need: 4, open: 8, ease: 8}
+    status: candidate
+    group: answers
+    researched: 2026-12-27
+  - name: "A limit on time"
+    schemes: [timeout]
+    kind: feature
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would stop a question that runs too long, and say so."
+    today: "There is a limit on the number of answers, and none on time."
+    why: "One careless question can slow a database for everybody."
+    scores: {use: 7, need: 8, open: 5, ease: 8}
+    status: candidate
+    group: safe
+    researched: 2026-12-27
+  - name: "A warning about the login"
+    schemes: [readonly]
+    kind: feature
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would warn when the database login is allowed to change data."
+    today: "ScOWL only reads, and its README advises a login that can only read. Nothing checks it."
+    why: "The login is the protection that does not depend on ScOWL being free of mistakes."
+    scores: {use: 6, need: 7, open: 5, ease: 6}
+    status: candidate
+    group: safe
+    researched: 2026-12-27
+  - name: "Columns to keep private"
+    schemes: [private]
+    kind: feature
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would mark a property as private in the ontology, and refuse to answer with it."
+    today: "Anything that is linked can be asked for. Leave a column out of the links to hide it."
+    why: "The ontology is where people look up what a column means, so it is where to say who may see it."
+    scores: {use: 6, need: 7, open: 5, ease: 4}
+    status: candidate
+    group: safe
+    researched: 2026-12-27
+  - name: "A settings file"
+    schemes: [settings]
+    kind: feature
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would keep the ontology folder, the kind of database and the connection's name in a file."
+    today: "Every command repeats the options. Only the connection can come from a variable."
+    why: "It shortens every command, and stops mistakes such as asking the wrong database."
+    scores: {use: 7, need: 6, open: 5, ease: 8}
+    status: candidate
+    group: safe
+    researched: 2026-12-27
+  - name: "The check command as a tool"
+    schemes: [mcp-check]
+    kind: feature
+    for: mcp
+    standard: "Model Context Protocol"
+    what: "Would let an agent test the links before it asks."
+    today: "scowl-mcp has the tools describe and ask."
+    why: "An agent that writes ontology files needs to test them. The command exists, so it is little work."
+    scores: {use: 7, need: 8, open: 8, ease: 9}
+    status: candidate
+    group: agents
+    researched: 2026-12-27
+  - name: "Ready-made prompts"
+    schemes: [mcp-prompts]
+    kind: feature
+    for: mcp
+    standard: "Model Context Protocol"
+    what: "Would give an agent tested instructions, such as how to explore a new ontology."
+    today: "scowl-mcp has tools only, by its README."
+    why: "Agents make fewer mistakes when they start well."
+    scores: {use: 5, need: 5, open: 8, ease: 7}
+    status: candidate
+    group: agents
+    researched: 2026-12-27
+  - name: "A shared server"
+    schemes: [mcp-remote]
+    kind: feature
+    for: mcp
+    standard: "Model Context Protocol, over HTTP"
+    what: "Would let many agents use one server over a network."
+    today: "Each agent starts its own server, on its own computer."
+    why: "A team would install and guard one thing. It needs logins, so it is much more work."
+    scores: {use: 5, need: 5, open: 8, ease: 3}
+    status: candidate
+    group: agents
+    researched: 2026-12-27
+  - name: "Changing data"
+    schemes: [write]
+    kind: feature
+    for: both
+    standard: "SPARQL 1.1 Update (W3C)"
+    what: "Would add, change or delete rows."
+    today: "Refused, with a message that ScOWL only reads."
+    why: "ScOWL only reads. That is a promise to its users, not a gap."
+    scores: {use: 6, need: 2, open: 10, ease: 2}
+    status: rejected
+    researched: 2026-12-27
+  - name: "Skipping what it cannot do"
+    schemes: [guess]
+    kind: feature
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would leave out the unsupported part of a question or file, and answer the rest."
+    today: "Refused, with a message that names the part."
+    why: "A partial answer that looks complete is worse than an error."
+    scores: {use: 5, need: 1, open: 5, ease: 8}
+    status: rejected
+    researched: 2026-12-27
+  - name: "A copy of the data"
+    schemes: [copy]
+    kind: feature
+    for: scowl
+    standard: "None: ScOWL's own idea"
+    what: "Would keep the rows in a store of its own, for speed."
+    today: "Every question is answered from the database."
+    why: "The copy would be out of date, and would need guarding like the original."
+    scores: {use: 4, need: 3, open: 5, ease: 2}
+    status: rejected
+    researched: 2026-12-27
+  - name: "All of OWL's logic"
+    schemes: [fulldl]
+    kind: feature
+    for: scowl
+    standard: "OWL 2 (W3C)"
+    what: "Would draw every conclusion that OWL allows."
+    today: "A small part is used: narrower classes and narrower properties."
+    why: "It cannot be turned into SQL in general. The useful parts are candidates of their own."
+    scores: {use: 2, need: 3, open: 10, ease: 1}
+    status: rejected
+    researched: 2026-12-27
+  - name: "A program with windows"
+    schemes: [window]
+    kind: feature
+    for: scowl
+    standard: "None: ScOWL's own idea"
+    what: "Would show ontologies and answers in a desktop program."
+    today: "ScOWL is a command, a .NET library and a server for agents."
+    why: "Good ontology editors exist. ScOWL is better as the part that other programs use."
+    scores: {use: 5, need: 2, open: 5, ease: 2}
+    status: rejected
+    researched: 2026-12-27

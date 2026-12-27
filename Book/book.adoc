@@ -28,4 +28,6 @@ include::generated/by-protocol.adoc[]
 
 include::generated/candidate-protocols.adoc[]
 
+include::generated/features-to-come.adoc[]
+
 include::references/bibliography.adoc[]
