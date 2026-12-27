@@ -9,3 +9,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-27 | `ask-what-a-table-means`, reworded after the separate review | Publish | "publish" |
 | 2026-12-27 | `check-that-an-ontology-fits-a-database` | Accept | "accept", in reply to the draft reviewed by a separate agent and verified on Linux, macOS and Windows; merging and publishing were named as part of it |
 | 2026-12-27 | `ask-a-database-by-meaning` | Accept | "accept", in reply to the draft reviewed by a separate agent and verified on Linux, macOS and Windows; merging and publishing were named as part of it |
+| 2026-12-27 | Commands to Come, the first round: 31 candidates in seven groups (ADR-0004) | Accept | "accept", in reply to the draft; merging and publishing were named as part of it |

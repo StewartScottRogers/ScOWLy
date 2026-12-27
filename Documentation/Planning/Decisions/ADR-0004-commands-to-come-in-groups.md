@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-12-27. The author asked for the list, "in the most appropriate order and possibly group them under titles", and said "write it" to the plan. It is accepted when the author accepts the draft. Changes Surly's ADR-0024 for this book.
+Accepted, 2026-12-27, by the author: "write it" to the plan, and "accept" to the draft. Changes Surly's ADR-0024 for this book.
 
 ## Context
 
