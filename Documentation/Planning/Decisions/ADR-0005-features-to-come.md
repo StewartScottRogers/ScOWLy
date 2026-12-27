@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-12-27. The author asked for it: "creat the "Features to Come" page and lets work it ou the sam eway we did for commands". It is accepted when the author accepts the draft.
+Accepted, 2026-12-27. The author asked for it: "creat the "Features to Come" page and lets work it ou the sam eway we did for commands". The author accepted the draft: "accept".
 
 ## Context
 
