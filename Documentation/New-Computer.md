@@ -11,6 +11,7 @@ Everything the project needs is in this repository or installed from the interne
    | Git | `winget install Git.Git` | `brew install git` |
    | Python 3.12 or newer | `winget install Python.Python.3.12` | `brew install python` |
    | .NET 10 SDK | `winget install Microsoft.DotNet.SDK.10` | `brew install --cask dotnet-sdk` |
+   | sqlite3, which makes the recipes' databases | `winget install SQLite.SQLite` | already there |
    | Node.js LTS | `winget install OpenJS.NodeJS.LTS` | `brew install node` |
    | GitHub CLI | `winget install GitHub.cli` | `brew install gh` |
 

@@ -42,6 +42,7 @@ else
 fi
 
 if has dotnet && dotnet --list-sdks 2>/dev/null | grep -q '^10\.'; then ok ".NET 10 SDK"; else need ".NET 10 SDK"; fi
+if has sqlite3; then ok "sqlite3"; else need "sqlite3, which makes the recipes' databases"; fi
 if has node; then ok "Node.js"; else need "Node.js"; fi
 if has asciidoctor; then ok "asciidoctor"; else need "asciidoctor (npm install -g asciidoctor)"; fi
 if has npm && [ -d "$(npm root -g 2>/dev/null)/playwright" ]; then ok "playwright"
