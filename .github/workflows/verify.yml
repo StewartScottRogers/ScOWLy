@@ -38,6 +38,46 @@ jobs:
       - run: sqlite3 --version
       - name: Get the pinned ScOWL
         run: python Book/build/fetch_pins.py --out programs/pins --scowl-src programs/ScOWL --mcp --github-env
+      # A throwaway SQL Server for the recipes that need one (ADR-0006). If one of these steps fails, those
+      # recipes are not run, and every other recipe still is. The password is for a server that lives as long as the job.
+      - name: Start a SQL Server (Linux)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        run: |
+          curl -sSLo microsoft.deb "https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb"
+          sudo dpkg -i microsoft.deb && sudo apt-get update -q
+          sudo ACCEPT_EULA=Y apt-get install -y -q msodbcsql17 msodbcsql18 mssql-tools18 unixodbc
+          export PATH="/opt/mssql-tools18/bin:$PATH" SQLCMDPASSWORD=Verify-Only-1
+          docker run -d -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$SQLCMDPASSWORD" -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          for i in $(seq 1 60); do sqlcmd -C -S 127.0.0.1,1433 -U sa -Q "SELECT 1" > /dev/null 2>&1 && break; sleep 2; done
+          sqlcmd -C -b -S 127.0.0.1,1433 -U sa -Q "SELECT @@VERSION"
+          echo "/opt/mssql-tools18/bin" >> "$GITHUB_PATH"
+          printf 'SCOWLY_SQLSERVER=127.0.0.1,1433\nSQLCMDPASSWORD=%s\n' "$SQLCMDPASSWORD" >> "$GITHUB_ENV"
+      - name: Start a SQL Server (Windows)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:SQLCMDPASSWORD = 'Verify-Only-1'
+          # ODBC Driver 18; the computer has 17 already.
+          Invoke-WebRequest 'https://go.microsoft.com/fwlink/?linkid=2249006' -OutFile msodbcsql18.msi
+          $odbc = Start-Process msiexec -ArgumentList '/i msodbcsql18.msi /qn IACCEPTMSODBCSQLLICENSETERMS=YES' -Wait -PassThru
+          "ODBC driver: exit code $($odbc.ExitCode)"
+          choco install sql-server-express -y --no-progress | Select-Object -Last 3
+          # The package sets up Windows logins and no network, so turn on passwords and TCP port 1433.
+          $server = (Get-Item 'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL*.SQLEXPRESS\MSSQLServer').PSPath
+          Set-ItemProperty $server LoginMode 2
+          Set-ItemProperty "$server\SuperSocketNetLib\Tcp" Enabled 1
+          Set-ItemProperty "$server\SuperSocketNetLib\Tcp\IPAll" TcpDynamicPorts ''
+          Set-ItemProperty "$server\SuperSocketNetLib\Tcp\IPAll" TcpPort '1433'
+          Remove-Item Env:SQLCMDPASSWORD
+          sqlcmd -S '.\SQLEXPRESS' -E -b -Q "ALTER LOGIN sa WITH PASSWORD = 'Verify-Only-1'; ALTER LOGIN sa ENABLE;"
+          Restart-Service 'MSSQL$SQLEXPRESS' -Force
+          $env:SQLCMDPASSWORD = 'Verify-Only-1'
+          foreach ($i in 1..30) { sqlcmd -C -b -S 127.0.0.1,1433 -U sa -Q "SELECT @@VERSION"; if ($LASTEXITCODE -eq 0) { break }; Start-Sleep 2 }
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          "SCOWLY_SQLSERVER=127.0.0.1,1433", "SQLCMDPASSWORD=$env:SQLCMDPASSWORD" >> $env:GITHUB_ENV
       - name: Verify every recipe
         id: verify
         shell: bash

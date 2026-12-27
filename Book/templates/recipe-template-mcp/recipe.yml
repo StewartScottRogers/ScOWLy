@@ -2,7 +2,7 @@
 # Executable specification for a recipe whose subject is scowl-mcp, the program as an
 # AI agent drives them (ADR-0008). Each case runs a C# program on the official MCP SDK that starts
 # the host from PATH and calls its tools. key MUST equal the folder name and never changes.
-schema: 2
+schema: 4
 key: KEY
 title: TITLE AS A VERB PHRASE
 protocols: [PROTOCOL]

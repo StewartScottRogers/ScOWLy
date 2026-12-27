@@ -25,7 +25,7 @@ PS_DIR = "$scowlyDir"
 PLACEHOLDER = re.compile(r"\{\{([a-z0-9-]+)\}\}")
 REQUIRED = ["schema", "key", "title", "protocols", "tier", "cases"]
 TIERS = ["meaning"]   # a part folder names its tier (01-meaning -> meaning); add each new part here
-SCHEMAS = [1, 2, 3]
+SCHEMAS = [1, 2, 3, 4]
 SURFACES = ["console", "csharp", "mcp"]
 NEEDS = ["sqlserver"]   # servers that verify does not start itself: build/README.md, "Recipes that need a server"
 CASE_KINDS = ["run", "program", "mcp"]
@@ -124,6 +124,8 @@ def load_spec(recipe_dir):
             if unknown or spec["schema"] < 2:
                 sys.exit(f"{where}: case {c['id']}: restart names a server under servers: (schema 2); not {unknown}")
             c["restart"] = names
+    if spec["schema"] < 4 and ("needs" in spec or "mcp-args" in spec or any("env" in c for c in spec["cases"])):
+        sys.exit(f"{where}: needs, mcp-args and a case's env need schema: 4 (ADR-0006)")
     if set(spec.get("needs") or []) - set(NEEDS):
         sys.exit(f"{where}: needs is a list of {NEEDS}")
     host_args = spec.get("mcp-args")

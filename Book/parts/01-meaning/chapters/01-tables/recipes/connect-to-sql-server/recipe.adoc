@@ -21,7 +21,9 @@ You need Microsoft{apos}s driver for Open Database Connectivity (ODBC), version 
 
 The first commands are for trying this on a test server. `sqlcmd` asks for the password of the administrator, `sa`, and runs `shop.sql`; see <<sqlcmd>>. `-C` trusts the server{apos}s certificate without checking it, and `-b` stops at an error. The script makes a small database, and a login, `shop_reader`, that can read it and not change it.
 
-With a database of your own, you need the last command, your own ontology files, and a login that can only read. The last lines of `shop.sql` show how an administrator makes one: `CREATE LOGIN`, `CREATE USER` in your database, and the role `db_datareader`. Choose your own password; the one here is printed in this book. `scowl` never writes, but a login that cannot is protection that does not depend on `scowl`.
+With a database of your own, you need the last command, your own ontology files, and a login that can only read. The last lines of `shop.sql` show how an administrator makes one: `CREATE LOGIN`, `CREATE USER` in your database, and the role `db_datareader`. Choose your own password; the one here is printed in this book.
+
+`scowl` never writes, but a login that cannot is protection that does not depend on `scowl`.
 
 `--database` is the kind of database, and `--connection` says which one. The string has parts with semicolons between them: `Server`, `Database`, and `UID` and `PWD` for the login. A port follows a comma, as in `localhost,1433`. `--ontology` takes the files, as in <<check-that-an-ontology-fits-a-database>>.
 
@@ -33,7 +35,9 @@ Driver 17 does not check the certificate unless you add `Encrypt=yes`. Without t
 
 Do not leave out `Database`. The login then opens its default database, here `master`, which has none of these tables, so `scowl check` reports every column as missing. The files are not wrong; the place is.
 
-A password on the command line can be seen by others on the computer, and stays in the shell{apos}s history. For a real one, put the whole string in the variable `SCOWL_CONNECTION` and leave out `--connection`; see <<scowl-readme>>. Do not type the string into the command that sets the variable, or it stays in the history too. In `sh`, `IFS= read -r SCOWL_CONNECTION` waits for you to paste it; then `export SCOWL_CONNECTION`.
+A password on the command line can be seen by others on the computer, and stays in the shell{apos}s history. For a real one, put the whole string in the variable `SCOWL_CONNECTION` and leave out `--connection`; see <<scowl-readme>>.
+
+Do not type the string into the command that sets the variable, or it stays in the history too. In `sh`, `IFS= read -r SCOWL_CONNECTION` waits for you to paste it; then `export SCOWL_CONNECTION`.
 
 `scowl ask` takes the same options, and a question too, here with `--query`. Text is compared by the database{apos}s own rules. In this one `hill bikes` finds `Hill Bikes`, which SQLite would not.
 

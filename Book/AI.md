@@ -59,4 +59,4 @@ A recipe is `verified` only when every claim passed the first time on Linux, mac
 
 ## The schema
 
-`recipe.yml` is `schema: 1` to `3`, defined by `build/recipes.py` and Surly's ADR-0005; Snippy's ADR-0005 added `fixture-times:` in schema 3, for a file with an old modification time. If a recipe needs something the schema cannot say (a compiled program as the client, an interactive session, a server-log assertion), do not improvise in the prose: add it to the schema with a decision record and a schema version, in `build/recipes.py` first so lint, verify and build stay in step.
+`recipe.yml` is `schema: 1` to `4`, defined by `build/recipes.py` and Surly's ADR-0005; Snippy's ADR-0005 added `fixture-times:` in schema 3, for a file with an old modification time. ADR-0006 added `needs:`, `mcp-args:` and a case's `env:` in schema 4. If a recipe needs something the schema cannot say (a compiled program as the client, an interactive session, a server-log assertion), do not improvise in the prose: add it to the schema with a decision record and a schema version, in `build/recipes.py` first so lint, verify and build stay in step.
