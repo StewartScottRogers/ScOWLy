@@ -393,18 +393,24 @@ def protocols_appendix(by_proto):
 SCORE_WEIGHTS = {"use": 0.4, "need": 0.3, "open": 0.15, "ease": 0.15}
 
 
+def candidate_data():
+    return yaml.safe_load((BOOK / "references" / "candidate-protocols.yml").read_text(encoding="utf-8"))
+
+
 def candidate_rows():
-    """references/candidate-protocols.yml (ADR-0024), each with its score and anchor id: candidates
+    """references/candidate-protocols.yml (Surly's ADR-0024), each with its score and anchor id: candidates
     ranked by score, highest first, then the rejected ones, also by score. Ties go by name."""
-    data = yaml.safe_load((BOOK / "references" / "candidate-protocols.yml").read_text(encoding="utf-8"))["candidates"]
+    data = candidate_data()
+    groups = {g["id"] for g in data.get("groups") or []}
     rows = []
-    for c in data:
+    for c in data["candidates"]:
         if set(c["scores"]) != set(SCORE_WEIGHTS) or c["status"] not in ("candidate", "rejected"):
             sys.exit(f"candidate-protocols.yml: {c['name']} needs scores {sorted(SCORE_WEIGHTS)} "
                      "and status candidate or rejected")
+        if c["status"] == "candidate" and c.get("group") not in groups:
+            sys.exit(f"candidate-protocols.yml: {c['name']} needs a group that is listed under groups")
         score = round(sum(c["scores"][k] * w for k, w in SCORE_WEIGHTS.items()), 2)
-        slug = re.sub(r"[^a-z0-9]+", "-", c["name"].lower()).strip("-")
-        rows.append({**c, "score": score, "id": "candidate-" + slug})
+        rows.append({**c, "score": score, "id": "candidate-" + c["schemes"][0]})
     rows.sort(key=lambda c: (c["status"] != "candidate", -c["score"], c["name"].lower()))
     rank = 0
     for c in rows:
@@ -414,47 +420,61 @@ def candidate_rows():
     return rows
 
 
+def candidate_groups():
+    """The groups in the file's order, which is the order a reader needs them (ADR-0004), each with its
+    candidates by rank. A group with none left is not shown."""
+    chosen = [c for c in candidate_rows() if c["status"] == "candidate"]
+    groups = [{**g, "candidates": [c for c in chosen if c["group"] == g["id"]]} for g in candidate_data().get("groups") or []]
+    return [g for g in groups if g["candidates"]]
+
+
 def candidates_appendix():
-    """Commands to Come: the commands ScOWL might gain, ranked (Surly ADR-0024)."""
+    """Commands to Come: the commands ScOWL might gain, in groups, each ranked (ADR-0004)."""
     rows = candidate_rows()
     chosen = [c for c in rows if c["status"] == "candidate"]
     rejected = [c for c in rows if c["status"] == "rejected"]
-    cell = lambda t: str(t).replace("|", "\\|")
-    schemes = lambda c: ", ".join(f"`{s}`" for s in c["schemes"]) or "none of its own"
-    serves = {"scowl": "The scowl command line", "mcp": "AI agents (scowl-mcp)", "both": "Both"}
     if not rows:
         return "[appendix]\n== Commands to Come\n\nNone are listed yet: the first round of research fills this list.\n"
-    table = lambda items, first: "\n".join(
-        f"| {first(c)} | <<{c['id']},{cell(c['name'])}>> | {schemes(c)} | {c['kind']} | {c['for']} | {c['score']:.2f}"
-        for c in items)
+    groups = candidate_groups()
+    cell = lambda t: str(t).replace("|", "\\|")
+    serves = {"scowl": "The scowl command line", "mcp": "AI agents (scowl-mcp)", "both": "The scowl command line and AI agents (scowl-mcp)"}
 
-    def section(c, heading):
+    def section(c):
         s = c["scores"]
-        return (f"\n[[{c['id']}]]\n=== {heading}\n\n"
+        is_rejected = c["status"] == "rejected"
+        place = "" if is_rejected else f"Rank:: {c['rank']} of {len(chosen)}\n"
+        return (f"\n[[{c['id']}]]\n==== {c['name']}\n\n"
                 f"What it is:: {c['what']}\n"
-                f"{'Why it was rejected' if c['status'] == 'rejected' else 'Why it was chosen'}:: {c['why'].removeprefix('Rejected. ')}\n"
-                f"Name:: {schemes(c)}\n"
-                f"Standard:: {c['standard']}\n"
-                f"For:: {serves[c['for']]}; {c['kind']}\n"
+                f"{'Why it was rejected' if is_rejected else 'Why it was chosen'}:: {c['why']}\n"
+                f"{place}"
                 f"Score:: {c['score']:.2f} (use {s['use']}, need {s['need']}, open {s['open']}, ease {s['ease']})\n"
+                f"Standard:: {c['standard']}\n"
+                f"For:: {serves[c['for']]}\n"
                 f"Researched:: {c['researched']}\n")
 
-    header = "[cols=\"1,6,4,2,2,1\",options=\"header\"]\n|===\n| {} | Command | Name | Kind | For | Score\n"
-    return ("[appendix]\n== Commands to Come\n\n"
+    def group_section(g):
+        table = "\n".join(f"| <<{c['id']},{cell(c['name'])}>> | {cell(c['what'])} | {c['rank']}" for c in g["candidates"])
+        return (f"\n=== {g['title']}\n\n{g['about']}\n\n"
+                f"[cols=\"4,8,1\",options=\"header\"]\n|===\n| Command | What it is | Rank\n{table}\n|===\n"
+                + "".join(section(c) for c in g["candidates"]))
+
+    first = "".join(f". <<{c['id']},{c['name']}>>\n" for c in chosen[:5])
+    return ("[appendix]\n[[_commands_to_come]]\n== Commands to Come\n\n"
             "Commands that ScOWL and this book do not have yet: a list to pick from when adding new ones. "
-            "The list grows with each round of research, and an entry leaves it when ScOWL adopts it, "
+            "Every name is a proposal, and none is promised. An entry leaves the list when ScOWL adopts it, "
             "for The Commands appendix and recipes of its own.\n\n"
-            "Each entry is scored from 1 to 10 on four questions, and ranked by their weighted sum: "
-            "how many people use it (use, 40%); how much a reader needs it (need, 30%); "
-            "how open and stable its standard is (open, 15%); and how little work it is to build (ease, 15%). "
-            f"{len(chosen)} candidates are ranked below, from the most appropriate to the least, "
-            f"then {len(rejected)} rejected entries with the reason, so that later rounds do not propose them again.\n\n"
-            + header.format("Rank") + table(chosen, lambda c: c["rank"]) + "\n|===\n"
-            + "\n:sectnums!:\n"
-            + "".join(section(c, f"{c['rank']}. {c['name']}") for c in chosen)
-            + "\n=== Rejected\n\n" + header.format("No.")
-            + table(rejected, lambda c: rejected.index(c) + 1) + "\n|===\n"
-            + "".join(section(c, f"Rejected: {c['name']}") for c in rejected)
+            f"The {len(chosen)} candidates are in {len(groups)} groups, in the order that a reader needs them: get an ontology, trust it, "
+            "look around in it, ask, keep it true, share it, and go beyond one database. "
+            f"The {len(rejected)} rejected ideas come last, with the reasons, so that nobody has to think of them again.\n\n"
+            "The rank is another order: what to build first. Each entry is scored from 1 to 10 on four questions, and ranked by the weighted sum: "
+            "how many people would use it (use, 40%); how much a reader needs it (need, 30%); "
+            "how open and stable its standard is (open, 15%, and 5 where there is none); and how little work it is to build (ease, 15%). "
+            "The scores are judgments, not measurements.\n\n"
+            f"The first five to build are:\n\n{first}"
+            "\n:sectnums!:\n"
+            + "".join(group_section(g) for g in groups)
+            + "\n=== Rejected\n"
+            + "".join(section(c) for c in rejected)
             + "\n:sectnums:\n")
 
 

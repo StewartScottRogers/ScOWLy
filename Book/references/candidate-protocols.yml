@@ -1,5 +1,421 @@
 # Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; see ../LICENSE.txt.
-# Commands to Come (Surly's ADR-0024, carried over): commands ScOWL and the book do not have yet, to pick
-# from when adding new ones. Each entry: name, schemes, kind, for (scowl | mcp | both), standard, what, why,
-# scores {use, need, open, ease}, status (candidate | rejected), researched. Empty until the first round.
-candidates: []
+# Commands to Come (ADR-0004 here, and Surly's ADR-0024): commands ScOWL and the book do not have yet, to pick
+# from when adding new ones. The names are proposals. groups: in the order a reader needs them. Each candidate:
+# name, schemes (the command), kind, for (scowl | mcp | both), standard, what, why, scores {use, need, open, ease}
+# from 1 to 10 (open is 5 where there is no standard), status (candidate | rejected), group (candidates only),
+# researched. The build ranks them by score, over the whole list and inside each group.
+# A new database, file format or part of SPARQL extends a command that exists, and does not belong here.
+groups:
+  - id: get
+    title: "Getting an Ontology"
+    about: "First, because nothing else works without one. The recipes in this book begin with ontology files that somebody has already written."
+  - id: trust
+    title: "Trusting It"
+    about: "Second, because a wrong ontology gives wrong answers that look right."
+  - id: look
+    title: "Looking Around"
+    about: "You need to know the words of an ontology before you can ask a question in them."
+  - id: ask
+    title: "Asking with Confidence"
+    about: "The ask command answers questions already. These would show whether to believe an answer, and make a good question easy to use again."
+  - id: keep
+    title: "Keeping It True"
+    about: "For an ontology in use, when both it and the database change."
+  - id: share
+    title: "Sharing It"
+    about: "Late, because sharing an ontology that nobody has tested spreads its mistakes."
+  - id: beyond
+    title: "Beyond One Database"
+    about: "Last, because it is the hardest, and rests on everything before it."
+candidates:
+  - name: "draft (a first ontology, from a database)"
+    schemes: [draft]
+    kind: command
+    for: both
+    standard: "A Direct Mapping of Relational Data to RDF, and R2RML (W3C)"
+    what: "Would read a database's tables, columns and keys, and write a first ontology and the links to its tables, for a person to correct."
+    why: "Somebody must write the ontology files before any other command is useful. This would remove the largest barrier to starting."
+    scores: {use: 10, need: 10, open: 9, ease: 5}
+    status: candidate
+    group: get
+    researched: 2026-12-27
+  - name: "import (descriptions you already have)"
+    schemes: [import]
+    kind: command
+    for: scowl
+    standard: "None: ScOWL's own idea"
+    what: "Would fill an ontology with descriptions that exist elsewhere, such as the comments on a database's columns."
+    why: "Many databases are described already, in a place that no question can use."
+    scores: {use: 7, need: 7, open: 5, ease: 5}
+    status: candidate
+    group: get
+    researched: 2026-12-27
+  - name: "match (your words to public ones)"
+    schemes: [match]
+    kind: command
+    for: both
+    standard: "OWL 2, and public vocabularies such as schema.org"
+    what: "Would suggest a word from a public vocabulary for each of your own, for a person to accept or refuse."
+    why: "Shared words let two ontologies be used together. The suggestions need care, so it is not early."
+    scores: {use: 6, need: 5, open: 8, ease: 3}
+    status: candidate
+    group: get
+    researched: 2026-12-27
+  - name: "coverage (what the ontology leaves out)"
+    schemes: [coverage]
+    kind: command
+    for: both
+    standard: "R2RML (W3C)"
+    what: "Would list the tables and columns that no ontology file names."
+    why: "The check command goes one way, from the files to the database. This is the other way."
+    scores: {use: 8, need: 9, open: 8, ease: 8}
+    status: candidate
+    group: trust
+    researched: 2026-12-27
+  - name: "lint (mistakes in the files themselves)"
+    schemes: [lint]
+    kind: command
+    for: both
+    standard: "OWL 2 (W3C)"
+    what: "Would find classes and properties that are used and never declared, names that look misspelled, and missing descriptions, with no database."
+    why: "A link to a class that no file declares passes the check command today."
+    scores: {use: 9, need: 8, open: 9, ease: 6}
+    status: candidate
+    group: trust
+    researched: 2026-12-27
+  - name: "test (saved questions with known answers)"
+    schemes: [test]
+    kind: command
+    for: scowl
+    standard: "SPARQL 1.1, and its CSV results format (W3C)"
+    what: "Would ask a folder of saved questions and compare each answer with the one that was expected."
+    why: "It would make an ontology safe to change. ScOWL-Wisdom has a script of its own that does this for its ontologies."
+    scores: {use: 8, need: 9, open: 8, ease: 7}
+    status: candidate
+    group: trust
+    researched: 2026-12-27
+  - name: "validate (the data against rules)"
+    schemes: [validate]
+    kind: command
+    for: both
+    standard: "SHACL, the Shapes Constraint Language (W3C)"
+    what: "Would check the rows of a database against rules written in the words of the ontology, such as: every order has a store."
+    why: "It finds bad data by meaning. It needs a second language, so it is more work than the ones before it."
+    scores: {use: 7, need: 7, open: 10, ease: 4}
+    status: candidate
+    group: trust
+    researched: 2026-12-27
+  - name: "reason (contradictions in the logic)"
+    schemes: [reason]
+    kind: command
+    for: scowl
+    standard: "OWL 2 (W3C)"
+    what: "Would find statements that cannot all be true, such as a class that nothing can belong to."
+    why: "It finds mistakes that no comparison with a database can. A full reasoner is a large piece of work."
+    scores: {use: 4, need: 6, open: 10, ease: 2}
+    status: candidate
+    group: trust
+    researched: 2026-12-27
+  - name: "search (a word, by part of its name)"
+    schemes: [search]
+    kind: command
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would find classes and properties by a part of their name or description."
+    why: "The describe command needs the name, or lists every class. That is not enough for a large ontology."
+    scores: {use: 8, need: 8, open: 5, ease: 9}
+    status: candidate
+    group: look
+    researched: 2026-12-27
+  - name: "sample (a few examples of a class)"
+    schemes: [sample]
+    kind: command
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would show a few things of a class from the database, with their properties."
+    why: "An example often explains a class faster than its description."
+    scores: {use: 8, need: 7, open: 5, ease: 9}
+    status: candidate
+    group: look
+    researched: 2026-12-27
+  - name: "show (everything about one thing)"
+    schemes: [show]
+    kind: command
+    for: both
+    standard: "SPARQL 1.1, the DESCRIBE form (W3C)"
+    what: "Would show all that is known about one thing, such as one store, from every table that is linked to it."
+    why: "It answers the commonest question about a thing without a question to write."
+    scores: {use: 7, need: 7, open: 8, ease: 7}
+    status: candidate
+    group: look
+    researched: 2026-12-27
+  - name: "path (how two classes connect)"
+    schemes: [path]
+    kind: command
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would show the properties that lead from one class to another, such as from an order to the city of its store."
+    why: "It is the hard part of writing a question about more than one class."
+    scores: {use: 6, need: 7, open: 5, ease: 6}
+    status: candidate
+    group: look
+    researched: 2026-12-27
+  - name: "profile (the values of a property)"
+    schemes: [profile]
+    kind: command
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would summarize the values of a property: how many, how many are missing, the lowest and highest, and the most common."
+    why: "It tells you what to compare with in a question. Other tools do this for a column."
+    scores: {use: 6, need: 5, open: 5, ease: 7}
+    status: candidate
+    group: look
+    researched: 2026-12-27
+  - name: "explain (a question, without running it)"
+    schemes: [explain]
+    kind: command
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would show the SQL that a question becomes, and warn of a variable that is tied to nothing."
+    why: "A misspelled variable can give a wrong answer with exit code 0. The recipe for the ask command shows one."
+    scores: {use: 9, need: 10, open: 5, ease: 8}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "trace (where an answer came from)"
+    schemes: [trace]
+    kind: command
+    for: both
+    standard: "PROV-O, the Provenance Ontology (W3C)"
+    what: "Would name the tables and rows that each answer was made from."
+    why: "An answer that matters has to be defended. This is the evidence."
+    scores: {use: 7, need: 8, open: 6, ease: 4}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "run (a saved question, by name)"
+    schemes: [run]
+    kind: command
+    for: both
+    standard: "SPARQL 1.1 (W3C)"
+    what: "Would run a question from a folder by its name, with values filled in."
+    why: "It lets people who do not write SPARQL use a good question again."
+    scores: {use: 6, need: 6, open: 6, ease: 8}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "suggest (questions the ontology can answer)"
+    schemes: [suggest]
+    kind: command
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would offer example questions made from the classes, the properties and their links."
+    why: "A blank page is a poor start for a person new to an ontology."
+    scores: {use: 6, need: 6, open: 5, ease: 5}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "shell (several questions in one session)"
+    schemes: [shell]
+    kind: command
+    for: scowl
+    standard: "None: ScOWL's own idea"
+    what: "Would keep the ontology and the connection open, and answer one question after another."
+    why: "It is a convenience for people. An agent has scowl-mcp for this."
+    scores: {use: 5, need: 3, open: 5, ease: 7}
+    status: candidate
+    group: ask
+    researched: 2026-12-27
+  - name: "diff (two versions, by meaning)"
+    schemes: [diff]
+    kind: command
+    for: both
+    standard: "RDF 1.1 (W3C)"
+    what: "Would compare two versions of an ontology by what they say, not by their lines of text."
+    why: "A comparison of text reports a moved line as a change, and hides a change of meaning in the noise."
+    scores: {use: 7, need: 7, open: 7, ease: 6}
+    status: candidate
+    group: keep
+    researched: 2026-12-27
+  - name: "impact (what depends on a word)"
+    schemes: [impact]
+    kind: command
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would list the links, classes and saved questions that use a word."
+    why: "It answers what will break, before something does."
+    scores: {use: 6, need: 7, open: 5, ease: 7}
+    status: candidate
+    group: keep
+    researched: 2026-12-27
+  - name: "rename (a word, everywhere)"
+    schemes: [rename]
+    kind: command
+    for: scowl
+    standard: "None: ScOWL's own idea"
+    what: "Would change a word in every ontology file and saved question at once."
+    why: "Changing text by hand misses places, and a missed place in a question is an error or a wrong answer."
+    scores: {use: 6, need: 6, open: 5, ease: 6}
+    status: candidate
+    group: keep
+    researched: 2026-12-27
+  - name: "merge (two ontologies into one)"
+    schemes: [merge]
+    kind: command
+    for: scowl
+    standard: "OWL 2 (W3C)"
+    what: "Would combine two ontologies and list where they disagree."
+    why: "ScOWL reads any number of files as one ontology already, so this matters only when the files themselves must become one."
+    scores: {use: 4, need: 5, open: 8, ease: 4}
+    status: candidate
+    group: keep
+    researched: 2026-12-27
+  - name: "format (the files, the same way each time)"
+    schemes: [format]
+    kind: command
+    for: scowl
+    standard: "Turtle (W3C)"
+    what: "Would lay out ontology files in one order and style."
+    why: "It makes changes easy to review. It changes nothing about the meaning."
+    scores: {use: 5, need: 3, open: 8, ease: 5}
+    status: candidate
+    group: keep
+    researched: 2026-12-27
+  - name: "document (pages for people)"
+    schemes: [document]
+    kind: command
+    for: scowl
+    standard: "None: ScOWL's own idea"
+    what: "Would make readable pages from an ontology: each class, its properties, its links and its table."
+    why: "Most people who need the meaning will never run a command."
+    scores: {use: 8, need: 7, open: 7, ease: 6}
+    status: candidate
+    group: share
+    researched: 2026-12-27
+  - name: "diagram (a picture of the classes)"
+    schemes: [diagram]
+    kind: command
+    for: both
+    standard: "None: ScOWL's own idea"
+    what: "Would draw the classes and the properties between them, as text that a drawing tool reads."
+    why: "It is the quickest way to explain an ontology to a room."
+    scores: {use: 8, need: 6, open: 5, ease: 8}
+    status: candidate
+    group: share
+    researched: 2026-12-27
+  - name: "convert (between file formats)"
+    schemes: [convert]
+    kind: command
+    for: scowl
+    standard: "Turtle, RDF/XML and JSON-LD (W3C)"
+    what: "Would write an ontology in another format."
+    why: "Other ontology tools often want one format. Free converters exist, so the need is moderate."
+    scores: {use: 6, need: 5, open: 10, ease: 6}
+    status: candidate
+    group: share
+    researched: 2026-12-27
+  - name: "export (the data, as RDF)"
+    schemes: [export]
+    kind: command
+    for: scowl
+    standard: "RDF 1.1 and R2RML (W3C)"
+    what: "Would write the rows of a database as statements in the Resource Description Framework (RDF)."
+    why: "It feeds tools that read RDF and no database. The result can be very large."
+    scores: {use: 5, need: 5, open: 10, ease: 5}
+    status: candidate
+    group: share
+    researched: 2026-12-27
+  - name: "serve (questions over HTTP)"
+    schemes: [serve]
+    kind: command
+    for: scowl
+    standard: "SPARQL 1.1 Protocol (W3C)"
+    what: "Would answer SPARQL questions from other programs, over HTTP."
+    why: "Many tools can ask such a server already. It also needs logins and limits, which a command does not."
+    scores: {use: 5, need: 5, open: 10, ease: 4}
+    status: candidate
+    group: share
+    researched: 2026-12-27
+  - name: "generate (C# classes)"
+    schemes: [generate]
+    kind: command
+    for: scowl
+    standard: "None: ScOWL's own idea"
+    what: "Would write a C# class for each class of the ontology."
+    why: "It saves typing in a program that uses the answers. Few readers need it yet."
+    scores: {use: 4, need: 4, open: 5, ease: 5}
+    status: candidate
+    group: share
+    researched: 2026-12-27
+  - name: "link (the same thing in two databases)"
+    schemes: [link]
+    kind: command
+    for: both
+    standard: "OWL 2, the sameAs property (W3C)"
+    what: "Would record that a thing in one database and a thing in another are the same."
+    why: "A question across databases needs this first."
+    scores: {use: 4, need: 5, open: 9, ease: 4}
+    status: candidate
+    group: beyond
+    researched: 2026-12-27
+  - name: "federate (one question, several databases)"
+    schemes: [federate]
+    kind: command
+    for: both
+    standard: "SPARQL 1.1 Federated Query (W3C)"
+    what: "Would answer one question from several databases at once."
+    why: "It is the largest promise of an ontology, and the most work to keep correct and fast."
+    scores: {use: 4, need: 5, open: 9, ease: 1}
+    status: candidate
+    group: beyond
+    researched: 2026-12-27
+  - name: "update (change data by meaning)"
+    schemes: [update]
+    kind: command
+    for: scowl
+    standard: "SPARQL 1.1 Update (W3C)"
+    what: "Would change rows through the ontology."
+    why: "ScOWL only reads. That is a promise to its users, not a gap."
+    scores: {use: 6, need: 2, open: 10, ease: 2}
+    status: rejected
+    researched: 2026-12-27
+  - name: "load (data into a database)"
+    schemes: [load]
+    kind: command
+    for: scowl
+    standard: "None: ScOWL's own idea"
+    what: "Would fill a database from files."
+    why: "It writes to a database. ScOWL only reads, and every database has a loader of its own."
+    scores: {use: 5, need: 2, open: 5, ease: 4}
+    status: rejected
+    researched: 2026-12-27
+  - name: "migrate (a database to fit an ontology)"
+    schemes: [migrate]
+    kind: command
+    for: scowl
+    standard: "None: ScOWL's own idea"
+    what: "Would change a database's tables to match the ontology."
+    why: "It writes to a database. The ontology is there to describe the database, not to rule it."
+    scores: {use: 3, need: 2, open: 5, ease: 1}
+    status: rejected
+    researched: 2026-12-27
+  - name: "translate (plain English into SPARQL)"
+    schemes: [translate]
+    kind: command
+    for: scowl
+    standard: "None: ScOWL's own idea"
+    what: "Would turn a question in plain English into SPARQL."
+    why: "An AI agent does this already, and can use scowl-mcp to ask the result. ScOWL would need a language model of its own."
+    scores: {use: 8, need: 2, open: 5, ease: 3}
+    status: rejected
+    researched: 2026-12-27
+  - name: "admin (users, backups and settings)"
+    schemes: [admin]
+    kind: command
+    for: scowl
+    standard: "None: ScOWL's own idea"
+    what: "Would manage a database."
+    why: "The database's own tools do this."
+    scores: {use: 4, need: 1, open: 5, ease: 3}
+    status: rejected
+    researched: 2026-12-27

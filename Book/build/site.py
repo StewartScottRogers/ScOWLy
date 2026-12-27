@@ -353,24 +353,27 @@ def write_book_pages(values, index, titles):
         body += [f'<li><a href="recipes/{k}.html">{html.escape(title_of[k])}</a></li>' for k in in_protocol]
         body.append("</ol></details>")
     body.append("</details>")
-    # Protocols to Come, as in the book's appendix (ADR-0024): ranked candidates, then the rejected.
-    from build import candidate_rows
-    candidates = candidate_rows()
-    ranked = [c for c in candidates if c["status"] == "candidate"]
+    # Commands to Come, as in the book's appendix (ADR-0004): the groups, then the rejected.
+    from build import candidate_groups, candidate_rows
+    groups = candidate_groups()
+    rejected = [c for c in candidate_rows() if c["status"] == "rejected"]
+    count = sum(len(g["candidates"]) for g in groups)
     body.append(f'<details class="fold part" id="protocols-to-come"><summary><h2>Commands to Come</h2>'
-                f'<span class="count">{len(ranked)} candidates</span></summary>'
-                '<p>Commands ScOWL might gain next, ranked from the most appropriate to the least by '
-                'use (40%), need (30%), an open licence (15%) and ease of building (15%). None are listed yet.</p>')
-    for c in candidates:
-        label = f'{c["rank"]}.' if c["status"] == "candidate" else "Rejected:"
-        reason = "Why it was rejected" if c["status"] == "rejected" else "Why it was chosen"
-        schemes = ", ".join(f"<code>{html.escape(s)}</code>" for s in c["schemes"]) or "No scheme of its own"
-        body.append(f'<details class="fold chapter" id="{html.escape(c["id"])}">'
-                    f'<summary><h3>{label} {html.escape(c["name"])}</h3><span class="count">{c["score"]:.2f}</span></summary>'
-                    f'<p>{html.escape(c["what"])}</p>'
-                    f'<p><strong>{reason}:</strong> {html.escape(c["why"].removeprefix("Rejected. "))}</p>'
-                    f'<p>{schemes}. Standard: {html.escape(c["standard"])}. For {html.escape(c["for"])}; {html.escape(c["kind"])}.</p>'
-                    '</details>')
+                f'<span class="count">{count} candidates</span></summary>'
+                '<p>Commands ScOWL does not have yet, in the order a reader needs them. Every name is a proposal, and none is promised. '
+                'The rank says what to build first, by use (40%), need (30%), an open standard (15%) and ease of building (15%).</p>')
+    if rejected:
+        groups = groups + [{"id": "rejected", "title": "Rejected", "candidates": rejected,
+                            "about": "Ideas that do not fit, with the reasons, so that nobody has to think of them again."}]
+    for g in groups:
+        body.append(f'<details class="fold chapter" id="to-come-{html.escape(g["id"])}">'
+                    f'<summary><h3>{html.escape(g["title"])}</h3><span class="count">{len(g["candidates"])}</span></summary>'
+                    f'<p>{html.escape(g["about"])}</p><ul>')
+        for c in g["candidates"]:
+            rank = f' Rank {c["rank"]} of {count}.' if "rank" in c else ""
+            body.append(f'<li id="{html.escape(c["id"])}"><strong>{html.escape(c["name"])}.</strong> {html.escape(c["what"])} '
+                        f'{html.escape(c["why"])}{rank}</li>')
+        body.append("</ul></details>")
     body.append("</details>")
     (OUT / "contents.html").write_text(
         page(values, "Contents", "Every recipe in the book, by part and chapter, with a search.",
@@ -516,8 +519,8 @@ def appendix_entries(index):
         ("protocols", "The Commands", protocol_counts(protocols),
          "Every scowl command, numbered, with what it does and the recipes "
          "that use it."),
-        ("protocols-to-come", "Commands to Come", f"{len(ranked)} candidates, ranked",
-         "The commands ScOWL does not have yet, ranked: the list new ones are picked from."),
+        ("protocols-to-come", "Commands to Come", f"{len(ranked)} candidates",
+         "The commands ScOWL does not have yet, in the order a reader needs them: the list new ones are picked from."),
     ]
     items = [f'<li><a class="part" href="contents.html#{anchor}">Appendix. {html.escape(title)}</a>'
              f'<div class="meta">{html.escape(meta)}</div><p>{html.escape(about)}</p></li>'
