@@ -1,0 +1,153 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is scowl-mcp, as an AI agent drives it.
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: ask-a-database-by-meaning-from-an-agent
+title: Asking a Database a Question by Meaning from an Agent
+protocols: [ask, describe]
+tier: meaning
+surface: mcp
+mcp-tools: [describe, ask]
+mcp-args: ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"]
+exit-codes: [0]
+references: [scowl-readme, mcp, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
+    INSERT OR IGNORE INTO Orders VALUES (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Company a owl:Class ;
+        rdfs:comment "Any business that we deal with." .
+
+    ex:Store a owl:Class ;
+        rdfs:subClassOf ex:Company ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+
+    ex:name a owl:DatatypeProperty ; rdfs:domain ex:Store .
+    ex:placedBy a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:Store .
+    ex:total a owl:DatatypeProperty ; rdfs:domain ex:Order .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  big-orders.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?total WHERE {
+      ?order ex:placedBy ?store ; ex:total ?total .
+      ?store ex:name ?name
+      FILTER(?total > 100)
+    } ORDER BY DESC(?total)
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The describe tool explains Order and Store, with the identifiers of their properties, and the ask tool answers a question written with those identifiers.
+    program: ask.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        Order  <http://example.com/shop/Order>
+          What a store bought at one time.
+          In the database: Orders
+          - placedBy  <http://example.com/shop/placedBy>: Store
+          - total  <http://example.com/shop/total>
+
+        Store  <http://example.com/shop/Store>
+          A shop that buys from us to sell again.
+          In the database: Store
+          Kind of: Company
+          - name  <http://example.com/shop/name>
+
+        name,total
+        Hill Bikes,250
+        Lake Cycles,120
+
+  - id: tools
+    claim: The server has two tools, describe and ask.
+    program: call.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        describe
+        ask
+
+  - id: every-class
+    claim: Without a name, describe lists every class, so an agent can start with no word at all.
+    program: call.cs
+    args: [describe]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        Company  (Store)
+        Order  (Orders)
+        Store  (Store)
+
+  - id: unknown-class
+    claim: A name that the ontology does not have is an error, with a message that names it.
+    program: call.cs
+    args: [describe, Invoice]
+    expect:
+      exit: 0
+      stdout-matches: "^isError: true\\n.*say nothing about 'Invoice'"
+
+  - id: unknown-word
+    claim: A question with a property that no file links to a table is an error, with a message that names the property.
+    program: call.cs
+    args: [ask, "SELECT ?price WHERE { ?order <http://example.com/shop/price> ?price }"]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: true\n.*link no table to price'
+
+  - id: no-answers
+    claim: A question with no answers is not an error. The text is the line of names and nothing more.
+    program: call.cs
+    args: [ask, "SELECT ?total WHERE { ?order <http://example.com/shop/total> ?total FILTER(?total > 1000) }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        total
+
+  - id: at-most-200
+    claim: >-
+      A question with 256 answers gets the first 200, then a message that there are more. It is not marked as an error.
+    program: call.cs
+    args: [ask, "SELECT ?a ?b ?c ?d WHERE { ?w <http://example.com/shop/total> ?a . ?x <http://example.com/shop/total> ?b . ?y <http://example.com/shop/total> ?c . ?z <http://example.com/shop/total> ?d }"]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: false\na,b,c,d\n(\d+,\d+,\d+,\d+\n){200}[^\n]*there are more answers'
+
+  - id: read-only
+    claim: A request to delete is refused, as an error.
+    program: call.cs
+    args: [ask, "DELETE WHERE { ?s ?p ?o }"]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: true\n.*ScOWL only reads\. It cannot change data\.'

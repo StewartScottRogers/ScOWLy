@@ -34,4 +34,18 @@ recipes:
     store placed each. You have ontology files
     that link its tables to what they mean, and you do not want to work out the tables and joins yourself.
   batch: part-1
+  triplet: ask-a-database-by-meaning
   status: accepted
+- key: ask-a-database-by-meaning-from-an-agent
+  title: Asking a Database a Question by Meaning from an Agent
+  part: 01-meaning
+  chapter: 03-agents
+  surface: mcp
+  protocols:
+  - ask
+  - describe
+  task: You want an AI agent to answer questions from a database, such as which orders came to more than 100. The agent has
+    never seen the database, and you do not want it to guess what the tables mean.
+  batch: part-1
+  triplet: ask-a-database-by-meaning
+  status: drafted

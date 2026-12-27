@@ -33,6 +33,13 @@ cd ScOWL
 dotnet run --project Hosts/ScOWL/ScOWL.Console -- status
 ----
 
+For the recipes for AI agents, build `scowl-mcp` too, then put its folder on your `PATH`:
+
+[source,shell]
+----
+dotnet build Hosts/Mcp/ScOWL.Mcp -c Release -o scowl-mcp
+----
+
 === Using Code Examples
 
 The example code in this book is under the Apache License 2.0: use it, modify it, port it to any language, and keep the copyright notice. The text is under Creative Commons Attribution-NoDerivatives 4.0: read it, share it unchanged, learn from it, and credit the author. See `LICENSE.txt` and `LICENSE-CODE.txt` beside this book's source.

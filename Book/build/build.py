@@ -42,8 +42,9 @@ def mcp_config(spec):
 
     def host(command, package):
         version = pins.get(package)
-        return ({"command": "dnx", "args": [f"{package}@{version}", "--yes"]} if version not in (None, "*")
-                else {"command": command})
+        options = spec["mcp-args"]
+        return ({"command": "dnx", "args": [f"{package}@{version}", "--yes", "--", *options]} if version not in (None, "*")
+                else {"command": command, "args": options})
 
     servers = {}
     if "scowl-mcp" in mcp_hosts(spec):

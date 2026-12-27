@@ -10,7 +10,7 @@ Checked against: scowl 0.1.0 (ScOWL ebfcbc8), 2026-12-27, Windows.
 The answer goes to standard output, errors to standard error as `scowl describe: ...`. 0: answered. 1: the name is not explained, or a file cannot be read. 2: the command line is wrong.
 
 ## MCP
-The tool `describe`. Its argument names have not been probed for a recipe: run `build/tools.py scowl-mcp describe`.
+The tool `describe`, with `name`, optional: a class or a table. Without it: every class. The text is the command's own; `isError` is true when the exit code would not be 0.
 
 ## Gotchas
 - It never opens a database, so it cannot tell whether the tables exist. `check` does that.
@@ -19,4 +19,4 @@ The tool `describe`. Its argument names have not been probed for a recipe: run `
 - A missing file's message holds an absolute path: do not match all of it.
 
 ## Recipes
-ask-what-a-table-means
+ask-what-a-table-means, ask-a-database-by-meaning-from-an-agent

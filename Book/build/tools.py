@@ -9,6 +9,7 @@ input schema instead. Argument names here are the ones a recipe's C# program mus
 """
 import json, os, shutil, sys, tempfile
 from mcp import Host
+from recipes import MCP_HOST_ARGS
 
 
 def main():
@@ -18,8 +19,7 @@ def main():
     try:
         for name in names:
             exe = os.environ.get("SCOWLY_" + name.upper().replace("-", "_")) or shutil.which(name)
-            env = dict(os.environ, CURL_MCP_ROOT=root, SURL_MCP_ROOT=root)
-            host = Host([exe], cwd=root, env=env)
+            host = Host([exe, *MCP_HOST_ARGS], cwd=root)
             tools, cursor = [], None
             while True:
                 page = host.request("tools/list", {"cursor": cursor} if cursor else {})

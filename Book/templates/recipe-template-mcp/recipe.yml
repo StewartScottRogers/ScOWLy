@@ -9,6 +9,7 @@ protocols: [PROTOCOL]
 tier: meaning              # the part's name without its number (TIERS in build/recipes.py)
 surface: mcp
 mcp-tools: [TOOL]   # every tool the programs call; each explained in the Discussion
+mcp-args: ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"]   # as the programs start scowl-mcp; mcp.json is made from it
 exit-codes: [0]
 references: []
 

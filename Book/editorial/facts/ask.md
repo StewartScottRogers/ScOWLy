@@ -12,7 +12,7 @@ Checked against: scowl 0.1.0 (ScOWL ebfcbc8), 2026-12-27, Windows, SQLite only.
 Answers go to standard output, the names first. CSV lines end with a carriage return and a line feed. Messages go to standard error. 0: answered, also with no answers or a shortened list. 1: the question, the files or the database cannot be used. 2: the command line is wrong, such as an unknown format.
 
 ## MCP
-The tool `ask`, at most 200 answers at a time. Its argument names have not been probed for a recipe.
+The tool `ask`, with `query`, required. Always comma-separated values, and at most 200 answers; then the message that there are more follows in the same text, and `isError` is false. A refused question has `isError` true. A tool that does not exist is a protocol error, not a result.
 
 ## Gotchas
 - A class finds its narrower classes only when the file with `rdfs:subClassOf` is given.
@@ -22,4 +22,4 @@ The tool `ask`, at most 200 answers at a time. Its argument names have not been 
 - `--query` with full addresses in `<...>` needs no prefix, and works inside double quotes in cmd.exe and sh.
 
 ## Recipes
-ask-a-database-by-meaning
+ask-a-database-by-meaning, ask-a-database-by-meaning-from-an-agent

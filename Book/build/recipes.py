@@ -32,6 +32,9 @@ PACKAGE_LINE = re.compile(r"^#:package\s+([A-Za-z0-9_.-]+)(?:@(\S+))?\s*$", re.M
 PROJECT_LINE = re.compile(r"^#:project\s+(\S+)", re.M)
 PACKAGES_FILE = Path(__file__).resolve().parent / "packages.yml"
 MCP_HOSTS = {"scowl": "scowl-mcp"}      # the MCP host an mcp recipe's programs start
+# The host does not start without these. It opens neither until a tool is called, so any names do for the
+# handshake and the list of tools.
+MCP_HOST_ARGS = ["--ontology", ".", "--database", "sqlite"]
 
 
 def recipes(only=None):
@@ -118,6 +121,9 @@ def load_spec(recipe_dir):
             if unknown or spec["schema"] < 2:
                 sys.exit(f"{where}: case {c['id']}: restart names a server under servers: (schema 2); not {unknown}")
             c["restart"] = names
+    host_args = spec.get("mcp-args")
+    if spec["surface"] == "mcp" and not (isinstance(host_args, list) and all(isinstance(a, str) for a in host_args or [])):
+        sys.exit(f"{where}: an mcp recipe needs mcp-args, the list of options its programs start scowl-mcp with")
     spec["verified"] = load_verified(recipe_dir)
     return spec
 

@@ -37,7 +37,7 @@ jobs:
         run: choco install sqlite -y --no-progress
       - run: sqlite3 --version
       - name: Get the pinned ScOWL
-        run: python Book/build/fetch_pins.py --out programs/pins --scowl-src programs/ScOWL --github-env
+        run: python Book/build/fetch_pins.py --out programs/pins --scowl-src programs/ScOWL --mcp --github-env
       - name: Verify every recipe
         id: verify
         shell: bash

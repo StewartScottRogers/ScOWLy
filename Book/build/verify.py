@@ -34,7 +34,7 @@ import collections, datetime, os, platform, random, re, shlex, shutil, socket, s
 from pathlib import Path
 import yaml
 from recipes import (PORT_NAMES, fixture_times, recipes, substitute, book_values, dir_url_path, posix_values, windows_values, programs,
-                     program_packages, mcp_hosts, MCP_HOSTS)
+                     program_packages, mcp_hosts, MCP_HOSTS, MCP_HOST_ARGS)
 from mcp import Host, McpError
 
 WINDOWS = os.name == "nt"
@@ -87,7 +87,7 @@ def host_version(name, bins):
     if name not in host_versions_seen:
         root = Path(tempfile.mkdtemp(prefix="scowly-mcp-version-"))
         try:
-            host = Host([bins[name]], cwd=root)
+            host = Host([bins[name], *MCP_HOST_ARGS], cwd=root)
             host_versions_seen[name] = host.version
             host.close()
         except McpError as e:

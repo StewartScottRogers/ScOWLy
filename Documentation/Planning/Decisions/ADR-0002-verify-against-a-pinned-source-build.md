@@ -16,6 +16,6 @@ ScOWL has no release and no package. Its projects build, and `scowl status` runs
 
 ## Consequences
 
-- Since ScOWL commit `ebfcbc8`, `scowl-mcp` has the tools `describe` and `ask`, so its exit code 1 in item 3 is history. It has not been tried with the official MCP SDK, which the MCP template uses. Try that before writing the first MCP recipe.
+- Since ScOWL commit `ebfcbc8`, `scowl-mcp` has the tools `describe` and `ask`, so its exit code 1 in item 3 is history. On 2026-12-27 it answered the official MCP SDK (`ModelContextProtocol.Core` 2.4.0), and the first MCP recipe was written: `ask-a-database-by-meaning-from-an-agent`.
 - Console recipes can be verified on all three platforms today.
 - A re-pin before the first release is a new commit in `pins.yml`.

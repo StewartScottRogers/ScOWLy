@@ -11,6 +11,7 @@ await using McpClient scowl = await McpClient.CreateAsync(new StdioClientTranspo
 {
     Name = "scowl-mcp",
     Command = "scowl-mcp",
+    Arguments = ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"],
 }));
 
 CallToolResult answer = await scowl.CallToolAsync("TOOL", new Dictionary<string, object?>());
