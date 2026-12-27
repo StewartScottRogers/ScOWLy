@@ -71,6 +71,17 @@ cases:
         Hill Bikes,250
         Lake Cycles,120
 
+  - id: one-for-each-order
+    claim: There is one answer for each order, so a store with two orders that match is listed twice.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?store <http://example.com/shop/name> ?name FILTER(?total > 50) } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+        Lake Cycles
+
   - id: wider-class
     claim: >-
       Asking for a class also finds the members of its narrower classes. No table is linked to Company, and the answer is every store.
@@ -110,6 +121,27 @@ cases:
       stdout: ""
       stderr-contains: "link no table to price"
 
+  - id: misspelled-value
+    claim: A misspelled value is not an error. It gives no answers, with exit code 0.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?store WHERE { ?store <http://example.com/shop/name> ?name FILTER(?name = 'Hil Bikes') }"
+    expect:
+      exit: 0
+      stdout: |
+        store
+
+  - id: misspelled-variable
+    claim: >-
+      A misspelled variable is not an error either. Here ?stroe has nothing to do with ?store, so every store is
+      listed, not only the one with an order for more than 200.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?stroe <http://example.com/shop/name> ?name FILTER(?total > 200) } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+        Town Wheels
+
   - id: not-supported
     claim: >-
       A part of SPARQL that scowl does not support, such as BIND, ends with exit code 1 and a message that names it.
@@ -140,7 +172,7 @@ cases:
       stderr-contains: "there are more answers"
 
   - id: json
-    claim: With --format json the answers are in JSON, and each says what type it has.
+    claim: With --format json the answers are in JSON, and a number says that it is one.
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file big-orders.rq --format json
     expect:
       exit: 0
@@ -150,6 +182,14 @@ cases:
     claim: >-
       Without a question the exit code is 2.
     run: scowl ask --ontology ontology --database sqlite --connection shop.db
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "give either --query or --query-file"
+
+  - id: two-questions
+    claim: With both --query and --query-file the exit code is 2.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file big-orders.rq --query "SELECT ?store WHERE { ?store a <http://example.com/shop/Store> }"
     expect:
       exit: 2
       stdout: ""

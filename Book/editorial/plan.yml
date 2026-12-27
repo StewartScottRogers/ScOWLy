@@ -30,7 +30,8 @@ recipes:
   surface: console
   protocols:
   - ask
-  task: You want an answer from a database, such as which stores placed an order for more than 100. You have ontology files
+  task: You want an answer from a database, such as which orders came to more than 100, and which
+    store placed each. You have ontology files
     that link its tables to what they mean, and you do not want to work out the tables and joins yourself.
   batch: part-1
   status: drafted
