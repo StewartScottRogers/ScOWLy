@@ -23,3 +23,14 @@ recipes:
     that the files name is really in the database.
   batch: part-1
   status: accepted
+- key: ask-a-database-by-meaning
+  title: Asking a Database a Question by Meaning
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want an answer from a database, such as which stores placed an order for more than 100. You have ontology files
+    that link its tables to what they mean, and you do not want to work out the tables and joins yourself.
+  batch: part-1
+  status: drafted

@@ -1,0 +1,156 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: ask-a-database-by-meaning
+title: Asking a Database a Question by Meaning
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file", "--format", "--most-answers"]
+exit-codes: [0, 1, 2]
+references: [scowl-readme, sparql11, r2rml, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
+    INSERT OR IGNORE INTO Orders VALUES (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Company a owl:Class ;
+        rdfs:comment "Any business that we deal with." .
+
+    ex:Store a owl:Class ;
+        rdfs:subClassOf ex:Company ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+
+    ex:name a owl:DatatypeProperty ; rdfs:domain ex:Store .
+    ex:placedBy a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:Store .
+    ex:total a owl:DatatypeProperty ; rdfs:domain ex:Order .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  big-orders.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?total WHERE {
+      ?order ex:placedBy ?store ; ex:total ?total .
+      ?store ex:name ?name
+      FILTER(?total > 100)
+    } ORDER BY DESC(?total)
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      scowl ask answers a question written in the words of the ontology, as comma-separated values with a line of names first.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file big-orders.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,total
+        Hill Bikes,250
+        Lake Cycles,120
+
+  - id: wider-class
+    claim: >-
+      Asking for a class also finds the members of its narrower classes. No table is linked to Company, and the answer is every store.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?who WHERE { ?who a <http://example.com/shop/Company> } ORDER BY ?who"
+    expect:
+      exit: 0
+      stdout: |
+        who
+        http://example.com/shop/store/1
+        http://example.com/shop/store/2
+        http://example.com/shop/store/3
+
+  - id: without-meaning
+    claim: >-
+      Without the file that says a store is a company, the same question ends with exit code 1 and a message.
+    run: scowl ask --ontology ontology/tables.ttl --database sqlite --connection shop.db --query "SELECT ?who WHERE { ?who a <http://example.com/shop/Company> } ORDER BY ?who"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to Company"
+
+  - id: no-answers
+    claim: >-
+      A question with no answers prints the line of names and nothing more, with exit code 0.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?total WHERE { ?order <http://example.com/shop/total> ?total FILTER(?total > 1000) }"
+    expect:
+      exit: 0
+      stdout: |
+        total
+
+  - id: unknown-word
+    claim: >-
+      A word that no file links to a table ends with exit code 1 and a message that names it, not with an empty answer.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?price WHERE { ?order <http://example.com/shop/price> ?price }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to price"
+
+  - id: not-supported
+    claim: >-
+      A part of SPARQL that scowl does not support, such as BIND, ends with exit code 1 and a message that names it.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?total WHERE { ?order <http://example.com/shop/total> ?total BIND(1 AS ?one) }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not support BIND yet"
+
+  - id: read-only
+    claim: >-
+      A request to delete is refused with exit code 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "DELETE WHERE { ?s ?p ?o }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "ScOWL only reads. It cannot change data."
+
+  - id: most-answers
+    claim: >-
+      With --most-answers 1 there is one answer, a message on standard error that there are more, and exit code 0.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file big-orders.rq --most-answers 1
+    expect:
+      exit: 0
+      stdout: |
+        name,total
+        Hill Bikes,250
+      stderr-contains: "there are more answers"
+
+  - id: json
+    claim: With --format json the answers are in JSON, and each says what type it has.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file big-orders.rq --format json
+    expect:
+      exit: 0
+      stdout-matches: '"total":\{"type":"literal","value":"250","datatype":"http://www.w3.org/2001/XMLSchema#integer"\}'
+
+  - id: no-question
+    claim: >-
+      Without a question the exit code is 2.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "give either --query or --query-file"

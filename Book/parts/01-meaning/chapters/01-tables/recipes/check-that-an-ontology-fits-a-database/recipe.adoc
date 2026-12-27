@@ -40,4 +40,5 @@ include::.generated/claims.adoc[]
 ==== See Also
 
 * <<ask-what-a-table-means>> for reading the meaning of a table, with no database.
+* <<ask-a-database-by-meaning>> for the next step, once the files fit.
 * <<r2rml>> for the language that links tables to classes.

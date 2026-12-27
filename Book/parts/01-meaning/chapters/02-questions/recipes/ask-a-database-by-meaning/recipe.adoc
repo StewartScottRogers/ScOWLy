@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-a-database-by-meaning]]
+=== Asking a Database a Question by Meaning
+
+==== Problem
+
+You want an answer from a database, such as which stores placed an order for more than 100. You have ontology files that link its tables to what they mean, and you do not want to work out the tables and joins yourself.
+
+==== Solution
+
+Write the question in the words of the ontology, and give it to `scowl ask` with the ontology files and the database:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. With a database and an ontology of your own, you need only the question and the last command.
+
+The question, `big-orders.rq`, is in SPARQL, the query language of the Resource Description Framework (RDF); see <<sparql11>>. It says that an order is placed by a store, and that a store has a name. It names no table and no column. `tables.ttl` has those; see <<r2rml>>.
+
+The ontology also adds what the tables do not say. `meaning.ttl` says that a store is a kind of company. Ask for every `Company`, and you get the stores, although no table is linked to that class. Leave that file out, and the same question ends with exit code 1.
+
+No answers is an answer: the line of names, nothing below it, and exit code 0. A word that the files link to no table is different. It ends with exit code 1 and a message that names the word, so a spelling mistake does not look like an empty result.
+
+`scowl` supports a part of SPARQL; <<scowl-readme>> has the list. The rest is refused, not skipped: `BIND`, for example, ends with exit code 1 and a message. So does a request to delete, because the command only reads.
+
+`--query-file` reads the question from a file, and `--query` takes it on the command line. Give one of them, or the exit code is 2. `--ontology`, `--database` and `--connection` are the same as for `scowl check`. Run that first if you do not know that the files fit the database; see <<check-that-an-ontology-fits-a-database>>.
+
+`--most-answers` stops after that many. If there are more, a message on standard error says so, but the exit code is still 0. `--format json` prints JavaScript Object Notation (JSON) in place of comma-separated values, and gives the type of each value.
+
+This is the wrong recipe for finding out what a word in the ontology means. For that, see <<ask-what-a-table-means>>.
+
+This recipe was run on SQLite only, not on SQL Server.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<check-that-an-ontology-fits-a-database>> for testing the links before you ask.
+* <<ask-what-a-table-means>> for the words that you can use in a question.
+* <<sparql11>> for the language of the question.
