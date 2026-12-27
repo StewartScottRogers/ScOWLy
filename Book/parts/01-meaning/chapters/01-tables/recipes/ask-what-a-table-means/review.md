@@ -1,11 +1,13 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: ask-what-a-table-means
 
-**Verdict: accept, by the writer's own check only.** The session that wrote the recipe also checked it against `REVIEW.md`. A run that did not write it still has to review it.
+**First verdict: send back**, by an agent that did not write the recipe, 2026-12-27, against ScOWL ebfcbc8 on Windows. It found every command and output right. The writer fixed its findings; the reviewer has not read the fixes.
 
-Checked against ScOWL ebfcbc8, 2026-12-27, on Windows: 9 of 9 cases pass.
+1. Items 1, 11, 13: the recipe hid that somebody must write the ontology files. Fixed: the Problem and the first paragraph of the Discussion say so.
+2. Items 4, 5: the page cited for AdventureWorks did not support the sentence. Fixed: the sentence is gone.
+3. Item 9: R2RML was not spelled out. Fixed, with RDB and RDF.
+4. Item 10: "not just" in the Problem. Fixed.
+5. Item 4: no case for capitals in a class name, or for the missing database. Fixed: cases `class-capitals` and `no-database`.
+6. The generated `run.ps1`, pasted into PowerShell 7, wrote its files to the home folder. Fixed in `build/build.py`, with the same guard in `run.sh`.
 
-- Fixed: `--help` was used by a case and not explained in the Discussion.
-- Item 13: `check` is the better command for testing files against a database. It has no recipe yet, so the Discussion names it and links nothing.
-- For the author: the recipe needs an ontology that somebody has written. No recipe shows how to write one yet.
-- For ScOWL: with only the file that maps the tables, `describe` says that nothing is known about a class that the file links to a table. Naming the table would help the reader more.
+Left as they are: `describe` does not explain a property such as `buyer`, nor a class that only `tables.ttl` names. Both are notes for ScOWL.

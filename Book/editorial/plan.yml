@@ -8,7 +8,7 @@ recipes:
   chapter: 01-tables
   surface: console
   protocols: [describe]
-  task: You have a database with a table called `Customer`, and you want to know what a customer is, not just which
-    columns the table has.
+  task: You have a database with a table called `Customer`, and ontology files that say what its data means. You want
+    to know what a customer is, not only which columns the table has.
   batch: part-1
-  status: drafted
+  status: accepted

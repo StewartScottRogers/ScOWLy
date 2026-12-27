@@ -5,9 +5,9 @@ key: ask-what-a-table-means
 title: Asking What a Table Means
 protocols: [describe]
 tier: meaning
-scowl-options: ["--ontology", "--help"]
+scowl-options: ["--ontology", "--database", "--help"]
 exit-codes: [0, 1, 2]
-references: [scowl-readme, owl2, r2rml, adventureworks]
+references: [scowl-readme, owl2, r2rml]
 
 fixtures:
   ontology/meaning.ttl: |
@@ -69,6 +69,13 @@ cases:
           In the database: Sales.Customer
           - buyer  <http://example.com/shop/buyer>: Party  Who the customer is.
 
+  - id: class-capitals
+    claim: Capitals do not matter in the name of a class either.
+    run: scowl describe customer --ontology ontology
+    expect:
+      exit: 0
+      stdout-matches: "^Customer  <http://example.com/shop/Customer>"
+
   - id: list
     claim: Without a name, scowl describe lists every class, with its table where it has one.
     run: scowl describe --ontology ontology
@@ -122,6 +129,13 @@ cases:
     expect:
       exit: 2
       stderr-contains: "--ontology is missing"
+
+  - id: no-database
+    claim: scowl describe takes no database, and refuses the option for one with exit code 2.
+    run: scowl describe Customer --ontology ontology --database sqlite
+    expect:
+      exit: 2
+      stderr-contains: "unknown option '--database'"
 
   - id: check-exists
     claim: scowl has a separate command, check, that compares an ontology with a database.

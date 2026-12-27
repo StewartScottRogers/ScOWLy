@@ -7,31 +7,31 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-You have a database with a table called `Customer`, and you want to know what a customer is, not just which columns the table has.
+You have a database with a table called `Customer`, and ontology files that say what its data means. You want to know what a customer is, not only which columns the table has.
 
 ==== Solution
 
-Give `scowl describe` the name, and the folder that holds the ontology, the files that say what the data means:
+Give `scowl describe` the name, and the folder that holds the ontology files:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
+Somebody has to write the ontology files first. Without them, this is the wrong recipe: `scowl` does not work out a meaning from the tables. The two files above are a small example.
+
 The answer is the meaning, not the columns: a customer is a person or a store. Then come the table that holds customers, and what a customer has. Here that is a buyer, which is a `Party`.
 
-The meaning comes from the files. `meaning.ttl` names the kinds of thing, called classes, in the Web Ontology Language (OWL); see <<owl2>>. `tables.ttl` links a class to a table in R2RML, the standard language for mapping a relational database to such classes; see <<r2rml>>.
+`meaning.ttl` names the kinds of thing, called classes, in the Web Ontology Language (OWL); see <<owl2>>. `tables.ttl` links a class to a table in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database. RDF is the Resource Description Framework, the model under OWL.
 
-No database is opened, so none is named in the command. The files are the whole source: a name they do not explain, such as `Invoice`, ends with exit code 1 and a message. `scowl` does not guess.
+The command takes no database, and refuses the `--database` option that other commands have. The files are the whole source: a name they do not explain, such as `Invoice`, ends with exit code 1 and a message.
 
-Use whichever name you have. The table's full name, `sales.customer`, gives the same answer as the class `Customer`, and capitals do not matter. With no name at all, the command lists every class, with its table where it has one. Start there with an ontology you have not seen before.
+Use whichever name you have. The table's full name, `sales.customer`, gives the same answer as the class `Customer`. Capitals do not matter in either. With no name at all, the command lists every class, with its table where it has one. Start there with an ontology you have not seen before.
 
 Ask about `Party` to see how classes relate. No table holds it, and the answer says so, but `Person` and `Store` are listed as kinds of it.
 
 `--ontology` takes a folder or a file. Give it once for each file, in any order. Without the file that links the tables, the meaning is still printed, and the class is `not linked to a table`. Without the option, the exit code is 2.
 
-This is the wrong command for finding out whether the files are right about the database, because it never looks. The `--help` option lists every command, and one of them, `check`, compares the two.
-
-The example is made up, but the question is not. In Microsoft{apos}s AdventureWorks sample database, a customer can also be a person or a store; see <<adventureworks>>.
+This is the wrong command for finding out whether the files are right about the database. The `--help` option lists every command, and one of them, `check`, compares the two.
 
 include::.generated/claims.adoc[]
 

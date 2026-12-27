@@ -18,7 +18,7 @@ stages:
   alpha:
     label: Alpha
     short: In the works
-    banner: "This book is only planned so far. You're welcome to look around, but no recipe is written yet, and anything here may change."
+    banner: "This book has only started. You're welcome to look around, but there is one recipe so far, and anything here may change."
   beta:
     label: Beta
     short: Still being tested

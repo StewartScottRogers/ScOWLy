@@ -3,8 +3,8 @@
 
 ## For a console recipe on `scowl`: read this section, and it wins over the rest
 
-For a console recipe these rules are enough, with `../AI.md` "Rules that do not bend" and `../REVIEW.md`. No recipe is
-accepted yet: until one is, take Snippy's as the model of length and voice (https://snippy.ohreallymedia.com/contents.html).
+For a console recipe these rules are enough, with `../AI.md` "Rules that do not bend" and `../REVIEW.md`. `ask-what-a-table-means` is
+the first accepted one. Take Snippy's as a second model of length and voice (https://snippy.ohreallymedia.com/contents.html).
 
 **What you write.** For each key in your batch, `parts/<part>/chapters/<chapter>/recipes/<key>/` is already
 scaffolded: write its `recipe.yml` and `recipe.adoc`. The reviewer writes `review.md`. Key, title and task come from `plan.yml` unchanged; the task is the Problem.
