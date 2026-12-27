@@ -40,7 +40,7 @@ ScOWL is an early version, with no release yet. It reads ontology files in Turtl
 | Recipe | Status |
 |---|---|
 | [Asking What a Table Means](Book/parts/01-meaning/chapters/01-tables/recipes/ask-what-a-table-means/recipe.adoc) | Accepted |
-| [Checking That an Ontology Fits a Database](Book/parts/01-meaning/chapters/01-tables/recipes/check-that-an-ontology-fits-a-database/recipe.adoc) | Draft |
+| [Checking That an Ontology Fits a Database](Book/parts/01-meaning/chapters/01-tables/recipes/check-that-an-ontology-fits-a-database/recipe.adoc) | Accepted |
 
 ## Where the databases and ontologies come from
 

@@ -7,3 +7,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-27 | The repository takes Surly's patterns and features | Go | "Look in the REPO Surly and use the same paterns that it uses. I need all the same features" |
 | 2026-12-27 | `ask-what-a-table-means` | Accept | "acept", in reply to the draft verified on Linux, macOS and Windows; a separate review and the new banner were named as part of it |
 | 2026-12-27 | `ask-what-a-table-means`, reworded after the separate review | Publish | "publish" |
+| 2026-12-27 | `check-that-an-ontology-fits-a-database` | Accept | "accept", in reply to the draft reviewed by a separate agent and verified on Linux, macOS and Windows; merging and publishing were named as part of it |

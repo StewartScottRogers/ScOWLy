@@ -22,4 +22,4 @@ recipes:
   task: You have a database, and ontology files that link its tables to what they mean. You want to know whether every column
     that the files name is really in the database.
   batch: part-1
-  status: drafted
+  status: accepted
