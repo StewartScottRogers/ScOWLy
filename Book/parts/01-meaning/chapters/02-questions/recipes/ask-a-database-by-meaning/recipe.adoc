@@ -27,7 +27,7 @@ The ontology also adds what the tables do not say. `meaning.ttl` says that a sto
 
 No answers is an answer: the line of names, nothing below it, and exit code 0. A class or property that the files link to no table is different: it ends with exit code 1 and a message that names it.
 
-Other spelling mistakes are not caught. A misspelled value, such as a store's name, gives no answers. A misspelled variable is worse: it is a new variable, tied to nothing, and the answers can be wrong. Write `?stroe` once for `?store`, and every store can be listed. Check the variables when an answer surprises you.
+Some other spelling mistakes are not caught. A misspelled value, such as a store's name, gives no answers. A misspelled variable is worse: it is a new variable, tied to nothing, and the answers can be wrong. Write `?stroe` once for `?store`, and every store can be listed. Check the variables when an answer surprises you.
 
 `scowl` supports a part of SPARQL; <<scowl-readme>> has the list. The rest is refused, not skipped: `BIND`, for example, ends with exit code 1 and a message. So does a request to delete, because the command only reads.
 
