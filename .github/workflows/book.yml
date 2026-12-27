@@ -1,0 +1,58 @@
+name: Book
+on:
+  push:
+    branches: [master]
+    paths: ["Book/**", ".github/workflows/book.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read      # verify_results.py reads the verify runs' artifacts (ADR-0016)
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }   # the source commit each record names, and the whole history for the film
+      - uses: actions/configure-pages@v6
+        with:
+          enablement: true
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: npm install -g asciidoctor && npm install playwright && npx playwright install --with-deps chromium
+      - run: pip install pyyaml pygments segno
+      - run: python3 Book/build/lint.py
+      - name: Bring in the latest verify results for these pins (ADR-0016)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 Book/build/verify_results.py --into-tree
+      - run: python3 Book/build/build.py
+      - name: Render the film of the source growing (build/film.py)
+        # The film tracks ScOWL and ScOWLy, so it is drawn again on every publish. If it fails,
+        # the site goes out with the film committed in Book/images.
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q gource ffmpeg xvfb
+          mkdir -p /tmp/repos && ln -s "$GITHUB_WORKSPACE" /tmp/repos/ScOWLy
+          git clone -q --filter=blob:none --no-checkout https://github.com/StewartScottRogers/ScOWL.git /tmp/repos/ScOWL
+          xvfb-run -a -s "-screen 0 1280x720x24" python3 Book/build/film.py /tmp/repos /tmp/film
+          cp /tmp/film/scowly-history* Book/images/
+      - run: python3 Book/build/site.py
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: Book/out/site, include-hidden-files: true }   # keeps .nojekyll
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

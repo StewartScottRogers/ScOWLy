@@ -1,0 +1,25 @@
+# The book's identity. Every page, header, cover and build script reads these
+# values from here; they are set nowhere else. Rename the book or replace the
+# imprint by editing this file only. See Surly's ADR-0002, carried over.
+
+title: ScOWLy
+subtitle: The ScOWL Cookbook
+author: Stewart Rogers
+publisher: Oh Really Media
+edition: 1
+year: 2026
+copyright: "Copyright (c) 2026 Stewart Rogers."
+
+# How finished the book is. A stage puts a ribbon on every cover, a banner on every page of the website,
+# and its name in the front page's title and in llms.txt. To take the marking off, delete the `stage` line
+# and leave `stages` for next time.
+stage: alpha
+stages:
+  alpha:
+    label: Alpha
+    short: In the works
+    banner: "This book is only planned so far. You're welcome to look around, but no recipe is written yet, and anything here may change."
+  beta:
+    label: Beta
+    short: Still being tested
+    banner: "The recipes are here to use, but some are not yet verified on every platform, and anything here may change."

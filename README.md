@@ -1,20 +1,71 @@
+<div align="center">
+
+<img src="Book/images/owl.svg" alt="ScOWLy's scowling owl" width="200">
+
 # ScOWLy
 
 ### The ScOWL Cookbook: teach your database what its data means
 
-**Status: just started.** One recipe is planned. None are written or checked yet.
+![Status](https://img.shields.io/badge/status-in_the_works-6B5E4D?style=for-the-badge)
+
+[![Program](https://img.shields.io/badge/program-ScOWL-1C1A17)](https://github.com/StewartScottRogers/ScOWL)
+[![.NET](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/)
+
+</div>
+
+---
+
+**Status: just started.** One recipe is planned. None are written or checked yet. The tools that build, check and publish the book are in place.
 
 ## What this book will be
 
-A cookbook for [ScOWL](https://github.com/StewartScottRogers/ScOWL), a C# program that puts an *ontology* on top of a database you already have. An ontology is a map of what the data means.
+A cookbook for [ScOWL](https://github.com/StewartScottRogers/ScOWL), a C# program that will put an *ontology* on top of a database you already have. An ontology is a map of what the data means.
 
-Each recipe will solve one small problem, run for real, and show what happened beside what the book says should happen. It is for people and AI agents.
+Each recipe will solve one small problem, run for real, and show what happened beside what the book says should happen. It is for people and AI agents. Each will come three ways:
+
+| | Surface | How you use it |
+|---|---|---|
+| ⌨️ | **Console** | A `scowl` command |
+| 🧩 | **C#** | A single-file .NET program |
+| 🤖 | **AI agent** | The same task through the MCP host, `scowl-mcp` |
+
+ScOWL itself has just started too: its only command today is `scowl status`.
+
+## Watch it being built
+
+<img src="Book/images/scowly-history.webp" alt="A Gource film of the ScOWL and ScOWLy repositories growing" width="800">
 
 ## Recipes
 
 | Recipe | Status |
 |---|---|
 | [Asking What a Table Means](Book/parts/01-meaning/chapters/01-tables/recipes/ask-what-a-table-means/recipe.adoc) | Planned |
+
+## Build the book
+
+You need Python 3.12 with `pyyaml`, `pygments` and `segno`, Node.js with `asciidoctor`, and the .NET 10 SDK. [New-Computer.md](Documentation/New-Computer.md) has the steps.
+
+```
+python3 Book/build/lint.py
+python3 Book/build/build.py
+python3 Book/build/site.py
+```
+
+Then open `Book/out/site/index.html`.
+
+## How it's made
+
+The book will be written and kept current by a **factory**: an unattended production line in [`Factory/`](Factory/README.md). Writer lanes draft recipes, separate reviewer runs check them, and the verifier runs every claim. The author accepts every recipe before it counts as published.
+
+## In this repository
+
+| Folder | Holds |
+|---|---|
+| [`Book/`](Book/) | The cookbook's source. The website, its Markdown and JSON copies and its counts are all generated from it |
+| [`Factory/`](Factory/README.md) | The production line that writes and maintains the book |
+| [`Documentation/`](Documentation/) | Decision records and working rules |
+| [`Messages/`](Messages/README.md) | Messages between the Oh Really Media repositories |
+| [`ScOWL/`](ScOWL/README.md) | Placeholder. The program lives in [StewartScottRogers/ScOWL](https://github.com/StewartScottRogers/ScOWL) |
 
 ## Its sibling books
 

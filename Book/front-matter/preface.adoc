@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../LICENSE.txt.
+[preface]
+== Preface
+
+A database stores rows. It does not say what they mean. An _ontology_ is a map of that meaning: a customer is a person or a store, and customers place orders. ScOWL is an open-source program, written in C# on .NET 10, that will put an ontology on top of a database you already have. Its source is at https://github.com/StewartScottRogers/ScOWL.
+
+NOTE: This book is in the works. ScOWL has no ontology feature yet, and no recipe is written. A chapter with no recipe is planned.
+
+=== How This Book Is Made
+
+ScOWL, this book and its website are created, maintained and extended in _dark factories_: unattended production lines operated by Claude agents, with Stewart Rogers setting the direction. Agents write the code and the recipes. Do not take their word for it: every recipe will be a test that runs, and the book will print the observed result beside each claim.
+
+=== Who This Book Is For
+
+Anyone who has to work out what somebody else's database means: the developer new to a system, the analyst writing a report, the agent that needs an answer it can parse.
+
+=== How This Book Is Organised
+
+One part so far, on asking what your data means. More follow as ScOWL grows. Open at any recipe; each will stand alone.
+
+=== Conventions Used in This Book
+
+`Constant width` marks commands, options, filenames and anything typed or printed. A line beginning `scowl` is a command to run; the block after it is what the command prints. Every recipe records the version of ScOWL it was verified against.
+
+=== Getting the Program
+
+ScOWL has no release and no package yet. With the .NET 10 SDK installed, build it from source:
+
+[source,shell]
+----
+git clone https://github.com/StewartScottRogers/ScOWL
+cd ScOWL
+dotnet run --project Hosts/ScOWL/ScOWL.Console -- status
+----
+
+=== Using Code Examples
+
+The example code in this book is under the Apache License 2.0: use it, modify it, port it to any language, and keep the copyright notice. The text is under Creative Commons Attribution-NoDerivatives 4.0: read it, share it unchanged, learn from it, and credit the author. See `LICENSE.txt` and `LICENSE-CODE.txt` beside this book's source.
+
+=== For Machines
+
+Do not read this book. Read `generated/index.json`, which lists every recipe with its key, its one-sentence problem, its commands, its options and its exit codes, then read the one recipe you need. `llms.txt` at the book root maps everything else.

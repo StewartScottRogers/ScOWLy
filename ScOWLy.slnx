@@ -2,12 +2,16 @@
   <Folder Name="/Solution Items/">
     <File Path=".gitattributes" />
     <File Path=".gitignore" />
+    <File Path="CLAUDE.md" />
     <File Path="LICENSE.md" />
     <File Path="README.md" />
+    <File Path="check-computer.sh" />
+    <File Path="hrdrClaudeNative.cmd" />
   </Folder>
-  <Folder Name="/Book/">
-    <File Path="Book/LICENSE-CODE.txt" />
-    <File Path="Book/LICENSE.txt" />
-    <File Path="Book/parts/01-meaning/chapters/01-tables/recipes/ask-what-a-table-means/recipe.adoc" />
-  </Folder>
+  <Project Path=".github/GitHub.shproj" />
+  <Project Path="Book/Book.shproj" />
+  <Project Path="Documentation/Documentation.shproj" />
+  <Project Path="Factory/Factory.shproj" />
+  <Project Path="Messages/Messages.shproj" />
+  <Project Path="ScOWL/ScOWL.shproj" />
 </Solution>

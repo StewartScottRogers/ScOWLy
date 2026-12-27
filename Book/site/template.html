@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: {{subtitle}}{{stage_in_title}}</title>
+<meta name="description" content="{{pitch_one_line}}">
+<meta name="author" content="{{author}}">
+<meta name="keywords" content="{{keywords}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{{site_url}}">
+<meta property="og:site_name" content="{{title}}">
+<meta property="og:type" content="book">
+<meta property="og:title" content="{{title}}: {{subtitle}}{{stage_in_title}}">
+<meta property="og:description" content="{{pitch_one_line}}">
+<meta property="og:url" content="{{site_url}}">
+<meta property="og:image" content="{{site_url}}cover.png">
+<meta property="og:image:alt" content="The cover of {{title}}: {{subtitle}}">
+<meta property="og:locale" content="en_US">
+<meta property="book:author" content="{{author}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{title}}: {{subtitle}}{{stage_in_title}}">
+<meta name="twitter:description" content="{{pitch_one_line}}">
+<meta name="twitter:image" content="{{site_url}}cover.png">
+<script type="application/ld+json">{{cover_jsonld}}</script>
+<script src="scowly.js" defer></script>
+<link rel="icon" href="mark.svg">
+<!-- Copyright (c) {{year}} {{author}}. Prose CC BY-ND 4.0; example code Apache 2.0. -->
+<link rel="stylesheet" href="scowly.css">
+<link rel="alternate" type="text/markdown" title="ScOWLy for AI agents (llms.txt)" href="{{site_url}}llms.txt">
+<link rel="alternate" type="application/json" title="Index of every recipe" href="{{site_url}}index.json">
+<link rel="describedby" type="application/schema+json" title="The JSON Schema of a recipe" href="{{site_url}}schema/recipe.schema.json">
+<link rel="sitemap" type="application/xml" href="{{site_url}}sitemap.xml">
+</head>
+<body>
+{{stage_banner}}<header class="hero">
+  <div>
+    <span class="preview">{{stage_label}} · {{date}}</span>
+    <h1>{{title}}</h1>
+    <p class="tagline">{{tagline}}</p>
+    <p class="headline">{{headline}}</p>
+    <p class="sub">{{subtitle}}</p>
+    <p class="pitch">{{pitch}}</p>
+    <p class="made">Made in dark factories operated by Claude agents: <a href="book.html#_how_this_book_is_made">how this book is made</a>.</p>
+    <p class="cta"><a href="contents.html">See the contents</a> <a class="alt" href="{{scowl}}">The ScOWL program</a> <a class="alt" href="{{repo}}">The source</a> <a class="alt" href="{{site_url}}llms.txt">For AI agents</a></p>
+  </div>
+  <a class="cover" href="scowly-history.mp4" title="Watch the whole film: ScOWL and this book growing, commit by commit">
+    <video class="cover-film" src="scowly-history-cover.mp4" poster="scowly-history-cover.jpg" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+    <img class="cover-live" src="cover-live.svg" alt="The cover: the title ScOWLy, The ScOWL Cookbook, over a moving film of its source code growing, and a scowling black owl on sand" width="1200" height="1600">
+    <img class="cover-still" src="cover.svg" alt="The cover: the title ScOWLy, The ScOWL Cookbook, over a still of its source code growing, and a scowling black owl on sand" width="1200" height="1600">
+  </a>
+</header>
+
+<section id="soon">
+  <h2>In the works</h2>
+  <p>No recipe is written yet. ScOWL has no ontology feature and no release so far: today its only command is <code>scowl status</code>. A chapter marked <strong>planned</strong> says what the book will cover, not that it works yet.</p>
+  <p>The program is being built in the open: <a href="{{scowl}}">github.com/StewartScottRogers/ScOWL</a>.</p>
+</section>
+
+<section>
+  <h2>What it is</h2>
+  <p>A database stores rows. It does not say what they mean. An <em>ontology</em> is a map of that meaning: a customer is a person or a store, and customers place orders.</p>
+  <p><a href="{{scowl}}">ScOWL</a> is a C# program that will put an ontology on top of a database you already have, so that people and AI agents can ask questions in terms of meaning instead of tables. It will use the open standards RDF and OWL.</p>
+  <p>ScOWLy is the sibling of <a href="{{surly}}">Surly</a>, the Surl and Curl cookbook, and <a href="{{snippy}}">Snippy</a>, the Snip cookbook: the same method, for what a database means.</p>
+</section>
+
+<section id="readers">
+  <h2>One recipe, three readers</h2>
+  <p>Each recipe will be documentation, a test and an AI&#8217;s source at once.</p>
+  <div class="flow">
+    <div class="lane"><h3>People</h3><ol><li>a problem</li><li>the recipe</li><li>why it works</li></ol></div>
+    <div class="lane"><h3>AI agents</h3><ol><li>a key, command, option or exit code</li><li><a href="{{site_url}}llms.txt">llms.txt</a> or <a href="{{site_url}}index.json">index.json</a></li><li>one recipe, as Markdown or JSON</li></ol></div>
+    <div class="lane"><h3>Tests</h3><ol><li>the recipe&#8217;s specification</li><li>a <code>scowl</code> command over its sample data, run</li><li>the observed result</li></ol></div>
+  </div>
+  <div class="arrows" aria-hidden="true"><span>&#9660;</span><span>&#9660;</span><span>&#9660;</span></div>
+  <div class="joint">One recipe: the text, its executable specification, and the result printed beside each claim</div>
+  <div class="cols">
+    <div class="card"><h3>Recipes that run</h3><p>A recipe is an executable specification. Every claim the text makes is a test case run against a pinned build of ScOWL, and the book prints the result beside the claim.</p></div>
+    <div class="card"><h3>Three ways in</h3><p>Each task as a <code>scowl</code> command, as a C# program, or as an AI agent driving the <code>scowl-mcp</code> host.</p></div>
+  </div>
+</section>
+
+<section id="agents">
+  <h2>For agents</h2>
+  <p>Every recipe is published as data as well as prose, so an agent can find one, run it and check the result without reading a page meant for people.</p>
+<pre class="endpoints">GET {{site_url}}llms.txt                      the map: what ScOWLy is and where things are
+GET {{site_url}}index-small.json              every recipe's key, title, commands, surface and status: read this first
+GET {{site_url}}index.jsonl                   one line per recipe
+GET {{site_url}}recipes/&lt;key&gt;.json            one recipe to run
+GET {{site_url}}recipes/&lt;key&gt;.md              the same recipe to read
+GET {{site_url}}schema/recipe.schema.json     the JSON Schema of both</pre>
+</section>
+
+<section id="status">
+  <h2>The book today</h2>
+  {{status_html}}
+</section>
+
+<section id="inside">
+  <h2>Inside</h2>
+  <p>One part so far; more follow as ScOWL grows. <a href="contents.html">The contents</a> shows which chapters have recipes and which are planned.</p>
+  {{parts_html}}
+</section>
+
+<section>
+  <h2>How it is made</h2>
+  <p>ScOWL, this book and its website are created, maintained and extended in dark factories: unattended production lines operated by Claude agents, with Stewart Rogers setting the direction.</p>
+  <p>Written and checked with AI agents following a published method: every recipe passes three checks (shape, truth, review), and the author decides what is published. Every decision and its reasons are in the repository.</p>
+</section>
+
+<section>
+  <h2>The author</h2>
+  <div class="author">
+    <img src="mark.svg" alt="">
+    <div>
+      <p><strong>{{author}}</strong>, Principal Software Engineer, thirty years on the Microsoft stack. Author of <a href="{{scowl}}">ScOWL</a>, of Snip for <a href="{{snippy}}">Snippy</a>, and of Curl and Surl for <a href="{{surly}}">Surly</a>, all built with the AI-assisted process he designed. <a href="https://github.com/StewartScottRogers">github.com/StewartScottRogers</a></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>{{copyright}} The text is under <a href="https://creativecommons.org/licenses/by-nd/4.0/">Creative Commons Attribution-NoDerivatives 4.0</a>; the example code under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. ScOWL is open source under its own licence. Published by {{publisher}}. This page is a preview of edition {{edition}}; the book is not yet released and has no release date. To follow it, watch the <a href="{{repo}}">source repository</a>.</p>
+</footer>
+</body>
+</html>

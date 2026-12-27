@@ -1,0 +1,14 @@
+# ScOWLy - The ScOWL Cookbook
+
+> Recipes for scowl, a C# program that will put an ontology, a map of what the data means, on top of a database. In the works: one recipe is planned and none is written. Do not read the whole book: read the index, then one recipe.
+
+- How this book is written and maintained: AI.md
+- Every recipe, written or planned: editorial/plan.yml
+- Index of every written recipe, with key, problem, commands, options, exit codes, status: generated/index.json
+- One recipe's source: parts/<part>/chapters/<chapter>/recipes/<key>/recipe.adoc (the key is stable; the path may move)
+- Rendered book: out/scowly.html
+- The published book's address, once it is published: https://scowly.ohreallymedia.com/llms.txt
+- The scowl commands: references/protocols.yml (the appendix The Commands)
+- Off-site sources by citation key: references/bibliography.adoc
+- The program: https://github.com/StewartScottRogers/ScOWL (open source, MIT); ../ScOWL/ is a placeholder
+- Licence: LICENSE.txt (prose, CC BY-ND 4.0), LICENSE-CODE.txt (example code, Apache 2.0)

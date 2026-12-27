@@ -14,5 +14,9 @@ Apache License, Version 2.0; see LICENSE-CODE.txt. You may use, modify and
 port it, in any language, keeping the copyright notice. Derived work, by a
 person or by a machine, is welcome.
 
+THE MARK. The owl drawing (images/owl.svg), its head (images/mark.svg) and the
+cover (images/cover.svg) are the book's marks, copyright Stewart Rogers, all
+rights reserved; they are not covered by the Creative Commons licence above.
+
 The ScOWL program the recipes will run is open source under the MIT licence, in
 https://github.com/StewartScottRogers/ScOWL.

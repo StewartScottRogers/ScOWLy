@@ -1,0 +1,13 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../LICENSE.txt.
+[bibliography]
+== References
+
+Every off-site source the recipes lean on, under a stable key. A recipe cites the key; the address lives only here. Where the licence allows, a copy is kept in `archive/` beside this file.
+
+* [[[scowl-readme]]] ScOWL README. https://github.com/StewartScottRogers/ScOWL
+* [[[surly]]] _Surly: The Surl and Curl Cookbook_, Stewart Rogers, Oh Really Media. https://surly.ohreallymedia.com/
+* [[[snippy]]] _Snippy: The Snip Cookbook_, Stewart Rogers, Oh Really Media. https://snippy.ohreallymedia.com/
+* [[[owl2]]] _OWL 2 Web Ontology Language Document Overview_, World Wide Web Consortium. https://www.w3.org/TR/owl2-overview/
+* [[[rdf11]]] _RDF 1.1 Concepts and Abstract Syntax_, World Wide Web Consortium. https://www.w3.org/TR/rdf11-concepts/
+* [[[adventureworks]]] _AdventureWorks sample databases_, Microsoft. https://learn.microsoft.com/sql/samples/adventureworks-install-configure
+* [[[dotnet-api]]] _.NET API browser_, Microsoft. https://learn.microsoft.com/dotnet/api/

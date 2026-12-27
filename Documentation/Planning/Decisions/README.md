@@ -1,0 +1,22 @@
+# Decisions
+
+Architecture decision records for the ScOWLy repository. One file per decision, numbered `ADR-0001-...md` onward, in the same form as Surly and Snippy.
+
+## Recorded
+
+- [ADR-0001](ADR-0001-scowly-follows-surlys-method.md) - ScOWLy follows Surly's method; Surly's decisions are kept in `Surly/` and carry over where they are about the method.
+- [ADR-0002](ADR-0002-verify-against-a-pinned-source-build.md) - Until ScOWL publishes packages, the book verifies against `scowl` built from a pinned commit.
+- [ADR-0003](ADR-0003-commands-where-surly-has-protocols.md) - `protocols.yml` lists the `scowl` commands; parts are by task.
+
+## Inherited
+
+[`Surly/`](Surly/README.md): Surly's 34 decisions, unchanged, as ADR-0001 here explains.
+
+## Open, for the author
+
+- **Package names.** `ScOWLy.ScOWL`, `ScOWLy.ScOWL.Api` and `ScOWLy.ScOWL.Mcp` follow Surly's and Snippy's pattern. ScOWL has not chosen its names.
+- **Publishing.** A push to `master` that touches `Book/` publishes the website. It needs GitHub Pages and a DNS record for `scowly.ohreallymedia.com` first.
+- **The cover.** The owl is a placeholder.
+- **Messages.** ohreallymedia does not list ScOWLy yet, and ScOWL has no `Messages/`. `Messages/README.md`, "Adding a repository", has the steps.
+- **ScOWL's task board.** ScOWL has no `Tasks/` folder, so the factory cannot file program tasks there yet.
+- **More parts.** Only `01-meaning` exists.

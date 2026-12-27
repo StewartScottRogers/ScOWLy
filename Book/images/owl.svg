@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 640" width="600" height="640" role="img" aria-label="A scowling black owl with violet brows, standing on a branch">
+  <!-- Copyright (c) 2026 Stewart Rogers. All rights reserved. A placeholder until the author approves a design. -->
+  <!-- body and wings -->
+  <path d="M150 270 C120 380 140 500 220 560 L380 560 C460 500 480 380 450 270 Z" fill="#1C1A17"/>
+  <path d="M150 280 C90 360 90 470 160 540 C176 460 176 370 168 290 Z" fill="#3E382F"/>
+  <path d="M450 280 C510 360 510 470 440 540 C424 460 424 370 432 290 Z" fill="#3E382F"/>
+  <!-- breast feathers -->
+  <g fill="none" stroke="#8B80E0" stroke-width="8" stroke-linecap="round">
+    <path d="M232 412 q17 20 34 0 M283 412 q17 20 34 0 M334 412 q17 20 34 0"/>
+    <path d="M257 454 q17 20 34 0 M309 454 q17 20 34 0"/>
+    <path d="M232 496 q17 20 34 0 M283 496 q17 20 34 0 M334 496 q17 20 34 0"/>
+  </g>
+  <!-- branch and claws -->
+  <path d="M30 574 C180 556 420 556 570 580 L566 604 C420 584 180 584 34 600 Z" fill="#6B5E4D"/>
+  <g fill="#E0A83A"><path d="M222 548 h18 v40 l-9 12 l-9 -12 Z M246 548 h18 v40 l-9 12 l-9 -12 Z M336 548 h18 v40 l-9 12 l-9 -12 Z M360 548 h18 v40 l-9 12 l-9 -12 Z"/></g>
+  <!-- ear tufts -->
+  <path d="M170 150 L120 30 C190 50 240 80 270 110 Z" fill="#1C1A17"/>
+  <path d="M430 150 L480 30 C410 50 360 80 330 110 Z" fill="#1C1A17"/>
+  <path d="M182 136 L150 60 C196 76 226 94 246 112 Z" fill="#8B80E0"/>
+  <path d="M418 136 L450 60 C404 76 374 94 354 112 Z" fill="#8B80E0"/>
+  <!-- head -->
+  <ellipse cx="300" cy="230" rx="170" ry="145" fill="#1C1A17"/>
+  <!-- eyes -->
+  <circle cx="228" cy="232" r="66" fill="#8B80E0"/>
+  <circle cx="372" cy="232" r="66" fill="#8B80E0"/>
+  <circle cx="228" cy="236" r="50" fill="#F3E6D0"/>
+  <circle cx="372" cy="236" r="50" fill="#F3E6D0"/>
+  <circle cx="240" cy="242" r="22" fill="#1C1A17"/>
+  <circle cx="360" cy="242" r="22" fill="#1C1A17"/>
+  <!-- the scowl: heavy lids, then the brow -->
+  <path d="M156 172 L160 150 L290 150 L298 226 Z" fill="#1C1A17"/>
+  <path d="M444 172 L440 150 L310 150 L302 226 Z" fill="#1C1A17"/>
+  <path d="M156 172 L290 226" stroke="#8B80E0" stroke-width="14" stroke-linecap="round"/>
+  <path d="M444 172 L310 226" stroke="#8B80E0" stroke-width="14" stroke-linecap="round"/>
+  <!-- beak -->
+  <path d="M300 250 L324 286 L300 326 L276 286 Z" fill="#E0A83A"/>
+</svg>

@@ -1,0 +1,20 @@
+# ADR-0002: Verify against a pinned source build until ScOWL publishes packages
+
+## Status
+
+Accepted, 2026-12-27. Changes Surly ADR-0010 (the book follows the nuget.org packages) for as long as there are none.
+
+## Context
+
+ScOWL has no release and no package. Its projects build, and `scowl status` runs. Surly met the same gap, and built unreleased programs from their pinned commit.
+
+## Decision
+
+1. `Book/build/pins.yml` pins a ScOWL commit. `Book/build/fetch_pins.py` exports it with `git archive` and builds it, leaving the clone's own files alone.
+2. `Book/build/packages.yml` lists the planned packages as `null`. When one gets a version there, `fetch_pins.py` installs it from nuget.org instead, with no other change.
+3. No C# recipe is written until `ScOWLy.ScOWL.Api` is published: a reader could not run its `#:package` line. No MCP recipe is written until `scowl-mcp` answers a client; today it ends with exit code 1.
+
+## Consequences
+
+- Console recipes can be verified on all three platforms today.
+- A re-pin before the first release is a new commit in `pins.yml`.

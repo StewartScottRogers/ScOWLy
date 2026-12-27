@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Stewart Rogers.
+# Faults: a verifier lane's judgment of each broken recipe (Surly's ADR-0006 item 3 and ADR-0011).
+#
+# One entry per recipe key, written by the lane that judged it, following the defaults in
+# Policy/Defaults.md ("A failing case: program or book"):
+#
+#   <recipe-key>:
+#     program: scowl | book
+#     reason: >-
+#       Why: which case fails, what the program did, and the ScOWL documentation that agrees
+#       with the recipe's claim.
+#     title: Name the ontology class in the answer      # optional; imperative
+#     touches_scowl: [ScOWL.Ontology]                   # optional
+#
+# Then `python3 Book/build/verify.py --program-tasks <ScOWL>` files a task on ScOWL's board for every
+# broken recipe judged here that has none yet, and records the pointer in Factory/Program-Tasks.yml.
+# `book` files nothing: the recipe gets a revision task here.
+# A judgment for a recipe that now passes is ignored; delete it once the loop has closed.
+{}

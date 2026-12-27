@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; see ../LICENSE.txt.
+# Every scowl command, in the order the "The Commands" appendix numbers them. The build scripts inherited
+# this file from Surly, where each entry was a network protocol; here each entry is one `scowl` command
+# (ADR-0003). schemes: the command's name (a recipe's protocols: names it); standard: what kind of command
+# it is; cites: the bibliography keys. build.py makes the appendix from this file, with each command's
+# recipe count. List only commands the program has: build/coverage.py checks it against `scowl --help`.
+protocols:
+  - name: status (how far along ScOWL is)
+    schemes: [status]
+    standard: ScOWL's own command
+    summary: Says how far along ScOWL is.
+    cites: [scowl-readme]
