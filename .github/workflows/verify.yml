@@ -18,7 +18,7 @@ jobs:
         os: [ubuntu-latest, macos-26-intel, windows-latest]   # Intel: GitHub had no Apple silicon runner free on 2026-12-22; macos-latest is the arm64 one
         shard: [1]   # verify_results.py reads verified-<os>-<shard>; add shards here, and to --shard, as the book grows
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: Read the pinned ScOWL commit
@@ -78,6 +78,36 @@ jobs:
           foreach ($i in 1..30) { sqlcmd -C -b -S 127.0.0.1,1433 -U sa -Q "SELECT @@VERSION"; if ($LASTEXITCODE -eq 0) { break }; Start-Sleep 2 }
           if ($LASTEXITCODE -ne 0) { exit 1 }
           "SCOWLY_SQLSERVER=127.0.0.1,1433", "SQLCMDPASSWORD=$env:SQLCMDPASSWORD" >> $env:GITHUB_ENV
+      # SQL Server has no macOS version, so it runs in a virtual machine there. About 12 minutes. Homebrew would
+      # compile these programs for this computer, which takes longer than the job may, so they are downloaded.
+      - name: Start a SQL Server (macOS)
+        if: runner.os == 'macOS'
+        continue-on-error: true
+        run: |
+          mkdir -p "$HOME/tools/bin" && cd "$HOME/tools"
+          curl -sSLO https://github.com/lima-vm/lima/releases/download/v2.3.2/lima-2.3.2-Darwin-x86_64.tar.gz
+          curl -sSLO https://github.com/abiosoft/colima/releases/download/v0.10.3/colima-Darwin-x86_64
+          curl -sSLO https://download.docker.com/mac/static/stable/x86_64/docker-29.10.2.tgz
+          shasum -a 256 -c <<'SUMS'
+          ee8fdd7001c04ae27056b212cef451a5453fa9533858a2d74773dc8a179f9f6f  lima-2.3.2-Darwin-x86_64.tar.gz
+          3082737fe8a98afda11cba7d9a20b6e56fe80c6153464beda04bec630758770b  colima-Darwin-x86_64
+          9c6e016313cca6e838e902a8506e3da2aed0ebcbe0f1d40ca483e65e5523a14d  docker-29.10.2.tgz
+          SUMS
+          tar xzf lima-2.3.2-Darwin-x86_64.tar.gz && tar xzf docker-29.10.2.tgz
+          mv colima-Darwin-x86_64 bin/colima && mv docker/docker bin/docker && chmod +x bin/colima
+          export PATH="$HOME/tools/bin:$PATH" SQLCMDPASSWORD=Verify-Only-1
+          # The virtual machine starts while the drivers install.
+          colima start --vm-type vz --cpu 3 --memory 4 --disk 20 > colima.log 2>&1 &
+          machine=$!
+          brew tap microsoft/mssql-release https://github.com/Microsoft/homebrew-mssql-release
+          brew trust microsoft/mssql-release
+          HOMEBREW_ACCEPT_EULA=Y HOMEBREW_NO_AUTO_UPDATE=1 brew install msodbcsql17 msodbcsql18 mssql-tools18 2>&1 | tail -5
+          wait $machine || { tail -20 colima.log; exit 1; }
+          docker run -d -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$SQLCMDPASSWORD" -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          for i in $(seq 1 60); do sqlcmd -C -l 5 -S 127.0.0.1,1433 -U sa -Q "SELECT 1" > /dev/null 2>&1 && break; sleep 3; done
+          sqlcmd -C -b -S 127.0.0.1,1433 -U sa -Q "SELECT @@VERSION"
+          echo "$HOME/tools/bin" >> "$GITHUB_PATH"
+          printf 'SCOWLY_SQLSERVER=127.0.0.1,1433\nSQLCMDPASSWORD=%s\n' "$SQLCMDPASSWORD" >> "$GITHUB_ENV"
       - name: Verify every recipe
         id: verify
         shell: bash
