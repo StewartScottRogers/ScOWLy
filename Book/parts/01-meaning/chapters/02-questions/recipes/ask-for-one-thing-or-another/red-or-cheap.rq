@@ -1,0 +1,6 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name WHERE {
+  ?product a ex:Product ; ex:name ?name ; ex:price ?price
+  OPTIONAL { ?product ex:colour ?colour }
+  FILTER(?colour = "red" || ?price < 10)
+} ORDER BY ?name

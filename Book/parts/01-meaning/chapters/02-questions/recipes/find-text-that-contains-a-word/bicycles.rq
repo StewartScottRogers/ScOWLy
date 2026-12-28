@@ -1,0 +1,5 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name WHERE {
+  ?product a ex:Product ; ex:name ?name
+  FILTER(CONTAINS(LCASE(?name), "bicycle"))
+} ORDER BY ?product

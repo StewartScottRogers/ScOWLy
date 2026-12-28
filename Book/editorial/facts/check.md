@@ -1,6 +1,6 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # check facts
-Checked against: scowl 0.1.0 (ScOWL f518cf9), 2026-12-27, Windows, SQLite, SQL Server 2022 and PostgreSQL 18.
+Checked against: scowl 0.2.0 (ScOWL ae5851e), 2026-12-28, Windows, SQLite, SQL Server 2022 and PostgreSQL 18.
 
 ## Options
 - `--ontology <file or folder>`: required, once for each.

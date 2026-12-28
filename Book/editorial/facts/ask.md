@@ -1,6 +1,6 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # ask facts
-Checked against: scowl 0.1.0 (ScOWL f518cf9), 2026-12-27, Windows, SQLite; sums and counts also on PostgreSQL 18 and SQL Server 2022.
+Checked against: scowl 0.2.0 (ScOWL ae5851e), 2026-12-28, Windows, SQLite; sums and counts also on PostgreSQL 18 and SQL Server 2022.
 
 ## Options
 - `--ontology`, `--database`, `--connection`: as for `check`.
@@ -16,7 +16,7 @@ The tool `ask`, with `query`, required. Always comma-separated values, and at mo
 
 ## Gotchas
 - A class finds its narrower classes only when the file with `rdfs:subClassOf` is given.
-- `BIND`, `ASK` and `||` are refused. `COUNT` and `SUM` work.
+- `MINUS`, `VALUES`, `EXISTS`, `ASK`, arithmetic and date functions are refused. Since 0.2.0, `||`, `!`, `IN`, `BIND`, `BOUND`, `CONTAINS`, `STRSTARTS`, `STRENDS`, `LCASE`, `UCASE`, `STR`, `CONCAT` and plain `REGEX` work.
 - A question that reads a missing file prints an absolute path: do not match all of it.
 - Without `ORDER BY`, do not depend on the order of the answers.
 - `--query` with full addresses in `<...>` needs no prefix, and works inside double quotes in cmd.exe and sh.
@@ -30,5 +30,12 @@ The tool `ask`, with `query`, required. Always comma-separated values, and at mo
 - `HAVING (?sum < 100)` leaves out a group whose sum is printed as 0 because nothing was added. Probably a fault in ScOWL; not reported yet.
 - `HAVING` takes the name after `AS` or the calculation. `ORDER BY` takes the name only.
 
+- `CONTAINS` tells capitals from small letters. `LCASE(?name)` with a capital in the searched word finds nothing.
+- An absent value makes a comparison unknown: `?colour = 'red' || ?price < 10` still finds a cheap thing without a colour, if the colour is in `OPTIONAL`.
+- `FILTER NOT EXISTS` with a variable that is not used outside is about anything at all, and usually removes every answer.
+- On SQLite, dates are text: `2026-1-1` finds nothing, and `<= '2026-01-31'` loses the times of that day.
+- Sort pages by something unique. A filter on the last value skips those that share it.
+- JSON leaves out a missing value; CSV shows it like an empty text.
+
 ## Recipes
-ask-a-database-by-meaning, add-up-by-meaning, ask-a-database-by-meaning-from-an-agent
+ask-a-database-by-meaning, add-up-by-meaning, ask-a-database-by-meaning-from-an-agent, find-what-is-missing, find-text-that-contains-a-word, ask-for-one-thing-or-another, ask-about-dates, ask-several-tables-as-one, get-answers-a-page-at-a-time, get-answers-as-json

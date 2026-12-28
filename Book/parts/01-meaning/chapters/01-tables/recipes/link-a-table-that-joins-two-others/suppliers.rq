@@ -1,0 +1,5 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?product ?supplier WHERE {
+  ?p ex:suppliedBy ?s ; ex:name ?product .
+  ?s ex:name ?supplier
+} ORDER BY ?product ?supplier

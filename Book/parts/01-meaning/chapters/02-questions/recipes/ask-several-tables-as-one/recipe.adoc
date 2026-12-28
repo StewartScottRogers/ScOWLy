@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-several-tables-as-one]]
+=== Asking Several Tables as One
+
+==== Problem
+
+Your customers are in two tables, one for stores and one for people, with different columns. You want one list of customers from one question.
+
+==== Solution
+
+Say in the ontology that both are customers, and ask for customers:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `customers.rq`, is in SPARQL; see <<sparql11>>. It names no table, and does not say that there are two.
+
+`meaning.ttl` has the rest, in the Web Ontology Language (OWL); see <<owl2>>. `rdfs:subClassOf` says that every store is a customer, and so is every person. `rdfs:subPropertyOf` says that `storeName` and `fullName` are both a `name`. `tables.ttl` links each table to its own class and its own columns.
+
+A new kind of customer needs a class, a link to its table, and the same two lines. The question stays as it is.
+
+The identifiers keep the two apart. Store 1 and person 1 have the same key, and are `store/1` and `person/1` here, because each table has its own template.
+
+You can still ask for less. `ex:Person` finds the people only, and `ex:storeName` the names of stores only.
+
+A property that one table lacks leaves its rows out. Only stores have a `phone`, so asking for it loses the people. `OPTIONAL` around it keeps them, with an empty place.
+
+`COUNT(?customer)` counts both tables together; see <<add-up-by-meaning>>.
+
+Without `meaning.ttl`, the question ends with exit code 1, and the message says that no table is linked to `Customer`.
+
+A question cannot ask which class each customer belongs to: `?customer a ?kind` is refused with exit code 1. The identifier shows it here, because the templates differ. `scowl describe Customer` lists the kinds.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+This is the wrong recipe for a table that lies between two others; see <<link-a-table-that-joins-two-others>>.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<write-an-ontology-for-a-table>> for the two files, from the start.
+* <<ask-what-a-table-means>> for `scowl describe`.
+* <<ask-for-one-thing-or-another>> for `UNION`, which needs no ontology of its own.

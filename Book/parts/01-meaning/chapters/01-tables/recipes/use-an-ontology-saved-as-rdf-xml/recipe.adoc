@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[use-an-ontology-saved-as-rdf-xml]]
+=== Using an Ontology Saved as RDF/XML
+
+==== Problem
+
+Somebody gave you an ontology in a file that ends in `.owl`, with angle brackets inside. You want to use it with your database, without writing it again.
+
+==== Solution
+
+Put the file in the folder with your links, and give `scowl` the folder:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The file `company.owl` is in RDF/XML; see <<rdf-xml>>. RDF is the Resource Description Framework, and XML the Extensible Markup Language. It says that a store is a kind of company.
+
+`tables.ttl` links the store to its table, and is in another format, Turtle. The formats can be mixed: `scowl` reads every file in the folder as one ontology. That is why a question about companies finds the stores.
+
+An ontology that you were given rarely knows your tables. `scowl describe` says so for the file alone: `not linked to a table`. Write the links in a file of your own, in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database.
+
+Leave the given file as it is. When its owner sends a newer one, you replace that file and keep your links. Then ask your questions again, because a word may have changed.
+
+The words must be the same in both files. Here `xml:base` and `Store` make `+http://example.com/shop/Store+`, which is what `ex:Store` means in `tables.ttl`.
+
+The end of the name matters. `scowl` reads RDF/XML from a file that ends in `.owl` or `.rdf`. The same text in a file that ends in `.xml` is refused, and the message lists the endings that work.
+
+A file that ends in `.owl` can also be in OWL/XML, a different format for the Web Ontology Language (OWL); see <<owl2>>. It ends with exit code 1, and the message says to save it as RDF/XML or Turtle. Do that in the program that made it.
+
+An ontology can import others. The import in the test changed nothing, and no message mentioned it. If yours has `owl:imports`, get those files too and put them in the folder.
+
+`--ontology` takes a folder or a file, and can be given more than once. `--database` and `--connection` say which database, and `--query` has the question; see <<ask-a-database-by-meaning>>.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<write-an-ontology-for-a-table>> for the file with the links.
+* <<ask-what-a-table-means>> for looking around in an ontology that is new to you.
+* <<find-out-what-your-scowl-can-do>> for the formats that your copy reads.

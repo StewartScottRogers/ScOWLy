@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS Cust (CustID INTEGER PRIMARY KEY, Nm TEXT, Since INTEGER);
+INSERT OR IGNORE INTO Cust VALUES (1, 'Hill Bikes', 2019), (2, 'Lake Cycles', 2023), (3, 'Town Wheels', 2023);

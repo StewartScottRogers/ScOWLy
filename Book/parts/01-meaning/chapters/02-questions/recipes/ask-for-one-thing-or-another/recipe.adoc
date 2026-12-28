@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-for-one-thing-or-another]]
+=== Asking for One Thing or Another
+
+==== Problem
+
+You want what meets at least one of two conditions, such as the products that are red or cost less than 10.
+
+==== Solution
+
+Join the conditions with `||` in one `FILTER`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `red-or-cheap.rq`, is in SPARQL; see <<sparql11>>. `||` means "or". The sticker is red and cheap, and is listed once.
+
+For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its words for `Product`, `name`, `colour` and `price`.
+
+`OPTIONAL` matters here. The bell costs 8 and has no colour. Without `OPTIONAL` around the colour, the question asks for products that have one, and the bell is left out, although it is cheap.
+
+For several values of one property, `IN` is shorter: `FILTER(?colour IN ('red', 'blue'))`. `NOT IN` keeps the other colours. A product without a colour is in neither answer. To keep it as well, put the colour in `OPTIONAL` and add `!BOUND(?colour) ||`.
+
+`&&` means "and", and goes before `||`. `?colour = 'red' || ?price > 5 && ?price < 25` gives red products of any price. For red products under 100 and others between 25 and 100, use parentheses: `(?colour = 'red' || ?price > 25) && ?price < 100`.
+
+`UNION` is for two different sets of statements, not two conditions on one. It lists a product that is in both sets twice. `SELECT DISTINCT` lists it once, and does the same to two products with one name.
+
+Write `||`, not the word `OR`, which ends with exit code 1. `VALUES`, another way to give a list, is refused as well. For what `scowl` supports, see <<scowl-readme>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+This is the wrong recipe for things that are in different tables, such as people and stores; see <<ask-several-tables-as-one>>.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-text-that-contains-a-word>> for a condition on a part of a text.
+* <<ask-several-tables-as-one>> for one question over several tables.
+* <<ask-a-database-by-meaning>> for writing a question.

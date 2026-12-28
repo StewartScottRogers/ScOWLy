@@ -1,0 +1,159 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: ask-several-tables-as-one
+title: Asking Several Tables as One
+protocols: [ask, describe]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0, 1]
+references: [owl2, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT);
+    CREATE TABLE IF NOT EXISTS Person (PersonID INTEGER PRIMARY KEY, FullName TEXT);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes', '555-0101'), (2, 'Lake Cycles', '555-0102');
+    INSERT OR IGNORE INTO Person VALUES (1, 'Ann Lee'), (2, 'Bo Park');
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Customer a owl:Class ;
+        rdfs:comment "Anyone who buys from us." .
+
+    ex:Store a owl:Class ;
+        rdfs:subClassOf ex:Customer ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Person a owl:Class ;
+        rdfs:subClassOf ex:Customer ;
+        rdfs:comment "Someone who buys for their own use." .
+
+    ex:name a owl:DatatypeProperty .
+    ex:storeName a owl:DatatypeProperty ; rdfs:subPropertyOf ex:name .
+    ex:fullName a owl:DatatypeProperty ; rdfs:subPropertyOf ex:name .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:storeName ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:phone ; rr:objectMap [ rr:column "Phone" ] ] .
+
+    ex:PersonTable
+        rr:logicalTable [ rr:tableName "Person" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/person/{PersonID}" ; rr:class ex:Person ] ;
+        rr:predicateObjectMap [ rr:predicate ex:fullName ; rr:objectMap [ rr:column "FullName" ] ] .
+  customers.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?customer ?name WHERE {
+      ?customer a ex:Customer ; ex:name ?name
+    } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      A question about customers finds the stores and the people, each with its name.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file customers.rq
+    expect:
+      exit: 0
+      stdout: |
+        customer,name
+        http://example.com/shop/person/1,Ann Lee
+        http://example.com/shop/person/2,Bo Park
+        http://example.com/shop/store/1,Hill Bikes
+        http://example.com/shop/store/2,Lake Cycles
+
+  - id: one-table
+    claim: >-
+      A question about people finds the people only.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?customer a <http://example.com/shop/Person> ; <http://example.com/shop/name> ?name } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Ann Lee
+        Bo Park
+
+  - id: narrow-property
+    claim: >-
+      The narrower property storeName finds the names of stores only.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?customer a <http://example.com/shop/Customer> ; <http://example.com/shop/storeName> ?name } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+
+  - id: only-stores-have-it
+    claim: >-
+      A property that only stores have leaves the people out.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?phone WHERE { ?customer a <http://example.com/shop/Customer> ; <http://example.com/shop/name> ?name ; <http://example.com/shop/phone> ?phone } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name,phone
+        Hill Bikes,555-0101
+        Lake Cycles,555-0102
+
+  - id: optional
+    claim: >-
+      OPTIONAL around that property keeps them.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?phone WHERE { ?customer a <http://example.com/shop/Customer> ; <http://example.com/shop/name> ?name OPTIONAL { ?customer <http://example.com/shop/phone> ?phone } } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name,phone
+        Ann Lee,
+        Bo Park,
+        Hill Bikes,555-0101
+        Lake Cycles,555-0102
+
+  - id: count
+    claim: >-
+      COUNT counts the rows of both tables.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (COUNT(?customer) AS ?customers) WHERE { ?customer a <http://example.com/shop/Customer> }"
+    expect:
+      exit: 0
+      stdout: |
+        customers
+        4
+
+  - id: without-meaning
+    claim: >-
+      Without the file that says a store and a person are customers, the question ends with exit code 1.
+    run: scowl ask --ontology ontology/tables.ttl --database sqlite --connection shop.db --query "SELECT ?customer WHERE { ?customer a <http://example.com/shop/Customer> }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to Customer"
+
+  - id: which-class
+    claim: >-
+      A question cannot ask which class a thing belongs to. It ends with exit code 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?customer ?kind WHERE { ?customer a ?kind }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "scowl ask: ScOWL does not support asking for the class of a thing yet. Name the class after 'a'."
+
+  - id: describe
+    claim: >-
+      scowl describe lists the classes that Customer covers.
+    run: scowl describe Customer --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        Customer  <http://example.com/shop/Customer>
+          Anyone who buys from us.
+          In the database: Person, Store
+          Kinds of it: Person, Store

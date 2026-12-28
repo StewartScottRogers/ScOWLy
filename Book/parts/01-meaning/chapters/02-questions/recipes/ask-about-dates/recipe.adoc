@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-about-dates]]
+=== Asking About Dates
+
+==== Problem
+
+You want everything from a period, such as the orders of January, and nothing from the last day of the month may be lost.
+
+==== Solution
+
+Ask from the first day of the period, up to and not including the first day after it:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `january.rq`, is in SPARQL; see <<sparql11>>. `>=` takes in the first moment of January, and `<` stops before the first moment of February. It works for every month, however many days it has.
+
+For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its words for `placedAt`.
+
+The tempting question ends with `?when <= '2026-01-31'`. The orders here have a time as well as a date, and an order placed at 14:30 that day is later than the day alone. It is left out, and no message says so.
+
+SQLite has no type for dates. The dates here are text, and `scowl` compares them letter by letter. That is right as long as every date is written in one way, with the year first and with its zeros.
+
+Write yours the same way. `2026-1-1` finds nothing. `01-02-2026`, with the day first, is worse: it finds every order, one of 2025 too. In both cases the exit code is 0.
+
+For one month, `STRSTARTS(STR(?when), '2026-01')` is shorter. It looks at the start of the text, so it depends on how the date is written.
+
+`ORDER BY DESC(?when) LIMIT 1` gives the newest order, and `MIN` and `MAX` give the first moment and the last.
+
+An order without a date is in no period, so the orders of all months can come to fewer than the orders. `FILTER NOT EXISTS` finds the ones that are left; see <<find-what-is-missing>>.
+
+`scowl` has no functions for dates. `YEAR` and `NOW` are refused with exit code 1. For "today" or "last week", work out the date first and write it in the question. For what `scowl` supports, see <<scowl-readme>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+This recipe was run on SQLite only. Other databases have types for dates, and compare them by their own rules.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-what-is-missing>> for the orders without a date.
+* <<add-up-by-meaning>> for the total of a period.
+* <<ask-a-database-by-meaning>> for writing a question.

@@ -1,0 +1,17 @@
+@prefix ex: <http://example.com/shop/> .
+@prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+ex:ProductTable
+    rr:logicalTable [ rr:tableName "Product" ] ;
+    rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ; rr:class ex:Product ] ;
+    rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+ex:SupplierTable
+    rr:logicalTable [ rr:tableName "Supplier" ] ;
+    rr:subjectMap [ rr:template "http://example.com/shop/supplier/{SupplierID}" ; rr:class ex:Supplier ] ;
+    rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+ex:ProductSupplierTable
+    rr:logicalTable [ rr:tableName "ProductSupplier" ] ;
+    rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ] ;
+    rr:predicateObjectMap [ rr:predicate ex:suppliedBy ; rr:objectMap [ rr:template "http://example.com/shop/supplier/{SupplierID}" ] ] .

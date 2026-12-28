@@ -28,7 +28,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        scowl 0.1.0
+        scowl 0.2.0
 
   - id: help
     claim: The --help option lists the four commands.
@@ -81,12 +81,12 @@ cases:
 
   - id: missing-part
     claim: >-
-      A question with BIND, a part of SPARQL that this copy does not have, ends with exit code 1 and a message that names it, before an ontology or a database is opened.
-    run: scowl ask --ontology none.ttl --database sqlite --connection none.db --query "SELECT ?t WHERE { ?o <http://example.com/total> ?t BIND(1 AS ?x) }"
+      A question with MINUS, a part of SPARQL that this copy does not have, ends with exit code 1 and a message that names it, before an ontology or a database is opened.
+    run: scowl ask --ontology none.ttl --database sqlite --connection none.db --query "SELECT ?t WHERE { ?o <http://example.com/total> ?t MINUS { ?o <http://example.com/total> 1 } }"
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "does not support BIND yet"
+      stderr-contains: "does not support MINUS yet"
 
   - id: owl-xml
     claim: A .owl file in the format OWL/XML, which status does not name, is refused with exit code 1.

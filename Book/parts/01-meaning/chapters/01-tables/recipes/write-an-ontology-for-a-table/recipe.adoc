@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[write-an-ontology-for-a-table]]
+=== Writing the Ontology Files for a Table
+
+==== Problem
+
+You have a table whose names say little, such as `Cust` with a column `Nm`, and no ontology files. You want to write the first ones, so that you can ask about customers and names.
+
+==== Solution
+
+Write one file with the meaning and one with the links, and check them against the database:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The two files are in Turtle, a format for statements that each end with a full stop; see <<turtle>>. A semicolon means that the next line says more about the same thing.
+
+`meaning.ttl` has your words, in the Web Ontology Language (OWL); see <<owl2>>. A class is a kind of thing, and a property is something that you can say about it. `rdfs:domain` says which class a property belongs to. `rdfs:comment` explains it, and `scowl describe` shows that text.
+
+`http://example.com/shop/` is the address that your words start with. Use one of your own. `scowl` does not open it.
+
+`tables.ttl` has the links, in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework. `rr:tableName` names the table, `rr:class` says what each row is, and each `rr:column` belongs to one property.
+
+`rr:template` makes the identifier of each customer. Put the key of the table in the braces. With a column that is not different for each row, such as the year, two customers get one identifier, and no message says so.
+
+`scowl check` counts the columns that the files name, the one in the template too. A wrong name gets a line, and the exit code is 1; see <<check-that-an-ontology-fits-a-database>>.
+
+Then try `scowl describe Cust --ontology ontology`, which explains the table in your words, and a question; see <<ask-a-database-by-meaning>>.
+
+If you forget the full stop after a statement, the file cannot be read. The message has the name of the file and the line, which is where the next statement starts.
+
+A question needs only the links: `tables.ttl` alone gives the same names. The meaning is for people and agents, and for saying that one class is a kind of another. `meaning.ttl` alone answers nothing, because it names no table.
+
+`--ontology` takes the folder with the files. `--database` is the kind of database, and `--connection` says which one. `--query` has the question.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-several-tables-as-one>> for classes that cover more than one table.
+* <<link-a-table-that-joins-two-others>> for a table that lies between two others.
+* <<ask-what-a-table-means>> for reading what you wrote.

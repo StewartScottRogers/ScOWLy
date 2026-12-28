@@ -1,0 +1,52 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-text-that-contains-a-word]]
+=== Finding Text That Contains a Word
+
+==== Problem
+
+You remember a part of a name, such as "bicycle", and want everything whose name has it, with capitals or without.
+
+==== Solution
+
+Put the name in small letters, and look for the word in it:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `bicycles.rq`, is in SPARQL; see <<sparql11>>. `LCASE` gives the name in small letters, for the comparison only. `CONTAINS` is true when the second text is somewhere in the first. The answers keep their own capitals.
+
+For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its words for `Product` and `name`.
+
+Write the word in small letters as well. `LCASE(?name)` never has a capital, so a search for `Bicycle` in it finds nothing, and no message says so. Without `LCASE`, `bicycle` finds the bell and misses the two names with a capital.
+
+`CONTAINS` looks for letters, not for words. A search for `lamp` finds the clamp too.
+
+`STRSTARTS` looks at the beginning of the text, and `STRENDS` at the end. An equals sign compares the whole text: nothing here is called `Bicycle` and nothing more.
+
+Join two conditions with `&&` to find both words, in any order. An exclamation mark before `CONTAINS` keeps what does not have the word.
+
+Be careful with a property that some things lack. A product without a note is not in the answer to "whose note does not mention a bicycle", because the question asks for its note first.
+
+To look in the name and in the note, put the note in `OPTIONAL` and join the two conditions with `||`. The products without a note are then still found by their names.
+
+An underscore is an ordinary character here. In `LIKE`, the search of the Structured Query Language (SQL), it stands for any letter.
+
+`REGEX(?name, 'bicycle', 'i')` finds the same as the solution. `scowl` takes only a plain text there. A pattern, such as `B.*p`, ends with exit code 1, and the message names what to use. For the rest of what it supports, see <<scowl-readme>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+This is the wrong recipe for text that is spelled in another way: a search for `bicycle` does not find `bike`.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-for-one-thing-or-another>> for more about `||`.
+* <<find-what-is-missing>> for the products without a note.
+* <<ask-a-database-by-meaning>> for writing a question.

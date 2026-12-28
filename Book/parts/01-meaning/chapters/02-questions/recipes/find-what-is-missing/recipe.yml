@@ -1,0 +1,178 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: find-what-is-missing
+title: Finding What Is Missing
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0, 1]
+references: [scowl-readme, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES
+      (1, 'Hill Bikes', '555-0101'), (2, 'Lake Cycles', NULL), (3, 'Town Wheels', '');
+    INSERT OR IGNORE INTO Orders VALUES
+      (10, 2, 80), (11, 1, 250), (12, 1, NULL), (13, NULL, 60), (14, 9, 70);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:phone ; rr:objectMap [ rr:column "Phone" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  no-orders.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name WHERE {
+      ?store a ex:Store ; ex:name ?name
+      FILTER NOT EXISTS { ?order ex:placedBy ?store }
+    } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      FILTER NOT EXISTS keeps the stores that no order was placed by.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file no-orders.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Town Wheels
+
+  - id: no-value
+    claim: >-
+      A store whose phone number is a missing value has no phone.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store a <http://example.com/shop/Store> ; <http://example.com/shop/name> ?name FILTER NOT EXISTS { ?store <http://example.com/shop/phone> ?phone } } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Lake Cycles
+
+  - id: empty-text
+    claim: >-
+      An empty text is not a missing value. Ask for it as two quotation marks with nothing between them.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store <http://example.com/shop/name> ?name ; <http://example.com/shop/phone> '' }"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Town Wheels
+
+  - id: either
+    claim: >-
+      With !BOUND and ||, one question finds the stores with a missing phone number and those with an empty one.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?store <http://example.com/shop/phone> ?phone } FILTER(!BOUND(?phone) || ?phone = '') } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Lake Cycles
+        Town Wheels
+
+  - id: condition
+    claim: >-
+      A condition inside the braces asks for the stores that have no order over 100. A store with only smaller orders is one of them.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store a <http://example.com/shop/Store> ; <http://example.com/shop/name> ?name FILTER NOT EXISTS { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total FILTER(?total > 100) } } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Lake Cycles
+        Town Wheels
+
+  - id: no-total
+    claim: >-
+      The orders without a total are found in the same way.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?order WHERE { ?order a <http://example.com/shop/Order> FILTER NOT EXISTS { ?order <http://example.com/shop/total> ?total } }"
+    expect:
+      exit: 0
+      stdout: |
+        order
+        http://example.com/shop/order/12
+
+  - id: no-store
+    claim: >-
+      An order that names no store is found with FILTER NOT EXISTS and placedBy.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?order WHERE { ?order a <http://example.com/shop/Order> FILTER NOT EXISTS { ?order <http://example.com/shop/placedBy> ?store } }"
+    expect:
+      exit: 0
+      stdout: |
+        order
+        http://example.com/shop/order/13
+
+  - id: store-gone
+    claim: >-
+      Ask also that the store is a Store, and an order that names a store which is not in the table is found too.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?order WHERE { ?order a <http://example.com/shop/Order> FILTER NOT EXISTS { ?order <http://example.com/shop/placedBy> ?store . ?store a <http://example.com/shop/Store> } } ORDER BY ?order"
+    expect:
+      exit: 0
+      stdout: |
+        order
+        http://example.com/shop/order/13
+        http://example.com/shop/order/14
+
+  - id: everything
+    claim: >-
+      OPTIONAL keeps every store. The place of a missing phone number and that of an empty one look the same.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?phone WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?store <http://example.com/shop/phone> ?phone } } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name,phone
+        Hill Bikes,555-0101
+        Lake Cycles,
+        Town Wheels,
+
+  - id: how-many
+    claim: >-
+      COUNT gives the number of stores without orders.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (COUNT(?store) AS ?stores) WHERE { ?store a <http://example.com/shop/Store> FILTER NOT EXISTS { ?order <http://example.com/shop/placedBy> ?store } }"
+    expect:
+      exit: 0
+      stdout: |
+        stores
+        1
+
+  - id: other-variable
+    claim: >-
+      With another variable inside the braces than outside, the condition is about any order of any store, and no store is found.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store a <http://example.com/shop/Store> ; <http://example.com/shop/name> ?name FILTER NOT EXISTS { ?order <http://example.com/shop/placedBy> ?shop } }"
+    expect:
+      exit: 0
+      stdout: |
+        name
+
+  - id: minus
+    claim: >-
+      MINUS, another way to say it in SPARQL, is refused with exit code 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store <http://example.com/shop/name> ?name MINUS { ?order <http://example.com/shop/placedBy> ?store } }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not support MINUS yet"

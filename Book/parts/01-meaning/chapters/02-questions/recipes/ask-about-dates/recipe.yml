@@ -1,0 +1,146 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: ask-about-dates
+title: Asking About Dates
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0, 1]
+references: [scowl-readme, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, PlacedAt TEXT);
+    INSERT OR IGNORE INTO Orders VALUES
+      (10, '2025-12-31 16:20:00'), (11, '2026-01-01 00:00:00'), (12, '2026-01-31 14:30:00'),
+      (13, '2026-02-01 00:00:00'), (14, '2026-03-09 11:05:00'), (15, NULL);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedAt ; rr:objectMap [ rr:column "PlacedAt" ] ] .
+  january.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?order ?when WHERE {
+      ?order ex:placedAt ?when
+      FILTER(?when >= "2026-01-01" && ?when < "2026-02-01")
+    } ORDER BY ?when
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      From the first day of January up to, and not including, the first day of February finds every order of January.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file january.rq
+    expect:
+      exit: 0
+      stdout: |
+        order,when
+        http://example.com/shop/order/11,2026-01-01 00:00:00
+        http://example.com/shop/order/12,2026-01-31 14:30:00
+
+  - id: last-day
+    claim: >-
+      With <= and the last day of the month, an order placed during that day is left out.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?order ?when WHERE { ?order <http://example.com/shop/placedAt> ?when FILTER(?when >= '2026-01-01' && ?when <= '2026-01-31') } ORDER BY ?when"
+    expect:
+      exit: 0
+      stdout: |
+        order,when
+        http://example.com/shop/order/11,2026-01-01 00:00:00
+
+  - id: one-digit
+    claim: >-
+      A date without its zeros, 2026-1-1, is compared as text, and finds nothing. No message says so.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?order ?when WHERE { ?order <http://example.com/shop/placedAt> ?when FILTER(?when >= '2026-1-1' && ?when < '2026-2-1') } ORDER BY ?when"
+    expect:
+      exit: 0
+      stdout: |
+        order,when
+
+  - id: other-order
+    claim: >-
+      A date with the day first, 01-02-2026, gives wrong answers. An order of 2025 is found too.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?order ?when WHERE { ?order <http://example.com/shop/placedAt> ?when FILTER(?when >= '01-02-2026') } ORDER BY ?when"
+    expect:
+      exit: 0
+      stdout: |
+        order,when
+        http://example.com/shop/order/10,2025-12-31 16:20:00
+        http://example.com/shop/order/11,2026-01-01 00:00:00
+        http://example.com/shop/order/12,2026-01-31 14:30:00
+        http://example.com/shop/order/13,2026-02-01 00:00:00
+        http://example.com/shop/order/14,2026-03-09 11:05:00
+
+  - id: one-month
+    claim: >-
+      STRSTARTS finds one month by the start of the date.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?order WHERE { ?order <http://example.com/shop/placedAt> ?when FILTER(STRSTARTS(STR(?when), '2026-01')) } ORDER BY ?when"
+    expect:
+      exit: 0
+      stdout: |
+        order
+        http://example.com/shop/order/11
+        http://example.com/shop/order/12
+
+  - id: newest
+    claim: >-
+      ORDER BY DESC with LIMIT 1 gives the newest order.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?order ?when WHERE { ?order <http://example.com/shop/placedAt> ?when } ORDER BY DESC(?when) LIMIT 1"
+    expect:
+      exit: 0
+      stdout: |
+        order,when
+        http://example.com/shop/order/14,2026-03-09 11:05:00
+
+  - id: first-and-last
+    claim: >-
+      MIN and MAX give the first moment and the last.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (MIN(?when) AS ?first) (MAX(?when) AS ?last) WHERE { ?order <http://example.com/shop/placedAt> ?when }"
+    expect:
+      exit: 0
+      stdout: |
+        first,last
+        2025-12-31 16:20:00,2026-03-09 11:05:00
+
+  - id: no-date
+    claim: >-
+      An order without a date is in no period. FILTER NOT EXISTS finds it.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?order WHERE { ?order a <http://example.com/shop/Order> FILTER NOT EXISTS { ?order <http://example.com/shop/placedAt> ?when } }"
+    expect:
+      exit: 0
+      stdout: |
+        order
+        http://example.com/shop/order/15
+
+  - id: year
+    claim: >-
+      The function YEAR is refused with exit code 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?order WHERE { ?order <http://example.com/shop/placedAt> ?when FILTER(YEAR(?when) = 2026) }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not support YEAR yet"
+
+  - id: now
+    claim: >-
+      So is NOW, the moment of the question.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?order WHERE { ?order <http://example.com/shop/placedAt> ?when FILTER(?when > NOW()) }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not support NOW yet"

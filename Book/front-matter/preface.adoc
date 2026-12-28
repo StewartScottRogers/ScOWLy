@@ -4,7 +4,7 @@
 
 A database stores rows. It does not say what they mean. An _ontology_ is a map of that meaning: a customer is a person or a store, and customers place orders. ScOWL is an open-source program, written in C# on .NET 10, that puts an ontology on top of a database you already have. Its source is at https://github.com/StewartScottRogers/ScOWL.
 
-NOTE: This book is in the works. ScOWL is an early version with no release yet, and only a few recipes are written. A chapter with no recipe is planned.
+NOTE: This book is in the works. ScOWL is an early version, and only some of the recipes are written. A chapter with no recipe is planned.
 
 === How This Book Is Made
 
@@ -24,7 +24,9 @@ One part so far, on asking what your data means. More follow as ScOWL grows. Ope
 
 === Getting the Program
 
-ScOWL has no release and no package yet. With the .NET 10 SDK installed, build it from source:
+ScOWL has downloads for Windows, Linux and macOS at https://github.com/StewartScottRogers/ScOWL/releases[its releases page], with .NET inside. Every recipe names the version it was checked with, and an older one can lack what a recipe needs.
+
+The recipes were checked with `scowl` built from source. With the .NET 10 SDK installed, build it yourself like this:
 
 [source,shell]
 ----

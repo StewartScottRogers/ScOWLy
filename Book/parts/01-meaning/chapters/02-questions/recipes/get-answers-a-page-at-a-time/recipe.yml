@@ -1,0 +1,146 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: get-answers-a-page-at-a-time
+title: Getting Answers a Page at a Time
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--most-answers", "--query", "--query-file"]
+exit-codes: [0]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Product (ProductID INTEGER PRIMARY KEY, Name TEXT, Price INTEGER);
+    INSERT OR IGNORE INTO Product VALUES
+      (1, 'Bicycle', 900), (2, 'Lamp', 30), (3, 'Helmet', 60), (4, 'Bell', 8),
+      (5, 'Gloves', 30), (6, 'Pump', 20), (7, 'Lock', 30), (8, 'Basket', 45);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Product a owl:Class ;
+        rdfs:comment "A thing that we sell." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:ProductTable
+        rr:logicalTable [ rr:tableName "Product" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ; rr:class ex:Product ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "Price" ] ] .
+  page-2.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?price WHERE {
+      ?product a ex:Product ; ex:name ?name ; ex:price ?price
+    } ORDER BY ?price ?product LIMIT 3 OFFSET 3
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      LIMIT 3 with OFFSET 3 skips three answers and gives the next three.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file page-2.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,price
+        Gloves,30
+        Lock,30
+        Basket,45
+
+  - id: first-page
+    claim: >-
+      The first page has the same question without OFFSET.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?price WHERE { ?product <http://example.com/shop/name> ?name ; <http://example.com/shop/price> ?price } ORDER BY ?price ?product LIMIT 3"
+    expect:
+      exit: 0
+      stdout: |
+        name,price
+        Bell,8
+        Pump,20
+        Lamp,30
+
+  - id: last-page
+    claim: >-
+      The last page has the two answers that are left.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?price WHERE { ?product <http://example.com/shop/name> ?name ; <http://example.com/shop/price> ?price } ORDER BY ?price ?product LIMIT 3 OFFSET 6"
+    expect:
+      exit: 0
+      stdout: |
+        name,price
+        Helmet,60
+        Bicycle,900
+
+  - id: past-the-end
+    claim: >-
+      A page after the last has the line of names and nothing else, with exit code 0.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?price WHERE { ?product <http://example.com/shop/name> ?name ; <http://example.com/shop/price> ?price } ORDER BY ?price ?product LIMIT 3 OFFSET 9"
+    expect:
+      exit: 0
+      stdout: |
+        name,price
+
+  - id: how-many
+    claim: >-
+      COUNT gives the number of answers, to work out the number of pages.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (COUNT(?product) AS ?products) WHERE { ?product a <http://example.com/shop/Product> }"
+    expect:
+      exit: 0
+      stdout: |
+        products
+        8
+
+  - id: start-after
+    claim: >-
+      A filter that starts after the last price of the page before skips the products that have the same price, here Gloves and Lock.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?price WHERE { ?product <http://example.com/shop/name> ?name ; <http://example.com/shop/price> ?price FILTER(?price > 30) } ORDER BY ?price ?product LIMIT 3"
+    expect:
+      exit: 0
+      stdout: |
+        name,price
+        Basket,45
+        Helmet,60
+        Bicycle,900
+
+  - id: most-answers
+    claim: >-
+      --most-answers gives the first three, and a message on standard error that there are more. The exit code is 0.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --most-answers 3 --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name ; <http://example.com/shop/price> ?price } ORDER BY ?price ?product"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Bell
+        Pump
+        Lamp
+      stderr-contains: "there are more answers. These are the first 3"
+
+  - id: exactly
+    claim: >-
+      With as many answers as --most-answers allows, there is no message.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --most-answers 2 --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name ; <http://example.com/shop/price> ?price FILTER(?price < 30) } ORDER BY ?price ?product"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Bell
+        Pump
+      stderr-matches: "^$"
+
+  - id: limit-is-silent
+    claim: >-
+      LIMIT gives no message, although there are more.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name ; <http://example.com/shop/price> ?price } ORDER BY ?price ?product LIMIT 2"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Bell
+        Pump
+      stderr-matches: "^$"

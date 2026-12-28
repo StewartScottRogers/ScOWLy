@@ -1,0 +1,5 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?order ?when WHERE {
+  ?order ex:placedAt ?when
+  FILTER(?when >= "2026-01-01" && ?when < "2026-02-01")
+} ORDER BY ?when

@@ -1,0 +1,14 @@
+@prefix ex:   <http://example.com/shop/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:Product a owl:Class ;
+    rdfs:comment "A thing that we sell." .
+
+ex:Supplier a owl:Class ;
+    rdfs:comment "A company that we buy from." .
+
+ex:suppliedBy a owl:ObjectProperty ;
+    rdfs:domain ex:Product ;
+    rdfs:range ex:Supplier ;
+    rdfs:comment "Who sells it to us." .

@@ -1,0 +1,192 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: link-a-table-that-joins-two-others
+title: Linking a Table That Joins Two Others
+protocols: [ask, describe, check]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0, 1]
+references: [r2rml, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Product (ProductID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Supplier (SupplierID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS ProductSupplier (ProductID INTEGER, SupplierID INTEGER, Price INTEGER, PRIMARY KEY (ProductID, SupplierID));
+    INSERT OR IGNORE INTO Product VALUES (1, 'Bicycle'), (2, 'Helmet'), (3, 'Lamp');
+    INSERT OR IGNORE INTO Supplier VALUES (1, 'North Parts'), (2, 'Bay Supply');
+    INSERT OR IGNORE INTO ProductSupplier VALUES (1, 1, 400), (2, 1, 30), (2, 2, 28);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Product a owl:Class ;
+        rdfs:comment "A thing that we sell." .
+
+    ex:Supplier a owl:Class ;
+        rdfs:comment "A company that we buy from." .
+
+    ex:suppliedBy a owl:ObjectProperty ;
+        rdfs:domain ex:Product ;
+        rdfs:range ex:Supplier ;
+        rdfs:comment "Who sells it to us." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:ProductTable
+        rr:logicalTable [ rr:tableName "Product" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ; rr:class ex:Product ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:SupplierTable
+        rr:logicalTable [ rr:tableName "Supplier" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/supplier/{SupplierID}" ; rr:class ex:Supplier ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:ProductSupplierTable
+        rr:logicalTable [ rr:tableName "ProductSupplier" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ] ;
+        rr:predicateObjectMap [ rr:predicate ex:suppliedBy ; rr:objectMap [ rr:template "http://example.com/shop/supplier/{SupplierID}" ] ] .
+  suppliers.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?product ?supplier WHERE {
+      ?p ex:suppliedBy ?s ; ex:name ?product .
+      ?s ex:name ?supplier
+    } ORDER BY ?product ?supplier
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The question goes from a product to its suppliers, one line for each pair, and names no table between them.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file suppliers.rq
+    expect:
+      exit: 0
+      stdout: |
+        product,supplier
+        Bicycle,North Parts
+        Helmet,Bay Supply
+        Helmet,North Parts
+
+  - id: other-direction
+    claim: >-
+      The same property works from the supplier to its products.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?product WHERE { ?p <http://example.com/shop/suppliedBy> ?s ; <http://example.com/shop/name> ?product . ?s <http://example.com/shop/name> 'North Parts' } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        product
+        Bicycle
+        Helmet
+
+  - id: describe
+    claim: >-
+      scowl describe shows the property with the product, and not the table between.
+    run: scowl describe Product --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        Product  <http://example.com/shop/Product>
+          A thing that we sell.
+          In the database: Product
+          - suppliedBy  <http://example.com/shop/suppliedBy>: Supplier  Who sells it to us.
+
+  - id: the-table
+    claim: >-
+      The table in the middle cannot be described by its own name, because its rows belong to no class. The exit code is 1.
+    run: scowl describe ProductSupplier --ontology ontology
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "do not say which class its rows belong to"
+
+  - id: no-supplier
+    claim: >-
+      FILTER NOT EXISTS finds the product that nobody supplies.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?product WHERE { ?p a <http://example.com/shop/Product> ; <http://example.com/shop/name> ?product FILTER NOT EXISTS { ?p <http://example.com/shop/suppliedBy> ?s } }"
+    expect:
+      exit: 0
+      stdout: |
+        product
+        Lamp
+
+  - id: price
+    claim: >-
+      With a class for each row of the table in the middle, a question can ask for its price.
+    fixtures:
+      offers.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:OfferTable
+            rr:logicalTable [ rr:tableName "ProductSupplier" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/offer/{ProductID}/{SupplierID}" ; rr:class ex:Offer ] ;
+            rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:template "http://example.com/shop/product/{ProductID}" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:supplier ; rr:objectMap [ rr:template "http://example.com/shop/supplier/{SupplierID}" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "Price" ] ] .
+    run: scowl ask --ontology ontology --ontology offers.ttl --database sqlite --connection shop.db --query "SELECT ?product ?supplier ?price WHERE { ?offer <http://example.com/shop/product> ?p ; <http://example.com/shop/supplier> ?s ; <http://example.com/shop/price> ?price . ?p <http://example.com/shop/name> ?product . ?s <http://example.com/shop/name> ?supplier } ORDER BY ?price"
+    expect:
+      exit: 0
+      stdout: |
+        product,supplier,price
+        Helmet,Bay Supply,28
+        Helmet,North Parts,30
+        Bicycle,North Parts,400
+
+  - id: other-template
+    claim: >-
+      With a template that differs by one letter from the supplier's own, the question finds nothing, with exit code 0.
+    fixtures:
+      other.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:ProductTable
+            rr:logicalTable [ rr:tableName "Product" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ; rr:class ex:Product ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+        ex:SupplierTable
+            rr:logicalTable [ rr:tableName "Supplier" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/supplier/{SupplierID}" ; rr:class ex:Supplier ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+        ex:ProductSupplierTable
+            rr:logicalTable [ rr:tableName "ProductSupplier" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:suppliedBy ; rr:objectMap [ rr:template "http://example.com/shop/suppliers/{SupplierID}" ] ] .
+    run: scowl ask --ontology other.ttl --database sqlite --connection shop.db --query "SELECT ?product ?supplier WHERE { ?p <http://example.com/shop/suppliedBy> ?s ; <http://example.com/shop/name> ?product . ?s <http://example.com/shop/name> ?supplier }"
+    expect:
+      exit: 0
+      stdout: |
+        product,supplier
+
+  - id: other-template-check
+    claim: >-
+      The check does not notice it, because every column is there.
+    fixtures:
+      other.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:ProductTable
+            rr:logicalTable [ rr:tableName "Product" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ; rr:class ex:Product ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+        ex:SupplierTable
+            rr:logicalTable [ rr:tableName "Supplier" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/supplier/{SupplierID}" ; rr:class ex:Supplier ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+        ex:ProductSupplierTable
+            rr:logicalTable [ rr:tableName "ProductSupplier" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:suppliedBy ; rr:objectMap [ rr:template "http://example.com/shop/suppliers/{SupplierID}" ] ] .
+    run: scowl check --ontology other.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        6 of 6 linked columns are in the database.

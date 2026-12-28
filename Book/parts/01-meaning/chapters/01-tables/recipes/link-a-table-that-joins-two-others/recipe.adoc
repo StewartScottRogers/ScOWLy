@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[link-a-table-that-joins-two-others]]
+=== Linking a Table That Joins Two Others
+
+==== Problem
+
+A product has several suppliers, and a supplier has several products, so your database keeps the pairs in a table between the two. You want to ask who supplies what, without that table in the question.
+
+==== Solution
+
+Give the table in the middle the products{apos} template, with no class, and link it to the suppliers:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `suppliers.rq`, is in SPARQL; see <<sparql11>>. It says that a product is supplied by a supplier. The helmet has two, and gets two lines.
+
+The links are the last part of `tables.ttl`, in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework.
+
+A row of `ProductSupplier` is not a thing here. It is a statement about a product. So its template is the one for products, it has no `rr:class`, and its only property leads to the template for suppliers.
+
+One property serves both directions. To find what a supplier sells, name the supplier and ask for the product.
+
+The templates must be the same to the letter. With `suppliers/` where the suppliers{apos} own table has `supplier/`, the question finds nothing, with exit code 0. `scowl check` does not notice, because every column is there. If a question like this has no answers, compare the templates first.
+
+`scowl describe Product` shows the property, and not the table. `scowl describe ProductSupplier` ends with exit code 1, and the message says that its rows belong to no class.
+
+A product that nobody supplies is not in the answer. `FILTER NOT EXISTS` finds it; see <<find-what-is-missing>>.
+
+If the table in the middle has something to say itself, such as a price, make each row a thing. Give it a class, here `Offer`, with a template of both keys and three properties: the product, the supplier and the price. The price belongs to the pair, and not to the product.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<write-an-ontology-for-a-table>> for the two files, from the start.
+* <<check-that-an-ontology-fits-a-database>> for what the check does find.
+* <<ask-a-database-by-meaning>> for writing a question.

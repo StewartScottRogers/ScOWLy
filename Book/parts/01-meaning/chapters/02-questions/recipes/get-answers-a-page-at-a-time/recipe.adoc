@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[get-answers-a-page-at-a-time]]
+=== Getting Answers a Page at a Time
+
+==== Problem
+
+A question has more answers than you want at once. You want them a page at a time, with none missing and none twice.
+
+==== Solution
+
+Sort by something that is different for every answer, and use `LIMIT` and `OFFSET`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `page-2.rq`, is in SPARQL; see <<sparql11>>. `LIMIT 3` gives three answers, and `OFFSET 3` skips the three before them. For the third page, write `OFFSET 6`.
+
+`ORDER BY` is not decoration. Without it, SPARQL promises no order, and two pages may overlap. Three products cost 30, so the price alone does not settle the order either. `?product`, which is different for each, does.
+
+The last page can be short, and a page after the end has the line of names and nothing else. The exit code is 0 for both, so stop when a page has fewer answers than `LIMIT`. To know the number of pages first, ask for `COUNT(?product)`.
+
+Do not start the next page with a filter on the last value. The first page ends with a price of 30, and `FILTER(?price > 30)` skips the gloves and the lock, which cost 30 too.
+
+If the table changes between two pages, an answer can move from one to the other. Each page is a question of its own.
+
+`--most-answers` is not for pages. It is a safety limit: it stops after that many, and a message on standard error says that there are more. With exactly that many answers there is no message. `LIMIT` never gives one.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<add-up-by-meaning>> for counting.
+* <<get-answers-as-json>> for answers that a program reads.
+* <<ask-a-database-by-meaning>> for writing a question.

@@ -29,7 +29,7 @@ No answers is an answer: the line of names, nothing below it, and exit code 0. A
 
 Some other spelling mistakes are not caught. A misspelled value, such as a store's name, gives no answers. A misspelled variable is worse: it is a new variable, tied to nothing, and the answers can be wrong. Write `?stroe` once for `?store`, and every store can be listed. Check the variables when an answer surprises you.
 
-`scowl` supports a part of SPARQL; <<scowl-readme>> has the list. The rest is refused, not skipped: `BIND`, for example, ends with exit code 1 and a message. So does a request to delete, because the command only reads.
+`scowl` supports a part of SPARQL; <<scowl-readme>> has the list. The rest is refused, not skipped: `MINUS`, for example, ends with exit code 1 and a message. So does a request to delete, because the command only reads.
 
 `--ontology` takes the folder that holds the ontology files, or one file, and can be given more than once. `--database` is the kind of database, `sqlite`, `sqlserver` or `postgresql`. `--connection` says which one: for SQLite, the path of the file. If you do not know that the files fit the database, test that first; see <<check-that-an-ontology-fits-a-database>>.
 

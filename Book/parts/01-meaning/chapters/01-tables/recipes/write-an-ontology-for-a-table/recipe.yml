@@ -1,0 +1,168 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: write-an-ontology-for-a-table
+title: Writing the Ontology Files for a Table
+protocols: [check, describe, ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query"]
+exit-codes: [0, 1]
+references: [owl2, r2rml, turtle, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Cust (CustID INTEGER PRIMARY KEY, Nm TEXT, Since INTEGER);
+    INSERT OR IGNORE INTO Cust VALUES (1, 'Hill Bikes', 2019), (2, 'Lake Cycles', 2023), (3, 'Town Wheels', 2023);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Customer a owl:Class ;
+        rdfs:comment "A shop that buys from us." .
+
+    ex:name a owl:DatatypeProperty ;
+        rdfs:domain ex:Customer ;
+        rdfs:comment "What the shop calls itself." .
+
+    ex:customerSince a owl:DatatypeProperty ;
+        rdfs:domain ex:Customer ;
+        rdfs:comment "The year of its first order." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:CustomerTable
+        rr:logicalTable [ rr:tableName "Cust" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustID}" ; rr:class ex:Customer ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Nm" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:customerSince ; rr:objectMap [ rr:column "Since" ] ] .
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Every column that the two files name is in the database.
+    run: scowl check --ontology ontology --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        3 of 3 linked columns are in the database.
+
+  - id: describe
+    claim: >-
+      scowl describe explains the table Cust in the words of the files.
+    run: scowl describe Cust --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        Customer  <http://example.com/shop/Customer>
+          A shop that buys from us.
+          In the database: Cust
+          - customerSince  <http://example.com/shop/customerSince>  The year of its first order.
+          - name  <http://example.com/shop/name>  What the shop calls itself.
+
+  - id: ask
+    claim: >-
+      A question can use the new words.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?year WHERE { ?customer a <http://example.com/shop/Customer> ; <http://example.com/shop/name> ?name ; <http://example.com/shop/customerSince> ?year } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name,year
+        Hill Bikes,2019
+        Lake Cycles,2023
+        Town Wheels,2023
+
+  - id: identifier
+    claim: >-
+      The template makes the identifier of each customer from its key.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?customer WHERE { ?customer a <http://example.com/shop/Customer> } ORDER BY ?customer"
+    expect:
+      exit: 0
+      stdout: |
+        customer
+        http://example.com/shop/customer/1
+        http://example.com/shop/customer/2
+        http://example.com/shop/customer/3
+
+  - id: links-only
+    claim: >-
+      The file with the links is enough to ask a question.
+    run: scowl ask --ontology ontology/tables.ttl --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?customer a <http://example.com/shop/Customer> ; <http://example.com/shop/name> ?name } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+        Town Wheels
+
+  - id: meaning-only
+    claim: >-
+      The file with the meaning is not. Without links, a question ends with exit code 1.
+    run: scowl ask --ontology ontology/meaning.ttl --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?customer <http://example.com/shop/name> ?name }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to name"
+
+  - id: wrong-column
+    claim: >-
+      A column that is not in the table is named, with exit code 1.
+    fixtures:
+      wrong.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:CustomerTable
+            rr:logicalTable [ rr:tableName "Cust" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustID}" ; rr:class ex:Customer ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+    run: scowl check --ontology wrong.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 1
+      stdout: |
+        Missing: Cust, column Name
+        1 of 2 linked columns are in the database.
+
+  - id: missing-dot
+    claim: >-
+      Without the full stop at the end of a statement, the file cannot be read. The message has the line.
+    fixtures:
+      dot.ttl: |
+        @prefix ex:   <http://example.com/shop/> .
+        @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+        ex:Customer a owl:Class
+        ex:name a owl:DatatypeProperty .
+    run: scowl describe --ontology dot.ttl
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "dot.ttl"
+
+  - id: shared-key
+    claim: >-
+      With a template on a column that is not different for each row, two customers get one identifier, and no message says so.
+    fixtures:
+      shared.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:CustomerTable
+            rr:logicalTable [ rr:tableName "Cust" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/customer/{Since}" ; rr:class ex:Customer ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Nm" ] ] .
+    run: scowl ask --ontology shared.ttl --database sqlite --connection shop.db --query "SELECT ?customer ?name WHERE { ?customer <http://example.com/shop/name> ?name } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        customer,name
+        http://example.com/shop/customer/2019,Hill Bikes
+        http://example.com/shop/customer/2023,Lake Cycles
+        http://example.com/shop/customer/2023,Town Wheels

@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-what-is-missing]]
+=== Finding What Is Missing
+
+==== Problem
+
+You want to know what is not there: the stores that never ordered, the orders without a total, the customers whose phone number nobody wrote down.
+
+==== Solution
+
+Say what you want, and put what must not exist inside `FILTER NOT EXISTS`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `no-orders.rq`, is in SPARQL; see <<sparql11>>. It asks for every store and its name, and leaves out each store that an order was placed by.
+
+For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its words for `Store`, `name` and `placedBy`.
+
+Use the same variable inside the braces and outside. `?store` ties the order to the store that is being looked at. Write `?shop` inside, and the condition is about any order of any store. No store is found, and no message says why.
+
+The same form finds a missing value. Lake Cycles has no phone number in the table, so it has no `phone`.
+
+An empty text is not a missing value. Town Wheels has an empty phone number, and `FILTER NOT EXISTS` passes it by. `ex:phone ''` finds it. For both kinds at once, put the phone in `OPTIONAL` and add `FILTER(!BOUND(?phone) || ?phone = '')`.
+
+A list with `OPTIONAL` shows every store, but not which kind is which: a missing number and an empty one look the same.
+
+A condition inside the braces makes the question sharper. With `ex:total ?total FILTER(?total > 100)` there, it finds the stores with no order over 100. Lake Cycles has an order, a smaller one, and is found too.
+
+An order can lack its store in two ways. One order has nothing in that column. Another names store 9, which is not in the table. `FILTER NOT EXISTS { ?order ex:placedBy ?store }` finds the first only. Add `?store a ex:Store` inside the braces, and it finds both.
+
+Without the names, `COUNT(?store)` tells you how many there are; see <<add-up-by-meaning>>.
+
+SPARQL has another word for this, `MINUS`. `scowl` refuses it with a message and exit code 1. For what it supports, see <<scowl-readme>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+This recipe was run on SQLite only. A database can treat an empty text in its own way, so try that question on yours.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<add-up-by-meaning>> for a count of 0 beside the other counts.
+* <<ask-a-database-by-meaning>> for writing a question.
+* <<check-that-an-ontology-fits-a-database>> for columns that are missing, not values.

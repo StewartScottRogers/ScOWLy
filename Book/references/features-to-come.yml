@@ -1,7 +1,8 @@
 # Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; see ../LICENSE.txt.
 # Features to Come (ADR-0005): what the commands ScOWL has could learn. A new command goes in
 # candidate-protocols.yml. The form is the same, with one more field, today: what ScOWL does now, tried with
-# ScOWL f518cf9 on 2026-12-27, or read in its README. schemes holds a short key, for the entry's address only.
+# ScOWL f518cf9 on 2026-12-27, or read in its README. What 0.2.0 changed was tried again on 2026-12-28, when three
+# entries left the list: a single file to download, text matching, and either-or. schemes holds a short key, for the entry's address only.
 groups:
   - id: install
     title: "Getting ScOWL"
@@ -37,21 +38,9 @@ candidates:
     for: both
     standard: "NuGet, and .NET tools"
     what: "Would install scowl and scowl-mcp with one command."
-    today: "There is no release. You build it from source."
+    today: "There are downloads for each system, and no package."
     why: "Every reader must have the program first. The book's own C# recipes wait for this too."
     scores: {use: 10, need: 10, open: 7, ease: 8}
-    status: candidate
-    group: install
-    researched: 2026-12-27
-  - name: "A single file to download"
-    schemes: [binaries]
-    kind: feature
-    for: both
-    standard: "None: ScOWL's own idea"
-    what: "Would give one file for each of Windows, Linux and macOS, with no .NET to install."
-    today: "You need the .NET 10 SDK."
-    why: "Many people who work with data do not have .NET."
-    scores: {use: 8, need: 7, open: 5, ease: 7}
     status: candidate
     group: install
     researched: 2026-12-27
@@ -271,37 +260,13 @@ candidates:
     status: candidate
     group: infer
     researched: 2026-12-27
-  - name: "Text matching"
-    schemes: [text]
-    kind: feature
-    for: both
-    standard: "SPARQL 1.1 (W3C)"
-    what: "Would find values that contain, start with or match a text."
-    today: "An error: a filter takes only comparisons."
-    why: "People rarely know the exact spelling of a name. This is the plainest gap in a question."
-    scores: {use: 9, need: 10, open: 10, ease: 7}
-    status: candidate
-    group: ask
-    researched: 2026-12-27
-  - name: "Either, or"
-    schemes: [or]
-    kind: feature
-    for: both
-    standard: "SPARQL 1.1 (W3C)"
-    what: "Would accept a value that meets one condition or another, or is in a list."
-    today: "|| is refused, and IN is an error. UNION can do some of it, at more length."
-    why: "It is in everyday questions: orders from Ohio or Texas."
-    scores: {use: 8, need: 9, open: 10, ease: 8}
-    status: candidate
-    group: ask
-    researched: 2026-12-27
   - name: "Parts of a date"
     schemes: [dates]
     kind: feature
     for: both
     standard: "SPARQL 1.1 (W3C)"
     what: "Would take the year, month or day from a date, to compare or to group by."
-    today: "No functions are supported."
+    today: "Refused: there are functions for texts, and none for dates."
     why: "Most reports are by month or by year."
     scores: {use: 8, need: 8, open: 10, ease: 6}
     status: candidate
@@ -313,7 +278,7 @@ candidates:
     for: both
     standard: "SPARQL 1.1 (W3C)"
     what: "Would calculate with values, such as price times quantity, and name the result."
-    today: "BIND is refused, and a calculation in a filter is an error."
+    today: "Refused, in BIND and in a filter: ScOWL does not support + - * / yet."
     why: "The number that people want is often not stored."
     scores: {use: 7, need: 7, open: 10, ease: 6}
     status: candidate

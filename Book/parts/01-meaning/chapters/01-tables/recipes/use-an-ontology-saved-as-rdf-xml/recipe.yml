@@ -1,0 +1,164 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: use-an-ontology-saved-as-rdf-xml
+title: Using an Ontology Saved as RDF/XML
+protocols: [ask, describe]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query"]
+exit-codes: [0, 1]
+references: [rdf-xml, r2rml, owl2, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles');
+  ontology/company.owl: |
+    <?xml version="1.0"?>
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+             xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+             xmlns:owl="http://www.w3.org/2002/07/owl#"
+             xml:base="http://example.com/shop/">
+      <owl:Class rdf:about="Company"/>
+      <owl:Class rdf:about="Store">
+        <rdfs:subClassOf rdf:resource="Company"/>
+        <rdfs:comment>A shop that buys from us to sell again.</rdfs:comment>
+      </owl:Class>
+    </rdf:RDF>
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      One folder with an RDF/XML file and a Turtle file works as one ontology. The question uses the class Company, which only the RDF/XML file has.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?company a <http://example.com/shop/Company> ; <http://example.com/shop/name> ?name } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+
+  - id: describe
+    claim: >-
+      scowl describe shows the comment from one file and the table from the other.
+    run: scowl describe Store --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        Store  <http://example.com/shop/Store>
+          A shop that buys from us to sell again.
+          In the database: Store
+          Kind of: Company
+
+  - id: rdf-name
+    claim: >-
+      The same file with a name that ends in .rdf is read too.
+    fixtures:
+      company.rdf: |
+        <?xml version="1.0"?>
+        <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                 xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+                 xmlns:owl="http://www.w3.org/2002/07/owl#"
+                 xml:base="http://example.com/shop/">
+          <owl:Class rdf:about="Company"/>
+          <owl:Class rdf:about="Store">
+            <rdfs:subClassOf rdf:resource="Company"/>
+            <rdfs:comment>A shop that buys from us to sell again.</rdfs:comment>
+          </owl:Class>
+        </rdf:RDF>
+    run: scowl describe Store --ontology company.rdf
+    expect:
+      exit: 0
+      stdout: |
+        Store  <http://example.com/shop/Store>
+          A shop that buys from us to sell again.
+          In the database: not linked to a table
+          Kind of: Company
+
+  - id: xml-name
+    claim: >-
+      With a name that ends in .xml it is not. The message lists the names that are.
+    fixtures:
+      company.xml: |
+        <?xml version="1.0"?>
+        <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                 xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+                 xmlns:owl="http://www.w3.org/2002/07/owl#"
+                 xml:base="http://example.com/shop/">
+          <owl:Class rdf:about="Company"/>
+          <owl:Class rdf:about="Store">
+            <rdfs:subClassOf rdf:resource="Company"/>
+            <rdfs:comment>A shop that buys from us to sell again.</rdfs:comment>
+          </owl:Class>
+        </rdf:RDF>
+    run: scowl describe Store --ontology company.xml
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "no reader for '.xml' files"
+
+  - id: owl-xml
+    claim: >-
+      A .owl file in another format, OWL/XML, ends with exit code 1, and the message says what to do.
+    fixtures:
+      other.owl: |
+        <?xml version="1.0"?>
+        <Ontology xmlns="http://www.w3.org/2002/07/owl#" ontologyIRI="http://example.com/shop">
+          <Declaration><Class IRI="http://example.com/shop/Store"/></Declaration>
+        </Ontology>
+    run: scowl describe Store --ontology other.owl
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "save it as RDF/XML or Turtle"
+
+  - id: not-linked
+    claim: >-
+      The RDF/XML file alone links no table.
+    run: scowl describe Store --ontology ontology/company.owl
+    expect:
+      exit: 0
+      stdout: |
+        Store  <http://example.com/shop/Store>
+          A shop that buys from us to sell again.
+          In the database: not linked to a table
+          Kind of: Company
+
+  - id: imports
+    claim: >-
+      A file that imports another ontology gives the same description as without the import, and no message mentions it.
+    fixtures:
+      importing.owl: |
+        <?xml version="1.0"?>
+        <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                 xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+                 xmlns:owl="http://www.w3.org/2002/07/owl#"
+                 xml:base="http://example.com/shop/">
+          <owl:Ontology rdf:about=""><owl:imports rdf:resource="http://example.com/people"/></owl:Ontology>
+          <owl:Class rdf:about="Company"/>
+          <owl:Class rdf:about="Store">
+            <rdfs:subClassOf rdf:resource="Company"/>
+            <rdfs:comment>A shop that buys from us to sell again.</rdfs:comment>
+          </owl:Class>
+        </rdf:RDF>
+    run: scowl describe Store --ontology importing.owl
+    expect:
+      exit: 0
+      stdout: |
+        Store  <http://example.com/shop/Store>
+          A shop that buys from us to sell again.
+          In the database: not linked to a table
+          Kind of: Company
+      stderr-matches: "^$"

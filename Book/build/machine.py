@@ -455,7 +455,7 @@ def getting_started_markdown(site, index):
             packages += ("\n\nInstall the console; its command is `scowl`:\n\n```\ndotnet tool install --global ScOWLy.ScOWL "
                          f"--version {published['ScOWLy.ScOWL']}\n```")
     else:
-        packages = ("No ScOWL package is on nuget.org yet. Build it from source:\n\n```\n"
+        packages = ("No ScOWL package is on nuget.org yet. Download it, with .NET inside, from https://github.com/StewartScottRogers/ScOWL/releases, or build it from source:\n\n```\n"
                     "git clone https://github.com/StewartScottRogers/ScOWL\ncd ScOWL\n"
                     "dotnet run --project Hosts/ScOWL/ScOWL.Console -- status\n```\n\n"
                     "Its commands: `describe` says what a table, class or property means, `check` compares an ontology with a database, `ask` answers a question, and `status` says how far along ScOWL is.")
@@ -583,7 +583,7 @@ def write_machine_files(out, values, index, titles, bodies, protocols, part_numb
             f"means, on top of a database you already have. Each recipe will show one task as a `scowl` command, as a C# program, or as an AI agent driving "
             f"`scowl-mcp`. Every claim a recipe makes is a test, and the recipe shows the command that checks it "
             f"and the result.",
-            f"Status: in the works. ScOWL is an early version with no release yet; its commands are `describe`, `check`, `ask` and `status`. {status} The chapters below marked planned have no recipe yet. The program is "
+            f"Status: in the works. ScOWL is an early version, with downloads for Windows, Linux and macOS; its commands are `describe`, `check`, `ask` and `status`. {status} The chapters below marked planned have no recipe yet. The program is "
             "built at https://github.com/StewartScottRogers/ScOWL.",
             "## For agents",
             "\n".join([

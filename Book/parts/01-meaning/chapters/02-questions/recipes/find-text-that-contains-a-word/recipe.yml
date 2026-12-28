@@ -1,0 +1,193 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: find-text-that-contains-a-word
+title: Finding Text That Contains a Word
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0, 1]
+references: [scowl-readme, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Product (ProductID INTEGER PRIMARY KEY, Name TEXT, Note TEXT);
+    INSERT OR IGNORE INTO Product VALUES
+      (1, 'Road Bicycle', 'Our lightest'), (2, 'Bicycle Lamp', NULL), (3, 'Helmet', 'For a bicycle or a scooter'),
+      (4, 'bicycle bell', NULL), (5, 'Clamp', 'Holds a lamp'), (6, 'Sticker A_1', NULL);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Product a owl:Class ;
+        rdfs:comment "A thing that we sell." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:ProductTable
+        rr:logicalTable [ rr:tableName "Product" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ; rr:class ex:Product ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:note ; rr:objectMap [ rr:column "Note" ] ] .
+  bicycles.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name WHERE {
+      ?product a ex:Product ; ex:name ?name
+      FILTER(CONTAINS(LCASE(?name), "bicycle"))
+    } ORDER BY ?product
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      CONTAINS with LCASE finds the products with the word in their name, whatever its capitals.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file bicycles.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Road Bicycle
+        Bicycle Lamp
+        bicycle bell
+
+  - id: capitals
+    claim: >-
+      Without LCASE, CONTAINS tells capitals from small letters.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(CONTAINS(?name, 'bicycle')) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        bicycle bell
+
+  - id: word-in-capitals
+    claim: >-
+      With LCASE, a word that has a capital in the question finds nothing, and no message says so.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(CONTAINS(LCASE(?name), 'Bicycle')) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        name
+
+  - id: inside-a-word
+    claim: >-
+      CONTAINS looks for letters, not words. A search for lamp finds the clamp too.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(CONTAINS(LCASE(?name), 'lamp')) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Bicycle Lamp
+        Clamp
+
+  - id: starts
+    claim: >-
+      STRSTARTS finds the names that begin with a text.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(STRSTARTS(LCASE(?name), 'bicycle')) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Bicycle Lamp
+        bicycle bell
+
+  - id: ends
+    claim: >-
+      STRENDS finds the names that end with a text.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(STRENDS(LCASE(?name), 'bicycle')) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Road Bicycle
+
+  - id: both
+    claim: >-
+      && asks for two words, in any order.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(CONTAINS(LCASE(?name), 'lamp') && CONTAINS(LCASE(?name), 'bicycle')) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Bicycle Lamp
+
+  - id: not
+    claim: >-
+      An exclamation mark turns the condition round.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(!CONTAINS(LCASE(?name), 'bicycle')) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Helmet
+        Clamp
+        Sticker A_1
+
+  - id: not-in-notes
+    claim: >-
+      A product without a note is not among those whose note lacks the word.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name ; <http://example.com/shop/note> ?note FILTER(!CONTAINS(LCASE(?note), 'bicycle')) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Road Bicycle
+        Clamp
+
+  - id: two-places
+    claim: >-
+      || looks in the name and in the note, and OPTIONAL keeps the products that have no note.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name OPTIONAL { ?product <http://example.com/shop/note> ?note } FILTER(CONTAINS(LCASE(?name), 'bicycle') || CONTAINS(LCASE(?note), 'bicycle')) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Road Bicycle
+        Bicycle Lamp
+        Helmet
+        bicycle bell
+
+  - id: underscore
+    claim: >-
+      An underscore, which stands for any letter in the LIKE of SQL, is an ordinary character here.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(CONTAINS(?name, '_')) }"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Sticker A_1
+
+  - id: equals
+    claim: >-
+      The equals sign compares the whole name.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(?name = 'Bicycle') }"
+    expect:
+      exit: 0
+      stdout: |
+        name
+
+  - id: regex
+    claim: >-
+      REGEX with a plain text and the flag i finds the same as the solution.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(REGEX(?name, 'bicycle', 'i')) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Road Bicycle
+        Bicycle Lamp
+        bicycle bell
+
+  - id: pattern
+    claim: >-
+      REGEX with a pattern is refused with exit code 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(REGEX(?name, 'B.*p')) }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "supports REGEX only for a plain text"

@@ -1,0 +1,4 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name ?price WHERE {
+  ?product a ex:Product ; ex:name ?name ; ex:price ?price
+} ORDER BY ?price ?product LIMIT 3 OFFSET 3

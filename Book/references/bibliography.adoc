@@ -11,6 +11,9 @@ Every off-site source the recipes lean on, under a stable key. A recipe cites th
 * [[[rdf11]]] _RDF 1.1 Concepts and Abstract Syntax_, World Wide Web Consortium. https://www.w3.org/TR/rdf11-concepts/
 * [[[r2rml]]] _R2RML: RDB to RDF Mapping Language_, World Wide Web Consortium. https://www.w3.org/TR/r2rml/
 * [[[sparql11]]] _SPARQL 1.1 Query Language_, World Wide Web Consortium. https://www.w3.org/TR/sparql11-query/
+* [[[sparql-json]]] _SPARQL 1.1 Query Results JSON Format_, World Wide Web Consortium. https://www.w3.org/TR/sparql11-results-json/
+* [[[turtle]]] _RDF 1.1 Turtle_, World Wide Web Consortium. https://www.w3.org/TR/turtle/
+* [[[rdf-xml]]] _RDF 1.1 XML Syntax_, World Wide Web Consortium. https://www.w3.org/TR/rdf-syntax-grammar/
 * [[[mcp]]] _Model Context Protocol_, the specification. https://modelcontextprotocol.io/specification/
 * [[[sqlite-cli]]] _Command Line Shell For SQLite_, SQLite. https://sqlite.org/cli.html
 * [[[odbc-driver]]] _Download ODBC Driver for SQL Server_, Microsoft. https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server

@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[get-answers-as-json]]
+=== Getting the Answers as JSON
+
+==== Problem
+
+A program will read the answers, and it must know a missing value from an empty one, and a number from a text.
+
+==== Solution
+
+Add `--format json`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The answers are in JavaScript Object Notation (JSON), in the form that the World Wide Web Consortium has set for answers to SPARQL; see <<sparql-json>>. SPARQL is the language of the question; see <<sparql11>>.
+
+`head` has the names, in the order of the question. `results` has `bindings`, a list with one object for each answer. In it, each name has a `type`, which is `uri` for the identifier of a thing and `literal` for a value, and the `value` itself.
+
+Lake Cycles has no phone number, and its object has no `phone`. Town Wheels has an empty one, and its `phone` has an empty `value`. In comma-separated values (CSV), which `scowl` prints without `--format`, the two look the same.
+
+So test whether the name is there before you read it. A program that expects `phone` in every object fails at Lake Cycles.
+
+Every `value` is a text, a number too. Its `datatype` says what it is: `integer`, for the number of employees here. Turn it into a number yourself.
+
+No answers is an empty list, not an error. The exit code is 0.
+
+Look at the exit code before you read the output. When a question cannot be answered, `scowl` prints no JSON at all. The message is plain text on standard error, and the exit code is 1.
+
+`--most-answers` shortens the list, and what is printed is still complete JSON. The only sign is the message on standard error, so keep that if you use it.
+
+The formats are `csv` and `json`, and another ends with exit code 2.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+This is the wrong recipe for an AI agent, which can ask for itself; see <<ask-a-database-by-meaning-from-an-agent>>.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<get-answers-a-page-at-a-time>> for long lists.
+* <<find-what-is-missing>> for missing values and empty ones.
+* <<ask-a-database-by-meaning>> for writing a question.

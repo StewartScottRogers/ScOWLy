@@ -1,0 +1,120 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: get-answers-as-json
+title: Getting the Answers as JSON
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--format", "--most-answers", "--query", "--query-file"]
+exit-codes: [0, 1, 2]
+references: [sparql11, sparql-json, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT, Employees INTEGER);
+    INSERT OR IGNORE INTO Store VALUES
+      (1, 'Hill Bikes', '555-0101', 12), (2, 'Lake Cycles', NULL, 3), (3, 'Town Wheels', '', 7);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:phone ; rr:objectMap [ rr:column "Phone" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:employees ; rr:objectMap [ rr:column "Employees" ] ] .
+  stores.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?store ?name ?phone WHERE {
+      ?store a ex:Store ; ex:name ?name
+      OPTIONAL { ?store ex:phone ?phone }
+    } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      --format json prints the names of the answers, and then each answer as an object.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --format json --query-file stores.rq
+    expect:
+      exit: 0
+      stdout: |
+        {"head":{"vars":["store","name","phone"]},"results":{"bindings":[
+        {"store":{"type":"uri","value":"http://example.com/shop/store/1"},"name":{"type":"literal","value":"Hill Bikes"},"phone":{"type":"literal","value":"555-0101"}}
+        ,{"store":{"type":"uri","value":"http://example.com/shop/store/2"},"name":{"type":"literal","value":"Lake Cycles"}}
+        ,{"store":{"type":"uri","value":"http://example.com/shop/store/3"},"name":{"type":"literal","value":"Town Wheels"},"phone":{"type":"literal","value":""}}
+        ]}}
+
+  - id: csv
+    claim: >-
+      In comma-separated values, a missing phone number and an empty one look the same.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file stores.rq
+    expect:
+      exit: 0
+      stdout: |
+        store,name,phone
+        http://example.com/shop/store/1,Hill Bikes,555-0101
+        http://example.com/shop/store/2,Lake Cycles,
+        http://example.com/shop/store/3,Town Wheels,
+
+  - id: number
+    claim: >-
+      A whole number is written as a text, with a datatype that says it is a number.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --format json --query "SELECT ?employees WHERE { ?store <http://example.com/shop/employees> ?employees } ORDER BY ?employees LIMIT 1"
+    expect:
+      exit: 0
+      stdout: |
+        {"head":{"vars":["employees"]},"results":{"bindings":[
+        {"employees":{"type":"literal","value":"3","datatype":"http://www.w3.org/2001/XMLSchema#integer"}}
+        ]}}
+
+  - id: no-answers
+    claim: >-
+      No answers is an empty list, with exit code 0.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --format json --query "SELECT ?store WHERE { ?store <http://example.com/shop/name> 'Bay Bikes' }"
+    expect:
+      exit: 0
+      stdout: |
+        {"head":{"vars":["store"]},"results":{"bindings":[
+        ]}}
+
+  - id: shortened
+    claim: >-
+      A list that --most-answers shortened is still complete JSON. The message goes to standard error.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --format json --most-answers 1 --query "SELECT ?name WHERE { ?store <http://example.com/shop/name> ?name } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        {"head":{"vars":["name"]},"results":{"bindings":[
+        {"name":{"type":"literal","value":"Hill Bikes"}}
+        ]}}
+      stderr-contains: "there are more answers"
+
+  - id: mistake
+    claim: >-
+      A question that cannot be answered prints no JSON. The message is plain text on standard error, and the exit code is 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --format json --query "SELECT ?name WHERE { ?store <http://example.com/shop/owner> ?name }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to owner"
+
+  - id: other-format
+    claim: >-
+      Another format ends with exit code 2.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --format xml --query "SELECT ?name WHERE { ?store <http://example.com/shop/name> ?name }"
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unknown format 'xml'"
