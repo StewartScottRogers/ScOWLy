@@ -51,7 +51,7 @@ jobs:
             Windows) bin=$(cygpath -u "$PGBIN"); temp=$(cygpath -u "$RUNNER_TEMP") ;;
             macOS)
               cd "$temp"
-              curl -sSLo postgresql.zip https://get.enterprisedb.com/postgresql/postgresql-18.6-1-osx-binaries.zip
+              curl -fsSL --retry 8 --retry-all-errors --retry-delay 5 -o postgresql.zip https://get.enterprisedb.com/postgresql/postgresql-18.6-1-osx-binaries.zip
               echo "2a6739fccbbc36474cb2446e4e7b4f377abb8471653d3a294e4e5092271e4796  postgresql.zip" | shasum -a 256 -c -
               unzip -q postgresql.zip 'pgsql/bin/*' 'pgsql/lib/*' 'pgsql/share/*'
               bin="$temp/pgsql/bin"
@@ -66,7 +66,7 @@ jobs:
         if: runner.os == 'Linux'
         continue-on-error: true
         run: |
-          curl -sSLo microsoft.deb "https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb"
+          curl -fsSL --retry 8 --retry-all-errors --retry-delay 5 -o microsoft.deb "https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb"
           sudo dpkg -i microsoft.deb && sudo apt-get update -q
           sudo ACCEPT_EULA=Y apt-get install -y -q msodbcsql17 msodbcsql18 mssql-tools18 unixodbc
           export PATH="/opt/mssql-tools18/bin:$PATH" SQLCMDPASSWORD=Verify-Only-1
@@ -107,9 +107,9 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p "$HOME/tools/bin" && cd "$HOME/tools"
-          curl -sSLO https://github.com/lima-vm/lima/releases/download/v2.3.2/lima-2.3.2-Darwin-x86_64.tar.gz
-          curl -sSLO https://github.com/abiosoft/colima/releases/download/v0.10.3/colima-Darwin-x86_64
-          curl -sSLO https://download.docker.com/mac/static/stable/x86_64/docker-29.10.2.tgz
+          curl -fsSLO --retry 8 --retry-all-errors --retry-delay 5 https://github.com/lima-vm/lima/releases/download/v2.3.2/lima-2.3.2-Darwin-x86_64.tar.gz
+          curl -fsSLO --retry 8 --retry-all-errors --retry-delay 5 https://github.com/abiosoft/colima/releases/download/v0.10.3/colima-Darwin-x86_64
+          curl -fsSLO --retry 8 --retry-all-errors --retry-delay 5 https://download.docker.com/mac/static/stable/x86_64/docker-29.10.2.tgz
           shasum -a 256 -c <<'SUMS'
           ee8fdd7001c04ae27056b212cef451a5453fa9533858a2d74773dc8a179f9f6f  lima-2.3.2-Darwin-x86_64.tar.gz
           3082737fe8a98afda11cba7d9a20b6e56fe80c6153464beda04bec630758770b  colima-Darwin-x86_64
