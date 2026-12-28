@@ -61,3 +61,14 @@ recipes:
   batch: part-1
   triplet: ask-a-database-by-meaning
   status: accepted
+- key: find-out-what-your-scowl-can-do
+  title: Finding Out What Your ScOWL Can Do
+  part: 01-meaning
+  chapter: 04-the-program
+  surface: console
+  protocols:
+  - status
+  task: You have a copy of `scowl`, on a new computer or from somebody else. Before you plan anything around it, you want
+    to know which databases and ontology files it can read.
+  batch: part-1
+  status: drafted

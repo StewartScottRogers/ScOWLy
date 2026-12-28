@@ -1,0 +1,79 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 4
+key: find-out-what-your-scowl-can-do
+title: Finding Out What Your ScOWL Can Do
+protocols: [status]
+tier: meaning
+scowl-options: ["--version", "--help"]
+exit-codes: [0, 2]
+references: [scowl-readme]
+
+fixtures: {}
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      scowl status says which ontology formats and databases this copy can read, and that it only reads.
+    run: scowl status
+    expect:
+      exit: 0
+      stdout: |
+        ScOWL is an early version. It reads Turtle and RDF/XML files and answers a small part of SPARQL from SQL Server and SQLite, read-only.
+
+  - id: version
+    claim: The --version option prints the version.
+    run: scowl --version
+    expect:
+      exit: 0
+      stdout: |
+        scowl 0.1.0
+
+  - id: help
+    claim: The --help option lists the four commands, each with its options.
+    run: scowl --help
+    expect:
+      exit: 0
+      stdout-matches: "\\n  ask .*--query .*\\n  check .*\\n  describe .*\\n  status "
+
+  - id: no-command
+    claim: With no command at all, scowl prints the same list, with exit code 0.
+    run: scowl
+    expect:
+      exit: 0
+      stdout-matches: "^Usage: scowl <command>.*\\n  ask .*\\n  check .*\\n  describe .*\\n  status "
+
+  - id: help-of-one-command
+    claim: A command has no help of its own. After status, --help ends with exit code 2.
+    run: scowl status --help
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unexpected argument '--help'"
+
+  - id: unknown-command
+    claim: A command that this copy does not have ends with exit code 2 and a message that names it.
+    run: scowl explain
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unknown command 'explain'"
+
+  - id: capitals
+    claim: Capitals matter in the name of a command.
+    run: scowl Status
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unknown command 'Status'"
+
+  - id: not-a-connection-test
+    claim: >-
+      With a connection that cannot work in SCOWL_CONNECTION, scowl status prints the same, with exit code 0.
+    env:
+      SCOWL_CONNECTION: "no-such-folder/missing.db"
+    run: scowl status
+    expect:
+      exit: 0
+      stdout-matches: "^ScOWL is an early version"

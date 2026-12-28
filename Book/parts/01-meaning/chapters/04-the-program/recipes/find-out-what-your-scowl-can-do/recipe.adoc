@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-out-what-your-scowl-can-do]]
+=== Finding Out What Your ScOWL Can Do
+
+==== Problem
+
+You have a copy of `scowl`, on a new computer or from somebody else. Before you plan anything around it, you want to know which databases and ontology files it can read.
+
+==== Solution
+
+Ask the program:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The answer comes from the program that you have, so it is right for your copy when this book, or a page on the web, is about another. Turtle and RDF/XML are ways to write an ontology in a file; RDF is the Resource Description Framework. SPARQL is the language of the questions; <<ask-a-database-by-meaning>> has one.
+
+A small part of SPARQL is as much as `scowl status` says. For the list, see <<scowl-readme>>. A part that is missing is refused with a message, so trying your question is a quick test too.
+
+`--version` prints a number to give when you report a fault. Do not rely on it to tell two copies apart yet. ScOWL has had no release, and its number has stayed the same while the program changed. If you built it yourself, note the commit as well.
+
+`--help` lists the commands with their options. It goes straight after `scowl`: a command has no help of its own, and `scowl status --help` ends with exit code 2. With no command at all, `scowl` prints the same list and ends with exit code 0, so a script that loses its command by mistake does not fail.
+
+A command that your copy does not have ends with exit code 2. So does one with a capital letter, such as `Status`.
+
+This is the wrong recipe for finding out whether a database can be reached. `scowl status` takes no database and opens none: with a connection that cannot work, it prints the same and ends with exit code 0. Use `scowl check`; see <<check-that-an-ontology-fits-a-database>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<check-that-an-ontology-fits-a-database>> for testing a database and its ontology.
+* <<ask-what-a-table-means>> for a first command to try.
+* <<scowl-readme>> for the formats, databases and parts of SPARQL, in full.
