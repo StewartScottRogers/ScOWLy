@@ -55,7 +55,16 @@ ScOWL is an early version, with [downloads](https://github.com/StewartScottRoger
 | [Asking Several Tables as One](Book/parts/01-meaning/chapters/02-questions/recipes/ask-several-tables-as-one/recipe.adoc) | Accepted |
 | [Getting Answers a Page at a Time](Book/parts/01-meaning/chapters/02-questions/recipes/get-answers-a-page-at-a-time/recipe.adoc) | Accepted |
 | [Getting the Answers as JSON](Book/parts/01-meaning/chapters/02-questions/recipes/get-answers-as-json/recipe.adoc) | Accepted |
+| [Joining Texts into One](Book/parts/01-meaning/chapters/02-questions/recipes/join-texts-into-one/recipe.adoc) | Accepted |
+| [Asking About a Table That Points to Itself](Book/parts/01-meaning/chapters/02-questions/recipes/ask-about-a-table-that-points-to-itself/recipe.adoc) | Accepted |
+| [Finding Duplicates](Book/parts/01-meaning/chapters/02-questions/recipes/find-duplicates/recipe.adoc) | Accepted |
+| [Finding the Newest of Each](Book/parts/01-meaning/chapters/02-questions/recipes/find-the-newest-of-each/recipe.adoc) | Accepted |
+| [Asking the Chinook Music Store](Book/parts/01-meaning/chapters/02-questions/recipes/ask-the-chinook-music-store/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/ask-a-database-by-meaning-from-an-agent/recipe.adoc) | Accepted |
+| [Finding Text That Contains a Word from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/find-text-that-contains-a-word-from-an-agent/recipe.adoc) | Accepted |
+| [Finding What Is Missing from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/find-what-is-missing-from-an-agent/recipe.adoc) | Accepted |
+| [Getting Answers a Page at a Time from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/get-answers-a-page-at-a-time-from-an-agent/recipe.adoc) | Accepted |
+| [Explaining a Table to an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/explain-a-table-from-an-agent/recipe.adoc) | Accepted |
 | [Finding Out What Your ScOWL Can Do](Book/parts/01-meaning/chapters/04-the-program/recipes/find-out-what-your-scowl-can-do/recipe.adoc) | Accepted |
 
 ## Where the databases and ontologies come from

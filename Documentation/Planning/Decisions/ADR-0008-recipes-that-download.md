@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-12-28, with the first recipe that uses it, `ask-the-chinook-music-store`.
+Accepted, 2026-12-28, with the first recipe that uses it, `ask-the-chinook-music-store`: "accept".
 
 ## Context
 
