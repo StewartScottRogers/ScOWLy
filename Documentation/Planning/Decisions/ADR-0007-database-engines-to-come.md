@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-12-27. ScOWL-Nest asked for the page by message, and the author said "do both" about it and one other request. The draft waits for the author's yes.
+Accepted, 2026-12-27. ScOWL-Nest asked for the page by message, and the author said "do both" about it and one other request. The author accepted the draft: "accept".
 
 ## Context
 
