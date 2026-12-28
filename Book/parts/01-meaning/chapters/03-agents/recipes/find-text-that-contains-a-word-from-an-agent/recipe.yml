@@ -75,7 +75,7 @@ cases:
 
   - id: line-break
     claim: >-
-      A line break in the word gives no error.
+      A line break in the word gives no error. The word here is Bicycle, a line break, and Lamp; this table shows the line break as a space.
     program: find.cs
     args: ["Bicycle\nLamp"]
     expect:

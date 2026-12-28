@@ -14,8 +14,9 @@ var server = new StdioClientTransportOptions
 };
 await using McpClient scowl = await McpClient.CreateAsync(new StdioClientTransport(server));
 
-// The word goes into the question between quotation marks. A backslash before its own keeps
-// them from ending it there. A line break is not allowed in it, so it is written as \n.
+// The word goes into the question between quotation marks. A backslash before each quotation
+// mark in the word keeps it from ending the text. A line break is not allowed there, so it is
+// written as \n.
 string word = args[0].Replace("\\", "\\\\").Replace("\"", "\\\"")
     .Replace("\n", "\\n").Replace("\r", "\\r");
 

@@ -1,6 +1,22 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: get-answers-a-page-at-a-time-from-an-agent
 
+## Second review
+
+Verdict: accept
+
+By the same separate agent, which did not write the recipe, 2026-12-28, at commit d746929, against ScOWL ae5851e on Windows, with SQLite: 10 of 10 cases pass, and lint has no findings. `run.sh` and `run.ps1` gave the printed answer in new folders. The new expected outputs were worked out from the fixtures, and are right. No paragraph has more than 60 words.
+
+There are no open findings. With no database, `pages.cs` printed the error and ended with exit code 1.
+
+The claims about 400 products and about a line break are shown by two `run:` cases that change `shop.db`, each before a run of `pages.cs`. The order matters, and the claims say so. The Solution needs no other database.
+
+Not tried in this review: Linux, macOS, PostgreSQL, SQL Server, a real AI program, and a table that changes between two pages.
+
+Outcome of the first review: all four findings are fixed.
+
+## First review
+
 Verdict: send back
 
 By a separate agent, which did not write the recipe, 2026-12-28, against ScOWL ae5851e (0.2.0) on Windows, with SQLite: 6 of 6 cases pass, and lint has no findings. `run.sh` and `run.ps1` gave the printed answer in new folders. The expected outputs were worked out from the fixtures and agree.

@@ -1,6 +1,20 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: find-what-is-missing-from-an-agent
 
+## Second review
+
+Verdict: accept
+
+By the same separate agent, which did not write the recipe, 2026-12-28, at commit d746929, against ScOWL ae5851e on Windows, with SQLite: 7 of 7 cases pass, and lint has no findings. `run.sh` and `run.ps1` gave the printed answer in new folders. The new expected outputs were worked out from the fixtures, and are right. No paragraph has more than 60 words.
+
+There are no open findings. `missing.cs` was also run where neither question could be answered, and ended with exit code 1.
+
+Not tried in this review: Linux, macOS, PostgreSQL, SQL Server, a real AI program.
+
+Outcome of the first review: all four findings are fixed. The new case `count-too-many` shows the count of three.
+
+## First review
+
 Verdict: send back
 
 By a separate agent, which did not write the recipe, 2026-12-28, against ScOWL ae5851e (0.2.0) on Windows, with SQLite: 6 of 6 cases pass, and lint has no findings. `run.sh` and `run.ps1` gave the printed answer in new folders. The expected outputs were worked out from the fixtures and agree. The list of tools shows that `ask` takes only `query`, so there is no format to choose.

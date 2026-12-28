@@ -121,14 +121,27 @@ cases:
   - id: max-total
     claim: >-
       MAX of the total beside it is the largest total of the store, and not the total of the newest order.
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (MAX(?day) AS ?newest) (MAX(?total) AS ?largest) WHERE { ?store <http://example.com/shop/name> ?name . ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/number> ?number ; <http://example.com/shop/placedOn> ?day ; <http://example.com/shop/total> ?total } GROUP BY ?store ?name ORDER BY ?name"
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (MAX(?day) AS ?newest) (MAX(?total) AS ?largest) WHERE { ?store <http://example.com/shop/name> ?name . ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/number> ?number ; <http://example.com/shop/placedOn> ?day OPTIONAL { ?order <http://example.com/shop/total> ?total } } GROUP BY ?store ?name ORDER BY ?name"
     expect:
       exit: 0
       stdout: |
         name,newest,largest
         Hill Bikes,2026-02-02,250
         Lake Cycles,2026-01-09,120
+        Valley Cycles,2026-01-20,10
+
+  - id: largest-optional
+    claim: >-
+      With the total still in OPTIONAL, the comparison of totals lists the order without a total too.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?day ?total WHERE { ?store <http://example.com/shop/name> ?name . ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/number> ?number ; <http://example.com/shop/placedOn> ?day OPTIONAL { ?order <http://example.com/shop/total> ?total } FILTER NOT EXISTS { ?other <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/number> ?otherNumber ; <http://example.com/shop/total> ?more FILTER(?more > ?total || ?more = ?total && ?otherNumber > ?number) } } ORDER BY ?name ?day"
+    expect:
+      exit: 0
+      stdout: |
+        name,day,total
+        Hill Bikes,2026-01-02,250
+        Lake Cycles,2026-01-09,120
         Valley Cycles,2026-01-05,10
+        Valley Cycles,2026-01-20,
 
   - id: largest
     claim: >-

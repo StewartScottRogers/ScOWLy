@@ -29,7 +29,9 @@ Lake Cycles ordered twice on its newest day. The part after `||` settles that: o
 
 `MAX(?day)` with `GROUP BY` is shorter, and enough if you want the day alone. It cannot give the total of that order. `MAX(?total)` beside it is the store{apos}s largest total, here 250 for Hill Bikes, whose newest order came to 40. No message warns you.
 
-Compare something else, and the question finds something else. With the totals, it is the largest order of each store. With `<`, it is the oldest day. Keep the part after `||`, with the same change, or equal ones are all listed.
+Compare something else, and the question finds something else. With the totals, it is the largest order of each store. Take the total out of `OPTIONAL` for that, or an order without a total is listed too.
+
+With `<`, it is the oldest day. Keep the part after `||`, with the same change, or equal ones are all listed.
 
 A store without orders is not in the answer, and an order without a day is never the newest. <<find-what-is-missing>> finds both.
 

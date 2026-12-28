@@ -1,6 +1,27 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: find-text-that-contains-a-word-from-an-agent
 
+## Second review
+
+Verdict: accept
+
+By the same separate agent, which did not write the recipe, 2026-12-28, at commit d746929, against ScOWL ae5851e on Windows, with SQLite: 11 of 11 cases pass, and lint has no findings. `run.sh` and `run.ps1` gave the printed answer in new folders. The new expected outputs were worked out from the fixtures, and are right. No paragraph has more than 60 words.
+
+`find.cs` was also run with a product named `Two`, line break, `lines`: that word was found exactly, and `two`, line break, `LINES` was found inside the name. With no database it printed the error and ended with exit code 1.
+
+Two minor findings are open:
+
+1. Minor, item 5: the page shows the case `line-break` wrongly. In the built page the line break in the command appears as a space, so the reader sees `dotnet run find.cs -- "Bicycle Lamp"` with the result `Exactly: nothing name`. That command, typed as shown, prints `Exactly: found`. To satisfy, claim: "A line break in the word gives no error. The word here is Bicycle, a line break, and Lamp; this table shows the line break as a space."
+2. Minor, item 8: since the paragraph was split, "The program puts a backslash before each one" begins a paragraph without saying what "one" is. To satisfy: "The program puts a backslash before each quotation mark, and one before each backslash." In `find.cs`, the comment "A backslash before its own keeps them from ending it there" has the same fault. To satisfy: "A backslash before each quotation mark in the word keeps it from ending the text."
+
+Not tried in this review: Linux, macOS, PostgreSQL, SQL Server, a real AI program.
+
+Outcome of the first review: all five findings are fixed.
+
+After the verdict, the writer made the changes that the open findings ask for. Nothing else changed.
+
+## First review
+
 Verdict: send back
 
 By a separate agent, which did not write the recipe, 2026-12-28, against ScOWL ae5851e (0.2.0) on Windows, with SQLite: 8 of 8 cases pass, and lint has no findings. `run.sh` and `run.ps1` gave the printed answer in new folders. The expected outputs were worked out from the fixtures and agree.

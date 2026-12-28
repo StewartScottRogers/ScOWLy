@@ -370,7 +370,7 @@ class DownloadFailed(Exception):
 
 
 # curl's exit codes for a network or a server that is not there: name, connection, time, secure connection, transfer.
-UNREACHABLE = {5, 6, 7, 18, 28, 35, 52, 55, 56}
+UNREACHABLE = {5, 6, 7, 16, 18, 28, 35, 52, 55, 56, 92}
 
 
 def unreachable(line, result):
@@ -385,8 +385,11 @@ def run_lines(lines, what, root, values, bins):
     """Run setup: or seed: command lines in the working directory; each must exit 0."""
     for line in lines or []:
         cmd = resolve(substitute(line, values), bins)
+        if what == "setup" and line.split()[0] == "curl":
+            # A server that accepts and then says nothing must end curl itself, within the limit below.
+            cmd = cmd.replace("curl ", "curl --connect-timeout 10 --max-time 25 ", 1)
         r = subprocess.run(cmd, shell=True, cwd=root, capture_output=True, text=True, timeout=120)
-        if r.returncode and unreachable(line, r):
+        if r.returncode and what == "setup" and unreachable(line, r):
             raise DownloadFailed(f"`{line}` could not download: {r.stderr.strip()[-200:]}")
         if r.returncode:
             return f"{what} `{line}` exited {r.returncode}: {(r.stderr or r.stdout).strip()[-300:]}"

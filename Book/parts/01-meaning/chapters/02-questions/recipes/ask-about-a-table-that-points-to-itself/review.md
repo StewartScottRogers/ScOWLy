@@ -1,7 +1,19 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: ask-about-a-table-that-points-to-itself
 
-Verdict: send back
+## Second review
+
+Verdict: accept
+
+By the same separate agent, which did not write the recipe, 2026-12-28, at commit d746929, against ScOWL ae5851e (scowl 0.2.0) on Windows, with SQLite: every case passes, and lint has no findings. The expected outputs of the new cases were worked out from the fixtures, and are right. `run.sh` and `run.ps1` gave the printed answer in a temporary folder. No paragraph has more than 60 words.
+
+All six findings of the first review are fixed. There are no new ones.
+
+Not tried in this review: Linux, macOS, PostgreSQL and SQL Server.
+
+## First review
+
+Sent back.
 
 By a separate agent, which did not write the recipe, 2026-12-28, against ScOWL ae5851e (scowl 0.2.0) on Windows, with SQLite: every case passes, and lint has no findings. Each expected output was also worked out from `shop.sql`, and is right. `run.sh` and `run.ps1` gave the printed answer in a temporary folder. The bibliography links answer. No paragraph has more than 60 words.
 

@@ -1,7 +1,27 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: ask-the-chinook-music-store
 
-Verdict: send back
+## Second review
+
+Verdict: accept. Its three minor findings, all in `verify.py` and not in the recipe, are fixed since
+
+By the same separate agent, which did not write the recipe, 2026-12-28, at commit d746929, against ScOWL ae5851e (scowl 0.2.0) on Windows, with SQLite: every case passes, and lint has no findings. `run.sh` and `run.ps1` gave the printed answer in a temporary folder. No paragraph has more than 60 words. `run.ps1` gave it in Windows PowerShell 5.1 too.
+
+All five findings of the first review are fixed. ADR-0008 says what is needed, its index line and the new rule in `Book/AI.md` agree with it, and the recipe keeps to it: a release and a commit, licences that permit the use, and nothing downloaded in the repository.
+
+The change in `verify.py` was tried with a server on this computer. 404, 403 and 410 are still failures, so the recipe is broken. 429, 503, a refused connection and an unknown host are not run. These findings are for the lead:
+
+1. Minor, ADR-0008 item 5: a server that accepts the connection and then sends nothing is not covered. The limit of 120 seconds in `run_lines` raises `TimeoutExpired`, which nothing catches. On Windows it stops `cmd.exe` and not `curl`, so verify went on waiting: with the limit set to 4 seconds, it had not returned when it was stopped. To satisfy, give `curl` its own limits in `run_lines`, after `cmd = resolve(...)`: `if what == "setup" and line.split()[0] == "curl": cmd = cmd.replace("curl ", "curl --connect-timeout 10 --max-time 25 ", 1)`. Four tries then take less than 120 seconds, and `curl` ends with 28, which is in `UNREACHABLE`. The line itself was not tried in `verify.py`; `curl` with such limits was, and ended with 28.
+2. Minor: `run_lines` also runs `seed:`, which talks to the recipe's own servers. If one of those does not answer, or answers 500, the recipe is now "not run" where it was broken (tried). No recipe has `seed:` today. To satisfy: `if r.returncode and what == "setup" and unreachable(line, r):`.
+3. Minor: exit code 92, an error in an HTTP/2 stream, is a failure of the transfer too, and is not in `UNREACHABLE`. To satisfy, add 16 and 92. This is from `curl`'s manual page, and was not tried.
+
+Outcome of these three, checked the same day on the changes made after commit d746929: all are fixed, and nothing is open. A server that accepts and says nothing ends `curl` with 28 after 107 seconds with `--retry 3`, within the limit of 120, and the recipe is not run. A `seed:` line that cannot connect, or gets 503, is a failure again, and so is a 404 in `setup:`. 16 and 92 are in `UNREACHABLE`; no transfer that ends with them was tried. The recipe passes with the new limits.
+
+Not tried in this review: Linux, macOS, PostgreSQL and SQL Server, and a computer without a network.
+
+## First review
+
+Sent back.
 
 By a separate agent, which did not write the recipe, 2026-12-28, against ScOWL ae5851e (scowl 0.2.0) on Windows, with SQLite: every case passes, and lint has no findings. `run.sh` and `run.ps1` (PowerShell 7) downloaded everything and gave the printed answer in a temporary folder. The bibliography links answer. No paragraph has more than 60 words.
 

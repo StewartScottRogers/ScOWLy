@@ -31,7 +31,7 @@ The tool gives at most 200 answers, and then a message that there are more; see 
 
 The word comes from a person, so it can have a quotation mark in it, such as `26"` for the size of a wheel. In a question, a text ends at the next quotation mark.
 
-The program puts a backslash before each one, and one before each backslash. A line break in the word would be an error too, so it is written as `\n`.
+The program puts a backslash before each quotation mark, and one before each backslash. A line break in the word would be an error too, so it is written as `\n`.
 
 Without that, the wheel gives an error. A cleverer word does worse: it closes the text, adds a condition that is always true, and gets every product. Whoever types the word then writes part of the question.
 

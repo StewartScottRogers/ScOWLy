@@ -1,6 +1,20 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: explain-a-table-from-an-agent
 
+## Second review
+
+Verdict: accept
+
+By the same separate agent, which did not write the recipe, 2026-12-28, at commit d746929, against ScOWL ae5851e on Windows: 8 of 8 cases pass, and lint has no findings. `run.sh` and `run.ps1` gave the printed answer in new folders. The new expected outputs were worked out from the fixtures, and are right. No paragraph has more than 60 words.
+
+There are no open findings. With `SCOWL_CONNECTION` naming a real SQLite file that has the table `Cust`, `call.cs` now gives the error "--connection is missing", where it gave the customer's name before. The page shows the variable beside the command of the case `variable`.
+
+Not tried in this review: Linux, macOS, PostgreSQL, SQL Server, a real AI program.
+
+Outcome of the first review: all three findings are fixed. That `--database` is required is marked as tried by hand, which it was, in the first review.
+
+## First review
+
 Verdict: send back
 
 By a separate agent, which did not write the recipe, 2026-12-28, against ScOWL ae5851e (0.2.0) on Windows: 6 of 6 cases pass, and lint has no findings. `run.sh` and `run.ps1` gave the printed answer in new folders. The expected outputs were worked out from the fixtures and agree. `explain.cs` with an unknown table prints the message and ends with exit code 1.
