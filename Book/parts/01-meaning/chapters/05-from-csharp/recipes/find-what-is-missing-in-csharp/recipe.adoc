@@ -31,7 +31,7 @@ An order can lack its store in two ways as well. One has nothing in the column. 
 
 The answers are identifiers and not names. A store without a name would not be in an answer that asks for the name, and here that is the kind of thing you look for.
 
-The exit code tells the program that started this one what happened: 0 for nothing missing, 3 for something, and 2 for a check that could not be made. It is 3 and not 1, because `dotnet run` ends with 1 when it cannot build the program.
+The exit code tells the program that started this one what happened: 0 for nothing missing, 3 for something, and 2 for a check that could not be made. It is 3 and not 1, because `dotnet run` ends with 1 when it cannot build the program. That was tried by hand.
 
 The 2 matters. A question that failed gives no answers, and a program that only counts them would report 0 missing. So the program looks at the exit code before it counts, and stops.
 

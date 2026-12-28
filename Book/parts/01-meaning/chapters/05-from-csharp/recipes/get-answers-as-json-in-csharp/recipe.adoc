@@ -29,7 +29,9 @@ Every value is written as text. A number, a date or a yes-or-no has a `datatype`
 
 The datatype comes from the column, or from `rr:datatype` in the ontology files. These columns have six kinds, and SQLite goes by the word that the table was made with.
 
-`scowl` does not check `rr:datatype` against the value. If the value does not fit it, the program ends with an exception. A datatype that the program does not know, such as `xsd:int`, leaves a text. Both were tried by hand.
+`scowl` does not check `rr:datatype` against the value. If the value does not fit it, a number or a date ends the program with an exception, and a yes-or-no is left as text.
+
+Be careful with `xsd:dateTime`: a time alone, such as `14:30`, gets the date of today. A datatype that the program does not know, such as `xsd:int`, leaves a text. All of these were tried by hand.
 
 The identifier of a thing has the type `uri`, and becomes a `Thing`, a record of this program. The `Uri` of .NET is not right for it: two that differ only after `#` count as equal. That was tried by hand.
 
