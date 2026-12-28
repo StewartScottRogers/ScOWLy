@@ -46,7 +46,7 @@ recipes:
   task: Your data is in PostgreSQL, and you have ontology files that link its tables to what they mean. You want `scowl` to
     open the database with a login that can only read.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: ask-a-database-by-meaning
   title: Asking a Database a Question by Meaning
   part: 01-meaning
