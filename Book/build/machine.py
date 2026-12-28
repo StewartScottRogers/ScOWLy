@@ -597,7 +597,7 @@ def write_machine_files(out, values, index, titles, bodies, protocols, part_numb
             "\n".join([
                 f"- [Small index of every recipe]({site}{SMALL_INDEX_PATH}): JSON, {small}, {plural(total, 'recipe')}",
                 f"- [Getting started]({site}getting-started.md): what to install",
-                f"- [API reference]({site}api/index.md): the C# libraries, once published",
+                f"- [API reference]({site}api/index.md): the C# library",
                 f"- [ScOWL]({values['scowl']}): the program the recipes run, and its source",
                 "- [The packages on nuget.org](https://www.nuget.org/packages?q=ScOWLy.&prerel=true): "
                 + (", ".join(f"{n} {v}" for n, v in pinned_packages().items() if v and n.startswith("ScOWLy."))

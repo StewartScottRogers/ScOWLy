@@ -396,7 +396,8 @@ def unreachable(line, result):
 
 def tool_home(spec, root):
     """The variables that give a recipe which installs a .NET tool a home folder of its own, so that nothing is
-    installed on this computer (ADR-0009). None for every other recipe."""
+    installed on this computer (ADR-0009). None for every other recipe. A C# program that itself starts
+    `dotnet tool` is not seen here; no recipe has one."""
     lines = (spec.get("setup") or []) + (spec.get("seed") or []) + [c["run"] for c in spec["cases"] if "run" in c]
     files = list((spec.get("fixtures") or {}).values()) + [f for c in spec["cases"] for f in (c.get("fixtures") or {}).values()]
     if not any("dotnet tool " in str(text) for text in lines + files):
@@ -411,10 +412,9 @@ def run_lines(lines, what, root, values, bins, env=None):
         if what == "setup" and line.split()[0] == "curl":
             # A server that accepts and then says nothing must end curl itself, within the limit below.
             cmd = cmd.replace("curl ", "curl --connect-timeout 10 --max-time 25 ", 1)
-        try:
-            r = subprocess.run(cmd, shell=True, cwd=root, capture_output=True, text=True, timeout=120, env=env)
-        except subprocess.TimeoutExpired:
-            if what == "setup" and line.split()[0] in ("curl", "dotnet"):
+        r = run_bounded(cmd, True, root, 120, env)
+        if isinstance(r, StillRunning):
+            if what == "setup" and (line.split()[0] == "curl" or line.startswith("dotnet tool ")):
                 raise DownloadFailed(f"`{line}` did not finish in 120 seconds")
             return f"{what} `{line}` did not finish in 120 seconds"
         if r.returncode and what == "setup" and unreachable(line, r):
@@ -473,8 +473,12 @@ def verify_recipe(recipe, spec, bins):
         if home:
             # The cases run the scowl that the recipe installed, not the pinned one.
             installed = root / "home" / ".dotnet" / "tools" / ("scowl.exe" if WINDOWS else "scowl")
-            if installed.exists():
+            installs_scowl = any(re.search(r"^dotnet tool install .*ScOWLy\.ScOWL(\s|$)", line) and "--global" in line
+                                 for line in spec.get("setup") or [])
+            if installs_scowl:
                 bins = {**bins, "scowl": str(installed)}
+                if not failures and not installed.exists():
+                    failures.append("setup did not install scowl in the recipe's own home folder")
             program_env = {**(program_env or {}), **home, **({"PATH": program_env["PATH"]} if program_env else {})}
         for name, server in ([] if failures else servers.items()):
             procs[name], why = start_server(name, server, root, values, ports, bins)

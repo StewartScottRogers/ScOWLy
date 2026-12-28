@@ -548,7 +548,7 @@ def appendix_entries(index):
              f'<div class="meta">{html.escape(meta)}</div><p>{html.escape(about)}</p></li>'
              for anchor, title, meta, about in entries]
     items.append('<li><a class="part" href="api/index.html">API reference</a>'
-                 '<div class="meta">the C# libraries, once published</div><p>Every public type and member, with its signature, '
+                 '<div class="meta">the C# library</div><p>Every public type and member, with its signature, '
                  'starting value and description, and the recipes that use it.</p></li>')
     verified = sum(1 for r in index if r.get("status") == "verified")
     items.append('<li><a class="part" href="verification.html">Verification: what is not verified yet</a>'

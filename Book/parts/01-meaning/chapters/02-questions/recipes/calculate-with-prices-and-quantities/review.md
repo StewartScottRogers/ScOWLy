@@ -1,7 +1,21 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: calculate-with-prices-and-quantities
 
-Verdict: send back
+## Second review
+
+Verdict: accept
+
+By the same separate agent, which did not write the recipe, 2026-12-28, against ScOWL 0.4.0-preview.1 from nuget.org, on Windows, with SQLite. All cases pass, and lint has no findings. The outputs of the new cases were worked out from `shop.sql` again, and are right. `run.ps1` gave the printed answer.
+
+Nothing is open. Findings 1 to 6 of the first review are fixed: 1, 4 and 5 with cases, 2 and 3 in the text, and 6 in the wording.
+
+"A total cannot be part of a calculation" was also tried in `HAVING`, with the name of a total in a second calculation, and with the number first. All are refused with a message.
+
+Not tried in this review: Linux, macOS, PostgreSQL and SQL Server.
+
+## First review
+
+Sent back.
 
 By a separate agent, which did not write the recipe, 2026-12-28, against ScOWL 0.4.0-preview.1 from nuget.org, on Windows, with SQLite. All cases pass, and lint has no findings. Each expected output was also worked out from `shop.sql`, and is right. `run.sh` gave the printed answer. The links of the cited sources open, and no paragraph has more than 60 words.
 

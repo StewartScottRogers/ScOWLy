@@ -1,7 +1,23 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: install-scowl
 
-Verdict: send back
+## Second review
+
+Verdict: accept, with three minor findings open
+
+By the same separate agent, which did not write the recipe, 2026-12-28, with ScOWL 0.4.0-preview.1 from nuget.org, on Windows. All cases pass, and lint has no findings. With a proxy that does not answer, verify says "not run", and not "broken". Findings 1 to 6 of the first review are fixed.
+
+These are new, and come from the changes:
+
+1. Minor, item 5: "They are not signed" now follows two sentences about versions, so "they" is unclear. To satisfy: "The downloads are not signed, so Windows and macOS may warn you."
+2. Minor, item 8: "the `setx` command that the message shows" speaks of a message that the text no longer introduces. To satisfy: "On Windows, do that in the system{apos}s settings. `dotnet tool install` may show a `setx` command for it. Do not use that: it can cut a long `PATH` short."
+3. Minor, item 5: the text now names 0.4.0-preview.1 and 0.2.0 by hand, and lint compares only `recipe.yml`. The next pin, or a new release on GitHub, makes the text old. To satisfy, change the sentence in step 2 of `Documentation/Working/Re-pinning.md`: "`install-scowl` names the version in its `recipe.yml` and its `recipe.adoc`, and the preface names it too: change them there by hand, with what they say about GitHub's latest release."
+
+Not tried in this review: Linux, macOS, the downloads and a change of `PATH`.
+
+## First review
+
+Sent back.
 
 By a separate agent, which did not write the recipe, 2026-12-28, with ScOWL 0.4.0-preview.1 from nuget.org, on Windows. All cases pass, and lint has no findings. The main commands were also run by hand with the .NET SDKs 10.0.405 and 11.0.101, and `run.ps1` in PowerShell 7, each time with a home folder of its own. The links of the cited sources open, and no paragraph has more than 60 words.
 

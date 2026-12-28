@@ -27,7 +27,7 @@ The question, `big-orders.rq`, is in SPARQL; see <<sparql11>>. No answers is not
 
 `--format json` asks for JavaScript Object Notation (JSON); see <<sparql-json>>. Inside `results`, the list `bindings` has one entry for each answer, and each value is a text under `value`.
 
-The program reads the total with the invariant culture, because on some computers a decimal has a comma. There, 250.5 could be read as 2505. A very small or very large number can arrive as `5E-05`, which `NumberStyles.Float` allows.
+The program reads the total with the invariant culture, because on some computers a decimal has a comma. There, 250.5 could be read as 2505. A very small number can arrive as `5E-05`, and a very large one as `1E+20`. `NumberStyles.Float` allows both.
 
 A value that is missing in the database has no entry. This question leaves out an order without a total, or whose store has no name, so both entries are always there. With `OPTIONAL` one can be absent, and `GetProperty` throws an exception: use `TryGetProperty`; see <<get-answers-as-json>>.
 

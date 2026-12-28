@@ -60,9 +60,10 @@ def lint_installs(recipe, spec, pins):
     rel = f"{recipe.relative_to(BOOK).as_posix()}/recipe.yml"
     found = []
     for command in commands:
-        for name, by_option, by_at in re.findall(r"\b(ScOWLy\.[\w.]*\w)(?: --version (\S+)|@(\S+))", command):
-            version = by_option or by_at
-            if version != str(pins.get(name)):
+        option = re.search(r"--version (\S+)", command) if command.startswith("dotnet tool install ") else None
+        for name, by_at in re.findall(r"\b(ScOWLy\.[\w.]*\w)(?:@(\S+))?", command):
+            version = by_at or (option and option.group(1))
+            if version and version != str(pins.get(name)):
                 found.append(f"{rel}: `{command}` names {name} {version}; the book pins {pins.get(name)}")
     return found
 

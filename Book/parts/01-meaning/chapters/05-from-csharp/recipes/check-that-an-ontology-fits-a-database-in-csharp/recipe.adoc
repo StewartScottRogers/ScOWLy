@@ -31,7 +31,7 @@ A database that cannot be reached may be back in a minute, so there it can be ri
 
 Files that link no table have nothing missing, and `check` ends with exit code 0. The program looks for `0 of 0`, and does not start.
 
-This program ends with exit code 1 for the first and 2 for the second. That is its own choice, and not one of ScOWL{apos}s.
+This program ends with exit code 1 if a column is missing, and with 2 if the check could not be made or the files link no table. That is its own choice, and not one of ScOWL{apos}s.
 
 The check looks at tables and columns, and not at what is in them. An empty table passes. It also says nothing about a link with a wrong template; see <<ask-about-a-table-that-points-to-itself>>.
 
