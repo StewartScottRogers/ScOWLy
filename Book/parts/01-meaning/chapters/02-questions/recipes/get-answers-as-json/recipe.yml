@@ -103,7 +103,7 @@ cases:
 
   - id: mistake
     claim: >-
-      A question that cannot be answered prints no JSON. The message is plain text on standard error, and the exit code is 1.
+      A question with a word that is linked to no table prints no JSON. The message is plain text on standard error, and the exit code is 1.
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --format json --query "SELECT ?name WHERE { ?store <http://example.com/shop/owner> ?name }"
     expect:
       exit: 1

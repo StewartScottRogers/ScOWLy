@@ -23,11 +23,11 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 A new kind of customer needs a class, a link to its table, and the same two lines. The question stays as it is.
 
-The identifiers keep the two apart. Store 1 and person 1 have the same key, and are `store/1` and `person/1` here, because each table has its own template.
+The identifiers keep the two apart. Store 1 and person 1 have the same key, and are `store/1` and `person/1` here, because each table has its own template. With one template for both, they would be one customer, and the count would be 2.
 
 You can still ask for less. `ex:Person` finds the people only, and `ex:storeName` the names of stores only.
 
-A property that one table lacks leaves its rows out. Only stores have a `phone`, so asking for it loses the people. `OPTIONAL` around it keeps them, with an empty place.
+A property that one table lacks leaves its rows out. Only stores have a `phone`, so asking for it loses the people. `OPTIONAL` around it keeps them, with an empty place. A customer without a name is left out of the solution for the same reason.
 
 `COUNT(?customer)` counts both tables together; see <<add-up-by-meaning>>.
 
@@ -47,4 +47,4 @@ include::.generated/claims.adoc[]
 
 * <<write-an-ontology-for-a-table>> for the two files, from the start.
 * <<ask-what-a-table-means>> for `scowl describe`.
-* <<ask-for-one-thing-or-another>> for `UNION`, which needs no ontology of its own.
+* <<ask-for-one-thing-or-another>> for `UNION`, which does the same without `meaning.ttl`.

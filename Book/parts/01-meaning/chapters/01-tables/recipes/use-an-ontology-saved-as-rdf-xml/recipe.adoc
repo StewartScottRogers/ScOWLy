@@ -19,7 +19,7 @@ include::.generated/solution.adoc[]
 
 The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The file `company.owl` is in RDF/XML; see <<rdf-xml>>. RDF is the Resource Description Framework, and XML the Extensible Markup Language. It says that a store is a kind of company.
 
-`tables.ttl` links the store to its table, and is in another format, Turtle. The formats can be mixed: `scowl` reads every file in the folder as one ontology. That is why a question about companies finds the stores.
+`tables.ttl` links the store to its table, and is in another format, Turtle. The formats can be mixed: `scowl` reads every `.ttl`, `.rdf` and `.owl` file in the folder, and in the folders inside it, as one ontology. That is why a question about companies finds the stores.
 
 An ontology that you were given rarely knows your tables. `scowl describe` says so for the file alone: `not linked to a table`. Write the links in a file of your own, in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database.
 
@@ -27,7 +27,9 @@ Leave the given file as it is. When its owner sends a newer one, you replace tha
 
 The words must be the same in both files. Here `xml:base` and `Store` make `+http://example.com/shop/Store+`, which is what `ex:Store` means in `tables.ttl`.
 
-The end of the name matters. `scowl` reads RDF/XML from a file that ends in `.owl` or `.rdf`. The same text in a file that ends in `.xml` is refused, and the message lists the endings that work.
+To see the addresses in a file that you were given, run `scowl describe Store` on it, and copy the address between the angle brackets. It can have a number sign before the last word. If the whole folder shows `Store` twice, the two files do not use the same address.
+
+The end of the name matters. `scowl` reads RDF/XML from a file that ends in `.owl` or `.rdf`. The same text in a file that ends in `.xml` is refused if you name the file. In a folder it is skipped, and no message says so. Rename it to end in `.owl`.
 
 A file that ends in `.owl` can also be in OWL/XML, a different format for the Web Ontology Language (OWL); see <<owl2>>. It ends with exit code 1, and the message says to save it as RDF/XML or Turtle. Do that in the program that made it.
 

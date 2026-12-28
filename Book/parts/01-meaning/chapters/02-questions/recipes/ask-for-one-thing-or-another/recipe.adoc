@@ -21,7 +21,7 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its words for `Product`, `name`, `colour` and `price`.
 
-`OPTIONAL` matters here. The bell costs 8 and has no colour. Without `OPTIONAL` around the colour, the question asks for products that have one, and the bell is left out, although it is cheap.
+`OPTIONAL` matters here. The bell costs 8 and has no colour, and the ribbon is red and has no price. Without `OPTIONAL` around the colour and the price, the question asks for products that have both. The bell and the ribbon are left out, although each meets one condition.
 
 For several values of one property, `IN` is shorter: `FILTER(?colour IN ('red', 'blue'))`. `NOT IN` keeps the other colours. A product without a colour is in neither answer. To keep it as well, put the colour in `OPTIONAL` and add `!BOUND(?colour) ||`.
 

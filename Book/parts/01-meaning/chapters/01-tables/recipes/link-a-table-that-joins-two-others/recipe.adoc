@@ -27,7 +27,7 @@ One property serves both directions. To find what a supplier sells, name the sup
 
 The templates must be the same to the letter. With `suppliers/` where the suppliers{apos} own table has `supplier/`, the question finds nothing, with exit code 0. `scowl check` does not notice, because every column is there. If a question like this has no answers, compare the templates first.
 
-`scowl describe Product` shows the property, and not the table. `scowl describe ProductSupplier` ends with exit code 1, and the message says that its rows belong to no class.
+`scowl describe Product` shows the property, and not the table. `scowl describe suppliedBy` does name the table. `scowl describe ProductSupplier` ends with exit code 1, and the message says that its rows belong to no class.
 
 A product that nobody supplies is not in the answer. `FILTER NOT EXISTS` finds it; see <<find-what-is-missing>>.
 

@@ -154,7 +154,7 @@ cases:
 
   - id: underscore
     claim: >-
-      An underscore, which stands for any letter in the LIKE of SQL, is an ordinary character here.
+      An underscore, which stands for any one character in the LIKE of SQL, is an ordinary character here.
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(CONTAINS(?name, '_')) }"
     expect:
       exit: 0
@@ -182,6 +182,36 @@ cases:
         Road Bicycle
         Bicycle Lamp
         bicycle bell
+
+  - id: regex-start
+    claim: >-
+      With ^ before the text, REGEX looks at the beginning only.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(REGEX(?name, '^bicycle', 'i')) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Bicycle Lamp
+        bicycle bell
+      stderr-matches: "^$"
+
+  - id: regex-end
+    claim: >-
+      With a dollar sign after the text, REGEX looks at the end only.
+    fixtures:
+      end.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?product ex:name ?name
+          FILTER(REGEX(?name, "bicycle$", "i"))
+        }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file end.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Road Bicycle
+      stderr-matches: "^$"
 
   - id: pattern
     claim: >-

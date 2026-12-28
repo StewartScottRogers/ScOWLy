@@ -29,9 +29,11 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 `scowl check` counts the columns that the files name, the one in the template too. A wrong name gets a line, and the exit code is 1; see <<check-that-an-ontology-fits-a-database>>.
 
+The check does not compare the words in the two files. If one says `ex:name` and the other `ex:nmae`, it finds nothing wrong, but a question about `ex:name` ends with exit code 1.
+
 Then try `scowl describe Cust --ontology ontology`, which explains the table in your words, and a question; see <<ask-a-database-by-meaning>>.
 
-If you forget the full stop after a statement, the file cannot be read. The message has the name of the file and the line, which is where the next statement starts.
+If you forget the full stop after a statement, the file cannot be read. The message has the name of the file and a line: where the next statement starts, or the end of the file.
 
 A question needs only the links: `tables.ttl` alone gives the same names. The meaning is for people and agents, and for saying that one class is a kind of another. `meaning.ttl` alone answers nothing, because it names no table.
 

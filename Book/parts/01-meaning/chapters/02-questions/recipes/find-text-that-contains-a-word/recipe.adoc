@@ -33,9 +33,9 @@ Be careful with a property that some things lack. A product without a note is no
 
 To look in the name and in the note, put the note in `OPTIONAL` and join the two conditions with `||`. The products without a note are then still found by their names.
 
-An underscore is an ordinary character here. In `LIKE`, the search of the Structured Query Language (SQL), it stands for any letter.
+An underscore is an ordinary character here. In `LIKE`, the search of the Structured Query Language (SQL), it stands for any one character.
 
-`REGEX(?name, 'bicycle', 'i')` finds the same as the solution. `scowl` takes only a plain text there. A pattern, such as `B.*p`, ends with exit code 1, and the message names what to use. For the rest of what it supports, see <<scowl-readme>>.
+`REGEX(?name, 'bicycle', 'i')` finds the same as the solution. `scowl` takes only a plain text there, with `^` before it for the beginning or `$` after it for the end. A pattern, such as `B.*p`, ends with exit code 1, and the message names what to use. For the rest of what it supports, see <<scowl-readme>>.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
 

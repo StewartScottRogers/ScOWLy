@@ -25,11 +25,11 @@ Lake Cycles has no phone number, and its object has no `phone`. Town Wheels has 
 
 So test whether the name is there before you read it. A program that expects `phone` in every object fails at Lake Cycles.
 
-Every `value` is a text, a number too. Its `datatype` says what it is: `integer`, for the number of employees here. Turn it into a number yourself.
+Every `value` is written as a text, a number too. A number has a `datatype`, here `+http://www.w3.org/2001/XMLSchema#integer+`, and a text has none. Turn it into a number yourself.
 
 No answers is an empty list, not an error. The exit code is 0.
 
-Look at the exit code before you read the output. When a question cannot be answered, `scowl` prints no JSON at all. The message is plain text on standard error, and the exit code is 1.
+Look at the exit code before you use the output. A question that `scowl` refuses prints no JSON. If the database fails while the answers are read, the JSON stops part-way. In both cases the exit code is 1, and the message is plain text on standard error.
 
 `--most-answers` shortens the list, and what is printed is still complete JSON. The only sign is the message on standard error, so keep that if you use it.
 
@@ -39,7 +39,7 @@ The formats are `csv` and `json`, and another ends with exit code 2.
 
 This is the wrong recipe for an AI agent, which can ask for itself; see <<ask-a-database-by-meaning-from-an-agent>>.
 
-This recipe was run on SQLite only.
+This recipe was run on SQLite only. The database that fails part-way was tried by hand, with a damaged file.
 
 include::.generated/claims.adoc[]
 

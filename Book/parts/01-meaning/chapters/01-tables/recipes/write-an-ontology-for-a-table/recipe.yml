@@ -129,6 +129,45 @@ cases:
         Missing: Cust, column Name
         1 of 2 linked columns are in the database.
 
+  - id: spelled-check
+    claim: >-
+      The check does not notice a word that is spelled differently in the file with the links.
+    fixtures:
+      spelled.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:CustomerTable
+            rr:logicalTable [ rr:tableName "Cust" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustID}" ; rr:class ex:Customer ] ;
+            rr:predicateObjectMap [ rr:predicate ex:nmae ; rr:objectMap [ rr:column "Nm" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:customerSince ; rr:objectMap [ rr:column "Since" ] ] .
+    run: scowl check --ontology ontology/meaning.ttl --ontology spelled.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        3 of 3 linked columns are in the database.
+      stderr-matches: "^$"
+
+  - id: spelled-ask
+    claim: >-
+      A question with the right word then ends with exit code 1.
+    fixtures:
+      spelled.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:CustomerTable
+            rr:logicalTable [ rr:tableName "Cust" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustID}" ; rr:class ex:Customer ] ;
+            rr:predicateObjectMap [ rr:predicate ex:nmae ; rr:objectMap [ rr:column "Nm" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:customerSince ; rr:objectMap [ rr:column "Since" ] ] .
+    run: scowl ask --ontology ontology/meaning.ttl --ontology spelled.ttl --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?customer <http://example.com/shop/name> ?name }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "The ontology files link no table to name <http://example.com/shop/name>."
+
   - id: missing-dot
     claim: >-
       Without the full stop at the end of a statement, the file cannot be read. The message has the line.
@@ -144,7 +183,7 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "dot.ttl"
+      stderr-contains: "dot.ttl(6,1)"
 
   - id: shared-key
     claim: >-

@@ -8,7 +8,8 @@ cat > shop.sql <<'EOF'
 CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, PlacedAt TEXT);
 INSERT OR IGNORE INTO Orders VALUES
   (10, '2025-12-31 16:20:00'), (11, '2026-01-01 00:00:00'), (12, '2026-01-31 14:30:00'),
-  (13, '2026-02-01 00:00:00'), (14, '2026-03-09 11:05:00'), (15, NULL);
+  (13, '2026-02-01 00:00:00'), (14, '2026-03-09 11:05:00'), (15, NULL),
+  (16, '2026-10-05 09:15:00');
 EOF
 cat > ontology/meaning.ttl <<'EOF'
 @prefix ex:   <http://example.com/shop/> .

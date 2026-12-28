@@ -25,7 +25,9 @@ The tempting question ends with `?when <= '2026-01-31'`. The orders here have a 
 
 SQLite has no type for dates. The dates here are text, and `scowl` compares them letter by letter. That is right as long as every date is written in one way, with the year first and with its zeros.
 
-Write yours the same way. `2026-1-1` finds nothing. `01-02-2026`, with the day first, is worse: it finds every order, one of 2025 too. In both cases the exit code is 0.
+If your column holds numbers, such as the seconds since 1970, the solution finds nothing. That was tried by hand.
+
+Write yours the same way. From `2026-1-1` to `2026-2-1` finds no order of January. It finds one of October, because `2026-10` comes between the two in the order of letters. With the day first it is wrong too: `?when >= '01-02-2026'` finds every order that has a date, one of 2025 too. In both cases the exit code is 0.
 
 For one month, `STRSTARTS(STR(?when), '2026-01')` is shorter. It looks at the start of the text, so it depends on how the date is written.
 

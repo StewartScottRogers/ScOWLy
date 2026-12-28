@@ -109,6 +109,73 @@ cases:
       stdout: ""
       stderr-contains: "no reader for '.xml' files"
 
+  - id: xml-in-a-folder
+    claim: >-
+      In a folder, a file whose name ends in .xml is skipped, and no message says so. The comment and the kind are missing.
+    fixtures:
+      skipped/company.xml: |
+        <?xml version="1.0"?>
+        <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                 xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+                 xmlns:owl="http://www.w3.org/2002/07/owl#"
+                 xml:base="http://example.com/shop/">
+          <owl:Class rdf:about="Company"/>
+          <owl:Class rdf:about="Store">
+            <rdfs:subClassOf rdf:resource="Company"/>
+            <rdfs:comment>A shop that buys from us to sell again.</rdfs:comment>
+          </owl:Class>
+        </rdf:RDF>
+      skipped/tables.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+    run: scowl describe Store --ontology skipped
+    expect:
+      exit: 0
+      stdout: |
+        Store  <http://example.com/shop/Store>
+          The ontology files give no description of it.
+          In the database: Store
+      stderr-matches: "^$"
+
+  - id: folder-inside
+    claim: >-
+      A file in a folder inside the folder is read too.
+    fixtures:
+      outer/given/company.owl: |
+        <?xml version="1.0"?>
+        <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                 xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+                 xmlns:owl="http://www.w3.org/2002/07/owl#"
+                 xml:base="http://example.com/shop/">
+          <owl:Class rdf:about="Company"/>
+          <owl:Class rdf:about="Store">
+            <rdfs:subClassOf rdf:resource="Company"/>
+            <rdfs:comment>A shop that buys from us to sell again.</rdfs:comment>
+          </owl:Class>
+        </rdf:RDF>
+      outer/tables.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+    run: scowl describe Store --ontology outer
+    expect:
+      exit: 0
+      stdout: |
+        Store  <http://example.com/shop/Store>
+          A shop that buys from us to sell again.
+          In the database: Store
+          Kind of: Company
+      stderr-matches: "^$"
+
   - id: owl-xml
     claim: >-
       A .owl file in another format, OWL/XML, ends with exit code 1, and the message says what to do.
@@ -135,6 +202,43 @@ cases:
           A shop that buys from us to sell again.
           In the database: not linked to a table
           Kind of: Company
+
+  - id: other-address
+    claim: >-
+      When the addresses in the two files differ, here by a number sign, Store is shown twice: once with the comment and once with the table.
+    fixtures:
+      hashed/company.owl: |
+        <?xml version="1.0"?>
+        <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                 xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+                 xmlns:owl="http://www.w3.org/2002/07/owl#"
+                 xml:base="http://example.com/shop/">
+          <owl:Class rdf:about="#Company"/>
+          <owl:Class rdf:about="#Store">
+            <rdfs:subClassOf rdf:resource="#Company"/>
+            <rdfs:comment>A shop that buys from us to sell again.</rdfs:comment>
+          </owl:Class>
+        </rdf:RDF>
+      hashed/tables.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+    run: scowl describe Store --ontology hashed
+    expect:
+      exit: 0
+      stdout: |
+        Store  <http://example.com/shop/#Store>
+          A shop that buys from us to sell again.
+          In the database: not linked to a table
+          Kind of: Company
+        Store  <http://example.com/shop/Store>
+          The ontology files give no description of it.
+          In the database: Store
+      stderr-matches: "^$"
 
   - id: imports
     claim: >-

@@ -14,7 +14,7 @@ fixtures:
     CREATE TABLE IF NOT EXISTS Product (ProductID INTEGER PRIMARY KEY, Name TEXT, Colour TEXT, Price INTEGER);
     INSERT OR IGNORE INTO Product VALUES
       (1, 'Bicycle', 'red', 900), (2, 'Lamp', 'black', 30), (3, 'Helmet', 'red', 60),
-      (4, 'Bell', NULL, 8), (5, 'Sticker', 'red', 1), (6, 'Pump', 'blue', 20), (7, 'Basket', 'white', 45);
+      (4, 'Bell', NULL, 8), (5, 'Sticker', 'red', 1), (6, 'Pump', 'blue', 20), (7, 'Basket', 'white', 45), (8, 'Ribbon', 'red', NULL);
   ontology/meaning.ttl: |
     @prefix ex:   <http://example.com/shop/> .
     @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -35,8 +35,9 @@ fixtures:
   red-or-cheap.rq: |
     PREFIX ex: <http://example.com/shop/>
     SELECT ?name WHERE {
-      ?product a ex:Product ; ex:name ?name ; ex:price ?price
+      ?product a ex:Product ; ex:name ?name
       OPTIONAL { ?product ex:colour ?colour }
+      OPTIONAL { ?product ex:price ?price }
       FILTER(?colour = "red" || ?price < 10)
     } ORDER BY ?name
 
@@ -56,11 +57,12 @@ cases:
         Bell
         Bicycle
         Helmet
+        Ribbon
         Sticker
 
   - id: without-optional
     claim: >-
-      Without OPTIONAL around the colour, a cheap product that has no colour is left out.
+      Without OPTIONAL around the two properties, a cheap product that has no colour is left out, and so is a red one that has no price.
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name ; <http://example.com/shop/price> ?price ; <http://example.com/shop/colour> ?colour FILTER(?colour = 'red' || ?price < 10) } ORDER BY ?name"
     expect:
       exit: 0
@@ -81,6 +83,7 @@ cases:
         Bicycle,red
         Helmet,red
         Pump,blue
+        Ribbon,red
         Sticker,red
 
   - id: not-in-list
@@ -109,7 +112,7 @@ cases:
   - id: and-first
     claim: >-
       && goes before ||. This asks for the red products of any price, and for the others between 5 and 25.
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name ; <http://example.com/shop/price> ?price OPTIONAL { ?product <http://example.com/shop/colour> ?colour } FILTER(?colour = 'red' || ?price > 5 && ?price < 25) } ORDER BY ?name"
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name OPTIONAL { ?product <http://example.com/shop/price> ?price } OPTIONAL { ?product <http://example.com/shop/colour> ?colour } FILTER(?colour = 'red' || ?price > 5 && ?price < 25) } ORDER BY ?name"
     expect:
       exit: 0
       stdout: |
@@ -118,12 +121,13 @@ cases:
         Bicycle
         Helmet
         Pump
+        Ribbon
         Sticker
 
   - id: parentheses
     claim: >-
       Parentheses change that. This asks for products that cost less than 100, and are red or cost more than 25.
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name ; <http://example.com/shop/price> ?price OPTIONAL { ?product <http://example.com/shop/colour> ?colour } FILTER((?colour = 'red' || ?price > 25) && ?price < 100) } ORDER BY ?name"
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name OPTIONAL { ?product <http://example.com/shop/price> ?price } OPTIONAL { ?product <http://example.com/shop/colour> ?colour } FILTER((?colour = 'red' || ?price > 25) && ?price < 100) } ORDER BY ?name"
     expect:
       exit: 0
       stdout: |
@@ -145,6 +149,7 @@ cases:
         Bicycle
         Helmet
         Helmet
+        Ribbon
         Sticker
 
   - id: distinct
@@ -157,6 +162,7 @@ cases:
         name
         Bicycle
         Helmet
+        Ribbon
         Sticker
 
   - id: the-word-or

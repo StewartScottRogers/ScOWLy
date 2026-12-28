@@ -97,6 +97,20 @@ cases:
           In the database: Product
           - suppliedBy  <http://example.com/shop/suppliedBy>: Supplier  Who sells it to us.
 
+  - id: describe-property
+    claim: >-
+      Described by its own name, the property does name the table, and the column.
+    run: scowl describe suppliedBy --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        suppliedBy  <http://example.com/shop/suppliedBy>
+          Who sells it to us.
+          In the database: ProductSupplier (SupplierID)
+          Property of: Product
+          Its value: Supplier
+      stderr-matches: "^$"
+
   - id: the-table
     claim: >-
       The table in the middle cannot be described by its own name, because its rows belong to no class. The exit code is 1.

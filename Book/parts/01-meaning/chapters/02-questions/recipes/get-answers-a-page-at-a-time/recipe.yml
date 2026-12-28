@@ -14,7 +14,8 @@ fixtures:
     CREATE TABLE IF NOT EXISTS Product (ProductID INTEGER PRIMARY KEY, Name TEXT, Price INTEGER);
     INSERT OR IGNORE INTO Product VALUES
       (1, 'Bicycle', 900), (2, 'Lamp', 30), (3, 'Helmet', 60), (4, 'Bell', 8),
-      (5, 'Gloves', 30), (6, 'Pump', 20), (7, 'Lock', 30), (8, 'Basket', 45);
+      (5, 'Gloves', 30), (6, 'Pump', 20), (7, 'Lock', 30), (8, 'Basket', 45),
+      (9, 'Map', NULL);
   ontology/meaning.ttl: |
     @prefix ex:   <http://example.com/shop/> .
     @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -88,13 +89,24 @@ cases:
 
   - id: how-many
     claim: >-
-      COUNT gives the number of answers, to work out the number of pages.
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (COUNT(?product) AS ?products) WHERE { ?product a <http://example.com/shop/Product> }"
+      COUNT with the same braces as the pages gives the number of answers. A product without a price is on no page, and is not counted.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (COUNT(?product) AS ?products) WHERE { ?product <http://example.com/shop/name> ?name ; <http://example.com/shop/price> ?price }"
     expect:
       exit: 0
       stdout: |
         products
         8
+
+  - id: count-too-many
+    claim: >-
+      COUNT over all products counts the one without a price too, and gives one more than the pages have.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (COUNT(?product) AS ?products) WHERE { ?product a <http://example.com/shop/Product> }"
+    expect:
+      exit: 0
+      stdout: |
+        products
+        9
+      stderr-matches: "^$"
 
   - id: start-after
     claim: >-

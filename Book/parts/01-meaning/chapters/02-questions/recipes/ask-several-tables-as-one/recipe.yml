@@ -128,6 +128,32 @@ cases:
         customers
         4
 
+  - id: one-template
+    claim: >-
+      With one template for both tables, store 1 and person 1 are one customer, and the count is 2.
+    fixtures:
+      same.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/customer/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:storeName ; rr:objectMap [ rr:column "Name" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:phone ; rr:objectMap [ rr:column "Phone" ] ] .
+
+        ex:PersonTable
+            rr:logicalTable [ rr:tableName "Person" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/customer/{PersonID}" ; rr:class ex:Person ] ;
+            rr:predicateObjectMap [ rr:predicate ex:fullName ; rr:objectMap [ rr:column "FullName" ] ] .
+    run: scowl ask --ontology ontology/meaning.ttl --ontology same.ttl --database sqlite --connection shop.db --query "SELECT (COUNT(?customer) AS ?customers) WHERE { ?customer a <http://example.com/shop/Customer> }"
+    expect:
+      exit: 0
+      stdout: |
+        customers
+        2
+      stderr-matches: "^$"
+
   - id: without-meaning
     claim: >-
       Without the file that says a store and a person are customers, the question ends with exit code 1.
