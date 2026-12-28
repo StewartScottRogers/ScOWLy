@@ -51,8 +51,8 @@ static BigOrder[] ReadBigOrders(string json)
 static BigOrder ReadBigOrder(JsonElement binding)
 {
     string storeName = ValueOf(binding, "name");
-    // Numbers arrive as text, always with a point and never with a comma.
-    decimal total = decimal.Parse(ValueOf(binding, "total"), CultureInfo.InvariantCulture);
+    // Numbers arrive as text, with a point for a fraction, and a very small one as 5E-05.
+    decimal total = decimal.Parse(ValueOf(binding, "total"), NumberStyles.Float, CultureInfo.InvariantCulture);
     return new BigOrder(storeName, total);
 }
 

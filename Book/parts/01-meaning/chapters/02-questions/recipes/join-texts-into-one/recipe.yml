@@ -158,7 +158,7 @@ cases:
   - id: in-select
     claim: >-
       CONCAT can stand after SELECT too, without BIND.
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (CONCAT(?first, ' ', ?last) AS ?name) WHERE { ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/lastName> ?last }"
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (CONCAT(?first, ' ', ?last) AS ?name) WHERE { ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/lastName> ?last } ORDER BY ?name"
     expect:
       exit: 0
       stdout: |
@@ -167,6 +167,16 @@ cases:
         Bo Park
         Cy Ruiz
         Di Park
+
+  - id: filter-after-select
+    claim: >-
+      scowl lets a FILTER use a name made after SELECT, which standard SPARQL does not.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (CONCAT(?first, ' ', ?last) AS ?name) WHERE { ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/lastName> ?last FILTER(?name = 'Bo Park') }"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Bo Park
 
   - id: bind-first
     claim: >-

@@ -23,11 +23,11 @@ The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself.
 
 The files have the words: `meaning.ttl` in the Web Ontology Language (OWL), see <<owl2>>, and `tables.ttl` in the RDB to RDF Mapping Language (R2RML), see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework.
 
-`.. args` puts what was typed after `describe`. With no name, `describe` lists every class with its tables. With one, it explains a class, a table or a property.
+`.. args` puts what was typed after `describe`. A word that starts with `--` is read as an option, so refuse one if the name comes from a person. With no name, `describe` lists every class with its tables. With one, it explains a class, a table or a property.
 
 A name that is not in the files gives exit code 1, and the message is in `StandardError`. Nothing is thrown, so a program that prints only `StandardOutput` shows nothing at all.
 
-Exit code 2 means that the command line is wrong, here because of two names. That is a mistake in a program, and not something to show to a person who uses it.
+Exit code 2 means that the command line is wrong, here because of two names. In a program that passes one name, it is a mistake in the program, and not something to show to the person who uses it.
 
 The answer is text for people. Its form can change with a new ScOWL, so do not take it apart. For values, ask a question; see <<ask-a-database-by-meaning-in-csharp>>.
 

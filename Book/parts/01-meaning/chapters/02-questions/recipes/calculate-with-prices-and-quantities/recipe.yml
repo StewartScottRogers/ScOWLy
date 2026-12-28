@@ -72,6 +72,35 @@ cases:
         10,525.5
         11,280
 
+  - id: average
+    claim: >-
+      AVG can calculate in the same way.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (AVG(?price * ?quantity) AS ?average) WHERE { ?line <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity }"
+    expect:
+      exit: 0
+      stdout: |
+        average
+        201.375
+
+  - id: total-times
+    claim: >-
+      A calculation with a total in it is refused with exit code 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (SUM(?price * ?quantity) * 1.2 AS ?total) WHERE { ?line <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "expected AS and a name for the result"
+
+  - id: factor-inside
+    claim: >-
+      With the factor inside SUM, it works.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (SUM(?price * ?quantity * 1.2) AS ?total) WHERE { ?line <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity }"
+    expect:
+      exit: 0
+      stdout: |
+        total
+        966.6
+
   - id: in-select
     claim: >-
       The calculation can stand after SELECT too, without BIND.
@@ -185,6 +214,45 @@ cases:
         Road Bicycle,500
       stderr-matches: "^$"
 
+  - id: other-datatype
+    claim: >-
+      With xsd:float in rr:datatype, every total is empty, and no message says so.
+    fixtures:
+      float.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:OrderLineTable
+            rr:logicalTable [ rr:tableName "OrderLine" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}/line/{LineNumber}" ; rr:class ex:OrderLine ] ;
+            rr:predicateObjectMap [ rr:predicate ex:order ; rr:objectMap [ rr:column "OrderID" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:column "Product" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "UnitPrice" ; rr:datatype xsd:float ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:quantity ; rr:objectMap [ rr:column "Quantity" ; rr:datatype xsd:integer ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:discount ; rr:objectMap [ rr:column "Discount" ; rr:datatype xsd:decimal ] ] .
+    run: scowl ask --ontology ontology/meaning.ttl --ontology float.ttl --database sqlite --connection shop.db --query-file line-totals.rq
+    expect:
+      exit: 0
+      stdout: |
+        product,total
+        Bell,
+        Helmet,
+        Lamp,
+        Road Bicycle,
+      stderr-matches: "^$"
+
+  - id: other-datatype-sum
+    claim: >-
+      SUM of the calculation then gives 0.
+    run: scowl ask --ontology ontology/meaning.ttl --ontology float.ttl --database sqlite --connection shop.db --query "SELECT (SUM(?price * ?quantity) AS ?total) WHERE { ?line <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity }"
+    expect:
+      exit: 0
+      stdout: |
+        total
+        0
+      stderr-matches: "^$"
+
   - id: missing
     claim: >-
       A line without a discount has no result when the discount is subtracted.
@@ -221,7 +289,7 @@ cases:
 
   - id: divide
     claim: >-
-      Dividing by zero gives no result, and no error. SQLite gives at most ten digits after the point.
+      Dividing by zero gives no result, and no error. With xsd:decimal, SQLite gives at most ten digits after the point.
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?product ?each WHERE { ?line <http://example.com/shop/product> ?product ; <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity BIND(?price / ?quantity AS ?each) } ORDER BY ?product"
     expect:
       exit: 0

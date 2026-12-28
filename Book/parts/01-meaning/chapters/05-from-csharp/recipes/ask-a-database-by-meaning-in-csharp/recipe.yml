@@ -129,3 +129,31 @@ cases:
       exit: 0
       stdout: |
         Finished before await: True
+        Exit code: 0
+
+  - id: small-order
+    claim: >-
+      For the next claim, there is an order with a very small total.
+    run: sqlite3 shop.db "INSERT INTO Orders VALUES (14, 3, 0.00005)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: small-number
+    claim: >-
+      ScOWL writes that total as 5E-05, and the program reads it.
+    fixtures:
+      small-orders.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?total WHERE {
+          ?order ex:placedBy ?store ; ex:total ?total .
+          ?store ex:name ?name
+          FILTER(?total < 1)
+        } ORDER BY DESC(?total)
+    program: big-orders.cs
+    args: ["small-orders.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        Town Wheels: 0.00005
+        Orders: 1

@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See ../LICENSE-CODE.txt.
-// Writes the public API of the three library packages as JSON: every public type and member, its C#
+// Writes the public API of the library package as JSON: every public type and member, its C#
 // signature, the name its documentation goes by, and the value a new instance starts with.
 // build/api_extract.py runs this, adding the #:package lines at the versions the book is pinned to.
 // Run: dotnet run extract-api.cs -- <output.json>

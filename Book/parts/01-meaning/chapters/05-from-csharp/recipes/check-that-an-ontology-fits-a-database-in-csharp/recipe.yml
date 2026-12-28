@@ -75,6 +75,45 @@ cases:
       stdout: |
         Not started. The check could not be made: scowl check: unable to open database file
 
+  - id: no-files
+    claim: >-
+      Without the ontology files, the check cannot be made either.
+    program: start.cs
+    args: ["shop.db", "nowhere"]
+    expect:
+      exit: 2
+      stdout: |
+        Not started. The check could not be made: scowl check: nowhere: no reader for '' files. Supported formats: Turtle (.ttl), RDF/XML (.rdf .owl).
+
+  - id: no-links
+    claim: >-
+      If the files link no table, there is nothing to check, and the program does not start.
+    fixtures:
+      no-links/meaning.ttl: |
+        @prefix ex:   <http://example.com/shop/> .
+        @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+        ex:Company a owl:Class ;
+            rdfs:comment "Any business that we deal with." .
+
+        ex:Store a owl:Class ;
+            rdfs:subClassOf ex:Company ;
+            rdfs:comment "A shop that buys from us to sell again." .
+
+        ex:Order a owl:Class ;
+            rdfs:comment "What a store bought at one time." .
+
+        ex:name a owl:DatatypeProperty ; rdfs:domain ex:Store .
+        ex:placedBy a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:Store .
+        ex:total a owl:DatatypeProperty ; rdfs:domain ex:Order .
+    program: start.cs
+    args: ["shop.db", "no-links"]
+    expect:
+      exit: 2
+      stdout: |
+        Not started. The ontology files link no table.
+
   - id: rename
     claim: >-
       For the next claim, somebody renames a column.

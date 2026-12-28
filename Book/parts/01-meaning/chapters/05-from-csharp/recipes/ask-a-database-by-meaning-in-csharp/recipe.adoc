@@ -25,11 +25,13 @@ A `ScOWLResult` has the `ExitCode`, the `StandardOutput` and the `StandardError`
 
 The question, `big-orders.rq`, is in SPARQL; see <<sparql11>>. No answers is not an error: the exit code is 0 and the list is empty.
 
-`--format json` asks for JavaScript Object Notation (JSON); see <<sparql-json>>. `results`, `bindings` has one entry for each answer, and each value is a text under `value`. The program reads the total with the invariant culture, because on some computers a decimal has a comma.
+`--format json` asks for JavaScript Object Notation (JSON); see <<sparql-json>>. Inside `results`, the list `bindings` has one entry for each answer, and each value is a text under `value`.
 
-A value that is missing in the database has no entry. Both are always there in this question. With `OPTIONAL`, use `TryGetProperty`; see <<get-answers-as-json>>.
+The program reads the total with the invariant culture, because on some computers a decimal has a comma. There, 250.5 could be read as 2505. A very small or very large number can arrive as `5E-05`, which `NumberStyles.Float` allows.
 
-`JsonDocument` works in a program of one file. `JsonSerializer` with your own type needs more there, because such a program is built without reflection for it.
+A value that is missing in the database has no entry. This question leaves out an order without a total, or whose store has no name, so both entries are always there. With `OPTIONAL` one can be absent, and `GetProperty` throws an exception: use `TryGetProperty`; see <<get-answers-as-json>>.
+
+`JsonDocument` works in a program of one file. `JsonSerializer` with your own type throws an exception there, because such a program is built without reflection for it. The line `#:property PublishAot=false` at the top brings it back.
 
 `RunAsync` does its work before it returns, in spite of its name. The second program shows it. In a program with a window, call it inside `Task.Run`, or the window stands still until the answer is there.
 
@@ -39,7 +41,7 @@ For your own data, change the options in the program, and read the names of your
 
 If a person will only read the answers, a program is more than you need. Use the command.
 
-This recipe was run on SQLite only. `JsonSerializer` was not tried.
+This recipe was run on SQLite only. `JsonSerializer`, `OPTIONAL`, `SCOWL_CONNECTION`, a computer with a decimal comma, and `Task.Run` were tried by hand, the last without a window.
 
 include::.generated/claims.adoc[]
 

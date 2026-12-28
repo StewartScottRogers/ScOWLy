@@ -11,7 +11,7 @@ You want to try the recipes in this book, and `scowl` is not on your computer ye
 
 ==== Solution
 
-With the .NET 10 software development kit (SDK) on your computer, install `scowl` from NuGet, and ask it for its version:
+With the .NET 10 software development kit (SDK), or a later one, on your computer, install `scowl` from NuGet, and ask it for its version:
 
 include::.generated/solution.adoc[]
 
@@ -19,13 +19,15 @@ include::.generated/solution.adoc[]
 
 NuGet is where .NET programs are shared; see <<scowl-nuget>>. `dotnet tool install` gets one from there and gives you its command; see <<dotnet-tool>>. `--global` means for you, in every folder. It needs no administrator.
 
-`dotnet` puts the command in a folder of its own. If your terminal does not find `scowl` afterwards, open a new one. If it still does not, the message from the installing names the folder to add to your `PATH`.
+`dotnet` puts the command in a folder of its own. If your terminal does not find `scowl` afterwards, open a new one. If it still does not, add the folder `.dotnet/tools` in your home folder to your `PATH`.
+
+On Windows, do that in the system{apos}s settings, and not with the `setx` command that the message shows. It can cut a long `PATH` short.
 
 `--version` after the package chooses the version, here the one this book was checked with. The same word after `scowl` prints the one you have.
 
-Every ScOWL so far is a preview. Without `--version`, write `--prerelease`, and you get the newest one. Without either, the package is not found, and the exit code is 1.
+Every ScOWL on NuGet so far is a preview. Without `--version`, write `--prerelease`, and you get the newest one. Without either, the package is not found, and the exit code is 1.
 
-`dotnet tool update` with `--prerelease` brings a newer version later, and `dotnet tool uninstall` takes it away. `dotnet tool list --global` shows what you have.
+`dotnet tool update --global` with `--prerelease` brings a newer version later, and `dotnet tool uninstall --global` takes it away. `dotnet tool list --global` shows what you have.
 
 To try it once and install nothing, use `dotnet tool exec`. `--yes` answers the question whether to download it. What comes after `--` goes to `scowl`.
 
@@ -33,9 +35,11 @@ For a team, leave out `--global`. `dotnet new tool-manifest` makes a file, `dotn
 
 For an AI agent, install `ScOWLy.ScOWL.Mcp` too. Its command is `scowl-mcp`; see <<ask-a-database-by-meaning-from-an-agent>>. For your own C# program, install nothing: see <<ask-a-database-by-meaning-in-csharp>>.
 
-If you cannot have the .NET SDK, this is the wrong recipe. ScOWL also has downloads with .NET inside; see <<scowl-readme>>. They are not signed, so Windows and macOS may warn you. This recipe did not try them.
+If you cannot have the .NET SDK, this is the wrong recipe. ScOWL also has downloads with .NET inside; see <<scowl-readme>>. Take 0.4.0-preview.1 from the list of releases. The one that GitHub calls the latest is 0.2.0, and is older. They are not signed, so Windows and macOS may warn you.
 
-SQL Server needs a driver from Microsoft as well; see <<connect-to-sql-server>>. On Linux, SQLite needs its library, `libsqlite3`; see <<scowl-readme>>.
+Many recipes also use `sqlite3`, to make a small database; see <<sqlite-cli>>. SQL Server needs a driver from Microsoft as well; see <<connect-to-sql-server>>. On Linux, SQLite needs its library, `libsqlite3`; see <<scowl-readme>>.
+
+The downloads and the change to `PATH` were not tried here. Installing with the .NET 11 SDK was tried by hand.
 
 include::.generated/claims.adoc[]
 

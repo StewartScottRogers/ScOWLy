@@ -83,9 +83,19 @@ cases:
 
   - id: backslash
     claim: >-
-      A backslash at the end of the word gives no error.
+      A backslash in the word gives no error.
     program: find.cs
-    args: ["Bicycle\\"]
+    args: ["Bicycle\\Lamp"]
+    expect:
+      exit: 0
+      stdout: |
+        name
+
+  - id: line-break
+    claim: >-
+      A line break in the word gives no error. The word here is Bicycle, a line break, and Lamp; this table shows the line break as a space.
+    program: find.cs
+    args: ["Bicycle\nLamp"]
     expect:
       exit: 0
       stdout: |

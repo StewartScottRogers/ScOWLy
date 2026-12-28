@@ -18,5 +18,5 @@ ScOWL is on nuget.org from 0.4.0-preview.1. ADR-0002 said that the book then fol
 
 ## Consequences
 
-- `install-scowl` names the version in `recipe.yml`. `pin.py` does not change it there, so `Documentation/Working/Re-pinning.md` says to do it by hand.
+- `install-scowl` names the version in `recipe.yml`. `pin.py` does not change it there, so `Documentation/Working/Re-pinning.md` says to do it by hand, and lint compares the two.
 - The recipe says that `--prerelease` is needed. When ScOWL has a version that is not a preview, that case breaks, and the recipe is due for a change.

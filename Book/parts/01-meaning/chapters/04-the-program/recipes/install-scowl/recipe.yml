@@ -9,7 +9,7 @@ protocols: [status]
 tier: meaning
 scowl-options: ["--version"]
 exit-codes: [0, 1]
-references: [scowl-readme, dotnet-tool, scowl-nuget]
+references: [scowl-readme, dotnet-tool, scowl-nuget, sqlite-cli]
 
 setup:
   - dotnet tool install --global ScOWLy.ScOWL --version 0.4.0-preview.1
@@ -47,12 +47,12 @@ cases:
 
   - id: without-a-version
     claim: >-
-      Without --version or --prerelease, the package is not found, because every version so far is a preview.
+      Without --version or --prerelease, the package is not found, because every version on NuGet so far is a preview.
     run: dotnet tool install --global ScOWLy.ScOWL
     timeout: 120
     expect:
       exit: 1
-      stderr-matches: 'scowly.scowl'
+      stderr-matches: 'scowly\.scowl is not found'
 
   - id: update
     claim: >-

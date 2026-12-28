@@ -107,3 +107,14 @@ cases:
       stdout: |
         No answer, with exit code 2. ScOWL says:
         scowl describe: unexpected argument 'Store'.
+
+  - id: option
+    claim: >-
+      A word that starts with two hyphens is read as an option.
+    program: explain.cs
+    args: ["--help"]
+    expect:
+      exit: 2
+      stdout: |
+        No answer, with exit code 2. ScOWL says:
+        scowl describe: unknown option '--help'. It takes --ontology.

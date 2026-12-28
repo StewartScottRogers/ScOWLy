@@ -31,6 +31,7 @@ Exit:   0 when every recipe passed; 1 when any failed or the binaries are missin
 Then run build.py so the book shows the new status.
 """
 import collections, datetime, os, platform, random, re, shlex, shutil, socket, subprocess, sys, tempfile, threading, time
+import urllib.request
 from pathlib import Path
 import yaml
 from recipes import (PORT_NAMES, fixture_times, recipes, substitute, book_values, dir_url_path, posix_values, windows_values, programs,
@@ -373,10 +374,20 @@ class DownloadFailed(Exception):
 UNREACHABLE = {5, 6, 7, 16, 18, 28, 35, 52, 55, 56, 92}
 
 
+def nuget_answers():
+    """Whether nuget.org can be reached from here, through the same proxy variables that dotnet uses."""
+    try:
+        with urllib.request.urlopen("https://api.nuget.org/v3/index.json", timeout=15) as answer:
+            return answer.status == 200
+    except OSError:
+        return False
+
+
 def unreachable(line, result):
     """Whether a download failed because of the network or the server, and not because the address is wrong."""
     if line.startswith("dotnet tool "):
-        return "NU1301" in result.stdout + result.stderr      # NuGet: the package source cannot be reached
+        # dotnet's message for this differs by cause and by system, so ask NuGet itself too.
+        return "Unable to load the service index" in result.stdout + result.stderr or not nuget_answers()
     if line.split()[0] != "curl":
         return False
     return result.returncode in UNREACHABLE or (
@@ -386,8 +397,9 @@ def unreachable(line, result):
 def tool_home(spec, root):
     """The variables that give a recipe which installs a .NET tool a home folder of its own, so that nothing is
     installed on this computer (ADR-0009). None for every other recipe."""
-    lines = (spec.get("setup") or []) + [c["run"] for c in spec["cases"] if "run" in c]
-    if not any(line.startswith("dotnet tool ") for line in lines):
+    lines = (spec.get("setup") or []) + (spec.get("seed") or []) + [c["run"] for c in spec["cases"] if "run" in c]
+    files = list((spec.get("fixtures") or {}).values()) + [f for c in spec["cases"] for f in (c.get("fixtures") or {}).values()]
+    if not any("dotnet tool " in str(text) for text in lines + files):
         return None
     return dict(os.environ, DOTNET_CLI_HOME=str(root / "home"), DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_NOLOGO="1")
 
@@ -399,7 +411,12 @@ def run_lines(lines, what, root, values, bins, env=None):
         if what == "setup" and line.split()[0] == "curl":
             # A server that accepts and then says nothing must end curl itself, within the limit below.
             cmd = cmd.replace("curl ", "curl --connect-timeout 10 --max-time 25 ", 1)
-        r = subprocess.run(cmd, shell=True, cwd=root, capture_output=True, text=True, timeout=120, env=env)
+        try:
+            r = subprocess.run(cmd, shell=True, cwd=root, capture_output=True, text=True, timeout=120, env=env)
+        except subprocess.TimeoutExpired:
+            if what == "setup" and line.split()[0] in ("curl", "dotnet"):
+                raise DownloadFailed(f"`{line}` did not finish in 120 seconds")
+            return f"{what} `{line}` did not finish in 120 seconds"
         if r.returncode and what == "setup" and unreachable(line, r):
             raise DownloadFailed(f"`{line}` could not download: {r.stderr.strip()[-200:]}")
         if r.returncode:
@@ -456,7 +473,9 @@ def verify_recipe(recipe, spec, bins):
         if home:
             # The cases run the scowl that the recipe installed, not the pinned one.
             installed = root / "home" / ".dotnet" / "tools" / ("scowl.exe" if WINDOWS else "scowl")
-            bins = {**bins, "scowl": str(installed)}
+            if installed.exists():
+                bins = {**bins, "scowl": str(installed)}
+            program_env = {**(program_env or {}), **home, **({"PATH": program_env["PATH"]} if program_env else {})}
         for name, server in ([] if failures else servers.items()):
             procs[name], why = start_server(name, server, root, values, ports, bins)
             if why:
@@ -470,7 +489,7 @@ def verify_recipe(recipe, spec, bins):
         # seed: puts things into the running servers (mail, files, messages) before the first
         # case, the Solution included; none is a claim.
         if not failures:
-            why = run_lines(spec.get("seed"), "seed", root, values, bins)
+            why = run_lines(spec.get("seed"), "seed", root, values, bins, home)
             if why:
                 failures.append(why)
         if not failures:

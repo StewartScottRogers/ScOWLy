@@ -6,5 +6,7 @@
 using ScOWL.Api;
 
 ScOWLClient scowl = ScOWLClients.CreateDefault();
-Task<ScOWLResult> run = scowl.RunAsync(["status"]);
+Task<ScOWLResult> run = scowl.RunAsync(
+    ["ask", "--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db", "--query-file", "big-orders.rq"]);
 Console.WriteLine($"Finished before await: {run.IsCompleted}");
+Console.WriteLine($"Exit code: {(await run).ExitCode}");

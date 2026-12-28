@@ -54,6 +54,19 @@ def lint_surface(recipe, spec):
     return found
 
 
+def lint_installs(recipe, spec, pins):
+    """A recipe that installs a package names the pinned version (ADR-0009); pin.py does not change it there."""
+    commands = (spec.get("setup") or []) + [c["run"] for c in spec["cases"] if "run" in c]
+    rel = f"{recipe.relative_to(BOOK).as_posix()}/recipe.yml"
+    found = []
+    for command in commands:
+        for name, by_option, by_at in re.findall(r"\b(ScOWLy\.[\w.]*\w)(?: --version (\S+)|@(\S+))", command):
+            version = by_option or by_at
+            if version != str(pins.get(name)):
+                found.append(f"{rel}: `{command}` names {name} {version}; the book pins {pins.get(name)}")
+    return found
+
+
 def lint_programs(recipe, spec, pins):
     """C# programs (ADR-0008): copyright, packages pinned as the book pins them, and
     no project references."""
@@ -177,6 +190,7 @@ def main():
                 findings.append(f"{rel}: tool {tool} is called but not listed in mcp-tools")
         findings += lint_surface(recipe, spec)
         findings += lint_programs(recipe, spec, pins)
+        findings += lint_installs(recipe, spec, pins)
         for ref in spec.get("references", []):
             if ref not in bib:
                 findings.append(f"{rel}: reference '{ref}' is not in the bibliography")

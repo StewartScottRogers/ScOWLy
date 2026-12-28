@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See ../LICENSE-CODE.txt.
-"""Write references/api.json: the public API of the three library packages, for the site's API reference
+"""Write references/api.json: the public API of the library package, for the site's API reference
 (ADR-0029, build/api_reference.py). Signatures come from the packages' assemblies (build/extract-api.cs),
 descriptions from the XML documentation file each package ships.
 

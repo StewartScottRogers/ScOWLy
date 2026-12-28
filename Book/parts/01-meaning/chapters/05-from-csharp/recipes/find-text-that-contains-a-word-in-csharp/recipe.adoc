@@ -23,15 +23,17 @@ The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself.
 
 The question is in SPARQL; see <<sparql11>>. `ask` has no place to put a value beside the question, so the word must go into its text. There, a quotation mark ends the word, and what follows is part of the question.
 
+The question has braces of its own, so its text starts with `$$`, and the word goes in with two braces.
+
 `ToSparqlText` puts a backslash before each quotation mark and each backslash. It writes a line break as `\n`, because a text cannot have one. The backslashes come first. Done last, they would also double the new ones.
 
 Without it, `26"` for the size of a wheel is an error. Worse, a word can add a condition that is always true and list everything. `scowl` only reads, so nothing can be changed that way. It can show more than you meant to show.
 
-`LCASE` makes each name small for the comparison, so the program makes the word small too. `ToLowerInvariant` does that in the same way on every computer.
+`LCASE` makes each name small for the comparison, so the program makes the word small too. `ToLowerInvariant` does that in the same way on every computer. Letters such as É work too. A few do not: `istanbul` does not find İstanbul. Both were tried by hand.
 
-An empty word is in every name. The program refuses it, and ends with exit code 2 before it asks.
+An empty word is in every name. The program refuses it, and two words that are not in quotation marks, and ends with exit code 2 before it asks.
 
-No answers is not an error. The exit code is 0, and only the line of names is printed.
+No answers is not an error. The exit code is 0, and only the line of names is printed. If the question cannot be answered, the message goes to standard error and the exit code is 1, so the two are not mixed up. That was tried by hand, without the database file.
 
 The answers are comma-separated values, which is enough to print. To work with them, ask for JSON; see <<ask-a-database-by-meaning-in-csharp>>.
 

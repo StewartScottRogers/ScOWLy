@@ -439,13 +439,8 @@ def recipe_line(r, urls):
     return f"- [{r['title']}]({urls['md'](r['key'])}): {problem} *({'; '.join(t for t in tags if t)})*"
 
 
-# The smallest C# recipe that serves and fetches. The getting-started page shows its verified program.
-FIRST_PROGRAM_KEY = None   # Surly built getting-started.md from its first C# recipe; ScOWLy has none yet
-
-
 def getting_started_markdown(site, index):
-    """getting-started.md: what to install. Surly's version builds a C# project from its first verified C#
-    recipe; ScOWLy has none yet, so this names the pinned packages and how to install the console."""
+    """getting-started.md: what to install: the pinned packages, and how to install the console."""
     pins = pinned_packages()
     published = {name: v for name, v in pins.items() if v and name.startswith("ScOWLy.")}
     if published:
@@ -472,8 +467,8 @@ def getting_started_markdown(site, index):
 
 {packages}
 
-The packages planned: `ScOWLy.ScOWL` (the `scowl` .NET tool), `ScOWLy.ScOWL.Api` (run scowl commands in your
-own process) and `ScOWLy.ScOWL.Mcp` (the `scowl-mcp` host for AI agents).
+`ScOWLy.ScOWL` is the `scowl` .NET tool, `ScOWLy.ScOWL.Api` runs scowl commands in your own C# program, and
+`ScOWLy.ScOWL.Mcp` is the `scowl-mcp` host for AI agents.
 
 The map of this site: {site}llms.txt
 """
@@ -583,7 +578,7 @@ def write_machine_files(out, values, index, titles, bodies, protocols, part_numb
             f"means, on top of a database you already have. Each recipe will show one task as a `scowl` command, as a C# program, or as an AI agent driving "
             f"`scowl-mcp`. Every claim a recipe makes is a test, and the recipe shows the command that checks it "
             f"and the result.",
-            f"Status: in the works. ScOWL is an early version, with downloads for Windows, Linux and macOS; its commands are `describe`, `check`, `ask` and `status`. {status} The chapters below marked planned have no recipe yet. The program is "
+            f"Status: in the works. ScOWL is an early version, on nuget.org as a preview, with downloads for Windows, Linux and macOS; its commands are `describe`, `check`, `ask` and `status`. {status} The chapters below marked planned have no recipe yet. The program is "
             "built at https://github.com/StewartScottRogers/ScOWL.",
             "## For agents",
             "\n".join([
@@ -601,7 +596,7 @@ def write_machine_files(out, values, index, titles, bodies, protocols, part_numb
             "## Start here",
             "\n".join([
                 f"- [Small index of every recipe]({site}{SMALL_INDEX_PATH}): JSON, {small}, {plural(total, 'recipe')}",
-                f"- [Getting started]({site}getting-started.md): what to install, and which packages are coming",
+                f"- [Getting started]({site}getting-started.md): what to install",
                 f"- [API reference]({site}api/index.md): the C# libraries, once published",
                 f"- [ScOWL]({values['scowl']}): the program the recipes run, and its source",
                 "- [The packages on nuget.org](https://www.nuget.org/packages?q=ScOWLy.&prerel=true): "
