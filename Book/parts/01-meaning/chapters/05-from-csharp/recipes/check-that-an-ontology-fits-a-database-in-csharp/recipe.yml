@@ -1,0 +1,96 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: check-that-an-ontology-fits-a-database-in-csharp
+title: Checking That an Ontology Fits a Database in C#
+protocols: [check]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 1, 2]
+references: [r2rml, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
+    INSERT OR IGNORE INTO Orders VALUES (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Company a owl:Class ;
+        rdfs:comment "Any business that we deal with." .
+
+    ex:Store a owl:Class ;
+        rdfs:subClassOf ex:Company ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+
+    ex:name a owl:DatatypeProperty ; rdfs:domain ex:Store .
+    ex:placedBy a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:Store .
+    ex:total a owl:DatatypeProperty ; rdfs:domain ex:Order .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Every column is there, and the program starts.
+    program: start.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        The database fits the ontology. Starting.
+
+  - id: no-database
+    claim: >-
+      If the database cannot be opened, the program says so, and ends with an exit code of its own.
+    program: start.cs
+    args: ["missing.db"]
+    expect:
+      exit: 2
+      stdout: |
+        Not started. The check could not be made: scowl check: unable to open database file
+
+  - id: rename
+    claim: >-
+      For the next claim, somebody renames a column.
+    run: sqlite3 shop.db "ALTER TABLE Orders RENAME COLUMN Total TO Amount"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: changed
+    claim: >-
+      The program then does not start, and names the column that is missing.
+    program: start.cs
+    args: []
+    expect:
+      exit: 1
+      stdout: |
+        Not started. The database has changed:
+        Missing: Orders, column Total
+        4 of 5 linked columns are in the database.

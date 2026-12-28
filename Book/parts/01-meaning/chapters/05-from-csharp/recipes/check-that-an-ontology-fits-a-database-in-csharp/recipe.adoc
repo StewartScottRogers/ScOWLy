@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[check-that-an-ontology-fits-a-database-in-csharp]]
+=== Checking That an Ontology Fits a Database in C#
+
+==== Problem
+
+Your C# program asks a database by meaning. Somebody may rename a column, and you want the program to notice when it starts, and not in the middle of its work.
+
+==== Solution
+
+Run `check` first, and go on only if every column is there:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), `sqlite3` for the example database, see <<sqlite-cli>>, and no installed `scowl`. `dotnet run` runs the one file, without a project.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. `check` compares the columns that the ontology files name with those in the database. The files name them in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework.
+
+A `ScOWLResult` has three parts, and `check` needs all of them. Exit code 0 means that every column is there. Exit code 1 has two meanings, and the program tells them apart by where the text is.
+
+If a column is missing, its name is in `StandardOutput`. If the check could not be made, because the database is not there, the message is in `StandardError`.
+
+The difference matters. A missing column needs somebody to change the files. A database that cannot be reached may be back in a minute, so there it can be right to try again.
+
+This program ends with exit code 1 for the first and 2 for the second. That is its own choice, and not one of ScOWL{apos}s.
+
+The check looks at tables and columns, and not at what is in them. An empty table passes. It also says nothing about a link with a wrong template; see <<ask-about-a-table-that-points-to-itself>>.
+
+For your own data, change the options in the program, and put your own files in the folder `ontology`. The same check fits in an automatic test, against a copy of the database.
+
+This recipe was run on SQLite only. An empty table was tried by hand.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<check-that-an-ontology-fits-a-database>> for the same on the command line.
+* <<ask-a-database-by-meaning-in-csharp>> for the questions that come after it.
+* <<connect-to-sql-server>> and <<connect-to-postgresql>> for `--connection` with a server.

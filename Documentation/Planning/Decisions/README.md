@@ -12,6 +12,7 @@ Architecture decision records for the ScOWLy repository. One file per decision, 
 - [ADR-0006](ADR-0006-recipes-that-need-a-server.md) - A recipe can need a database server; without one it is not run, and not counted as verified. Schema 4.
 - [ADR-0007](ADR-0007-database-engines-to-come.md) - Database Engines to Come is a third list, for what ScOWL-Nest may add.
 - [ADR-0008](ADR-0008-recipes-that-download.md) - A recipe may download a public database or a shared ontology, at a fixed version.
+- [ADR-0009](ADR-0009-recipes-that-install.md) - The book follows ScOWL's NuGet packages, and a recipe that installs gets a home folder of its own. Proposed.
 
 ## Inherited
 
@@ -19,7 +20,7 @@ Architecture decision records for the ScOWLy repository. One file per decision, 
 
 ## Open, for the author
 
-- **Package names.** `ScOWLy.ScOWL`, `ScOWLy.ScOWL.Api` and `ScOWLy.ScOWL.Mcp` follow Surly's and Snippy's pattern. ScOWL has not chosen its names.
+- **Package names.** `ScOWLy.ScOWL`, `ScOWLy.ScOWL.Api` and `ScOWLy.ScOWL.Mcp` follow Surly's and Snippy's pattern, and ScOWL chose the same names. Nothing is open here.
 - **Publishing.** A push to `master` that touches `Book/` publishes the website. It needs GitHub Pages and a DNS record for `scowly.ohreallymedia.com` first.
 - **The cover.** The owl is a placeholder.
 - **Messages.** ohreallymedia does not list ScOWLy yet, and ScOWL has no `Messages/`. `Messages/README.md`, "Adding a repository", has the steps.

@@ -23,7 +23,7 @@ For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its 
 
 `BIND(... AS ?name)` goes inside the braces, after the statements that find the parts; before them, it is refused. The name after `AS` must be new. After that line, it works like any other: `ORDER BY`, `GROUP BY` and a later `FILTER` can use it.
 
-Do not put `CONCAT` after `SELECT`. `scowl` refuses it there with exit code 1, and the message says to use `BIND`.
+`CONCAT` can also stand after `SELECT`, as in `SELECT (CONCAT(?first, ' ', ?last) AS ?name)`. That is shorter. A `FILTER` cannot use the result then, so `BIND` is the form to learn first.
 
 If one part is missing, the whole result is missing. Cy has no town, so `CONCAT(?first, ' in ', ?town)` gives an empty place, without the first name either. Put the town in `OPTIONAL`, or Cy is not in the answer at all. `FILTER(!BOUND(?place))` finds the ones without a result.
 

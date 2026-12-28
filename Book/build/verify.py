@@ -54,7 +54,7 @@ def tools(spec):
     heads = [s["command"].split()[0] for s in (spec.get("servers") or {}).values()]
     heads += [c.split()[0] for c in (spec.get("setup") or []) + (spec.get("seed") or [])]
     heads += [c["run"].split()[0] for c in spec["cases"] if "run" in c]
-    needed = {h for h in heads if h == "scowl"}
+    needed = {h for h in heads if h in ("scowl", "dotnet")}
     if programs(spec):
         needed.add("dotnet")
     if mcp_hosts(spec):
@@ -299,7 +299,7 @@ def observed_text(text, ports, root):
     return text if len(text) <= OBSERVED_MAX else text[:OBSERVED_MAX] + "\n[cut]"
 
 
-def run_case(case, recipe, root, values, bins, built, program_env=None):
+def run_case(case, recipe, root, values, bins, built, program_env=None, home=None):
     """Run one case; returns (passed, why not, its standard output or None)."""
     write_fixtures(root, case.get("fixtures"))
     if "program" in case:
@@ -313,7 +313,7 @@ def run_case(case, recipe, root, values, bins, built, program_env=None):
     else:
         cmd = resolve(substitute(case["run"], values), bins)
         shell, timeout = True, case.get("timeout", 30)
-    env = program_env if "program" in case else None
+    env = program_env if "program" in case else home
     if case.get("env"):
         env = {**(env or os.environ), **case_env(case, values)}
     r = run_bounded(cmd, shell, root, timeout, env)
@@ -374,21 +374,32 @@ UNREACHABLE = {5, 6, 7, 16, 18, 28, 35, 52, 55, 56, 92}
 
 
 def unreachable(line, result):
-    """Whether a curl line failed because of the network or the server, and not because the address is wrong."""
+    """Whether a download failed because of the network or the server, and not because the address is wrong."""
+    if line.startswith("dotnet tool "):
+        return "NU1301" in result.stdout + result.stderr      # NuGet: the package source cannot be reached
     if line.split()[0] != "curl":
         return False
     return result.returncode in UNREACHABLE or (
         result.returncode == 22 and bool(re.search(r"returned error: (429|5\d\d)", result.stderr)))
 
 
-def run_lines(lines, what, root, values, bins):
+def tool_home(spec, root):
+    """The variables that give a recipe which installs a .NET tool a home folder of its own, so that nothing is
+    installed on this computer (ADR-0009). None for every other recipe."""
+    lines = (spec.get("setup") or []) + [c["run"] for c in spec["cases"] if "run" in c]
+    if not any(line.startswith("dotnet tool ") for line in lines):
+        return None
+    return dict(os.environ, DOTNET_CLI_HOME=str(root / "home"), DOTNET_ADD_GLOBAL_TOOLS_TO_PATH="false", DOTNET_NOLOGO="1")
+
+
+def run_lines(lines, what, root, values, bins, env=None):
     """Run setup: or seed: command lines in the working directory; each must exit 0."""
     for line in lines or []:
         cmd = resolve(substitute(line, values), bins)
         if what == "setup" and line.split()[0] == "curl":
             # A server that accepts and then says nothing must end curl itself, within the limit below.
             cmd = cmd.replace("curl ", "curl --connect-timeout 10 --max-time 25 ", 1)
-        r = subprocess.run(cmd, shell=True, cwd=root, capture_output=True, text=True, timeout=120)
+        r = subprocess.run(cmd, shell=True, cwd=root, capture_output=True, text=True, timeout=120, env=env)
         if r.returncode and what == "setup" and unreachable(line, r):
             raise DownloadFailed(f"`{line}` could not download: {r.stderr.strip()[-200:]}")
         if r.returncode:
@@ -438,9 +449,14 @@ def verify_recipe(recipe, spec, bins):
         program_env = dict(os.environ, PATH=str(hosts_on_path(bins)) + os.pathsep + os.environ.get("PATH", ""))
     try:
         # setup: preparation (certificates, keys) before any server starts; none is a claim.
-        why = run_lines(spec.get("setup"), "setup", root, values, bins)
+        home = tool_home(spec, root)
+        why = run_lines(spec.get("setup"), "setup", root, values, bins, home)
         if why:
             failures.append(why)
+        if home:
+            # The cases run the scowl that the recipe installed, not the pinned one.
+            installed = root / "home" / ".dotnet" / "tools" / ("scowl.exe" if WINDOWS else "scowl")
+            bins = {**bins, "scowl": str(installed)}
         for name, server in ([] if failures else servers.items()):
             procs[name], why = start_server(name, server, root, values, ports, bins)
             if why:
@@ -473,7 +489,7 @@ def verify_recipe(recipe, spec, bins):
                     if case.get("platforms") and PLATFORM not in case["platforms"]:
                         results[case["id"]] = "skipped"
                         continue
-                    ok, why, printed = run_case(case, recipe, root, values, bins, built, program_env)
+                    ok, why, printed = run_case(case, recipe, root, values, bins, built, program_env, home)
                     results[case["id"]] = "pass" if ok else "fail"
                     # An exact stdout is its own record; only a pattern leaves the output unknown.
                     if ok and "stdout-matches" in case["expect"]:

@@ -1,0 +1,52 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[calculate-with-prices-and-quantities]]
+=== Calculating with Prices and Quantities
+
+==== Problem
+
+The database has the price and the quantity of each line of an order, and not what the line comes to. You want that number.
+
+==== Solution
+
+Say in the ontology files that the columns are numbers, and calculate in the question:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `line-totals.rq`, is in SPARQL; see <<sparql11>>. `BIND(?price * ?quantity AS ?total)` calculates, and gives the result a name.
+
+The links to the table are in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework. `rr:datatype xsd:decimal` says that the column is a number that can have a fraction. Without it, `scowl` ends with exit code 1.
+
+For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its words for `product`, `price` and `quantity`.
+
+You can say it with the meaning instead: `ex:price a owl:DatatypeProperty ; rdfs:range xsd:decimal`. Both parts are needed. With the range alone, `scowl` still asks for one.
+
+Choose the datatype with care. With `xsd:integer` for a price of 8.50, SQLite leaves out the 50 cents. Three bells come to 24, and no message says so. Use `xsd:decimal` for money.
+
+`+`, `-`, `*` and `/` work, with multiplying and dividing first, and parentheses to change that. They can stand in `BIND`, after `SELECT`, in a `FILTER`, and inside `SUM` and the other totals; see <<add-up-by-meaning>>.
+
+`ORDER BY` takes the name of a result, and not a calculation. `ROUND` is refused, so round the answers yourself.
+
+If one value is missing, the result is missing. Two lines here have no discount. Subtract it, and `SUM` leaves both out: 755 in place of 780.5, with no message.
+
+To count them, use `UNION`: one part for the lines with a discount, and one with `FILTER NOT EXISTS` for the others, which subtracts nothing. The names are the same in both; see <<ask-for-one-thing-or-another>>.
+
+Dividing by zero gives no result, and no error. The lamp has a quantity of 0, so its place is empty. Two whole numbers can give a fraction: 3 divided by 2 is 1.5.
+
+Each database keeps its own number of digits, and SQLite at most ten after the point. For what else `scowl` supports, see <<scowl-readme>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<add-up-by-meaning>> for `SUM` and `GROUP BY`.
+* <<write-an-ontology-for-a-table>> for the two files, from the start.
+* <<find-what-is-missing>> for the lines without a value.

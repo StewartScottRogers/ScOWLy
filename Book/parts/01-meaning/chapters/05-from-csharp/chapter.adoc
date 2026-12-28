@@ -1,0 +1,4 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../../../../LICENSE.txt.
+== Your Own C# Programs
+
+Asking from inside your own program, without starting another one.

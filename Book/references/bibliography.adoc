@@ -27,4 +27,6 @@ Every off-site source the recipes lean on, under a stable key. A recipe cites th
 * [[[postgresql-ssl]]] _SSL Support_, PostgreSQL. https://www.postgresql.org/docs/current/libpq-ssl.html
 * [[[postgresql-15]]] _Release 15_, the changes in PostgreSQL 15. https://www.postgresql.org/docs/release/15.0/
 * [[[adventureworks]]] _AdventureWorks sample databases_, Microsoft. https://learn.microsoft.com/sql/samples/adventureworks-install-configure
+* [[[dotnet-tool]]] _How to manage .NET tools_, Microsoft. https://learn.microsoft.com/dotnet/core/tools/global-tools
+* [[[scowl-nuget]]] _ScOWLy.ScOWL_, NuGet Gallery. https://www.nuget.org/packages/ScOWLy.ScOWL
 * [[[dotnet-api]]] _.NET API browser_, Microsoft. https://learn.microsoft.com/dotnet/api/

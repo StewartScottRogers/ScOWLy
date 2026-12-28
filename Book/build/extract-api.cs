@@ -21,6 +21,8 @@ if (args.Length != 1)
 var packagesByAssembly = new Dictionary<string, string>
 {
     ["ScOWL.Api"] = "ScOWLy.ScOWL.Api",
+    // The client and its result are in the same namespace, and in an assembly of their own.
+    ["ScOWL.Api.UnitLibrary"] = "ScOWLy.ScOWL.Api",
 };
 
 var describedTypes = new List<TypeRecord>();
@@ -32,6 +34,7 @@ foreach ((string assemblyName, string packageName) in packagesByAssembly)
     // A signature can name a type from one of the package's supporting assemblies, an exit code for
     // example. A caller meets those types too, so they are described, and marked as supporting.
     describedTypes.AddRange(SupportingTypesNamedBy(libraryTypes)
+        .Where(type => !packagesByAssembly.ContainsKey(type.Assembly.GetName().Name!))
         .Select(type => Describe(type, packageName, isSupporting: true)));
 }
 

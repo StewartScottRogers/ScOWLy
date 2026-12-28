@@ -2,7 +2,8 @@
 # Features to Come (ADR-0005): what the commands ScOWL has could learn. A new command goes in
 # candidate-protocols.yml. The form is the same, with one more field, today: what ScOWL does now, tried with
 # ScOWL f518cf9 on 2026-12-27, or read in its README. What 0.2.0 changed was tried again on 2026-12-28, when three
-# entries left the list: a single file to download, text matching, and either-or. schemes holds a short key, for the entry's address only.
+# entries left the list: a single file to download, text matching, and either-or.
+# 0.4.0-preview.1 took two more off the same day: the package and arithmetic. schemes holds a short key, for the entry's address only.
 groups:
   - id: install
     title: "Getting ScOWL"
@@ -32,18 +33,6 @@ groups:
     title: "Working with AI Agents"
     about: "Last in the order, because an agent gains from everything before it, and these add only what is special to agents."
 candidates:
-  - name: "A package to install"
-    schemes: [package]
-    kind: feature
-    for: both
-    standard: "NuGet, and .NET tools"
-    what: "Would install scowl and scowl-mcp with one command."
-    today: "There are downloads for each system, and no package."
-    why: "Every reader must have the program first. The book's own C# recipes wait for this too."
-    scores: {use: 10, need: 10, open: 7, ease: 8}
-    status: candidate
-    group: install
-    researched: 2026-12-27
   - name: "A container image"
     schemes: [container]
     kind: feature
@@ -51,7 +40,7 @@ candidates:
     standard: "Open Container Initiative image format"
     what: "Would run ScOWL in a container, for a build server or an agent."
     today: "There is no image."
-    why: "It is a common way to run a tool on a server. The package comes first."
+    why: "It is a common way to run a tool on a server."
     scores: {use: 5, need: 4, open: 9, ease: 7}
     status: candidate
     group: install
@@ -269,18 +258,6 @@ candidates:
     today: "Refused: there are functions for texts, and none for dates."
     why: "Most reports are by month or by year."
     scores: {use: 8, need: 8, open: 10, ease: 6}
-    status: candidate
-    group: ask
-    researched: 2026-12-27
-  - name: "Arithmetic"
-    schemes: [math]
-    kind: feature
-    for: both
-    standard: "SPARQL 1.1 (W3C)"
-    what: "Would calculate with values, such as price times quantity, and name the result."
-    today: "Refused, in BIND and in a filter: ScOWL does not support + - * / yet."
-    why: "The number that people want is often not stored."
-    scores: {use: 7, need: 7, open: 10, ease: 6}
     status: candidate
     group: ask
     researched: 2026-12-27

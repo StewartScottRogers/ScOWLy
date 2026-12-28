@@ -3,14 +3,13 @@
 # line in a recipe's C# program names its package at exactly the version here, so a reader can copy the
 # program and run it; lint checks it. Change a version with build/pin.py, which rewrites this file and
 # every #:package line in one go, then re-run verify.
-# null: the package is not published yet. ScOWL publishes none so far, so fetch_pins.py builds scowl from
-# the commit in pins.yml. The names below are planned (ADR-0002); ScOWL's own repository settles them.
+# null means that a package is not published yet; fetch_pins.py then builds it from the commit in pins.yml (ADR-0002).
 # Not a #:package: the scowl program, a .NET tool.
-ScOWLy.ScOWL: null
+ScOWLy.ScOWL: "0.4.0-preview.1"
 # Runs ScOWL commands in-process, for C# recipes.
-ScOWLy.ScOWL.Api: null
+ScOWLy.ScOWL.Api: "0.4.0-preview.1"
 # Not a #:package: the MCP host an agent recipe starts (command scowl-mcp).
-ScOWLy.ScOWL.Mcp: null
+ScOWLy.ScOWL.Mcp: "0.4.0-preview.1"
 ModelContextProtocol.Core: "2.4.0"
 # Not a #:package: the MSTest SDK a unit-test recipe names on its #:sdk line (#:sdk MSTest.Sdk@<version>).
 MSTest.Sdk: "4.5.3"

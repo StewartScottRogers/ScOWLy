@@ -1,0 +1,102 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: find-text-that-contains-a-word-in-csharp
+title: Finding Text That Contains a Word in C#
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 2]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Product (ProductID INTEGER PRIMARY KEY, Name TEXT);
+    INSERT OR IGNORE INTO Product VALUES
+      (1, 'Road Bicycle'), (2, 'Bicycle Lamp'), (3, 'Helmet'), (4, 'bicycle bell'), (5, '26" Wheel');
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Product a owl:Class ;
+        rdfs:comment "A thing that we sell." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:ProductTable
+        rr:logicalTable [ rr:tableName "Product" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ; rr:class ex:Product ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The word is found in every name that has it, whatever the capitals.
+    program: find.cs
+    args: ["Bicycle"]
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Bicycle Lamp
+        Road Bicycle
+        bicycle bell
+
+  - id: nothing
+    claim: >-
+      A word that is nowhere gives the line of names and nothing below it, with exit code 0.
+    program: find.cs
+    args: ["Tandem"]
+    expect:
+      exit: 0
+      stdout: |
+        name
+
+  - id: quotation-mark
+    claim: >-
+      A quotation mark in the word is found like any other character.
+    program: find.cs
+    args: ["26\""]
+    expect:
+      exit: 0
+      stdout: |
+        name
+        "26"" Wheel"
+
+  - id: smuggled
+    claim: >-
+      A word that tries to end the text and add a condition of its own is only a text, and nothing is found.
+    program: find.cs
+    args: ["x\") || BOUND(?name) || CONTAINS(?name, \"x"]
+    expect:
+      exit: 0
+      stdout: |
+        name
+
+  - id: backslash
+    claim: >-
+      A backslash at the end of the word gives no error.
+    program: find.cs
+    args: ["Bicycle\\"]
+    expect:
+      exit: 0
+      stdout: |
+        name
+
+  - id: empty
+    claim: >-
+      An empty word would be in every name, so the program does not ask.
+    program: find.cs
+    args: [""]
+    expect:
+      exit: 2
+      stdout: |
+        Give one word to look for.

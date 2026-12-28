@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[install-scowl]]
+=== Installing ScOWL
+
+==== Problem
+
+You want to try the recipes in this book, and `scowl` is not on your computer yet.
+
+==== Solution
+
+With the .NET 10 software development kit (SDK) on your computer, install `scowl` from NuGet, and ask it for its version:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+NuGet is where .NET programs are shared; see <<scowl-nuget>>. `dotnet tool install` gets one from there and gives you its command; see <<dotnet-tool>>. `--global` means for you, in every folder. It needs no administrator.
+
+`dotnet` puts the command in a folder of its own. If your terminal does not find `scowl` afterwards, open a new one. If it still does not, the message from the installing names the folder to add to your `PATH`.
+
+`--version` after the package chooses the version, here the one this book was checked with. The same word after `scowl` prints the one you have.
+
+Every ScOWL so far is a preview. Without `--version`, write `--prerelease`, and you get the newest one. Without either, the package is not found, and the exit code is 1.
+
+`dotnet tool update` with `--prerelease` brings a newer version later, and `dotnet tool uninstall` takes it away. `dotnet tool list --global` shows what you have.
+
+To try it once and install nothing, use `dotnet tool exec`. `--yes` answers the question whether to download it. What comes after `--` goes to `scowl`.
+
+For a team, leave out `--global`. `dotnet new tool-manifest` makes a file, `dotnet-tools.json`, and the next `dotnet tool install` writes the version in it. Put the file with your source. Then everybody has the same version after `dotnet tool restore`, and runs it as `dotnet scowl`.
+
+For an AI agent, install `ScOWLy.ScOWL.Mcp` too. Its command is `scowl-mcp`; see <<ask-a-database-by-meaning-from-an-agent>>. For your own C# program, install nothing: see <<ask-a-database-by-meaning-in-csharp>>.
+
+If you cannot have the .NET SDK, this is the wrong recipe. ScOWL also has downloads with .NET inside; see <<scowl-readme>>. They are not signed, so Windows and macOS may warn you. This recipe did not try them.
+
+SQL Server needs a driver from Microsoft as well; see <<connect-to-sql-server>>. On Linux, SQLite needs its library, `libsqlite3`; see <<scowl-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-out-what-your-scowl-can-do>> for what the program can read.
+* <<ask-what-a-table-means>> for a first command to try.
+* <<ask-the-chinook-music-store>> for a first database to try.

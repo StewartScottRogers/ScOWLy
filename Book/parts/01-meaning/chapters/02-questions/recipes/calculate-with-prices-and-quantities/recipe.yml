@@ -1,0 +1,284 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: calculate-with-prices-and-quantities
+title: Calculating with Prices and Quantities
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0, 1]
+references: [scowl-readme, r2rml, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS OrderLine (OrderID INTEGER, LineNumber INTEGER, Product TEXT, UnitPrice NUMERIC, Quantity INTEGER, Discount NUMERIC, PRIMARY KEY (OrderID, LineNumber));
+    INSERT OR IGNORE INTO OrderLine VALUES
+      (10, 1, 'Road Bicycle', 250, 2, 20), (10, 2, 'Bell', 8.5, 3, NULL),
+      (11, 1, 'Lamp', 12, 0, NULL), (11, 2, 'Helmet', 40, 7, 5);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:OrderLine a owl:Class ;
+        rdfs:comment "One product on an order." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+    @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+    ex:OrderLineTable
+        rr:logicalTable [ rr:tableName "OrderLine" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}/line/{LineNumber}" ; rr:class ex:OrderLine ] ;
+        rr:predicateObjectMap [ rr:predicate ex:order ; rr:objectMap [ rr:column "OrderID" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:column "Product" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "UnitPrice" ; rr:datatype xsd:decimal ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:quantity ; rr:objectMap [ rr:column "Quantity" ; rr:datatype xsd:integer ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:discount ; rr:objectMap [ rr:column "Discount" ; rr:datatype xsd:decimal ] ] .
+  line-totals.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?product ?total WHERE {
+      ?line a ex:OrderLine ; ex:product ?product ;
+            ex:price ?price ; ex:quantity ?quantity
+      BIND(?price * ?quantity AS ?total)
+    } ORDER BY ?product
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Each line of an order is listed with its price times its quantity.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file line-totals.rq
+    expect:
+      exit: 0
+      stdout: |
+        product,total
+        Bell,25.5
+        Helmet,280
+        Lamp,0
+        Road Bicycle,500
+
+  - id: sum
+    claim: >-
+      SUM adds up the products of the two, for each order.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?order (SUM(?price * ?quantity) AS ?total) WHERE { ?line <http://example.com/shop/order> ?order ; <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity } GROUP BY ?order ORDER BY ?order"
+    expect:
+      exit: 0
+      stdout: |
+        order,total
+        10,525.5
+        11,280
+
+  - id: in-select
+    claim: >-
+      The calculation can stand after SELECT too, without BIND.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?product (?price * ?quantity AS ?total) WHERE { ?line <http://example.com/shop/product> ?product ; <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        product,total
+        Bell,25.5
+        Helmet,280
+        Lamp,0
+        Road Bicycle,500
+
+  - id: filter
+    claim: >-
+      A FILTER can calculate.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?product WHERE { ?line <http://example.com/shop/product> ?product ; <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity FILTER(?price * ?quantity > 100) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        product
+        Helmet
+        Road Bicycle
+
+  - id: no-datatype
+    claim: >-
+      Without a datatype for the price, the question ends with exit code 1, and the message says what to add.
+    fixtures:
+      untyped.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:OrderLineTable
+            rr:logicalTable [ rr:tableName "OrderLine" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}/line/{LineNumber}" ; rr:class ex:OrderLine ] ;
+            rr:predicateObjectMap [ rr:predicate ex:order ; rr:objectMap [ rr:column "OrderID" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:column "Product" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "UnitPrice" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:quantity ; rr:objectMap [ rr:column "Quantity" ; rr:datatype xsd:integer ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:discount ; rr:objectMap [ rr:column "Discount" ; rr:datatype xsd:decimal ] ] .
+    run: scowl ask --ontology ontology/meaning.ttl --ontology untyped.ttl --database sqlite --connection shop.db --query-file line-totals.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Give the property an rdfs:range, or its column an rr:datatype"
+
+  - id: range
+    claim: >-
+      An rdfs:range in the file with the meaning does the same as an rr:datatype.
+    fixtures:
+      ranges.ttl: |
+        @prefix ex:   <http://example.com/shop/> .
+        @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:price a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+    run: scowl ask --ontology ranges.ttl --ontology untyped.ttl --database sqlite --connection shop.db --query-file line-totals.rq
+    expect:
+      exit: 0
+      stdout: |
+        product,total
+        Bell,25.5
+        Helmet,280
+        Lamp,0
+        Road Bicycle,500
+
+  - id: range-alone
+    claim: >-
+      An rdfs:range on a property that is not declared as an owl:DatatypeProperty is not enough.
+    fixtures:
+      undeclared.ttl: |
+        @prefix ex:   <http://example.com/shop/> .
+        @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:price rdfs:range xsd:decimal .
+    run: scowl ask --ontology undeclared.ttl --ontology untyped.ttl --database sqlite --connection shop.db --query-file line-totals.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Give the property an rdfs:range"
+
+  - id: wrong-datatype
+    claim: >-
+      With the price as an integer, SQLite leaves out what is after the point. The bells come to 24 and not 25.5, and no message says so.
+    fixtures:
+      whole.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:OrderLineTable
+            rr:logicalTable [ rr:tableName "OrderLine" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}/line/{LineNumber}" ; rr:class ex:OrderLine ] ;
+            rr:predicateObjectMap [ rr:predicate ex:order ; rr:objectMap [ rr:column "OrderID" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:column "Product" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "UnitPrice" ; rr:datatype xsd:integer ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:quantity ; rr:objectMap [ rr:column "Quantity" ; rr:datatype xsd:integer ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:discount ; rr:objectMap [ rr:column "Discount" ; rr:datatype xsd:decimal ] ] .
+    run: scowl ask --ontology ontology/meaning.ttl --ontology whole.ttl --database sqlite --connection shop.db --query-file line-totals.rq
+    expect:
+      exit: 0
+      stdout: |
+        product,total
+        Bell,24
+        Helmet,280
+        Lamp,0
+        Road Bicycle,500
+      stderr-matches: "^$"
+
+  - id: missing
+    claim: >-
+      A line without a discount has no result when the discount is subtracted.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?product ?total WHERE { ?line <http://example.com/shop/product> ?product ; <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity OPTIONAL { ?line <http://example.com/shop/discount> ?discount } BIND(?price * ?quantity - ?discount AS ?total) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        product,total
+        Bell,
+        Helmet,275
+        Lamp,
+        Road Bicycle,480
+
+  - id: missing-sum
+    claim: >-
+      SUM then leaves out those lines, with no message.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (SUM(?price * ?quantity - ?discount) AS ?total) WHERE { ?line <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity OPTIONAL { ?line <http://example.com/shop/discount> ?discount } }"
+    expect:
+      exit: 0
+      stdout: |
+        total
+        755
+      stderr-matches: "^$"
+
+  - id: missing-union
+    claim: >-
+      With UNION, the lines without a discount get a calculation of their own, and the sum is complete.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (SUM(?total) AS ?sum) WHERE { { ?line <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity ; <http://example.com/shop/discount> ?discount BIND(?price * ?quantity - ?discount AS ?total) } UNION { ?line <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity FILTER NOT EXISTS { ?line <http://example.com/shop/discount> ?discount } BIND(?price * ?quantity AS ?total) } }"
+    expect:
+      exit: 0
+      stdout: |
+        sum
+        780.5
+
+  - id: divide
+    claim: >-
+      Dividing by zero gives no result, and no error. SQLite gives at most ten digits after the point.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?product ?each WHERE { ?line <http://example.com/shop/product> ?product ; <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity BIND(?price / ?quantity AS ?each) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        product,each
+        Bell,2.8333333333
+        Helmet,5.7142857143
+        Lamp,
+        Road Bicycle,125
+
+  - id: whole-numbers
+    claim: >-
+      Two whole numbers can give a fraction.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?product ?half WHERE { ?line <http://example.com/shop/product> ?product ; <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity BIND(?quantity / 2 AS ?half) } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        product,half
+        Bell,1.5
+        Helmet,3.5
+        Lamp,0
+        Road Bicycle,1
+
+  - id: order-of-work
+    claim: >-
+      Multiplying comes before adding.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?product ?number WHERE { ?line <http://example.com/shop/product> ?product ; <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity BIND(?price + ?quantity * 2 AS ?number) } ORDER BY ?product LIMIT 1"
+    expect:
+      exit: 0
+      stdout: |
+        product,number
+        Bell,14.5
+
+  - id: parentheses
+    claim: >-
+      Parentheses change that.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?product ?number WHERE { ?line <http://example.com/shop/product> ?product ; <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity BIND((?price + ?quantity) * 2 AS ?number) } ORDER BY ?product LIMIT 1"
+    expect:
+      exit: 0
+      stdout: |
+        product,number
+        Bell,23
+
+  - id: round
+    claim: >-
+      ROUND is refused with exit code 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?product ?whole WHERE { ?line <http://example.com/shop/product> ?product ; <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity BIND(ROUND(?price) AS ?whole) }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not support ROUND yet"
+
+  - id: sort
+    claim: >-
+      ORDER BY sorts by the name of a result. A calculation inside it is refused.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?product WHERE { ?line <http://example.com/shop/product> ?product ; <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity } ORDER BY DESC(?price * ?quantity)"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "expected ')', but found '*'"

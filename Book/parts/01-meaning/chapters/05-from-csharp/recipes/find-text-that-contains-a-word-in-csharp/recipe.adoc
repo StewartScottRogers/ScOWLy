@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-text-that-contains-a-word-in-csharp]]
+=== Finding Text That Contains a Word in C#
+
+==== Problem
+
+A person types a word in your C# program, and you want every product whose name contains it, whatever else they type.
+
+==== Solution
+
+Make the word safe, put it in the question, and run `ask`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), `sqlite3` for the example database, see <<sqlite-cli>>, and no installed `scowl`. `dotnet run` runs the one file, without a project.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+The question is in SPARQL; see <<sparql11>>. `ask` has no place to put a value beside the question, so the word must go into its text. There, a quotation mark ends the word, and what follows is part of the question.
+
+`ToSparqlText` puts a backslash before each quotation mark and each backslash. It writes a line break as `\n`, because a text cannot have one. The backslashes come first. Done last, they would also double the new ones.
+
+Without it, `26"` for the size of a wheel is an error. Worse, a word can add a condition that is always true and list everything. `scowl` only reads, so nothing can be changed that way. It can show more than you meant to show.
+
+`LCASE` makes each name small for the comparison, so the program makes the word small too. `ToLowerInvariant` does that in the same way on every computer.
+
+An empty word is in every name. The program refuses it, and ends with exit code 2 before it asks.
+
+No answers is not an error. The exit code is 0, and only the line of names is printed.
+
+The answers are comma-separated values, which is enough to print. To work with them, ask for JSON; see <<ask-a-database-by-meaning-in-csharp>>.
+
+For your own data, change the options in the program, and write your own question in its place, with every typed word through `ToSparqlText`.
+
+This recipe was run on SQLite only. The word without its backslashes was tried in <<find-text-that-contains-a-word-from-an-agent>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-text-that-contains-a-word>> for more ways to look for text, on the command line.
+* <<find-text-that-contains-a-word-from-an-agent>> for the same from an agent.
+* <<ask-a-database-by-meaning-in-csharp>> for reading the answers.

@@ -1,6 +1,7 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # describe facts
 Checked against: scowl 0.2.0 (ScOWL ae5851e), 2026-12-28, Windows.
+Every recipe was run again with 0.4.0-preview.1, from nuget.org, 2026-12-28, Windows.
 
 ## Options
 - `[name]`: the label of a class or a property, the last part of its address or its full address, or a table's name with or without its schema. Capitals do not matter, except in a full address. Without a name: every class.

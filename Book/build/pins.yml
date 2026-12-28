@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 # The ScOWL commit the book is verified against, on this machine and in CI (.github/workflows/verify.yml).
-# A full 40-character commit. While ScOWL publishes no package, build/fetch_pins.py builds scowl from it.
+# A full 40-character commit: the one that the packages in packages.yml were built from. build/fetch_pins.py
+# takes the packages, and builds from this commit only what has none (ADR-0009).
 # https://github.com/StewartScottRogers/ScOWL
-scowl: ae5851ece879ff29079377ba857ca2cc75e8021e   # ScOWL 0.2.0 from source, newer than its first release, 0.1.0
+scowl: 11c9454fc2d1141d2c13bb6823acd6516a411cff   # ScOWL 0.4.0-preview.1, the commit its packages are built from

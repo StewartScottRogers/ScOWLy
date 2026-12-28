@@ -1,6 +1,7 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # ask facts
 Checked against: scowl 0.2.0 (ScOWL ae5851e), 2026-12-28, Windows, SQLite; sums and counts also on PostgreSQL 18 and SQL Server 2022.
+Every recipe was run again with 0.4.0-preview.1, from nuget.org, 2026-12-28, Windows.
 
 ## Options
 - `--ontology`, `--database`, `--connection`: as for `check`.
@@ -16,7 +17,7 @@ The tool `ask`, with `query`, required. Always comma-separated values, and at mo
 
 ## Gotchas
 - A class finds its narrower classes only when the file with `rdfs:subClassOf` is given.
-- `MINUS`, `VALUES`, `EXISTS`, `ASK`, arithmetic and date functions are refused. Since 0.2.0, `||`, `!`, `IN`, `BIND`, `BOUND`, `CONTAINS`, `STRSTARTS`, `STRENDS`, `LCASE`, `UCASE`, `STR`, `CONCAT` and plain `REGEX` work.
+- `MINUS`, `VALUES`, `EXISTS`, `ASK`, `ROUND` and date functions are refused. Since 0.4.0-preview.1, `+ - * /` work in `BIND`, `FILTER`, after `SELECT` and inside the totals, and functions work after `SELECT`; a calculation in `ORDER BY` is refused. A number needs `rr:datatype`, or `rdfs:range` on a declared `owl:DatatypeProperty`; the range alone is not seen. With `xsd:integer` on a column with fractions, SQLite cuts them off with no message. A missing value makes the result missing, and `SUM` leaves it out. Since 0.2.0, `||`, `!`, `IN`, `BIND`, `BOUND`, `CONTAINS`, `STRSTARTS`, `STRENDS`, `LCASE`, `UCASE`, `STR`, `CONCAT` and plain `REGEX` work.
 - A question that reads a missing file prints an absolute path: do not match all of it.
 - Without `ORDER BY`, do not depend on the order of the answers.
 - `--query` with full addresses in `<...>` needs no prefix, and works inside double quotes in cmd.exe and sh.

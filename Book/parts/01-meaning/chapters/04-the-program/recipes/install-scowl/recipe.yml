@@ -1,0 +1,127 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+# verify runs it with a home folder of its own, so that nothing is installed on the computer (ADR-0009).
+# A new pin of ScOWLy.ScOWL changes the version here by hand (Documentation/Working/Re-pinning.md).
+schema: 3
+key: install-scowl
+title: Installing ScOWL
+protocols: [status]
+tier: meaning
+scowl-options: ["--version"]
+exit-codes: [0, 1]
+references: [scowl-readme, dotnet-tool, scowl-nuget]
+
+setup:
+  - dotnet tool install --global ScOWLy.ScOWL --version 0.4.0-preview.1
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      After the installing, scowl runs and prints its version.
+    run: scowl --version
+    timeout: 120
+    expect:
+      exit: 0
+      stdout: |
+        scowl 0.4.0-preview.1
+
+  - id: status
+    claim: >-
+      The installed scowl says which databases and formats it can read.
+    run: scowl status
+    timeout: 120
+    expect:
+      exit: 0
+      stdout: |
+        ScOWL is an early version. It reads Turtle and RDF/XML files and answers a small part of SPARQL from SQL Server, PostgreSQL and SQLite, read-only.
+
+  - id: list
+    claim: >-
+      dotnet lists the tools that you have, with the version of each and its command.
+    run: dotnet tool list --global
+    timeout: 120
+    expect:
+      exit: 0
+      stdout-matches: 'scowly\.scowl +0\.4\.0-preview\.1 +scowl'
+
+  - id: without-a-version
+    claim: >-
+      Without --version or --prerelease, the package is not found, because every version so far is a preview.
+    run: dotnet tool install --global ScOWLy.ScOWL
+    timeout: 120
+    expect:
+      exit: 1
+      stderr-matches: 'scowly.scowl'
+
+  - id: update
+    claim: >-
+      With --prerelease, dotnet tool update takes the newest version there is.
+    run: dotnet tool update --global ScOWLy.ScOWL --prerelease
+    timeout: 120
+    expect:
+      exit: 0
+      stdout-matches: 'scowly\.scowl'
+
+  - id: mcp
+    claim: >-
+      The server for AI agents is a package of its own, with the command scowl-mcp.
+    run: dotnet tool install --global ScOWLy.ScOWL.Mcp --version 0.4.0-preview.1
+    timeout: 120
+    expect:
+      exit: 0
+      stdout-matches: 'scowl-mcp'
+
+  - id: once
+    claim: >-
+      dotnet tool exec runs scowl once, without installing it.
+    run: dotnet tool exec ScOWLy.ScOWL@0.4.0-preview.1 --yes -- --version
+    timeout: 120
+    expect:
+      exit: 0
+      stdout-matches: 'scowl 0\.4\.0-preview\.1'
+
+  - id: manifest
+    claim: >-
+      For one folder, first make a file that lists its tools.
+    run: dotnet new tool-manifest
+    timeout: 120
+    expect:
+      exit: 0
+
+  - id: local
+    claim: >-
+      Without --global, the tool is written in that file.
+    run: dotnet tool install ScOWLy.ScOWL --version 0.4.0-preview.1
+    timeout: 120
+    expect:
+      exit: 0
+      stdout-matches: 'dotnet-tools.json'
+
+  - id: local-run
+    claim: >-
+      In that folder, dotnet scowl runs the version in the file.
+    run: dotnet scowl --version
+    timeout: 120
+    expect:
+      exit: 0
+      stdout: |
+        scowl 0.4.0-preview.1
+
+  - id: restore
+    claim: >-
+      On another computer, dotnet tool restore gets every tool in the file.
+    run: dotnet tool restore
+    timeout: 120
+    expect:
+      exit: 0
+      stdout-matches: 'scowly\.scowl'
+
+  - id: uninstall
+    claim: >-
+      dotnet tool uninstall takes it away again.
+    run: dotnet tool uninstall --global ScOWLy.ScOWL
+    timeout: 120
+    expect:
+      exit: 0
+      stdout-matches: 'scowly\.scowl'

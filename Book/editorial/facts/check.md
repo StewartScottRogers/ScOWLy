@@ -1,6 +1,7 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # check facts
 Checked against: scowl 0.2.0 (ScOWL ae5851e), 2026-12-28, Windows, SQLite, SQL Server 2022 and PostgreSQL 18.
+Every recipe was run again with 0.4.0-preview.1, from nuget.org, 2026-12-28, Windows.
 
 ## Options
 - `--ontology <file or folder>`: required, once for each.

@@ -6,7 +6,7 @@ Read this before touching anything under `Book/`. It is the whole method; the de
 
 You are writing and maintaining *ScOWLy*, a cookbook in which every recipe shows one task done with `scowl`, the console from https://github.com/StewartScottRogers/ScOWL. The author, Stewart Rogers, writes no line himself except the foreword; he directs and decides. You propose, run, judge and revise. Every recipe is three things at once: an explanation a person can follow, an integration test of ScOWL, and a machine-checkable claim.
 
-**Where the book stands:** the first recipes are written; `editorial/plan.yml` has the status of each. ScOWL's commands are `describe`, `check`, `ask` and `status` (`references/protocols.yml`). The book verifies against `scowl` built from the commit in `build/pins.yml` until there is a package (ADR-0002). The method is Surly's, carried over (ADR-0001): ADR numbers below are Surly's unless they say otherwise.
+**Where the book stands:** the first recipes are written; `editorial/plan.yml` has the status of each. ScOWL's commands are `describe`, `check`, `ask` and `status` (`references/protocols.yml`). The book verifies against ScOWL's packages on nuget.org, at the versions in `build/packages.yml` (ADR-0009). The method is Surly's, carried over (ADR-0001): ADR numbers below are Surly's unless they say otherwise.
 
 ## Where things are
 
@@ -38,7 +38,7 @@ A command that ScOWL gains gets an entry in `references/protocols.yml` (ADR-0003
 
 ## When a program releases
 
-`Documentation/Working/Re-pinning.md` has the steps. While ScOWL has no package, `build/pins.yml` pins the commit `build/fetch_pins.py` builds (ADR-0002 here). Once one is on nuget.org the book follows it (ADR-0010): `build/packages.yml` pins each package at an exact version, and `build/pin.py` rewrites it and every `#:package` line together.
+`Documentation/Working/Re-pinning.md` has the steps. The book follows the packages on nuget.org (ADR-0010, and ADR-0009 here): `build/packages.yml` pins each package at an exact version, and `build/pin.py` rewrites it and every `#:package` line together.
 
 Run `python3 build/verify.py` with the new binaries on each platform. Every `broken` recipe is a finding: decide whether the program regressed or the book was wrong, write it in the editorial log, and either file it against the program or fix the recipe. To file it, write the judgment in `Factory/Faults.yml` and run `python3 build/verify.py --program-tasks <ScOWL> <key>`, which puts the task on that program's board and records it in `Factory/Program-Tasks.yml` (ADR-0011, ADR-0012). Rebuild so the book shows the new status. Never edit `verified.yml`.
 

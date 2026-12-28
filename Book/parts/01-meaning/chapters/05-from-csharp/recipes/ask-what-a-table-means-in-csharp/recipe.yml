@@ -1,0 +1,109 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: ask-what-a-table-means-in-csharp
+title: Asking What a Table Means in C#
+protocols: [describe]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 1, 2]
+references: [owl2, r2rml]
+
+fixtures:
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Company a owl:Class ;
+        rdfs:comment "Any business that we deal with." .
+
+    ex:Store a owl:Class ;
+        rdfs:subClassOf ex:Company ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+
+    ex:name a owl:DatatypeProperty ; rdfs:domain ex:Store .
+    ex:placedBy a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:Store .
+    ex:total a owl:DatatypeProperty ; rdfs:domain ex:Order .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The program prints what a row of the table Orders is, and what is known about it.
+    program: explain.cs
+    args: ["Orders"]
+    expect:
+      exit: 0
+      stdout: |
+        Order  <http://example.com/shop/Order>
+          What a store bought at one time.
+          In the database: Orders
+          - placedBy  <http://example.com/shop/placedBy>: Store
+          - total  <http://example.com/shop/total>
+
+  - id: list
+    claim: >-
+      Without a name, it lists every class with its tables.
+    program: explain.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        Company  (Store)
+        Order  (Orders)
+        Store  (Store)
+
+  - id: property
+    claim: >-
+      It explains a property too, with the column that holds it.
+    program: explain.cs
+    args: ["total"]
+    expect:
+      exit: 0
+      stdout: |
+        total  <http://example.com/shop/total>
+          The ontology files give no description of it.
+          In the database: Orders (Total)
+          Property of: Order
+
+  - id: unknown
+    claim: >-
+      A name that the files do not have gives exit code 1, and nothing is thrown.
+    program: explain.cs
+    args: ["Invoice"]
+    expect:
+      exit: 1
+      stdout: |
+        No answer, with exit code 1. ScOWL says:
+        scowl describe: The ontology files say nothing about 'Invoice'.
+
+  - id: two-names
+    claim: >-
+      Two names are a mistake in the command line, with exit code 2.
+    program: explain.cs
+    args: ["Orders", "Store"]
+    expect:
+      exit: 2
+      stdout: |
+        No answer, with exit code 2. ScOWL says:
+        scowl describe: unexpected argument 'Store'.

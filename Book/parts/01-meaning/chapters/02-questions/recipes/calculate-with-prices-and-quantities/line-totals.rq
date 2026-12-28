@@ -1,0 +1,6 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?product ?total WHERE {
+  ?line a ex:OrderLine ; ex:product ?product ;
+        ex:price ?price ; ex:quantity ?quantity
+  BIND(?price * ?quantity AS ?total)
+} ORDER BY ?product

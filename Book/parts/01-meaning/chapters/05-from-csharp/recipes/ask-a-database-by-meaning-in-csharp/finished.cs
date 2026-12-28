@@ -1,0 +1,10 @@
+// Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+// Shows that RunAsync has done its work when it returns.
+// Run it with: dotnet run finished.cs
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.1
+
+using ScOWL.Api;
+
+ScOWLClient scowl = ScOWLClients.CreateDefault();
+Task<ScOWLResult> run = scowl.RunAsync(["status"]);
+Console.WriteLine($"Finished before await: {run.IsCompleted}");

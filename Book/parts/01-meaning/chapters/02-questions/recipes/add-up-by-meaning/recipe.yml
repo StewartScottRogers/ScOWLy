@@ -306,12 +306,12 @@ cases:
 
   - id: arithmetic
     claim: >-
-      A calculation inside SUM, such as a price times two, is refused with exit code 1.
+      A calculation inside SUM needs a property that the ontology files call a number. Without a datatype, it ends with exit code 1.
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (SUM(?total * 2) AS ?double) WHERE { ?order <http://example.com/shop/total> ?total }"
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "expected ')', but found '*'"
+      stderr-contains: "can calculate only with values that the ontology files call numbers"
 
   - id: text
     claim: >-

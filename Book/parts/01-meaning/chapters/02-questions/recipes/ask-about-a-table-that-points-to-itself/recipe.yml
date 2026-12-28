@@ -146,7 +146,7 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "expected a value, but found '+'"
+      stderr-contains: "but found '+'"
 
   - id: other-template
     claim: >-

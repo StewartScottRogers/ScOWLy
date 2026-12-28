@@ -14,8 +14,8 @@ from pathlib import Path
 from recipes import BOOK, pinned_packages
 
 API_FILE = BOOK / "references" / "api.json"
-# Each library package, and its XML documentation file.
-LIBRARIES = {"ScOWLy.ScOWL.Api": "ScOWL.Api.xml"}
+# Each library package, and its XML documentation files.
+LIBRARIES = {"ScOWLy.ScOWL.Api": ("ScOWL.Api.xml", "ScOWL.Api.UnitLibrary.xml")}
 # The two programs' own decision and work item numbers mean nothing to a reader of the site.
 NUMBER = r"(?:ADR|BL|FR|NFR|AC|PRD)-\d+"
 DECISION = r"decisions? \d+(?:(?:, | and | to )\d+)*"
@@ -110,9 +110,11 @@ def main():
     pins = pinned_packages()
     types = public_api(pins)
     described = {}
-    for name, xml_name in LIBRARIES.items():
-        xml_file = next(package_folder(name, pins[name]).glob(f"lib/*/{xml_name}"))
-        described[name] = documentation(xml_file)
+    for name, xml_names in LIBRARIES.items():
+        described[name] = {}
+        for xml_name in xml_names:
+            xml_file = next(package_folder(name, pins[name]).glob(f"lib/*/{xml_name}"))
+            described[name].update(documentation(xml_file))
     undescribed = []
     for t in types:
         docs = described[t["package"]]

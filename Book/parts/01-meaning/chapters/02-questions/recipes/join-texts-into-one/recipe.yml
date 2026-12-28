@@ -157,12 +157,16 @@ cases:
 
   - id: in-select
     claim: >-
-      CONCAT after SELECT is refused with exit code 1, and the message says to use BIND.
+      CONCAT can stand after SELECT too, without BIND.
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (CONCAT(?first, ' ', ?last) AS ?name) WHERE { ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/lastName> ?last }"
     expect:
-      exit: 1
-      stdout: ""
-      stderr-contains: "Use BIND inside the braces"
+      exit: 0
+      stdout: |
+        name
+        Ann Lee
+        Bo Park
+        Cy Ruiz
+        Di Park
 
   - id: bind-first
     claim: >-

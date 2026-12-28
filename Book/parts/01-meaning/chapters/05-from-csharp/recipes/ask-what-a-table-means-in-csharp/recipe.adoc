@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-what-a-table-means-in-csharp]]
+=== Asking What a Table Means in C#
+
+==== Problem
+
+Your C# program shows tables to people, and you want it to say what a table means, from the ontology files.
+
+==== Solution
+
+Run `describe` with the name, and print what comes back:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), and no installed `scowl`. `dotnet run` runs the one file, without a project. There is no database here. The files are enough.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+The files have the words: `meaning.ttl` in the Web Ontology Language (OWL), see <<owl2>>, and `tables.ttl` in the RDB to RDF Mapping Language (R2RML), see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework.
+
+`.. args` puts what was typed after `describe`. With no name, `describe` lists every class with its tables. With one, it explains a class, a table or a property.
+
+A name that is not in the files gives exit code 1, and the message is in `StandardError`. Nothing is thrown, so a program that prints only `StandardOutput` shows nothing at all.
+
+Exit code 2 means that the command line is wrong, here because of two names. That is a mistake in a program, and not something to show to a person who uses it.
+
+The answer is text for people. Its form can change with a new ScOWL, so do not take it apart. For values, ask a question; see <<ask-a-database-by-meaning-in-csharp>>.
+
+For your own data, change the options in the program, and put your own files in the folder `ontology`.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-what-a-table-means>> for the same on the command line.
+* <<explain-a-table-from-an-agent>> for the same from an agent.
+* <<write-an-ontology-for-a-table>> for writing the files.

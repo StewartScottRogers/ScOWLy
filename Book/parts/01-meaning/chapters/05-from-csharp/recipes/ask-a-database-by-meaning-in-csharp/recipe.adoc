@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-a-database-by-meaning-in-csharp]]
+=== Asking a Database a Question by Meaning in C#
+
+==== Problem
+
+Your C# program needs answers from a database, by meaning, and as values of its own types and not as text to print.
+
+==== Solution
+
+Run `ask` through `ScOWLClient`, take the answers as JSON, and read them into a record:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), `sqlite3` for the example database, see <<sqlite-cli>>, and no installed `scowl`. `dotnet run` runs the one file, without a project.
+
+`ScOWLClients.CreateDefault()` makes a `ScOWLClient`. `RunAsync` takes what you would type after `scowl`, one text for each word. No other program is started, and nothing goes through a shell, so no text needs quotation marks for one.
+
+A `ScOWLResult` has the `ExitCode`, the `StandardOutput` and the `StandardError`. A question that cannot be answered throws nothing. Look at the exit code before you read the answers. With `MINUS`, or with no database file, it is 1.
+
+The question, `big-orders.rq`, is in SPARQL; see <<sparql11>>. No answers is not an error: the exit code is 0 and the list is empty.
+
+`--format json` asks for JavaScript Object Notation (JSON); see <<sparql-json>>. `results`, `bindings` has one entry for each answer, and each value is a text under `value`. The program reads the total with the invariant culture, because on some computers a decimal has a comma.
+
+A value that is missing in the database has no entry. Both are always there in this question. With `OPTIONAL`, use `TryGetProperty`; see <<get-answers-as-json>>.
+
+`JsonDocument` works in a program of one file. `JsonSerializer` with your own type needs more there, because such a program is built without reflection for it.
+
+`RunAsync` does its work before it returns, in spite of its name. The second program shows it. In a program with a window, call it inside `Task.Run`, or the window stands still until the answer is there.
+
+For your own data, change the options in the program, and read the names of your own question where the program has `name` and `total`.
+
+`--ontology`, `--database`, `--connection` and `--query-file` mean what they mean on the command line; see <<ask-a-database-by-meaning>>. Keep a password out of the source: leave out `--connection`, and set the variable `SCOWL_CONNECTION`.
+
+If a person will only read the answers, a program is more than you need. Use the command.
+
+This recipe was run on SQLite only. `JsonSerializer` was not tried.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-a-database-by-meaning>> for the same on the command line.
+* <<ask-a-database-by-meaning-from-an-agent>> for the same from an agent.
+* <<find-text-that-contains-a-word-in-csharp>> for a question with a word that a person typed.

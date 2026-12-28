@@ -1,4 +1,136 @@
 {
-  "packages": {},
-  "types": []
+ "packages": {
+  "ScOWLy.ScOWL.Api": "0.4.0-preview.1"
+ },
+ "types": [
+  {
+   "package": "ScOWLy.ScOWL.Api",
+   "namespace": "ScOWL.Api",
+   "name": "ScOWLClient",
+   "fullName": "ScOWL.Api.ScOWLClient",
+   "declaration": "sealed class ScOWLClient",
+   "isSupporting": false,
+   "members": [
+    {
+     "kind": "method",
+     "name": "RunAsync",
+     "signature": "Task<ScOWLResult> RunAsync(IReadOnlyList<string> arguments, string standardInput = \"\", CancellationToken cancellationToken = default)",
+     "summary": "Runs one command line, such as `[\"status\"]`, on the calling thread, and returns when it has ended.",
+     "returns": "The exit code and both output streams.",
+     "parameters": {
+      "arguments": "The arguments after `scowl`.",
+      "standardInput": "Text given to the command as standard input.",
+      "cancellationToken": "Cancels the run before it starts, and is passed to the command."
+     },
+     "exceptions": [
+      {
+       "type": "OperationCanceledException",
+       "when": "The run was cancelled."
+      }
+     ]
+    },
+    {
+     "kind": "constructor",
+     "name": "ScOWLClient",
+     "signature": "ScOWLClient(IReadOnlyList<IScOWLCommand> commands)",
+     "summary": "Runs ScOWL command lines in-process.",
+     "parameters": {
+      "commands": "The commands the client can run."
+     }
+    }
+   ],
+   "summary": "Runs ScOWL command lines in-process.",
+   "parameters": {
+    "commands": "The commands the client can run."
+   }
+  },
+  {
+   "package": "ScOWLy.ScOWL.Api",
+   "namespace": "ScOWL.Api",
+   "name": "ScOWLClients",
+   "fullName": "ScOWL.Api.ScOWLClients",
+   "declaration": "static class ScOWLClients",
+   "isSupporting": false,
+   "members": [
+    {
+     "kind": "method",
+     "name": "CreateDefault",
+     "signature": "static ScOWLClient CreateDefault()",
+     "summary": "Creates a client that runs every ScOWL command.",
+     "returns": "The client."
+    }
+   ],
+   "summary": "Creates `ScOWLClient` instances."
+  },
+  {
+   "package": "ScOWLy.ScOWL.Api",
+   "namespace": "ScOWL.Api",
+   "name": "ScOWLResult",
+   "fullName": "ScOWL.Api.ScOWLResult",
+   "declaration": "sealed record ScOWLResult",
+   "isSupporting": false,
+   "members": [
+    {
+     "kind": "constructor",
+     "name": "ScOWLResult",
+     "signature": "ScOWLResult(int ExitCode, string StandardOutput, string StandardError)",
+     "summary": "The outcome of one ScOWL command line run in-process.",
+     "parameters": {
+      "ExitCode": "The exit code.",
+      "StandardOutput": "Everything written to standard output.",
+      "StandardError": "Everything written to standard error."
+     }
+    },
+    {
+     "kind": "property",
+     "name": "ExitCode",
+     "signature": "int ExitCode { get; init; }",
+     "summary": "The exit code."
+    },
+    {
+     "kind": "property",
+     "name": "StandardOutput",
+     "signature": "string StandardOutput { get; init; }",
+     "summary": "Everything written to standard output."
+    },
+    {
+     "kind": "property",
+     "name": "StandardError",
+     "signature": "string StandardError { get; init; }",
+     "summary": "Everything written to standard error."
+    }
+   ],
+   "summary": "The outcome of one ScOWL command line run in-process.",
+   "parameters": {
+    "ExitCode": "The exit code.",
+    "StandardOutput": "Everything written to standard output.",
+    "StandardError": "Everything written to standard error."
+   }
+  },
+  {
+   "package": "ScOWLy.ScOWL.Api",
+   "namespace": "ScOWL.Command.Abstractions",
+   "name": "IScOWLCommand",
+   "fullName": "ScOWL.Command.Abstractions.IScOWLCommand",
+   "declaration": "interface IScOWLCommand",
+   "isSupporting": true,
+   "members": [
+    {
+     "kind": "method",
+     "name": "Run",
+     "signature": "int Run(ScOWLInvocation invocation)"
+    },
+    {
+     "kind": "property",
+     "name": "Name",
+     "signature": "string Name { get; }"
+    },
+    {
+     "kind": "property",
+     "name": "Summary",
+     "signature": "string Summary { get; }"
+    }
+   ]
+  }
+ ]
 }

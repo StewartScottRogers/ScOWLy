@@ -308,3 +308,69 @@ recipes:
   batch: part-1
   triplet: ask-what-a-table-means
   status: accepted
+- key: calculate-with-prices-and-quantities
+  title: Calculating with Prices and Quantities
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: The database has the price and the quantity of each line of an order, and not what the line comes to. You want that
+    number.
+  batch: part-1
+  status: drafted
+- key: install-scowl
+  title: Installing ScOWL
+  part: 01-meaning
+  chapter: 04-the-program
+  surface: console
+  protocols:
+  - status
+  task: You want to try the recipes in this book, and `scowl` is not on your computer yet.
+  batch: part-1
+  status: drafted
+- key: ask-a-database-by-meaning-in-csharp
+  title: Asking a Database a Question by Meaning in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: Your C# program needs answers from a database, by meaning, and as values of its own types and not as text to print.
+  batch: part-1
+  triplet: ask-a-database-by-meaning
+  status: drafted
+- key: ask-what-a-table-means-in-csharp
+  title: Asking What a Table Means in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - describe
+  task: Your C# program shows tables to people, and you want it to say what a table means, from the ontology files.
+  batch: part-1
+  triplet: ask-what-a-table-means
+  status: drafted
+- key: check-that-an-ontology-fits-a-database-in-csharp
+  title: Checking That an Ontology Fits a Database in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - check
+  task: Your C# program asks a database by meaning. Somebody may rename a column, and you want the program to notice when
+    it starts, and not in the middle of its work.
+  batch: part-1
+  triplet: check-that-an-ontology-fits-a-database
+  status: drafted
+- key: find-text-that-contains-a-word-in-csharp
+  title: Finding Text That Contains a Word in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: A person types a word in your C# program, and you want every product whose name contains it, whatever else they type.
+  batch: part-1
+  triplet: find-text-that-contains-a-word
+  status: drafted
