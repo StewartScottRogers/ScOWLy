@@ -9,48 +9,63 @@ using System.Text.Json;
 using ScOWL.Api;
 
 string databaseFile = args.Length > 0 ? args[0] : "shop.db";
-ScOWLResult answer = await ScOWLClients.CreateDefault().RunAsync(
-[
-    "ask", "--ontology", "ontology", "--database", "sqlite", "--connection", databaseFile,
-    "--format", "json", "--query-file", "store-totals.rq",
-]);
-
-if (answer.ExitCode != 0)
+ScOWLResult storeAnswer = await Ask(databaseFile, "store-totals.rq");
+ScOWLResult everythingAnswer = await Ask(databaseFile, "everything.rq");
+foreach (ScOWLResult answer in new[] { storeAnswer, everythingAnswer })
 {
-    Console.Error.Write(answer.StandardError);
-    return answer.ExitCode;
+    if (answer.ExitCode != 0)
+    {
+        Console.Error.Write(answer.StandardError);
+        return answer.ExitCode;
+    }
 }
 
-StoreTotal[] stores = ReadStoreTotals(answer.StandardOutput);
-decimal everything = stores.Sum(store => store.Sum);
+StoreTotal[] stores = ReadAnswers(storeAnswer)
+    .Select(ReadStoreTotal)
+    .ToArray();
+decimal everything = NumberOf(ReadAnswers(everythingAnswer).Single(), "sum");
 foreach (StoreTotal store in stores)
 {
-    // With no orders at all, everything is 0, and dividing by it would throw an exception.
-    decimal share = everything == 0 ? 0 : store.Sum / everything;
-    string percent = (100 * share).ToString("F1", CultureInfo.InvariantCulture);
-    Console.WriteLine($"{store.Name}: {store.Sum}, {percent} percent, orders: {store.OrderCount}");
+    Print($"{store.Name}: {store.Sum}, {PercentOf(store.Sum, everything):F1} percent, orders: {store.OrderCount}");
 }
 
-Console.WriteLine($"Everything: {everything}");
+// Orders that name no store, or one that is not in the table or has no name, are in no line above.
+decimal rest = everything - stores.Sum(store => store.Sum);
+Print($"Other orders: {rest}, {PercentOf(rest, everything):F1} percent");
+Print($"Everything: {everything}");
 return 0;
 
-static StoreTotal[] ReadStoreTotals(string json)
+static async Task<ScOWLResult> Ask(string databaseFile, string questionFile) =>
+    await ScOWLClients.CreateDefault().RunAsync(
+    [
+        "ask", "--ontology", "ontology", "--database", "sqlite", "--connection", databaseFile,
+        "--format", "json", "--query-file", questionFile,
+    ]);
+
+static JsonElement[] ReadAnswers(ScOWLResult answer)
 {
-    using JsonDocument document = JsonDocument.Parse(json);
+    using JsonDocument document = JsonDocument.Parse(answer.StandardOutput);
     return document.RootElement
         .GetProperty("results")
         .GetProperty("bindings")
         .EnumerateArray()
-        .Select(ReadStoreTotal)
+        .Select(binding => binding.Clone())
         .ToArray();
 }
 
-static StoreTotal ReadStoreTotal(JsonElement binding) => new(
-    ValueOf(binding, "name"),
-    decimal.Parse(ValueOf(binding, "sum"), NumberStyles.Float, CultureInfo.InvariantCulture),
-    int.Parse(ValueOf(binding, "count"), CultureInfo.InvariantCulture));
+static StoreTotal ReadStoreTotal(JsonElement binding) =>
+    new(TextOf(binding, "name"), NumberOf(binding, "sum"), NumberOf(binding, "count"));
 
-static string ValueOf(JsonElement binding, string variable) =>
+static decimal NumberOf(JsonElement binding, string variable) =>
+    decimal.Parse(TextOf(binding, variable), NumberStyles.Float, CultureInfo.InvariantCulture);
+
+static string TextOf(JsonElement binding, string variable) =>
     binding.GetProperty(variable).GetProperty("value").GetString()!;
 
-record StoreTotal(string Name, decimal Sum, int OrderCount);
+// If everything comes to 0, as it does with no orders at all, dividing by it would throw an exception.
+static decimal PercentOf(decimal part, decimal everything) => everything == 0 ? 0 : 100 * part / everything;
+
+// The same on every computer: with a point, and never with a comma.
+static void Print(FormattableString line) => Console.WriteLine(line.ToString(CultureInfo.InvariantCulture));
+
+record StoreTotal(string Name, decimal Sum, decimal OrderCount);

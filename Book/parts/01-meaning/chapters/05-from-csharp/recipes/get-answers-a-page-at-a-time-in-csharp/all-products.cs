@@ -7,8 +7,15 @@
 using System.Text.Json;
 using ScOWL.Api;
 
-int pageSize = args.Length > 0 ? int.Parse(args[0]) : 4;
-int wantedProducts = args.Length > 1 ? int.Parse(args[1]) : int.MaxValue;
+int pageSize = 4;
+int wantedProducts = int.MaxValue;
+bool areNumbers = (args.Length < 1 || int.TryParse(args[0], out pageSize))
+    && (args.Length < 2 || int.TryParse(args[1], out wantedProducts));
+if (!areNumbers || pageSize < 1 || wantedProducts < 1)
+{
+    Console.WriteLine("Give a page size and a number of products, both 1 or more.");
+    return 2;
+}
 
 ScOWLClient scowl = ScOWLClients.CreateDefault();
 int shownProducts = 0;
@@ -35,8 +42,6 @@ return 0;
 
 static async IAsyncEnumerable<string> ReadProductNames(ScOWLClient scowl, int pageSize)
 {
-    ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
-
     for (int offset = 0; ; offset += pageSize)
     {
         Console.WriteLine($"-- asking for {pageSize}, after the first {offset}");

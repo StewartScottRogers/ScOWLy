@@ -84,7 +84,7 @@ cases:
 
   - id: one-digit
     claim: >-
-      So is a month without its zero, which would find nothing.
+      So is a month without its zero. In a question, 2026-1 would find an order of October.
     program: orders-of-month.cs
     args: ["2026-1"]
     expect:

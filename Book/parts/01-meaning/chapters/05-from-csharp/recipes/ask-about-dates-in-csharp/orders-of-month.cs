@@ -10,7 +10,7 @@ using ScOWL.Api;
 string typedMonth = args.Length > 0 ? args[0] : "";
 bool isMonth = DateOnly.TryParseExact(
     typedMonth, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly firstDay);
-if (!isMonth)
+if (!isMonth || firstDay.Year == DateOnly.MaxValue.Year)
 {
     Console.WriteLine("Give a month, such as 2026-01.");
     return 2;

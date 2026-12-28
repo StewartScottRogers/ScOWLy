@@ -21,21 +21,27 @@ The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself.
 
 `ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
 
-The question, `store-totals.rq`, is in SPARQL; see <<sparql11>>. `SUM` and `COUNT` with `GROUP BY` give one answer for each store. The database reads all the orders, and the program gets four lines. Do not fetch every order to add them up yourself.
+The first question, `store-totals.rq`, is in SPARQL; see <<sparql11>>. `SUM` and `COUNT` with `GROUP BY` give one answer for each store. The database reads all the orders, and the program gets four lines. Do not fetch every order to add them up yourself.
 
-The share needs a total in a calculation, and `scowl` refuses that. The program has every sum already, so it adds them and divides.
+The share needs a total in a calculation, and `scowl` refuses that. So the program asks a second question, `everything.rq`, for the sum of all orders, and divides.
 
-If there are no orders at all, everything comes to 0, and dividing a `decimal` by 0 throws an exception. The program tests for that first, because it happens on the first day of every new database.
+Do not add up the stores for that. An order that names no store, or one that is not in the table or has no name, is in none of them. The program prints these as other orders. To see which orders they are, use <<find-what-is-missing-in-csharp>>.
+
+If somebody adds an order between the two questions, the line for other orders is wrong by that one.
+
+If there are no orders at all, everything comes to 0, and dividing a `decimal` by 0 throws an exception. The program tests for that first.
+
+If returns are kept as negative totals, a share can be under 0 or over 100, and means little. That was tried by hand.
 
 Two stores are called Hill Bikes. The question groups by `?store` as well as `?name`, so they stay apart; see <<add-up-by-meaning>>.
 
 The first `OPTIONAL` keeps Town Wheels, which has no orders. The second keeps an order without a total: Lake Cycles has three orders, and only two of them have an amount. With one `OPTIONAL` for both, the count would be 2.
 
-`--format json` asks for JavaScript Object Notation (JSON), in the form for answers to SPARQL; see <<sparql-json>>. A sum arrives as text. `NumberStyles.Float` lets `decimal.Parse` read a number written as `5E-05` too.
+`--format json` asks for JavaScript Object Notation (JSON), in the form for answers to SPARQL; see <<sparql-json>>. A sum arrives as text. `NumberStyles.Float` lets `decimal.Parse` read a number written as `5E-05` too. A sum too large for a `decimal` ends the program with an exception. That was tried by hand.
 
-The shares are rounded for printing, so they can add up to a little more or less than 100. Keep the numbers as they are until you print them.
+The shares are rounded for printing, so they can add up to a little more or less than 100. Keep the numbers as they are until you print them. If your column has fractions, round the sums for printing too.
 
-The program writes the percentages with a point on every computer. Use the person{apos}s own culture in place of the invariant one if a person will read them.
+The program writes the numbers with a point on every computer. Use the person{apos}s own culture in place of the invariant one if a person will read them.
 
 For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its words for `placedBy`, `total` and `name`.
 

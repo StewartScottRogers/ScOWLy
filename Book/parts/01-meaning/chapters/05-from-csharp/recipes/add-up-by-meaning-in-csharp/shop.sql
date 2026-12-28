@@ -4,5 +4,5 @@ CREATE TABLE IF NOT EXISTS Item (ItemID INTEGER PRIMARY KEY, OrderID INTEGER, Pr
 INSERT OR IGNORE INTO Store VALUES
   (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels'), (4, 'Hill Bikes');
 INSERT OR IGNORE INTO Orders VALUES
-  (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40), (14, 1, 40), (15, 4, 60), (16, 2, NULL);
+  (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40), (14, 1, 40), (15, 4, 60), (16, 2, NULL), (17, 9, 50), (18, NULL, 20);
 INSERT OR IGNORE INTO Item VALUES (1, 11, 'Bicycle'), (2, 11, 'Helmet'), (3, 13, 'Lamp');

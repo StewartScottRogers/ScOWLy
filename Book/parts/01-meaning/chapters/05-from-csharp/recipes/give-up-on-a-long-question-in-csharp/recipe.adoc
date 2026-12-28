@@ -23,15 +23,17 @@ The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself.
 
 The question, `every-triple.rq`, is in SPARQL; see <<sparql11>>. It has a common mistake: three orders, and nothing that ties one to another. With 3,000 orders, that is every combination of three, 27 thousand million of them.
 
-`RunAsync` does its work before it returns, so the program puts it in `Task.Run`. `WaitAsync(limit)` then waits for the task, and throws a `TimeoutException` when the time is up.
+`RunAsync` does its work before it returns, so the program puts it in `Task.Run`. `WaitAsync(stop.Token)` then waits for the task, and throws an `OperationCanceledException` when the time is up.
 
-The `CancellationToken` looks like enough, and is not. `scowl` looks at it between two answers. A long list ends that way. A count is one answer, and the database works until it has it. `token-only.cs` shows it: the exception comes only when the count is done.
+Giving the `CancellationToken` to `RunAsync` looks like enough, and is not. `scowl` looks at it before it asks the database, and then between two answers. A long list ends that way. A count is one answer, and the database works until it has it. `token-only.cs` shows it: the exception comes only when the count is done.
 
-So use both. The token ends a long list, and with it the work. `WaitAsync` ends the waiting in every case.
+So use both. `RunAsync` ends a long list, and with it the work. `WaitAsync` ends the waiting in every case.
+
+Give both the same token. With a limit of its own, `WaitAsync` can be first, and the token is thrown away before it has stopped anything. A long list then goes on. That was tried by hand.
 
 Giving up does not stop the database. A program that then ends, as this one does, takes the work with it. A program that goes on, such as a web server, still has it, and it keeps a processor busy to its end.
 
-There, start the `scowl` command as a process, and end that process at the limit; see `Process` in <<dotnet-api>>. That stops the work on SQLite, because SQLite works inside that process. It needs an installed `scowl`; see <<install-scowl>>.
+There, start the `scowl` command as a process, and end that process at the limit, with `Kill(entireProcessTree: true)`; see `Process` in <<dotnet-api>>. That stops the work on SQLite, because SQLite works inside that process. It needs an installed `scowl`; see <<install-scowl>>.
 
 A database server can go on after its client is gone. Set a limit in the server too, if it has one.
 

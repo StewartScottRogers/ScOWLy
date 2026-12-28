@@ -21,7 +21,9 @@ The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself.
 
 `ScOWLClients.CreateDefault()` makes a `ScOWLClient`, and its `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
 
-Each check has a condition in SPARQL; see <<sparql11>>. `FILTER NOT EXISTS` keeps a thing if what is in its braces cannot be found. The program puts the same question around each one, so a new check is one more line. Call what you look for `?thing`.
+Each check has a condition in SPARQL; see <<sparql11>>. `FILTER NOT EXISTS` keeps a thing if what is in its braces cannot be found. The program puts the same question around each one, so a new check is one more line.
+
+Call what you look for `?thing`, inside the braces too. With another name there, the condition is about any order of any store, the number is 0, and no message says why. That was tried by hand.
 
 The phone number needs another form, because it can be missing in two ways: no value, or an empty text. `OPTIONAL` with `!BOUND(?phone) || ?phone = ''` finds both.
 
@@ -29,11 +31,11 @@ An order can lack its store in two ways as well. One has nothing in the column. 
 
 The answers are identifiers and not names. A store without a name would not be in an answer that asks for the name, and here that is the kind of thing you look for.
 
-The exit code tells the program that started this one what happened: 0 for nothing missing, 1 for something, and 2 for a check that could not be made. That is this program{apos}s own choice.
+The exit code tells the program that started this one what happened: 0 for nothing missing, 3 for something, and 2 for a check that could not be made. It is 3 and not 1, because `dotnet run` ends with 1 when it cannot build the program.
 
 The 2 matters. A question that failed gives no answers, and a program that only counts them would report 0 missing. So the program looks at the exit code before it counts, and stops.
 
-`scowl` prints a line with the name of the answers, and then one identifier on each line. Reading lines is enough for identifiers. For names and other text, use JSON; see <<get-answers-as-json-in-csharp>>.
+`scowl` prints a line with the name of the answers, and then one identifier on each line. Reading lines is enough for identifiers. A comma in the template of your identifiers puts them in quotation marks, so use JSON then. For names and other text, use it too; see <<get-answers-as-json-in-csharp>>.
 
 For your own data, use your ontology{apos}s address after `PREFIX ex:`, and write your own checks. The conditions go into the question as they are, so keep them in the source, and never take one from a person.
 

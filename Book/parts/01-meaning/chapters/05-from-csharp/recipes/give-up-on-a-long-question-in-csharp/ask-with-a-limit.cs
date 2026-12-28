@@ -6,9 +6,9 @@
 
 using ScOWL.Api;
 
-if (args is not [string questionFile, string typedSeconds] || !int.TryParse(typedSeconds, out int seconds) || seconds < 1)
+if (args is not [string questionFile, string typedSeconds] || !int.TryParse(typedSeconds, out int seconds) || seconds is < 1 or > 86_400)
 {
-    Console.WriteLine("Give a question file and a number of seconds.");
+    Console.WriteLine("Give a question file and a number of seconds, at most a day.");
     return 2;
 }
 
@@ -19,16 +19,16 @@ string[] command =
 using CancellationTokenSource stop = new(limit);
 try
 {
-    // The token ends a long list between two answers. WaitAsync ends the waiting when the database
-    // itself is still at work, which the token does not reach.
+    // Given to RunAsync, the token ends a long list between two answers. Given to WaitAsync, it ends the
+    // waiting when the database itself is still at work, which RunAsync does not notice.
     ScOWLResult answer = await Task
         .Run(() => ScOWLClients.CreateDefault().RunAsync(command, cancellationToken: stop.Token))
-        .WaitAsync(limit);
+        .WaitAsync(stop.Token);
     Console.Write(answer.StandardOutput);
     Console.Error.Write(answer.StandardError);
     return answer.ExitCode;
 }
-catch (Exception problem) when (problem is TimeoutException or OperationCanceledException)
+catch (OperationCanceledException)
 {
     Console.WriteLine($"No answer within {seconds} seconds.");
     return 3;

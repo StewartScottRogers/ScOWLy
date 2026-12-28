@@ -8,7 +8,7 @@ protocols: [ask]
 tier: meaning
 surface: csharp
 api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
-exit-codes: [0, 1]
+exit-codes: [0, 1, 2]
 references: [sparql11, sparql-json, sqlite-cli]
 
 fixtures:
@@ -101,6 +101,16 @@ cases:
         Map
         -- asking for 3, after the first 9
         Products: 9
+
+  - id: page-of-none
+    claim: >-
+      A page size of 0 would ask for ever, so it is refused before anything is asked.
+    program: all-products.cs
+    args: ["0"]
+    expect:
+      exit: 2
+      stdout: |
+        Give a page size and a number of products, both 1 or more.
 
   - id: rename
     claim: >-

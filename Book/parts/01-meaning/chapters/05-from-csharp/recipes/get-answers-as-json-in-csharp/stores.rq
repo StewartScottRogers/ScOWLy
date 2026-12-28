@@ -1,5 +1,5 @@
 PREFIX ex: <http://example.com/shop/>
-SELECT ?store ?name ?phone ?employees ?discount ?distance ?open ?openedAt WHERE {
+SELECT ?store ?name ?phone ?employees ?discount ?distance ?open ?openedAt ?leaseEnds WHERE {
   ?store a ex:Store ; ex:name ?name
   OPTIONAL { ?store ex:phone ?phone }
   OPTIONAL { ?store ex:employees ?employees }
@@ -7,4 +7,5 @@ SELECT ?store ?name ?phone ?employees ?discount ?distance ?open ?openedAt WHERE 
   OPTIONAL { ?store ex:distance ?distance }
   OPTIONAL { ?store ex:isOpen ?open }
   OPTIONAL { ?store ex:openedAt ?openedAt }
+  OPTIONAL { ?store ex:leaseEnds ?leaseEnds }
 } ORDER BY ?name

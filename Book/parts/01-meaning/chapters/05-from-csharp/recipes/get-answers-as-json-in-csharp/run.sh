@@ -5,11 +5,11 @@ set -e
 case "$0" in *run.sh) cd "$(dirname "$0")" ;; esac
 mkdir -p ontology
 cat > shop.sql <<'EOF'
-CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT, Employees INTEGER, Discount NUMERIC, Distance REAL, IsOpen BOOLEAN, OpenedAt TIMESTAMP);
+CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT, Employees INTEGER, Discount NUMERIC, Distance REAL, IsOpen BOOLEAN, OpenedAt TIMESTAMP, LeaseEnds DATE);
 INSERT OR IGNORE INTO Store VALUES
-  (1, 'Hill Bikes', '555-0101', 12, 7.5, 3.2, 1, '2019-04-01 09:00:00'),
-  (2, 'Lake Cycles', NULL, NULL, NULL, NULL, NULL, NULL),
-  (3, 'Town Wheels', '', 7, 0, 0.00005, 0, '2021-10-15 10:30:00');
+  (1, 'Hill Bikes', '555-0101', 12, 7.5, 3.2, 1, '2019-04-01 09:00:00', '2029-03-31'),
+  (2, 'Lake Cycles', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (3, 'Town Wheels', '', 7, 0, 0.00005, 0, '2021-10-15 10:30:00', '2026-12-31');
 EOF
 cat > ontology/meaning.ttl <<'EOF'
 @prefix ex:   <http://example.com/shop/> .
@@ -32,11 +32,12 @@ ex:StoreTable
     rr:predicateObjectMap [ rr:predicate ex:discount ; rr:objectMap [ rr:column "Discount" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:distance ; rr:objectMap [ rr:column "Distance" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:isOpen ; rr:objectMap [ rr:column "IsOpen" ] ] ;
-    rr:predicateObjectMap [ rr:predicate ex:openedAt ; rr:objectMap [ rr:column "OpenedAt" ] ] .
+    rr:predicateObjectMap [ rr:predicate ex:openedAt ; rr:objectMap [ rr:column "OpenedAt" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:leaseEnds ; rr:objectMap [ rr:column "LeaseEnds" ] ] .
 EOF
 cat > stores.rq <<'EOF'
 PREFIX ex: <http://example.com/shop/>
-SELECT ?store ?name ?phone ?employees ?discount ?distance ?open ?openedAt WHERE {
+SELECT ?store ?name ?phone ?employees ?discount ?distance ?open ?openedAt ?leaseEnds WHERE {
   ?store a ex:Store ; ex:name ?name
   OPTIONAL { ?store ex:phone ?phone }
   OPTIONAL { ?store ex:employees ?employees }
@@ -44,6 +45,7 @@ SELECT ?store ?name ?phone ?employees ?discount ?distance ?open ?openedAt WHERE 
   OPTIONAL { ?store ex:distance ?distance }
   OPTIONAL { ?store ex:isOpen ?open }
   OPTIONAL { ?store ex:openedAt ?openedAt }
+  OPTIONAL { ?store ex:leaseEnds ?leaseEnds }
 } ORDER BY ?name
 EOF
 sqlite3 shop.db ".read shop.sql"

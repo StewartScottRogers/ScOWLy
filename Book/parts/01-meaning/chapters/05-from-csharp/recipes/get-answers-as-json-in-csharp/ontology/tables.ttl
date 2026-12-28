@@ -10,4 +10,5 @@ ex:StoreTable
     rr:predicateObjectMap [ rr:predicate ex:discount ; rr:objectMap [ rr:column "Discount" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:distance ; rr:objectMap [ rr:column "Distance" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:isOpen ; rr:objectMap [ rr:column "IsOpen" ] ] ;
-    rr:predicateObjectMap [ rr:predicate ex:openedAt ; rr:objectMap [ rr:column "OpenedAt" ] ] .
+    rr:predicateObjectMap [ rr:predicate ex:openedAt ; rr:objectMap [ rr:column "OpenedAt" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:leaseEnds ; rr:objectMap [ rr:column "LeaseEnds" ] ] .

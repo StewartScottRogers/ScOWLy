@@ -13,11 +13,11 @@ references: [sparql11, sparql-json, sqlite-cli]
 
 fixtures:
   shop.sql: |
-    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT, Employees INTEGER, Discount NUMERIC, Distance REAL, IsOpen BOOLEAN, OpenedAt TIMESTAMP);
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT, Employees INTEGER, Discount NUMERIC, Distance REAL, IsOpen BOOLEAN, OpenedAt TIMESTAMP, LeaseEnds DATE);
     INSERT OR IGNORE INTO Store VALUES
-      (1, 'Hill Bikes', '555-0101', 12, 7.5, 3.2, 1, '2019-04-01 09:00:00'),
-      (2, 'Lake Cycles', NULL, NULL, NULL, NULL, NULL, NULL),
-      (3, 'Town Wheels', '', 7, 0, 0.00005, 0, '2021-10-15 10:30:00');
+      (1, 'Hill Bikes', '555-0101', 12, 7.5, 3.2, 1, '2019-04-01 09:00:00', '2029-03-31'),
+      (2, 'Lake Cycles', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+      (3, 'Town Wheels', '', 7, 0, 0.00005, 0, '2021-10-15 10:30:00', '2026-12-31');
   ontology/meaning.ttl: |
     @prefix ex:   <http://example.com/shop/> .
     @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -38,10 +38,11 @@ fixtures:
         rr:predicateObjectMap [ rr:predicate ex:discount ; rr:objectMap [ rr:column "Discount" ] ] ;
         rr:predicateObjectMap [ rr:predicate ex:distance ; rr:objectMap [ rr:column "Distance" ] ] ;
         rr:predicateObjectMap [ rr:predicate ex:isOpen ; rr:objectMap [ rr:column "IsOpen" ] ] ;
-        rr:predicateObjectMap [ rr:predicate ex:openedAt ; rr:objectMap [ rr:column "OpenedAt" ] ] .
+        rr:predicateObjectMap [ rr:predicate ex:openedAt ; rr:objectMap [ rr:column "OpenedAt" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:leaseEnds ; rr:objectMap [ rr:column "LeaseEnds" ] ] .
   stores.rq: |
     PREFIX ex: <http://example.com/shop/>
-    SELECT ?store ?name ?phone ?employees ?discount ?distance ?open ?openedAt WHERE {
+    SELECT ?store ?name ?phone ?employees ?discount ?distance ?open ?openedAt ?leaseEnds WHERE {
       ?store a ex:Store ; ex:name ?name
       OPTIONAL { ?store ex:phone ?phone }
       OPTIONAL { ?store ex:employees ?employees }
@@ -49,6 +50,7 @@ fixtures:
       OPTIONAL { ?store ex:distance ?distance }
       OPTIONAL { ?store ex:isOpen ?open }
       OPTIONAL { ?store ex:openedAt ?openedAt }
+      OPTIONAL { ?store ex:leaseEnds ?leaseEnds }
     } ORDER BY ?name
 
 setup:
@@ -64,7 +66,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        store: http://example.com/shop/store/1 (Uri)
+        store: http://example.com/shop/store/1 (Thing)
         name: "Hill Bikes" (String)
         phone: "555-0101" (String)
         employees: 12 (Int64)
@@ -72,8 +74,9 @@ cases:
         distance: 3.2 (Double)
         open: True (Boolean)
         openedAt: 2019-04-01 09:00 (DateTime)
+        leaseEnds: 2029-03-31 (DateOnly)
 
-        store: http://example.com/shop/store/2 (Uri)
+        store: http://example.com/shop/store/2 (Thing)
         name: "Lake Cycles" (String)
         phone: nothing
         employees: nothing
@@ -81,8 +84,9 @@ cases:
         distance: nothing
         open: nothing
         openedAt: nothing
+        leaseEnds: nothing
 
-        store: http://example.com/shop/store/3 (Uri)
+        store: http://example.com/shop/store/3 (Thing)
         name: "Town Wheels" (String)
         phone: "" (String)
         employees: 7 (Int64)
@@ -90,6 +94,7 @@ cases:
         distance: 5E-05 (Double)
         open: False (Boolean)
         openedAt: 2021-10-15 10:30 (DateTime)
+        leaseEnds: 2026-12-31 (DateOnly)
 
         Answers: 3
 
@@ -110,6 +115,34 @@ cases:
         stores: 2 (Int64)
         people: 19 (Int64)
         average: 9.5 (Decimal)
+
+        Answers: 1
+
+  - id: yes-or-no-as-number
+    claim: >-
+      A column of whole numbers that the ontology files call xsd:boolean arrives as 1 or 0, and is still read as yes or no.
+    fixtures:
+      ontology/visits.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:StoreVisits
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:hasFirstNumber ; rr:objectMap [ rr:column "StoreID" ; rr:datatype xsd:boolean ] ] .
+      visits.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?first WHERE {
+          ?store ex:name ?name ; ex:hasFirstNumber ?first FILTER(?name = 'Hill Bikes')
+        }
+    program: answers.cs
+    args: ["visits.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        name: "Hill Bikes" (String)
+        first: True (Boolean)
 
         Answers: 1
 

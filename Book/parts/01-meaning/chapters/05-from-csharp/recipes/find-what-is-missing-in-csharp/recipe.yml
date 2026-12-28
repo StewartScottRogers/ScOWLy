@@ -8,7 +8,7 @@ protocols: [ask]
 tier: meaning
 surface: csharp
 api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
-exit-codes: [0, 1]
+exit-codes: [0, 2, 3]
 references: [sparql11, sqlite-cli]
 
 fixtures:
@@ -52,11 +52,11 @@ cases:
   - id: solution
     role: solution
     claim: >-
-      The program lists what each question finds, and ends with exit code 1 because something is missing.
+      The program lists what each question finds, and ends with exit code 3 because something is missing.
     program: missing.cs
     args: []
     expect:
-      exit: 1
+      exit: 3
       stdout: |
         Stores without an order: 1
           http://example.com/shop/store/3
@@ -99,3 +99,23 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "Stores without an order: not checked. scowl ask: unable to open database file"
+
+  - id: drop-a-column
+    claim: >-
+      For the next claim, somebody takes the phone numbers out of the table.
+    run: sqlite3 shop.db "ALTER TABLE Store DROP COLUMN Phone"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: half-way
+    claim: >-
+      A check that fails after others stops the program with exit code 2. The checks after it are not made.
+    program: missing.cs
+    args: []
+    expect:
+      exit: 2
+      stdout: |
+        Stores without an order: 1
+          http://example.com/shop/store/3
+      stderr-contains: "Stores without a phone number: not checked. scowl ask: no such column: e.Phone"

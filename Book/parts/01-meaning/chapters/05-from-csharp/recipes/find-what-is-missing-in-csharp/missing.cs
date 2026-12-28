@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-// Reports what is missing in the database. The exit code is 1 if anything is.
+// Reports what is missing in the database. The exit code is 3 if anything is.
 // Run it with: dotnet run missing.cs
 // An argument is another database file.
 #:package ScOWLy.ScOWL.Api@0.4.0-preview.1
@@ -41,13 +41,12 @@ foreach (MissingCheck check in checks)
     isAnythingMissing |= things.Length > 0;
 }
 
-return isAnythingMissing ? 1 : 0;
+return isAnythingMissing ? 3 : 0;
 
 // The first line is the name of the answers. The rest are identifiers, one on each line.
 static string[] ReadThings(string answers) =>
     answers
-        .ReplaceLineEndings("\n")
-        .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+        .Split("\r\n", StringSplitOptions.RemoveEmptyEntries)
         .Skip(1)
         .ToArray();
 

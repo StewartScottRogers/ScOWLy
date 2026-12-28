@@ -89,7 +89,7 @@ cases:
       some-triples.rq: |
         PREFIX ex: <http://example.com/shop/>
         SELECT (COUNT(?a) AS ?count) WHERE {
-          ?a a ex:Order . ?b a ex:Order . ?c ex:total ?total FILTER(?total <= 20)
+          ?a a ex:Order . ?b a ex:Order . ?c ex:total ?total FILTER(?total <= 5)
         }
     program: token-only.cs
     args: []
@@ -106,4 +106,4 @@ cases:
     expect:
       exit: 2
       stdout: |
-        Give a question file and a number of seconds.
+        Give a question file and a number of seconds, at most a day.
