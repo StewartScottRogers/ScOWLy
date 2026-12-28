@@ -71,4 +71,4 @@ recipes:
   task: You have a copy of `scowl`, on a new computer or from somebody else. Before you plan anything around it, you want
     to know which databases and ontology files it can read.
   batch: part-1
-  status: drafted
+  status: accepted
