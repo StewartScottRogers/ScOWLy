@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-12-28, with `install-scowl`.
+Accepted, 2026-12-28, with `install-scowl`: "accept".
 
 ## Context
 

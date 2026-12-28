@@ -318,7 +318,7 @@ recipes:
   task: The database has the price and the quantity of each line of an order, and not what the line comes to. You want that
     number.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: install-scowl
   title: Installing ScOWL
   part: 01-meaning
@@ -328,7 +328,7 @@ recipes:
   - status
   task: You want to try the recipes in this book, and `scowl` is not on your computer yet.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: ask-a-database-by-meaning-in-csharp
   title: Asking a Database a Question by Meaning in C#
   part: 01-meaning
@@ -339,7 +339,7 @@ recipes:
   task: Your C# program needs answers from a database, by meaning, and as values of its own types and not as text to print.
   batch: part-1
   triplet: ask-a-database-by-meaning
-  status: drafted
+  status: accepted
 - key: ask-what-a-table-means-in-csharp
   title: Asking What a Table Means in C#
   part: 01-meaning
@@ -350,7 +350,7 @@ recipes:
   task: Your C# program shows tables to people, and you want it to say what a table means, from the ontology files.
   batch: part-1
   triplet: ask-what-a-table-means
-  status: drafted
+  status: accepted
 - key: check-that-an-ontology-fits-a-database-in-csharp
   title: Checking That an Ontology Fits a Database in C#
   part: 01-meaning
@@ -362,7 +362,7 @@ recipes:
     it starts, and not in the middle of its work.
   batch: part-1
   triplet: check-that-an-ontology-fits-a-database
-  status: drafted
+  status: accepted
 - key: find-text-that-contains-a-word-in-csharp
   title: Finding Text That Contains a Word in C#
   part: 01-meaning
@@ -373,4 +373,4 @@ recipes:
   task: A person types a word in your C# program, and you want every product whose name contains it, whatever else they type.
   batch: part-1
   triplet: find-text-that-contains-a-word
-  status: drafted
+  status: accepted

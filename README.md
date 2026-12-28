@@ -29,7 +29,7 @@ Each recipe will solve one small problem, run for real, and show what happened b
 | 🧩 | **C#** | A single-file .NET program |
 | 🤖 | **AI agent** | The same task through the MCP host, `scowl-mcp` |
 
-ScOWL is an early version, with [downloads](https://github.com/StewartScottRogers/ScOWL/releases) for Windows, Linux and macOS. It reads ontology files in Turtle and RDF/XML, and answers questions from SQL Server, PostgreSQL and SQLite. It only reads: it never changes a database. It has four commands: `describe` says what a table, class or property means, `check` compares an ontology with a database, `ask` answers a question, and `status` says how far along ScOWL is.
+ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOWL) as a preview, with [downloads](https://github.com/StewartScottRogers/ScOWL/releases) for Windows, Linux and macOS. It reads ontology files in Turtle and RDF/XML, and answers questions from SQL Server, PostgreSQL and SQLite. It only reads: it never changes a database. It has four commands: `describe` says what a table, class or property means, `check` compares an ontology with a database, `ask` answers a question, and `status` says how far along ScOWL is.
 
 ## Watch it being built
 
@@ -60,12 +60,18 @@ ScOWL is an early version, with [downloads](https://github.com/StewartScottRoger
 | [Finding Duplicates](Book/parts/01-meaning/chapters/02-questions/recipes/find-duplicates/recipe.adoc) | Accepted |
 | [Finding the Newest of Each](Book/parts/01-meaning/chapters/02-questions/recipes/find-the-newest-of-each/recipe.adoc) | Accepted |
 | [Asking the Chinook Music Store](Book/parts/01-meaning/chapters/02-questions/recipes/ask-the-chinook-music-store/recipe.adoc) | Accepted |
+| [Calculating with Prices and Quantities](Book/parts/01-meaning/chapters/02-questions/recipes/calculate-with-prices-and-quantities/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/ask-a-database-by-meaning-from-an-agent/recipe.adoc) | Accepted |
 | [Finding Text That Contains a Word from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/find-text-that-contains-a-word-from-an-agent/recipe.adoc) | Accepted |
 | [Finding What Is Missing from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/find-what-is-missing-from-an-agent/recipe.adoc) | Accepted |
 | [Getting Answers a Page at a Time from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/get-answers-a-page-at-a-time-from-an-agent/recipe.adoc) | Accepted |
 | [Explaining a Table to an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/explain-a-table-from-an-agent/recipe.adoc) | Accepted |
 | [Finding Out What Your ScOWL Can Do](Book/parts/01-meaning/chapters/04-the-program/recipes/find-out-what-your-scowl-can-do/recipe.adoc) | Accepted |
+| [Installing ScOWL](Book/parts/01-meaning/chapters/04-the-program/recipes/install-scowl/recipe.adoc) | Accepted |
+| [Asking a Database a Question by Meaning in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/ask-a-database-by-meaning-in-csharp/recipe.adoc) | Accepted |
+| [Asking What a Table Means in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/ask-what-a-table-means-in-csharp/recipe.adoc) | Accepted |
+| [Checking That an Ontology Fits a Database in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/check-that-an-ontology-fits-a-database-in-csharp/recipe.adoc) | Accepted |
+| [Finding Text That Contains a Word in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/find-text-that-contains-a-word-in-csharp/recipe.adoc) | Accepted |
 
 ## Where the databases and ontologies come from
 
