@@ -17,13 +17,13 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-This copy reads two databases, SQL Server and SQLite, and two ontology formats, Turtle and RDF/XML. The answer comes from the program that you have, so it is right for your copy when this book, or a page on the web, is about another.
+The copy that this recipe was checked with reads two databases, SQL Server and SQLite, and two ontology formats, Turtle and RDF/XML. The answer comes from the program that you have, so it is right for your copy when this book, or a page on the web, is about another.
 
-RDF is the Resource Description Framework, and XML the Extensible Markup Language. A file whose name ends in `.owl` can also be in another format, OWL/XML, which `scowl status` does not name and this copy refuses. Save it as one of the two.
+RDF is the Resource Description Framework, and XML the Extensible Markup Language. A file whose name ends in `.owl` can also be in another format, OWL/XML, which `scowl status` does not name and that copy refuses. Save it as one of the two.
 
 SPARQL is the language of the questions; <<ask-a-database-by-meaning>> has one.
 
-A small part of SPARQL is as much as `scowl status` says. For the list, see <<scowl-readme>>. That page describes the newest ScOWL, which may do more than your copy. `scowl ask` refuses a part that is missing, such as `BIND`, with a message and exit code 1, before it opens any file, so trying your question is a test too.
+A small part of SPARQL is as much as `scowl status` says. For the list, see <<scowl-readme>>. That page describes the newest ScOWL, which may do more than your copy. `scowl ask` refuses a part that is missing with a message and exit code 1, so trying your question is a test too. For `BIND`, it does so before it opens an ontology or a database.
 
 `--version` prints a number to give when you report a fault. Do not rely on it to tell two copies apart. ScOWL has had no release (see <<scowl-readme>>), and in its source the number has been 0.1.0 since `--version` was added. If you built it yourself, note the commit as well.
 

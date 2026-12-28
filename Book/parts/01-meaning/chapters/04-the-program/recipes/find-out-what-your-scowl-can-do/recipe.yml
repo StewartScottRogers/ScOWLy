@@ -81,7 +81,7 @@ cases:
 
   - id: missing-part
     claim: >-
-      A question with BIND, a part of SPARQL that this copy does not have, ends with exit code 1 and a message that names it, before any file or database is opened.
+      A question with BIND, a part of SPARQL that this copy does not have, ends with exit code 1 and a message that names it, before an ontology or a database is opened.
     run: scowl ask --ontology none.ttl --database sqlite --connection none.db --query "SELECT ?t WHERE { ?o <http://example.com/total> ?t BIND(1 AS ?x) }"
     expect:
       exit: 1

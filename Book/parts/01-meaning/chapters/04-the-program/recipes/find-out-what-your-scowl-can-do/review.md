@@ -1,18 +1,25 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: find-out-what-your-scowl-can-do
 
-Verdict: revise
+Verdict: accept
 
-First review, by a separate agent that did not write the recipe, 2026-12-27, against ScOWL ebfcbc8 on Windows: 8 of 8 cases pass, and lint has no findings. `run.sh` and `run.ps1` gave the printed answer in a new folder. The text was checked against ScOWL's source and README at that commit, and against its master. Beyond the cases: 22 questions with parts of SPARQL that ScOWL does not have, `--help` after all four commands, words after `--help` and `--version`, other capitals, an empty command name, and an OWL/XML file. Linux, macOS and SQL Server were not tried, and no older copy of `scowl` was built: its history was read in the source.
+Second review, by the same separate agent, which did not write the recipe, 2026-12-27, against ScOWL ebfcbc8 on Windows: 10 of 10 cases pass, and lint has no findings. `run.sh` and `run.ps1` gave the printed answer in a new folder. The changed text was checked against the program and its source, with three more OWL/XML files and five more questions. All nine findings of the first review are fixed; the new text has the two minor findings below. Linux, macOS, SQL Server and a computer without its driver were not tried.
 
-The recipe earns its place. No other recipe covers `scowl status`, and the Solution answers the Problem as stated. `chapter.adoc` has no findings.
+1. Minor, item 5, open: "This copy reads two databases" and "this copy refuses" mean the copy that the book was checked with, but beside "your copy" they read as the reader's own. For a reader with a newer ScOWL, which also reads PostgreSQL, the first is then false. To satisfy: "The copy that this recipe was checked with reads two databases, ..." and "which `scowl status` does not name and that copy refuses".
+2. Minor, items 4, 5, open: "before it opens any file" is too wide. `BIND` is refused that way, but a question for the class of a thing, `?o a ?c`, is refused as not supported only after the ontology is read, and `--query-file` is itself a file that is opened. To satisfy: "`scowl ask` refuses a part that is missing with a message and exit code 1, so trying your question is a test too. For `BIND`, it does so before it opens an ontology or a database."
 
-1. Major, items 4, 5: "`--help` lists the commands with their options", and the claim of the case `help`, "each with its options", are false. `scowl ask` also takes `--query-file`, and the help does not show it. To satisfy, in the text: "`--help` lists the commands with most of their options; it leaves out `--query-file`, which `scowl ask` also takes." In the claim: "The --help option lists the four commands."
-2. Major, items 1, 5: the text sends the reader to the README for the list of SPARQL, and See Also promises "the formats, databases and parts of SPARQL, in full". The README on the web describes the newest source, not the reader's copy. Its table already lists PostgreSQL, which this copy refuses, so the recipe leads the reader into the mistake its first sentence warns of. To satisfy: "For the list, see <<scowl-readme>>. That page describes the newest ScOWL, which may do more than your copy." In See Also: "for the formats, databases and parts of SPARQL of the newest ScOWL."
-3. Medium, item 4: "A part that is missing is refused with a message" has no case here. It held for all 22 questions tried, each with exit code 1, but "a quick test" does not say what the test needs. An unsupported part is refused before any file or database is opened; a supported question goes on to need both. To satisfy, add a case that needs no fixture: `scowl ask --database sqlite --connection missing.db --query "SELECT ?t WHERE { ?o <http://example.com/total> ?t BIND(1 AS ?x) }"`, exit code 1, standard error containing "does not support BIND yet". Then write: "`scowl ask` refuses a part that is missing, such as `BIND`, with a message and exit code 1."
-4. Medium, items 1, 13: the Problem names a new computer, but the text does not say that `scowl status` does not look at the computer. The sentence is fixed text in the program, and names SQL Server whether or not Microsoft's driver is there. To satisfy, after "opens none": "Nor does it look for the driver that SQL Server needs; see <<connect-to-sql-server>>." This rests on the source (`StatusCommand.cs`, `ProjectStatus.cs`); it was not tried on a computer without the driver.
-5. Minor, item 4: "its number has stayed the same while the program changed" is true, but has no case or citation. Every commit that has `--version` says 0.1.0, from a program that did nothing but `status` to the one on master. No case can show it, so the text should say what it rests on. To satisfy: "ScOWL has had no release (see <<scowl-readme>>), and in its source the number has been 0.1.0 since `--version` was added." Take out "yet" in "Do not rely on it to tell two copies apart yet": it hints at what ScOWL will do.
-6. Minor, item 5: "a script that loses its command by mistake does not fail" is too wide. With an empty variable, `scowl $c` ends with exit code 0, but `scowl "$c"` ends with exit code 2 and `unknown command ''`. To satisfy: "so a script that runs `scowl` with nothing after it does not fail."
-7. Minor, item 4: the case `not-a-connection-test` claims that the output is the same, but checks only its first words. To satisfy: expect the whole sentence, as `solution` does.
-8. Minor, item 9: XML is not spelled out. To satisfy: "RDF is the Resource Description Framework, and XML the Extensible Markup Language."
-9. Optional, item 1: a file that ends in `.owl` may be OWL/XML, which this copy does not read; `scowl describe` refused one with "If this file is OWL/XML, save it as RDF/XML or Turtle". A reader who wants to know which files it can read would be helped by one sentence and a case.
+## First review
+
+Sent back, with 8 of 8 cases passing.
+
+1. Major, items 4, 5: `--help` was said to list each command with its options, but it leaves out `--query-file`. Fixed, in the text and in the claim of the case `help`.
+2. Major, items 1, 5: the README was given as the list for the reader's copy, but it describes the newest ScOWL. Fixed, in the Discussion and in See Also.
+3. Medium, item 4: no case showed that a missing part of SPARQL is refused. Fixed, with the case `missing-part`; the new wording has finding 2 above.
+4. Medium, items 1, 13: the text did not say that `scowl status` does not look for the driver that SQL Server needs. Fixed. It rests on ScOWL's source.
+5. Minor, item 4: the unchanged version number had no case or citation. Fixed: the text says that it rests on the source, and cites the README for there being no release. Every commit that has `--version` was read, and says 0.1.0.
+6. Minor, item 5: "a script that loses its command by mistake does not fail" was too wide. Fixed.
+7. Minor, item 4: the case `not-a-connection-test` checked only the first words. Fixed: it expects the whole sentence.
+8. Minor, item 9: XML was not spelled out. Fixed.
+9. Optional, item 1: OWL/XML files were not mentioned. Fixed, with the case `owl-xml`.
+
+After the verdict, the writer made the changes that the two open findings of the second review ask for, and the same change in the claim of `missing-part`. Nothing else changed.
