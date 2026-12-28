@@ -14,6 +14,11 @@ copyright: "Copyright (c) 2026 Stewart Rogers."
 # cover. One with a `banner` is a warning: the banner is on every page of the website, and the stage is named in
 # the front page's title and in llms.txt. To take the marking off, delete the `stage` line and leave `stages`.
 # The publisher's catalog marks its own pages, so tell ohreallymedia when the stage changes (Messages/).
+# Which stage it is in (the rule for every book, in ohreallymedia's README, 2026-12-28): the last line that is true.
+#   proposed: planned, but no recipes yet.
+#   alpha:    it has recipes, but some planned chapters are missing.
+#   beta:     every planned chapter has recipes, but some checks or the program itself are not final.
+#   released: every recipe is verified on Windows, Linux and macOS, the program is no longer a preview, and Stewart says yes.
 stage: alpha
 stages:
   proposed:
