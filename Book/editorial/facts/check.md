@@ -23,6 +23,8 @@ No tool: `scowl-mcp` has `describe` and `ask` only.
 - SQL Server: a password with a semicolon needs braces. `PWD={Kx;9-Qzt;Vw}` connected, and the same without braces did not. Tried by hand, not in a case.
 - SQL Server: driver 17 does not check the certificate unless `Encrypt=yes` is there. Driver 18 always does, unless `TrustServerCertificate=yes` is there.
 - PostgreSQL: a table that the login may not read is reported as missing. `ask` says `relation "Payment" does not exist`.
+- PostgreSQL: a table in another schema is missing too, unless the login has `USAGE` on that schema. With it, the columns are found (tried by hand).
+- PostgreSQL: a password with `@`, `/`, `#`, `?` and `%` connected in an address when they were written `%40`, `%2F`, `%23`, `%3F` and `%25`. With a bare `@`, `/`, `#` or `?`, the address is refused. Tried by hand, not in a case.
 - PostgreSQL: `Host=server:port` fails; the port is its own setting there. psql's form with spaces is refused, and the message shows the right one.
 - PostgreSQL: without a database, it opens the one named after the login. Names of tables and columns are found whatever their capitals; a database's name is not.
 - PostgreSQL: `sslmode` is `disable`, `prefer` (the default), `require` or `verify-full`. `verify-ca` is refused. Only `verify-full` checks the certificate.

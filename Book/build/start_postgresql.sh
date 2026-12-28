@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 # Starts a throwaway PostgreSQL for the recipes that need one (ADR-0006): sh start_postgresql.sh <new folder> <port>
-# It needs initdb and pg_ctl from PostgreSQL 11 or later, and openssl, on PATH. The server listens on this computer
+# It needs initdb, pg_ctl and psql from PostgreSQL 11 or later, and openssl, on PATH. The server listens on this computer
 # only, asks for a password, and encrypts with a certificate that it made itself: the recipe's cases need all three.
 # Stop it with: pg_ctl -D <new folder>/data stop
 set -e

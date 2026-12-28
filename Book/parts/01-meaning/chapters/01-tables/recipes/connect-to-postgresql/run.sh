@@ -18,6 +18,9 @@ INSERT INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels
 INSERT INTO Orders VALUES (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40)
   ON CONFLICT DO NOTHING;
 GRANT SELECT ON Store, Orders TO shop_reader;
+CREATE SCHEMA IF NOT EXISTS sales;
+CREATE TABLE IF NOT EXISTS sales.Invoice (InvoiceID INTEGER PRIMARY KEY, Amount INTEGER);
+GRANT SELECT ON sales.Invoice TO shop_reader;
 EOF
 cat > ontology/meaning.ttl <<'EOF'
 @prefix ex:   <http://example.com/shop/> .

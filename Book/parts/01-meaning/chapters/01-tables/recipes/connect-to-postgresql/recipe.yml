@@ -7,7 +7,7 @@ protocols: [check, ask]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection", "--query"]
 exit-codes: [0, 1, 2]
-references: [scowl-readme, psql, postgresql-connection, postgresql-ssl]
+references: [scowl-readme, psql, postgresql-connection, postgresql-ssl, postgresql-15]
 needs: [postgresql]      # verify gives {{postgresql}} the address of a server; see build/README.md
 
 fixtures:
@@ -25,6 +25,9 @@ fixtures:
     INSERT INTO Orders VALUES (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40)
       ON CONFLICT DO NOTHING;
     GRANT SELECT ON Store, Orders TO shop_reader;
+    CREATE SCHEMA IF NOT EXISTS sales;
+    CREATE TABLE IF NOT EXISTS sales.Invoice (InvoiceID INTEGER PRIMARY KEY, Amount INTEGER);
+    GRANT SELECT ON sales.Invoice TO shop_reader;
   ontology/meaning.ttl: |
     @prefix ex:   <http://example.com/shop/> .
     @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -123,6 +126,15 @@ cases:
         5 of 5 linked columns are in the database.
 
 
+  - id: dotnet-other-names
+    claim: >-
+      Server and User Id work as well as Host and Username, and SslMode can stay.
+    run: scowl check --ontology ontology --database postgresql --connection "Server={{postgresql-host}};Port={{postgresql-port}};Database=shop;User Id=shop_reader;Password=Change-Me-1;SslMode=Require"
+    expect:
+      exit: 0
+      stdout: |
+        5 of 5 linked columns are in the database.
+
   - id: unknown-setting
     claim: >-
       A setting that scowl does not know ends with exit code 1. The message names it, and lists those that it knows.
@@ -193,6 +205,26 @@ cases:
         Missing: Payment, column Amount
         0 of 2 linked columns are in the database.
 
+
+  - id: no-schema-right
+    claim: >-
+      A table in another schema is reported as missing when the login may read the table but not use the schema.
+    fixtures:
+      invoice.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:InvoiceTable
+            rr:logicalTable [ rr:tableName "sales.Invoice" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ; rr:class ex:Invoice ] ;
+            rr:predicateObjectMap [ rr:predicate ex:amount ; rr:objectMap [ rr:column "Amount" ] ] .
+    run: scowl check --ontology invoice.ttl --database postgresql --connection "postgresql://shop_reader:Change-Me-1@{{postgresql}}/shop"
+    expect:
+      exit: 1
+      stdout: |
+        Missing: sales.Invoice, column InvoiceID
+        Missing: sales.Invoice, column Amount
+        0 of 2 linked columns are in the database.
 
   - id: require
     claim: >-

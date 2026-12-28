@@ -19,5 +19,6 @@ Every off-site source the recipes lean on, under a stable key. A recipe cites th
 * [[[psql]]] _psql_, PostgreSQL. https://www.postgresql.org/docs/current/app-psql.html
 * [[[postgresql-connection]]] _Database Connection Control Functions_, PostgreSQL. https://www.postgresql.org/docs/current/libpq-connect.html
 * [[[postgresql-ssl]]] _SSL Support_, PostgreSQL. https://www.postgresql.org/docs/current/libpq-ssl.html
+* [[[postgresql-15]]] _Release 15_, the changes in PostgreSQL 15. https://www.postgresql.org/docs/release/15.0/
 * [[[adventureworks]]] _AdventureWorks sample databases_, Microsoft. https://learn.microsoft.com/sql/samples/adventureworks-install-configure
 * [[[dotnet-api]]] _.NET API browser_, Microsoft. https://learn.microsoft.com/dotnet/api/
