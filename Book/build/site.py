@@ -138,7 +138,7 @@ def film_code_svg():
 
 
 def stage_of(ident):
-    """The stage book.yml gives the book ({"label", "short", "banner"}), or None. An unknown stage stops
+    """The stage book.yml gives the book ({"label", "short", and "banner" when it is a warning}), or None. An unknown stage stops
     the build: a typo must not publish the book without its warning."""
     name = ident.get("stage")
     if not name:
@@ -172,8 +172,13 @@ def with_ribbon(cover, stage):
     return cover[:end] + ribbon + cover[end:]
 
 
+def is_warning(stage):
+    """Released has a ribbon and no banner: it warns of nothing, so no title and no llms.txt names it."""
+    return bool(stage and stage.get("banner"))
+
+
 def stage_banner(stage):
-    if not stage:
+    if not is_warning(stage):
         return ""
     label = html.escape(stage["label"])
     return (f'<aside class="stage-banner" aria-label="{label} notice"><p><strong>{label}: '
@@ -706,7 +711,7 @@ def main():
     index = json.loads((BOOK / "generated" / "index.json").read_text(encoding="utf-8"))["recipes"]
     total, verified = len(index), sum(1 for r in index if r.get("status") == "verified")
     # Counted from the verify results this build has, as the status sentence is (machine.status_sentence).
-    headline = (f"In the works: {plural(total, 'executable recipe')} so far · {verified:,} verified" if total else
+    headline = (f"{stage['short'] if stage else 'In the works'}: {plural(total, 'executable recipe')} so far · {verified:,} verified" if total else
                 "Coming soon: ScOWL answers questions now, and the recipes come next")
     titles = part_and_chapter_titles()
     status_html, parts_html = status_and_parts(index, titles)
@@ -716,8 +721,8 @@ def main():
                                 "on a database you already have.", "date": today,
               "repo": REPO, "scowl": SCOWL, "surly": SURLY, "snippy": SNIPPY,
               "stage_label": stage_label, "stage_banner": stage_banner(stage),
-              "stage_in_title": f" ({stage['label'].lower()})" if stage else "",
-              "stage_note": f"{stage['label']}, {stage['short'].lower()}. {stage['banner']}" if stage else "",
+              "stage_in_title": f" ({stage['label'].lower()})" if is_warning(stage) else "",
+              "stage_note": f"{stage['label']}, {stage['short'].lower()}. {stage['banner']}" if is_warning(stage) else "",
               "first_recipe": f'recipes/{index[0]["key"]}.html' if index else "contents.html",
               "status_html": status_html, "parts_html": parts_html, "site_url": SITE_URL,
               "keywords": html.escape(", ".join(SEO_KEYWORDS))}
