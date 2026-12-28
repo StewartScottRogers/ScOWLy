@@ -53,7 +53,7 @@ Two sister repositories supply what the recipes run against:
 
 | Repository | Gives a recipe |
 |---|---|
-| [ScOWL-Nest](https://github.com/StewartScottRogers/ScOWL-Nest) | A loaded, throwaway test database, SQL Server, PostgreSQL or SQLite |
+| [ScOWL-Nest](https://github.com/StewartScottRogers/ScOWL-Nest) | A loaded, throwaway test database, on any of eight engines |
 | [ScOWL-Wisdom](https://github.com/StewartScottRogers/ScOWL-Wisdom) | The ontology of a well-known database, with checked questions and answers. AdventureWorks is the first |
 
 An ontology that only one recipe uses stays in this repository, with that recipe.

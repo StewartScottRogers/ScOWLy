@@ -19,4 +19,5 @@ ScOWL-Nest starts the test databases that recipes are checked with. It may add e
 
 - When ScOWL-Nest adds an engine, it tells this repository by message, and the entry leaves the list.
 - The licenses were read at their sources, except Oracle's and IBM's full terms. The page says that IBM's are not clear.
+- The five First Choices left the list the same day, when ScOWL-Nest got them (its commit `95f5cd0`). Lower Priority is the only group for now.
 - No engine was run, and the scores are judgments.

@@ -429,11 +429,11 @@ TO_COME = {
         "file": "engines-to-come.yml", "title": "Database Engines to Come", "anchor": "_database_engines_to_come", "prefix": "engine-",
         "column": "Engine", "count": "candidates",
         "intro": "Database engines that ScOWL-Nest may add. https://github.com/StewartScottRogers/ScOWL-Nest[ScOWL-Nest] starts loaded, "
-                 "throwaway databases to test with. Today it has SQL Server, PostgreSQL and SQLite. "
+                 "throwaway databases to test with. Today it has SQL Server, PostgreSQL, MariaDB, MySQL, Firebird, Oracle Database Free, SQLite and DuckDB. "
                  "These are candidates: none is built, chosen or scheduled, and none was run for this list.\n\n"
                  "This list is not about what ScOWL can read. ScOWL reads SQL Server, PostgreSQL and SQLite only, "
                  "and the databases that it might read later are in <<_features_to_come>>.",
-        "order": "the first choices and those that can wait",
+        "order": "those that can wait",
         "standard": "License", "rank": "The rank says what to build first.",
         "open": "how open its license is (open, 15%)", "need": "how much testing needs it (need, 30%)",
     },
@@ -516,15 +516,15 @@ def to_come_appendix(kind):
 
     first = "".join(f". <<{c['id']},{c['name']}>>\n" for c in chosen[:5])
     return (head + f"{about['intro']}\n\n"
-            f"The {len(chosen)} candidates are in {len(groups)} groups, {about['order']}."
+            + (f"The {len(chosen)} candidates are in {len(groups)} groups, {about['order']}." if len(groups) > 1 else f"There are {len(chosen)} candidates.")
             + (f" The {len(rejected)} rejected ideas come last, with the reasons, so that nobody has to think of them again." if rejected else "")
             + "\n\n"
             f"{about.get('rank', 'The rank is another order: what to build first.')} Each entry is scored from 1 to 10 on four questions, and ranked by the weighted sum: "
             f"how many people would use it (use, 40%); {about.get('need', 'how much a reader needs it (need, 30%)')}; "
             f"{about.get('open', 'how open and stable its standard is (open, 15%, and 5 where there is none)')}; and how little work it is to build (ease, 15%). "
             "The scores are judgments, not measurements.\n\n"
-            f"The first five to build are:\n\n{first}"
-            "\n:sectnums!:\n"
+            + (f"The first five to build are:\n\n{first}" if len(chosen) > 5 else "")
+            + "\n:sectnums!:\n"
             + "".join(group_section(g) for g in groups)
             + ("\n=== Rejected\n" if rejected else "")
             + "".join(section(c) for c in rejected)
