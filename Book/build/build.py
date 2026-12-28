@@ -403,7 +403,8 @@ def protocols_appendix(by_proto):
 SCORE_WEIGHTS = {"use": 0.4, "need": 0.3, "open": 0.15, "ease": 0.15}
 
 
-# The two lists of what might come: commands (ADR-0004) and features of the commands there are (ADR-0005).
+# The lists of what might come: commands (ADR-0004), features of the commands there are (ADR-0005), and
+# database engines for ScOWL-Nest, the test databases (ADR-0007).
 TO_COME = {
     "command": {
         "file": "candidate-protocols.yml", "title": "Commands to Come", "anchor": "_commands_to_come", "prefix": "candidate-",
@@ -423,6 +424,18 @@ TO_COME = {
         "order": "in the order that ScOWL does its work: install it, connect to a database, read the ontology, link the tables, "
                  "understand the words, ask, and read the answers. Working safely and working with agents come after, because they "
                  "add to all of the rest",
+    },
+    "engine": {
+        "file": "engines-to-come.yml", "title": "Database Engines to Come", "anchor": "_database_engines_to_come", "prefix": "engine-",
+        "column": "Engine", "count": "candidates",
+        "intro": "Database engines that ScOWL-Nest may add. https://github.com/StewartScottRogers/ScOWL-Nest[ScOWL-Nest] starts loaded, "
+                 "throwaway databases to test with. Today it has SQL Server, PostgreSQL and SQLite. "
+                 "These are candidates: none is built, chosen or scheduled, and none was run for this list.\n\n"
+                 "This list is not about what ScOWL can read. ScOWL reads SQL Server, PostgreSQL and SQLite only, "
+                 "and the databases that it might read later are in <<_features_to_come>>.",
+        "order": "the first choices and those that can wait",
+        "standard": "License", "rank": "The rank says what to build first.",
+        "open": "how open its license is (open, 15%)", "need": "how much testing needs it (need, 30%)",
     },
 }
 
@@ -464,7 +477,7 @@ def to_come_groups(kind):
 
 
 def to_come_appendix(kind):
-    """One of the two appendices of what might come: the groups, each ranked, then the rejected."""
+    """One of the appendices of what might come: the groups, each ranked, then the rejected."""
     about = TO_COME[kind]
     rows = to_come_rows(kind)
     chosen = [c for c in rows if c["status"] == "candidate"]
@@ -482,14 +495,17 @@ def to_come_appendix(kind):
         is_rejected = c["status"] == "rejected"
         place = "" if is_rejected else f"Rank:: {c['rank']} of {len(chosen)}\n"
         today = f"Today:: {cell(c['today'])}\n" if "today" in c else ""
+        needs = f"What it needs:: {cell(c['needs'])}\n" if "needs" in c else ""
+        source = f" ({c['url']}[source])" if "url" in c else ""
         return (f"\n[[{c['id']}]]\n==== {c['name']}\n\n"
                 f"What it is:: {cell(c['what'])}\n"
                 f"{today}"
                 f"{'Why it was rejected' if is_rejected else 'Why it was chosen'}:: {cell(c['why'])}\n"
                 f"{place}"
                 f"Score:: {c['score']:.2f} (use {s['use']}, need {s['need']}, open {s['open']}, ease {s['ease']})\n"
-                f"Standard:: {c['standard']}\n"
-                f"For:: {serves[c['for']]}\n"
+                f"{needs}"
+                f"{about.get('standard', 'Standard')}:: {c['standard']}{source}\n"
+                f"{'' if 'for' not in c else 'For:: ' + serves[c['for']] + chr(10)}"
                 f"Researched:: {c['researched']}\n")
 
     def group_section(g):
@@ -500,16 +516,17 @@ def to_come_appendix(kind):
 
     first = "".join(f". <<{c['id']},{c['name']}>>\n" for c in chosen[:5])
     return (head + f"{about['intro']}\n\n"
-            f"The {len(chosen)} candidates are in {len(groups)} groups, {about['order']}. "
-            f"The {len(rejected)} rejected ideas come last, with the reasons, so that nobody has to think of them again.\n\n"
-            "The rank is another order: what to build first. Each entry is scored from 1 to 10 on four questions, and ranked by the weighted sum: "
-            "how many people would use it (use, 40%); how much a reader needs it (need, 30%); "
-            "how open and stable its standard is (open, 15%, and 5 where there is none); and how little work it is to build (ease, 15%). "
+            f"The {len(chosen)} candidates are in {len(groups)} groups, {about['order']}."
+            + (f" The {len(rejected)} rejected ideas come last, with the reasons, so that nobody has to think of them again." if rejected else "")
+            + "\n\n"
+            f"{about.get('rank', 'The rank is another order: what to build first.')} Each entry is scored from 1 to 10 on four questions, and ranked by the weighted sum: "
+            f"how many people would use it (use, 40%); {about.get('need', 'how much a reader needs it (need, 30%)')}; "
+            f"{about.get('open', 'how open and stable its standard is (open, 15%, and 5 where there is none)')}; and how little work it is to build (ease, 15%). "
             "The scores are judgments, not measurements.\n\n"
             f"The first five to build are:\n\n{first}"
             "\n:sectnums!:\n"
             + "".join(group_section(g) for g in groups)
-            + "\n=== Rejected\n"
+            + ("\n=== Rejected\n" if rejected else "")
             + "".join(section(c) for c in rejected)
             + "\n:sectnums:\n")
 
@@ -611,6 +628,7 @@ def main():
     (GEN / "by-protocol.adoc").write_text("// Generated. Do not edit.\n" + protocols_appendix(by_proto), encoding="utf-8")
     (GEN / "candidate-protocols.adoc").write_text("// Generated. Do not edit.\n" + to_come_appendix("command"), encoding="utf-8")
     (GEN / "features-to-come.adoc").write_text("// Generated. Do not edit.\n" + to_come_appendix("feature"), encoding="utf-8")
+    (GEN / "engines-to-come.adoc").write_text("// Generated. Do not edit.\n" + to_come_appendix("engine"), encoding="utf-8")
     run(["asciidoctor", "-o", str(OUT / "scowly.html"), str(BOOK / "book.adoc")])
     print(f"{len(index)} recipe(s); book at {OUT / 'scowly.html'}; index at {GEN / 'index.json'}")
 

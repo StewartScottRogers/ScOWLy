@@ -1,0 +1,109 @@
+# Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; see ../LICENSE.txt.
+# Database Engines to Come (ADR-0007): engines that ScOWL-Nest, the test databases, may add. It is not about
+# what ScOWL can read: a database for ScOWL goes in features-to-come.yml. ScOWL-Nest proposed the entries by
+# message on 2026-12-27. The licenses and image sizes (amd64) were looked up here that day, except where an
+# entry says otherwise. No engine was run. `standard` is the license, `url` is where it is, `needs` is what it takes to run.
+groups:
+  - id: first
+    title: "First Choices"
+    about: "Best first. Together they cover the MySQL family, a second database in a file, an unusual SQL, and large companies."
+  - id: later
+    title: "Lower Priority"
+    about: "Possible, each with a reason to wait."
+candidates:
+  - name: "MariaDB"
+    schemes: [mariadb]
+    kind: engine
+    standard: "GPL-2.0"
+    url: https://github.com/MariaDB/server/blob/main/COPYING
+    what: "Would start a loaded MariaDB, a relative of MySQL that grew from its source."
+    needs: "Docker, and an image of about 104 MB."
+    why: "It stands in for much of the MySQL family, and it is light."
+    scores: {use: 8, need: 9, open: 9, ease: 6}
+    status: candidate
+    group: first
+    researched: 2026-12-27
+  - name: "MySQL 8.4"
+    schemes: [mysql]
+    kind: engine
+    standard: "GPL-2.0"
+    url: https://github.com/mysql/mysql-server/blob/8.4/LICENSE
+    what: "Would start a loaded MySQL."
+    needs: "Docker, and an image of about 231 MB."
+    why: "It is very widely used, and it differs from MariaDB in places. It is little work once MariaDB is there."
+    scores: {use: 9, need: 7, open: 9, ease: 7}
+    status: candidate
+    group: first
+    researched: 2026-12-27
+  - name: "DuckDB"
+    schemes: [duckdb]
+    kind: engine
+    standard: "MIT"
+    url: https://github.com/duckdb/duckdb/blob/main/LICENSE
+    what: "Would make a loaded DuckDB file."
+    needs: "No Docker: the database is a file, as with SQLite."
+    why: "It suits large data, and nobody has to install a server for it."
+    scores: {use: 6, need: 7, open: 10, ease: 9}
+    status: candidate
+    group: first
+    researched: 2026-12-27
+  - name: "Firebird 5"
+    schemes: [firebird]
+    kind: engine
+    standard: "IPL and IDPL, both variants of the Mozilla Public License 1.1"
+    url: https://github.com/FirebirdSQL/firebird#licensing
+    what: "Would start a loaded Firebird."
+    needs: "Docker, and an image of about 69 MB."
+    why: "It is a small server whose SQL differs from the others, so it finds what a program takes for granted."
+    scores: {use: 4, need: 5, open: 8, ease: 6}
+    status: candidate
+    group: first
+    researched: 2026-12-27
+  - name: "Oracle Database Free"
+    schemes: [oracle]
+    kind: engine
+    standard: "Oracle's own terms. Free, with limits: 2 processors, 2 GB of memory and 12 GB of data"
+    url: https://www.oracle.com/database/free/
+    what: "Would start a loaded Oracle Database, in its free edition."
+    needs: "Docker, and an image of about 854 MB, which a volunteer project makes."
+    why: "Large companies often use Oracle. It is the most work of the five."
+    scores: {use: 6, need: 6, open: 3, ease: 2}
+    status: candidate
+    group: first
+    researched: 2026-12-27
+  - name: "ClickHouse"
+    schemes: [clickhouse]
+    kind: engine
+    standard: "Apache-2.0"
+    url: https://github.com/ClickHouse/ClickHouse/blob/master/LICENSE
+    what: "Would start a loaded ClickHouse."
+    needs: "Docker. The size of the image was not looked up."
+    why: "It is built for analysis, and it does not enforce the links between tables. Those links are part of what a test here is about."
+    scores: {use: 4, need: 3, open: 10, ease: 5}
+    status: candidate
+    group: later
+    researched: 2026-12-27
+  - name: "CockroachDB"
+    schemes: [cockroachdb]
+    kind: engine
+    standard: "The CockroachDB Software License. Beyond limited use outside production, it asks for a license key"
+    url: https://github.com/cockroachdb/cockroach/blob/master/LICENSE
+    what: "Would start a loaded CockroachDB."
+    needs: "Docker. The size of the image was not looked up."
+    why: "It behaves mostly like PostgreSQL, which is there already, so it would find little that is new."
+    scores: {use: 3, need: 3, open: 3, ease: 7}
+    status: candidate
+    group: later
+    researched: 2026-12-27
+  - name: "IBM Db2 Community Edition"
+    schemes: [db2]
+    kind: engine
+    standard: "IBM's own terms. Whether they allow publishing an image with data in it is not clear"
+    url: https://www.ibm.com/products/db2
+    what: "Would start a loaded Db2."
+    needs: "Docker. The size of the image was not looked up."
+    why: "ScOWL-Nest shares its loaded images where a license allows it, and no clear permission was found."
+    scores: {use: 3, need: 4, open: 2, ease: 2}
+    status: candidate
+    group: later
+    researched: 2026-12-27

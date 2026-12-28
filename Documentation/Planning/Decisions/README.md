@@ -10,6 +10,7 @@ Architecture decision records for the ScOWLy repository. One file per decision, 
 - [ADR-0004](ADR-0004-commands-to-come-in-groups.md) - Commands to Come is in groups by a reader's need; the rank says what to build first.
 - [ADR-0005](ADR-0005-features-to-come.md) - Features to Come is a second list, for what the commands that exist could learn.
 - [ADR-0006](ADR-0006-recipes-that-need-a-server.md) - A recipe can need a database server; without one it is not run, and not counted as verified. Schema 4.
+- [ADR-0007](ADR-0007-database-engines-to-come.md) - Database Engines to Come is a third list, for what ScOWL-Nest may add.
 
 ## Inherited
 
