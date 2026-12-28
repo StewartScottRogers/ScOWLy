@@ -1,6 +1,14 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: add-up-by-meaning-in-csharp
 
+## Third review
+
+Verdict: accept
+
+By the same separate agent, which did not write the recipe, 2026-12-28, at commit 9056a84, on Windows, with SQLite: all cases pass, and lint has no findings. Only the changes since the second review were looked at. Finding 6 is fixed. The new sentences made their paragraph 62 words long in that commit. The working copy has it split in two, which is right and is what this verdict is for. Nothing else is open.
+
+Not tried: Linux, macOS, PostgreSQL, SQL Server.
+
 ## Second review
 
 Verdict: accept, with one minor finding open
@@ -11,7 +19,7 @@ The program is largely new, and was read as new code: no fault was found in it, 
 
 Outcome of the first review: all five findings are fixed. The orders of 100, 300, 200 and 400 now give "A: 100, 10.0 percent", "Other orders: 900, 90.0 percent" and "Everything: 1000". With `de-DE` all numbers have a point. Returns, a sum of 1E+30, a missing database file and a database without orders behave as the Discussion says.
 
-6. Open. Minor, item 5: with fractions, the line for other orders can show an amount although there are no such orders. Seven orders in a `REAL` column, all of known stores, gave "Other orders: 0.000000000000002", because the database adds in another order for each question. "Round the sums for printing too" cures it, and does not say why it matters here. To satisfy, after that sentence: "If not, the line for other orders can show a very small amount when there are none. That was tried by hand." With `:0.00` after the three amounts, the line was `0.00`.
+6. Fixed. Minor, item 5: with fractions, the line for other orders can show an amount although there are no such orders. Seven orders in a `REAL` column, all of known stores, gave "Other orders: 0.000000000000002", because the database adds in another order for each question. "Round the sums for printing too" cures it, and does not say why it matters here. To satisfy, after that sentence: "If not, the line for other orders can show a very small amount when there are none. That was tried by hand." With `:0.00` after the three amounts, the line was `0.00`.
 
 Not tried: Linux, macOS, PostgreSQL, SQL Server.
 

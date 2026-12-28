@@ -1,6 +1,14 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: find-what-is-missing-in-csharp
 
+## Third review
+
+Verdict: accept
+
+By the same separate agent, which did not write the recipe, 2026-12-28, at commit 9056a84, on Windows, with SQLite: all cases pass, and lint has no findings. Only the changes since the second review were looked at. Finding 7 is fixed. Nothing is open.
+
+Not tried: Linux, macOS, PostgreSQL, SQL Server.
+
 ## Second review
 
 Verdict: accept, with one minor finding open
@@ -9,7 +17,7 @@ By the same separate agent, which did not write the recipe, 2026-12-28, at commi
 
 Outcome of the first review: all six findings are fixed. The eight stores with odd identifiers are now counted as 8. The new cases `drop-a-column` and `half-way` are true.
 
-7. Open. Minor, item 4: "because `dotnet run` ends with 1 when it cannot build the program" has no case, and the recipe does not say how it is known. It is true: a program that does not compile gave 1. To satisfy, add after it: "That was tried by hand."
+7. Fixed. Minor, item 4: "because `dotnet run` ends with 1 when it cannot build the program" has no case, and the recipe does not say how it is known. It is true: a program that does not compile gave 1. To satisfy, add after it: "That was tried by hand."
 
 Not tried: Linux, macOS, PostgreSQL, SQL Server.
 

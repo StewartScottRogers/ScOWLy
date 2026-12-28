@@ -1,6 +1,14 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: get-answers-as-json-in-csharp
 
+## Third review
+
+Verdict: accept
+
+By the same separate agent, which did not write the recipe, 2026-12-28, at commit 9056a84, on Windows, with SQLite: all cases pass, and lint has no findings. Only the changes since the second review were looked at. Finding 8 is fixed. With `xsd:boolean`, 2 and `yes` are now left as text; `14:30` with `xsd:dateTime` gets the date of today, as the Discussion says; the solution prints the same. Nothing is open.
+
+Not tried: Linux, macOS, PostgreSQL, SQL Server.
+
 ## Second review
 
 Verdict: send back, for finding 8: one new sentence is false.
@@ -9,7 +17,7 @@ By the same separate agent, which did not write the recipe, 2026-12-28, at commi
 
 Outcome of the first review: all seven findings are fixed, and the new case `yes-or-no-as-number` is true. An infinite number, a small `decimal`, a too large whole number, `xsd:int` and a name twice in `SELECT` behave as the Discussion says.
 
-8. Open. Moderate, items 4, 5: "If the value does not fit it, the program ends with an exception" is false for two datatypes. With `xsd:boolean`, 2 and `yes` are both printed as `False (Boolean)`, with no message. With `xsd:dateTime`, a time alone, `14:30`, gets the date of today. To satisfy, two lines in place of the one for `boolean`:
+8. Fixed. Moderate, items 4, 5: "If the value does not fit it, the program ends with an exception" is false for two datatypes. With `xsd:boolean`, 2 and `yes` are both printed as `False (Boolean)`, with no message. With `xsd:dateTime`, a time alone, `14:30`, gets the date of today. To satisfy, two lines in place of the one for `boolean`:
 
    ```csharp
    XmlSchema + "boolean" when text is "true" or "1" => true,

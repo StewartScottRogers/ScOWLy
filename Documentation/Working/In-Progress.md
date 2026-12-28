@@ -5,7 +5,7 @@ Work that is started and not finished. Update it when work stops or moves on, an
 
 ## More C# recipes
 
-On the branch `verify-run/more-csharp`: six recipes in `05-from-csharp`, `drafted` in `Book/editorial/plan.yml`. Next: a separate review, the run on three platforms, the author's yes, publishing, and the README's table.
+On the branch `verify-run/more-csharp`: six recipes in `05-from-csharp`, `drafted` in `Book/editorial/plan.yml`. The separate review accepts all six. Next: the last run on three platforms, the author's yes, publishing, and the README's table.
 
 ## Waiting for the author
 

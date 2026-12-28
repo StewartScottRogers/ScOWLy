@@ -39,7 +39,9 @@ The first `OPTIONAL` keeps Town Wheels, which has no orders. The second keeps an
 
 `--format json` asks for JavaScript Object Notation (JSON), in the form for answers to SPARQL; see <<sparql-json>>. A sum arrives as text. `NumberStyles.Float` lets `decimal.Parse` read a number written as `5E-05` too. A sum too large for a `decimal` ends the program with an exception. That was tried by hand.
 
-The shares are rounded for printing, so they can add up to a little more or less than 100. Keep the numbers as they are until you print them. If your column has fractions, round the sums for printing too. If not, the line for other orders can show a very small amount when there are none. That was tried by hand.
+The shares are rounded for printing, so they can add up to a little more or less than 100. Keep the numbers as they are until you print them.
+
+If your column has fractions, round the sums for printing too. If not, the line for other orders can show a very small amount when there are none. That was tried by hand.
 
 The program writes the numbers with a point on every computer. Use the person{apos}s own culture in place of the invariant one if a person will read them.
 
