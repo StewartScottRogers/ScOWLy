@@ -14,19 +14,28 @@ var server = new StdioClientTransportOptions
 };
 await using McpClient scowl = await McpClient.CreateAsync(new StdioClientTransport(server));
 
-// The word goes into the question between quotation marks, so its own must not end it there.
-string word = args[0].Replace("\\", "\\\\").Replace("\"", "\\\"");
+// The word goes into the question between quotation marks. A backslash before its own keeps
+// them from ending it there. A line break is not allowed in it, so it is written as \n.
+string word = args[0].Replace("\\", "\\\\").Replace("\"", "\\\"")
+    .Replace("\n", "\\n").Replace("\r", "\\r");
 
 CallToolResult exact = await AskAsync($"FILTER(?name = \"{word}\")");
-Console.WriteLine($"Exactly: {RowsOf(exact).Length} found");
+if (exact.IsError == true)
+{
+    Console.Write(TextOf(exact));
+    return 1;
+}
 
-if (exact.IsError != true && RowsOf(exact).Length == 0)
+Console.WriteLine(HasAnswers(exact) ? "Exactly: found" : "Exactly: nothing");
+if (!HasAnswers(exact))
 {
     // LCASE makes the names small, so the word must be small too.
     CallToolResult inside = await AskAsync($"FILTER(CONTAINS(LCASE(?name), \"{word.ToLowerInvariant()}\"))");
-    Console.WriteLine($"Inside a name: {RowsOf(inside).Length} found");
     Console.Write(TextOf(inside));
+    return inside.IsError == true ? 1 : 0;
 }
+
+return 0;
 
 async Task<CallToolResult> AskAsync(string filter)
 {
@@ -38,9 +47,9 @@ async Task<CallToolResult> AskAsync(string filter)
     return await scowl.CallToolAsync("ask", question);
 }
 
-// The first line has the names of the columns.
-static string[] RowsOf(CallToolResult result) =>
-    TextOf(result).Split('\n', StringSplitOptions.RemoveEmptyEntries)[1..];
+// The first line has the names of the columns, and each answer comes below it.
+static bool HasAnswers(CallToolResult result) =>
+    TextOf(result).Split('\n', StringSplitOptions.RemoveEmptyEntries).Length > 1;
 
 static string TextOf(CallToolResult result) =>
     result.Content.OfType<TextContentBlock>().Single().Text;

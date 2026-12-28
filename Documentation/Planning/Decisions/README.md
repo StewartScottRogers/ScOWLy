@@ -11,6 +11,7 @@ Architecture decision records for the ScOWLy repository. One file per decision, 
 - [ADR-0005](ADR-0005-features-to-come.md) - Features to Come is a second list, for what the commands that exist could learn.
 - [ADR-0006](ADR-0006-recipes-that-need-a-server.md) - A recipe can need a database server; without one it is not run, and not counted as verified. Schema 4.
 - [ADR-0007](ADR-0007-database-engines-to-come.md) - Database Engines to Come is a third list, for what ScOWL-Nest may add.
+- [ADR-0008](ADR-0008-recipes-that-download.md) - A recipe may download a public database or a shared ontology, at a fixed version. Proposed.
 
 ## Inherited
 

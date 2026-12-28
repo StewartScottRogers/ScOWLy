@@ -16,13 +16,14 @@ await using McpClient scowl = await McpClient.CreateAsync(new StdioClientTranspo
 
 const int PageSize = 200;   // the most that the ask tool gives
 var names = new List<string>();
+int pagesRead = 0;
 int rowsOnPage;
 do
 {
     string query = $$"""
         PREFIX ex: <http://example.com/shop/>
         SELECT ?name WHERE { ?product a ex:Product ; ex:name ?name }
-        ORDER BY ?product LIMIT {{PageSize}} OFFSET {{names.Count}}
+        ORDER BY ?product LIMIT {{PageSize}} OFFSET {{pagesRead * PageSize}}
         """;
     var question = new Dictionary<string, object?> { ["query"] = query };
     CallToolResult page = await scowl.CallToolAsync("ask", question);
@@ -35,10 +36,11 @@ do
     // The first line has the names of the columns.
     string[] rows = TextOf(page).Split('\n', StringSplitOptions.RemoveEmptyEntries)[1..];
     names.AddRange(rows);
+    pagesRead++;
     rowsOnPage = rows.Length;
     Console.WriteLine($"{rowsOnPage} answers");
 }
-while (rowsOnPage == PageSize);
+while (rowsOnPage >= PageSize);   // a line break in a value makes more lines than answers
 
 Console.WriteLine($"{names.Count} in all, {names.Distinct().Count()} different");
 return 0;

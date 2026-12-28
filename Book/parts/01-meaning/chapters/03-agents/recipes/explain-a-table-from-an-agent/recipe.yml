@@ -81,6 +81,17 @@ cases:
         isError: true
         scowl describe: The ontology files say nothing about 'Nm'.
 
+  - id: key-column
+    claim: >-
+      The key column is in no answer. Asking for it by name is an error too.
+    program: call.cs
+    args: ["describe", "CustID"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: true
+        scowl describe: The ontology files say nothing about 'CustID'.
+
   - id: capitals
     claim: >-
       Capitals do not matter in the name of a table.
@@ -110,6 +121,18 @@ cases:
   - id: ask
     claim: >-
       Without a connection, the ask tool is still there, and gives an error.
+    program: call.cs
+    args: ["ask", "SELECT ?name WHERE { ?customer <http://example.com/shop/name> ?name }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: true
+        scowl ask: --connection is missing. To keep a password off the command line, set the variable SCOWL_CONNECTION instead.
+
+  - id: variable
+    claim: >-
+      A connection in the variable SCOWL_CONNECTION does not reach the server, because the program takes it away.
+    env: {"SCOWL_CONNECTION": "nothere.db"}
     program: call.cs
     args: ["ask", "SELECT ?name WHERE { ?customer <http://example.com/shop/name> ?name }"]
     expect:

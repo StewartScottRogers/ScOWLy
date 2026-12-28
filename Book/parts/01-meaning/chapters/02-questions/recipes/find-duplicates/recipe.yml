@@ -75,9 +75,21 @@ cases:
         key,town,stores
         hill bikes,Akron,2
 
+  - id: which-names
+    claim: >-
+      To see the stores behind the solution, compare the two names in small letters.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?a ?b WHERE { ?a <http://example.com/shop/name> ?name ; <http://example.com/shop/number> ?x . ?b <http://example.com/shop/name> ?other ; <http://example.com/shop/number> ?y FILTER(LCASE(?name) = LCASE(?other) && ?x < ?y) } ORDER BY ?a ?b"
+    expect:
+      exit: 0
+      stdout: |
+        a,b
+        http://example.com/shop/store/1,http://example.com/shop/store/3
+        http://example.com/shop/store/1,http://example.com/shop/store/5
+        http://example.com/shop/store/3,http://example.com/shop/store/5
+
   - id: which
     claim: >-
-      To see which stores they are, ask for two stores with one phone number, and keep each pair once by comparing their numbers.
+      One variable for both phone numbers finds the stores that share one. Comparing the numbers of the stores keeps each pair once.
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?a ?b ?phone WHERE { ?a <http://example.com/shop/phone> ?phone ; <http://example.com/shop/number> ?x . ?b <http://example.com/shop/phone> ?phone ; <http://example.com/shop/number> ?y FILTER(?x < ?y) }"
     expect:
       exit: 0

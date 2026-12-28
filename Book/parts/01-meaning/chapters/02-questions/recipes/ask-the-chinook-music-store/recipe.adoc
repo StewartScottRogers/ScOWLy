@@ -17,15 +17,19 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Chinook is a sample database: artists, albums, tracks, customers and invoices, all made up or public; see <<chinook>>. The first command downloads it as one SQLite file of about 1 megabyte.
+Chinook is a sample database: artists, albums, tracks, customers and invoices. The music is real, and the customers and the sales are made up; see <<chinook>>. The first `curl` command downloads it as one SQLite file of about 1 megabyte.
 
-ScOWL-Wisdom has ontologies for well-known databases; see <<scowl-wisdom>>. The next three commands download the three files for Chinook, and the last a question that comes with them. The long number in each address is a version, so that you get the files this recipe was checked with.
+ScOWL-Wisdom has ontologies for well-known databases; see <<scowl-wisdom>>. The next three download the three files for Chinook, and the last a question that comes with them. The long number in each address is a version, so that you get the files this recipe was checked with.
 
 With `curl`, `-f` ends with an error if a file is not there, `-sS` shows errors and nothing else, `-L` follows a move, and `--retry 3` tries again. `-o` names the file, `--create-dirs` makes its folder, and `-O` keeps the name it has; see <<curl>>.
+
+In Windows PowerShell 5.1, `curl` is another command. Use `run.ps1`, or PowerShell 7.
 
 The question, `top-artists.rq`, is in SPARQL; see <<sparql11>>. It goes from a sale to its track, its album and its artist. In the database that is four tables, and the question names none.
 
 To find what else you can ask, run `scowl describe --ontology ontology`. It lists ten classes. With a name, such as `Track`, it explains one, with its properties. `scowl check` finds all 35 columns that the files name.
+
+To ask the question that came with the ontology, use `--query-file customers-who-spent-most.rq`. It gives the customers who spent more than 45 dollars in all.
 
 Three things surprise people. Many tracks have no composer: ask for it, and 978 of the 3503 tracks are left out, unless you put it in `OPTIONAL`.
 

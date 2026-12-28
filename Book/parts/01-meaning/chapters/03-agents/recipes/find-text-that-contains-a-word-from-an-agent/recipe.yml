@@ -46,8 +46,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        Exactly: 0 found
-        Inside a name: 3 found
+        Exactly: nothing
         name
         Bicycle Lamp
         Road Bicycle
@@ -61,7 +60,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        Exactly: 1 found
+        Exactly: found
 
   - id: nothing
     claim: >-
@@ -71,9 +70,42 @@ cases:
     expect:
       exit: 0
       stdout: |
-        Exactly: 0 found
-        Inside a name: 0 found
+        Exactly: nothing
         name
+
+  - id: line-break
+    claim: >-
+      A line break in the word gives no error.
+    program: find.cs
+    args: ["Bicycle\nLamp"]
+    expect:
+      exit: 0
+      stdout: |
+        Exactly: nothing
+        name
+
+  - id: empty
+    claim: >-
+      An empty word is inside every name.
+    program: call.cs
+    args: ["ask", "SELECT (COUNT(?product) AS ?products) WHERE { ?product <http://example.com/shop/name> ?name FILTER(CONTAINS(?name, \"\")) }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        products
+        5
+
+  - id: only-reads
+    claim: >-
+      A question that would delete something is an error.
+    program: call.cs
+    args: ["ask", "DELETE WHERE { ?product <http://example.com/shop/name> ?name }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: true
+        scowl ask: The question, line 1, column 8: ScOWL only reads. It cannot change data.
 
   - id: quotation-mark
     claim: >-
@@ -83,8 +115,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        Exactly: 0 found
-        Inside a name: 1 found
+        Exactly: nothing
         name
         "26"" Wheel"
 
@@ -123,8 +154,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        Exactly: 0 found
-        Inside a name: 0 found
+        Exactly: nothing
         name
 
   - id: capital

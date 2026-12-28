@@ -91,6 +91,28 @@ cases:
         Cy,
         Di,Di in Akron
 
+  - id: left-out
+    claim: >-
+      Without OPTIONAL, Cy, who has no town, is not in the answer.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?place WHERE { ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/town> ?town BIND(CONCAT(?first, ' in ', ?town) AS ?place) } ORDER BY ?place"
+    expect:
+      exit: 0
+      stdout: |
+        place
+        Ann in Dayton
+        Bo in Akron
+        Di in Akron
+
+  - id: small-letters
+    claim: >-
+      LCASE gives a text in small letters, inside CONCAT too.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?place WHERE { ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/town> ?town BIND(CONCAT(?first, ' in ', LCASE(?town)) AS ?place) } ORDER BY ?place LIMIT 1"
+    expect:
+      exit: 0
+      stdout: |
+        place
+        Ann in dayton
+
   - id: find-them
     claim: >-
       The things without a result are found with !BOUND.
@@ -141,6 +163,15 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "Use BIND inside the braces"
+
+  - id: bind-first
+    claim: >-
+      BIND before the statements that find its parts is refused, and the message says to move it.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { BIND(CONCAT(?first, ' ', ?last) AS ?name) ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/lastName> ?last }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Move the BIND below one that does"
 
   - id: used-name
     claim: >-

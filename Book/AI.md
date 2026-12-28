@@ -29,6 +29,7 @@ You are writing and maintaining *ScOWLy*, a cookbook in which every recipe shows
 - **The database: [ScOWL-Nest](https://github.com/StewartScottRogers/ScOWL-Nest).** Its `AGENTS.md` has the commands. `scowl-nest list` shows every database, `prepare` builds one once per computer, `up` starts a fresh copy and prints an ID and its connection strings, and `down <id>` stops it. Use `connection`, which can only read, not `adminConnection`. A SQLite string is written for another library: give a program that wants a path only the part after `Data Source=`.
 - **The ontology: [ScOWL-Wisdom](https://github.com/StewartScottRogers/ScOWL-Wisdom).** Each folder in `Ontologies/` has the name of its dataset in ScOWL-Nest. Read its `README.md` first, then start from a question in `questions/`, whose answer is checked.
 - An ontology that only one recipe uses stays here, as a fixture of that recipe.
+- A recipe whose subject is a public database or a shared ontology may download it in `setup:`, in front of the reader. Each address names a release or a commit, its licence permits the use, and nothing downloaded is committed (ADR-0008).
 - Never copy a database or a shared ontology into this repository. If one is missing or wrong, send its repository a message (`../Messages/README.md`).
 
 ## To add a command

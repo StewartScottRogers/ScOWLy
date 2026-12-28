@@ -1,0 +1,13 @@
+<!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
+# Review: find-what-is-missing-from-an-agent
+
+Verdict: send back
+
+By a separate agent, which did not write the recipe, 2026-12-28, against ScOWL ae5851e (0.2.0) on Windows, with SQLite: 6 of 6 cases pass, and lint has no findings. `run.sh` and `run.ps1` gave the printed answer in new folders. The expected outputs were worked out from the fixtures and agree. The list of tools shows that `ask` takes only `query`, so there is no format to choose.
+
+Not tried: Linux, macOS, PostgreSQL, SQL Server, a real AI program.
+
+1. Major, items 1, 5: the check with numbers can confirm the wrong answer. Order 14 names store 9, which is not in the table. The shorter question, `SELECT (COUNT(DISTINCT ?store) AS ?withOrders) WHERE { ?order <http://example.com/shop/placedBy> ?store }`, gives 3, the same as the number of stores, so nothing seems to be missing. The case `count` is right only because it has `?store a ex:Store`, and the text does not say so. To satisfy, in place of the paragraph "Let the agent check with numbers": "Let the agent check with numbers. Two stores have orders and there are three in all, so one must be without. Both counts need `?store a ex:Store`. One order names a store that is not in the table, and without that line the first count is three too." Add a case with the question above, which prints `isError: false`, `withOrders`, `3`.
+2. Minor, items 1, 5: `missing.cs` ends with exit code 0 when no question is answered. With `shop.db` missing it prints "is refused" twice and exits 0. To satisfy: `return 0;` in place of `break;`, and `return 1;` after the loop. Tried: exit code 0 with the database, 1 without.
+3. Minor, item 5: the comment at the top of `missing.cs` says that it "reads the message, and asks in another way". It reads only the mark, and prints the message. To satisfy: "Does what an agent does when a question is refused: sees that the result is an error, and asks in another way."
+4. Minor, item 5: "The program tries the next question only when it sees an error" is true for any error, a wrong database path too, where another wording does not help. To satisfy, after it: "An error can have another cause, such as a wrong path, so an agent must read the message."

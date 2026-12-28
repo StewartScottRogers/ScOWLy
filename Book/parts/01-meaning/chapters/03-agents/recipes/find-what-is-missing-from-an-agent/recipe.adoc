@@ -23,11 +23,15 @@ To run it you need the .NET 10 software development kit (SDK) and `scowl-mcp` on
 
 The program sends two questions to the `ask` tool. `minus.rq` and `not-exists.rq` ask the same thing in the language SPARQL; see <<sparql11>>. Many people would write the first, and so may an AI model. `scowl-mcp` does not support `MINUS`, and says so: the result is marked as an error, and the message names the word and its place.
 
-So look at the mark on every result before you use its text. The program tries the next question only when it sees an error. A real agent has no second file. Tell it in its instructions to use `FILTER NOT EXISTS`, and it is right the first time.
+So look at the mark on every result before you use its text. The program tries the next question only when it sees an error. An error can have another cause, such as a wrong path, so an agent must read the message.
+
+A real agent has no second file. Tell it in its instructions to use `FILTER NOT EXISTS`, and it is right the first time.
 
 A wrong question is more dangerous than a refused one. With `?shop` inside the braces and `?store` outside, the answer is empty, and not an error. An agent then reports that every store has ordered.
 
 Let the agent check with numbers. Two stores have orders and there are three in all, so one must be without.
+
+Both counts need `?store a ex:Store`. One order names a store that is not in the table, and without that line the first count is three too.
 
 An agent can also be misled by a list. With `OPTIONAL`, a missing phone number and an empty one look the same in the text that the tool gives. To know which are missing, ask with `FILTER NOT EXISTS`. The tool has no other format to choose.
 

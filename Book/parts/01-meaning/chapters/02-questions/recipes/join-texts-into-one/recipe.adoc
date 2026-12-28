@@ -21,11 +21,13 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its words for `Employee`, `firstName` and `lastName`.
 
-`BIND(... AS ?name)` goes inside the braces, after the statements that find the parts. The name after `AS` must be new. After that line, it works like any other: `ORDER BY`, `GROUP BY` and a later `FILTER` can use it.
+`BIND(... AS ?name)` goes inside the braces, after the statements that find the parts; before them, it is refused. The name after `AS` must be new. After that line, it works like any other: `ORDER BY`, `GROUP BY` and a later `FILTER` can use it.
 
 Do not put `CONCAT` after `SELECT`. `scowl` refuses it there with exit code 1, and the message says to use `BIND`.
 
 If one part is missing, the whole result is missing. Cy has no town, so `CONCAT(?first, ' in ', ?town)` gives an empty place, without the first name either. Put the town in `OPTIONAL`, or Cy is not in the answer at all. `FILTER(!BOUND(?place))` finds the ones without a result.
+
+The solution leaves out an employee without a first or a last name, too. An empty text is not missing: the result is there, with nothing in that place. Both were tried by hand.
 
 `UCASE` gives a text in capitals and `LCASE` in small letters, inside `CONCAT` too. A number can be a part as well, such as the salary.
 

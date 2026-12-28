@@ -25,9 +25,13 @@ To run it you need the .NET 10 software development kit (SDK) and `scowl-mcp` on
 
 The ontology files have those words: `meaning.ttl` in the Web Ontology Language (OWL), see <<owl2>>, and `tables.ttl` in the RDB to RDF Mapping Language (R2RML), see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework. The better their comments, the more the agent learns.
 
-There is no `--connection` here, so the agent learns about the data and sees none of it. The `ask` tool is still in the list, and gives an error. `--database` must be there all the same, or the server does not start.
+There is no `--connection` here, so the agent learns about the data and sees none of it. The `ask` tool is still in the list, and gives an error. `--database` must be there all the same, or the server does not start. That was tried by hand.
+
+The variable `SCOWL_CONNECTION` is a connection too. The program takes it away from the server. With a real agent, see that it is not set where the server starts.
 
 An agent that writes its own query needs the columns. `describe` with the name of a property, such as `customerSince`, says which column holds it. It does not work the other way: `Nm`, a column, is an error. So let the agent look up the table, and then each property.
+
+The key column, `CustID`, is in no answer. Tell the agent its name if it has to join tables.
 
 Capitals do not matter in the name of a table. A table that no file links is an error, and the message names it. Tell the agent to say so then, and not to guess.
 

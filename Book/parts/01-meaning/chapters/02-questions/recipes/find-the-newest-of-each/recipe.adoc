@@ -19,6 +19,8 @@ include::.generated/solution.adoc[]
 
 The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `newest.rq`, is in SPARQL; see <<sparql11>>. For each order, it looks for another one of the same store with a later day. `FILTER NOT EXISTS` keeps the orders that have none.
 
+The total is in `OPTIONAL`. Without that, a store whose newest order has no total, such as Valley Cycles, would not be in the answer at all.
+
 For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its words for `placedBy`, `number`, `placedOn`, `total` and `name`.
 
 Use the same `?store` inside the braces and outside. With no store inside, only the newest order of all is left.
@@ -27,7 +29,7 @@ Lake Cycles ordered twice on its newest day. The part after `||` settles that: o
 
 `MAX(?day)` with `GROUP BY` is shorter, and enough if you want the day alone. It cannot give the total of that order. `MAX(?total)` beside it is the store{apos}s largest total, here 250 for Hill Bikes, whose newest order came to 40. No message warns you.
 
-Compare something else, and the question finds something else. With the totals, it is the largest order of each store. With `<`, it is the oldest day.
+Compare something else, and the question finds something else. With the totals, it is the largest order of each store. With `<`, it is the oldest day. Keep the part after `||`, with the same change, or equal ones are all listed.
 
 A store without orders is not in the answer, and an order without a day is never the newest. <<find-what-is-missing>> finds both.
 

@@ -13,9 +13,10 @@ fixtures:
   shop.sql: |
     CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
     CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER, PlacedOn TEXT);
-    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels'), (4, 'Valley Cycles');
     INSERT OR IGNORE INTO Orders VALUES
-      (10, 1, 250, '2026-01-02'), (11, 1, 40, '2026-02-02'), (12, 2, 80, '2026-01-09'), (13, 2, 120, '2026-01-09'), (14, 1, 75, NULL);
+      (10, 1, 250, '2026-01-02'), (11, 1, 40, '2026-02-02'), (12, 2, 80, '2026-01-09'), (13, 2, 120, '2026-01-09'), (14, 1, 75, NULL),
+      (15, 4, 10, '2026-01-05'), (16, 4, NULL, '2026-01-20');
   ontology/meaning.ttl: |
     @prefix ex:   <http://example.com/shop/> .
     @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -45,8 +46,9 @@ fixtures:
   newest.rq: |
     PREFIX ex: <http://example.com/shop/>
     SELECT ?name ?day ?total WHERE {
-      ?order ex:placedBy ?store ; ex:number ?number ; ex:placedOn ?day ; ex:total ?total .
+      ?order ex:placedBy ?store ; ex:number ?number ; ex:placedOn ?day .
       ?store ex:name ?name
+      OPTIONAL { ?order ex:total ?total }
       FILTER NOT EXISTS {
         ?other ex:placedBy ?store ; ex:number ?otherNumber ; ex:placedOn ?otherDay
         FILTER(?otherDay > ?day || ?otherDay = ?day && ?otherNumber > ?number)
@@ -60,7 +62,7 @@ cases:
   - id: solution
     role: solution
     claim: >-
-      Each store gets one line, with the day and the total of its newest order.
+      Each store gets one line, with the day and the total of its newest order. That order of Valley Cycles has no total.
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file newest.rq
     expect:
       exit: 0
@@ -68,6 +70,28 @@ cases:
         name,day,total
         Hill Bikes,2026-02-02,40
         Lake Cycles,2026-01-09,120
+        Valley Cycles,2026-01-20,
+
+  - id: total-required
+    claim: >-
+      Without OPTIONAL around the total, Valley Cycles is not in the answer at all.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT DISTINCT ?name WHERE { ?store <http://example.com/shop/name> ?name . ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/number> ?number ; <http://example.com/shop/placedOn> ?day ; <http://example.com/shop/total> ?total FILTER NOT EXISTS { ?other <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/placedOn> ?otherDay FILTER(?otherDay > ?day) } } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+
+  - id: newest-of-all
+    claim: >-
+      ORDER BY DESC with LIMIT 1 gives the newest order of all.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?day ?number WHERE { ?store <http://example.com/shop/name> ?name . ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/number> ?number ; <http://example.com/shop/placedOn> ?day } ORDER BY DESC(?day) LIMIT 1"
+    expect:
+      exit: 0
+      stdout: |
+        name,day,number
+        Hill Bikes,2026-02-02,11
 
   - id: ties
     claim: >-
@@ -80,6 +104,7 @@ cases:
         Hill Bikes,2026-02-02,11
         Lake Cycles,2026-01-09,12
         Lake Cycles,2026-01-09,13
+        Valley Cycles,2026-01-20,16
 
   - id: max
     claim: >-
@@ -91,6 +116,7 @@ cases:
         name,newest
         Hill Bikes,2026-02-02
         Lake Cycles,2026-01-09
+        Valley Cycles,2026-01-20
 
   - id: max-total
     claim: >-
@@ -102,6 +128,7 @@ cases:
         name,newest,largest
         Hill Bikes,2026-02-02,250
         Lake Cycles,2026-01-09,120
+        Valley Cycles,2026-01-05,10
 
   - id: largest
     claim: >-
@@ -113,6 +140,7 @@ cases:
         name,total
         Hill Bikes,250
         Lake Cycles,120
+        Valley Cycles,10
 
   - id: oldest
     claim: >-
@@ -124,6 +152,7 @@ cases:
         name,day
         Hill Bikes,2026-01-02
         Lake Cycles,2026-01-09
+        Valley Cycles,2026-01-05
 
   - id: any-store
     claim: >-

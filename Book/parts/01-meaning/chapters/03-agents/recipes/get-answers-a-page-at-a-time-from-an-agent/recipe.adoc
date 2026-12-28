@@ -21,9 +21,9 @@ include::.generated/solution.adoc[]
 
 To run it you need the .NET 10 software development kit (SDK) and `scowl-mcp` on your `PATH`, and `sqlite3` for the example database; see <<sqlite-cli>>. For the settings of a real agent, see <<ask-a-database-by-meaning-from-an-agent>>.
 
-Each question to the `ask` tool has `LIMIT 200` and an `OFFSET`, the number of answers that the agent already has. The language is SPARQL; see <<sparql11>>. A page with fewer than 200 answers is the last one.
+Each question to the `ask` tool has `LIMIT 200` and an `OFFSET`, the number of answers on the pages before. The language is SPARQL; see <<sparql11>>. A page with fewer than 200 answers is the last one.
 
-`ORDER BY ?product` is what makes the pages fit together. The product is different for each answer, so the order is always the same. If your question can give one product twice, sort by the other thing too.
+`ORDER BY ?product` is what makes the pages fit together. The product is different for each answer, so the order is always the same. If your question can give one product twice, sort by the other thing too. If the table changes between two pages, an answer can be missed or come twice.
 
 Asked for everything at once, the tool gives the first 200 answers and then a message that there are more. The result is not marked as an error. A larger `LIMIT` changes nothing.
 
@@ -31,7 +31,7 @@ The message is there only if the question asks for more than 200. With `LIMIT 20
 
 If the number of answers is a multiple of 200, the last page is empty: the line of names and nothing below it. That is not an error, and the program stops there.
 
-The program counts lines. A value with a line break in it takes more than one, so read such answers with a program for comma-separated values.
+The program counts lines, and a value with a line break in it takes more than one. No page is lost, because `OFFSET` counts pages, but the number at the end is too high. Read such answers with a program for comma-separated values.
 
 Before all this, ask whether the agent needs the list. For a number or a sum, `COUNT` or `SUM` in the question works on every row, in one call. A long list also takes up much of what an AI model can read at once.
 

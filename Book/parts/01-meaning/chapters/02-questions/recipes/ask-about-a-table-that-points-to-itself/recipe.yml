@@ -116,6 +116,19 @@ cases:
         name,top
         Di,Ann
 
+  - id: two-steps-optional
+    claim: >-
+      With the second step in an OPTIONAL inside the first, everybody is listed.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?manager ?top WHERE { ?employee <http://example.com/shop/firstName> ?name OPTIONAL { ?employee <http://example.com/shop/reportsTo> ?boss . ?boss <http://example.com/shop/firstName> ?manager OPTIONAL { ?boss <http://example.com/shop/reportsTo> ?higher . ?higher <http://example.com/shop/firstName> ?top } } } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name,manager,top
+        Ann,,
+        Bo,Ann,
+        Cy,Ann,
+        Di,Bo,Ann
+
   - id: compare
     claim: >-
       Two people in one question can be compared, such as an employee who earns more than the manager.
@@ -128,12 +141,45 @@ cases:
 
   - id: any-number
     claim: >-
-      A step taken any number of times, written with a plus sign, ends with exit code 1.
+      A step taken one or more times, written with a plus sign, ends with exit code 1.
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?employee <http://example.com/shop/firstName> ?name ; <http://example.com/shop/reportsTo>+ ?boss }"
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "The question, line 1"
+      stderr-contains: "expected a value, but found '+'"
+
+  - id: other-template
+    claim: >-
+      If the template of the link is not the one for employees, every manager is empty, with exit code 0.
+    fixtures:
+      wrong/tables.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:EmployeeTable
+            rr:logicalTable [ rr:tableName "Employee" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/employee/{EmployeeID}" ; rr:class ex:Employee ] ;
+            rr:predicateObjectMap [ rr:predicate ex:firstName ; rr:objectMap [ rr:column "FirstName" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:salary ; rr:objectMap [ rr:column "Salary" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:reportsTo ; rr:objectMap [ rr:template "http://example.com/shop/boss/{ManagerID}" ] ] .
+    run: scowl ask --ontology ontology/meaning.ttl --ontology wrong/tables.ttl --database sqlite --connection shop.db --query-file managers.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,manager
+        Ann,
+        Bo,
+        Cy,
+        Di,
+
+  - id: other-template-check
+    claim: >-
+      scowl check does not find that mistake.
+    run: scowl check --ontology ontology/meaning.ttl --ontology wrong/tables.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        4 of 4 linked columns are in the database.
 
   - id: describe
     claim: >-

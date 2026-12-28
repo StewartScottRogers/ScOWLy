@@ -21,15 +21,21 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 The link is the last part of `tables.ttl`, in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework. The template for `reportsTo` is the one for employees, with `ManagerID` in the braces.
 
+The two templates must be the same but for the column. If they differ, every manager is empty, with no message, and `scowl check` does not find it.
+
 Ann has no manager. `OPTIONAL` keeps her line, with an empty place. Without it, the list looks complete and lacks the person at the top.
 
-`FILTER NOT EXISTS` finds who has no manager. Turn the statement round, `?other ex:reportsTo ?employee`, and it finds who manages nobody.
+`FILTER NOT EXISTS` finds who has no manager. Use it, and not the empty place, which can also mean a manager who has no name or is not in the table. That was tried by hand.
 
-To count the people who report to each manager, group by the manager; see <<add-up-by-meaning>>. The count is of the people one step below, and not of everybody under them.
+Turn the statement round, `?other ex:reportsTo ?employee`, and it finds who manages nobody.
+
+To count the people who report to each manager, group by `?boss` and `?manager`, because two managers can have one name; see <<add-up-by-meaning>>. The count is of the people one step below, and not of everybody under them.
 
 With both in one question, you can compare them. Cy earns more than the manager: `FILTER(?salary > ?more)`.
 
-For the manager{apos}s manager, take the step twice, with a third variable. SPARQL can take a step any number of times, written `ex:reportsTo+`. `scowl` does not, and ends with exit code 1. So decide how many steps you need, and write each one.
+For the manager{apos}s manager, take the step twice, with a third variable. Only Di has both. To keep the others, put the second step in an `OPTIONAL` inside the first.
+
+SPARQL can take a step one or more times, written `ex:reportsTo+`. `scowl` does not, and ends with exit code 1. So decide how many steps you need, and write each one.
 
 `scowl describe reportsTo` shows that the property leads from an employee to an employee.
 

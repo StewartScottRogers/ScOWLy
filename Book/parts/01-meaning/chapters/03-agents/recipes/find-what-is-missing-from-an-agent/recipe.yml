@@ -126,6 +126,18 @@ cases:
         withOrders
         2
 
+  - id: count-too-many
+    claim: >-
+      Without ?store a ex:Store, the first count is three, because one order names a store that is not in the table.
+    program: call.cs
+    args: ["ask", "SELECT (COUNT(DISTINCT ?store) AS ?withOrders) WHERE { ?order <http://example.com/shop/placedBy> ?store }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        withOrders
+        3
+
   - id: all
     claim: >-
       There are three stores.

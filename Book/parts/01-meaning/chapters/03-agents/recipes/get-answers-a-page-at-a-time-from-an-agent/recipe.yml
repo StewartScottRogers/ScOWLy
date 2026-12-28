@@ -100,3 +100,47 @@ cases:
       stdout: |
         isError: false
         name
+
+  - id: fewer
+    claim: >-
+      For the next claim, 50 products are taken away. That leaves 400.
+    run: sqlite3 shop.db "DELETE FROM Product WHERE ProductID > 400; SELECT COUNT(*) FROM Product"
+    expect:
+      exit: 0
+      stdout: |
+        400
+
+  - id: full-last-page
+    claim: >-
+      With 400 products, the third page is empty, and the program stops there.
+    program: pages.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        200 answers
+        200 answers
+        0 answers
+        400 in all, 400 different
+
+  - id: break-the-name
+    claim: >-
+      For the last claim, one name gets a line break in it.
+    run: sqlite3 shop.db "UPDATE Product SET Name = replace(Name, ' ', char(10)) WHERE ProductID = 5; SELECT COUNT(*) FROM Product"
+    expect:
+      exit: 0
+      stdout: |
+        400
+
+  - id: line-break
+    claim: >-
+      A line break in one name makes the first page one line longer. All pages are still read, and the number at the end is one too high.
+    program: pages.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        201 answers
+        200 answers
+        0 answers
+        401 in all, 401 different

@@ -11,6 +11,8 @@ var server = new StdioClientTransportOptions
     Name = "scowl-mcp",
     Command = "scowl-mcp",
     Arguments = ["--ontology", "ontology", "--database", "sqlite"],
+    // A connection in this variable would open the database, so the server does not get it.
+    EnvironmentVariables = new Dictionary<string, string?> { ["SCOWL_CONNECTION"] = null },
 };
 await using McpClient scowl = await McpClient.CreateAsync(new StdioClientTransport(server));
 

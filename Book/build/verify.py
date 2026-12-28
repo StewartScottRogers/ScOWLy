@@ -365,11 +365,29 @@ def start_server(name, server, root, values, ports, bins):
     return p, None
 
 
+class DownloadFailed(Exception):
+    """A setup: line could not reach what it downloads (ADR-0008)."""
+
+
+# curl's exit codes for a network or a server that is not there: name, connection, time, secure connection, transfer.
+UNREACHABLE = {5, 6, 7, 18, 28, 35, 52, 55, 56}
+
+
+def unreachable(line, result):
+    """Whether a curl line failed because of the network or the server, and not because the address is wrong."""
+    if line.split()[0] != "curl":
+        return False
+    return result.returncode in UNREACHABLE or (
+        result.returncode == 22 and bool(re.search(r"returned error: (429|5\d\d)", result.stderr)))
+
+
 def run_lines(lines, what, root, values, bins):
     """Run setup: or seed: command lines in the working directory; each must exit 0."""
     for line in lines or []:
         cmd = resolve(substitute(line, values), bins)
         r = subprocess.run(cmd, shell=True, cwd=root, capture_output=True, text=True, timeout=120)
+        if r.returncode and unreachable(line, r):
+            raise DownloadFailed(f"`{line}` could not download: {r.stderr.strip()[-200:]}")
         if r.returncode:
             return f"{what} `{line}` exited {r.returncode}: {(r.stderr or r.stdout).strip()[-300:]}"
     return None
@@ -495,7 +513,16 @@ def show(lines, failed, quiet):
 
 
 def check_one(recipe, spec, bins, tool_versions, today):
-    """Verify one recipe and write its verified.yml; returns the lines to print and whether it failed."""
+    """Verify one recipe and write its verified.yml; returns the lines to print and whether it failed,
+    or None for a recipe that did not run because a download failed."""
+    try:
+        return check_result(recipe, spec, bins, tool_versions, today)
+    except DownloadFailed as why:
+        print(f"{spec['key']}: not run: {why}", flush=True)
+        return [], None
+
+
+def check_result(recipe, spec, bins, tool_versions, today):
     lines = []
     results, failures, observed = verify_recipe(recipe, spec, bins)
     if any(f.endswith("exited at start with 45") for f in failures):
@@ -588,11 +615,11 @@ def main():
     put_pinned_first(bins)
     tool_versions = {k: version(v) for k, v in bins.items() if k not in MCP_HOSTS.values()}
     today = datetime.date.today().isoformat()
-    any_failed, counts = False, {False: 0, True: 0}
+    any_failed, counts = False, {False: 0, True: 0, None: 0}
     if jobs <= 1:
         for recipe, spec in selected:
             lines, failed = check_one(recipe, spec, bins, tool_versions, today)
-            any_failed |= failed
+            any_failed |= bool(failed)
             counts[failed] += 1
             show(lines, failed, opts.quiet)
     else:
@@ -603,7 +630,7 @@ def main():
             futures = [pool.submit(check_one, recipe, spec, bins, tool_versions, today) for recipe, spec in selected]
             for future in futures:
                 lines, failed = future.result()
-                any_failed |= failed
+                any_failed |= bool(failed)
                 counts[failed] += 1
                 show(lines, failed, opts.quiet)
     if WRITE[0]:

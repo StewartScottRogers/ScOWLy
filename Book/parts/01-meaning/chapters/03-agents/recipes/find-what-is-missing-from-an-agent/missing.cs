@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-// Does what an agent does when a question is refused: reads the message, and asks in another way.
+// Does what an agent does when a question is refused: sees that the result is an error, and asks in another way.
 // Run it with: dotnet run missing.cs
 #:package ModelContextProtocol.Core@2.4.0
 
@@ -23,9 +23,11 @@ foreach (string file in new[] { "minus.rq", "not-exists.rq" })
 
     if (answer.IsError != true)
     {
-        break;
+        return 0;
     }
 }
+
+return 1;
 
 static string TextOf(CallToolResult result) =>
     result.Content.OfType<TextContentBlock>().Single().Text;
