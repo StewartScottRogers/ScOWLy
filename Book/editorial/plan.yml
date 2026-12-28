@@ -70,7 +70,7 @@ recipes:
   task: You want a total for each of something, such as what the orders of each store come to, and no store may be missing
     or counted wrongly.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: ask-a-database-by-meaning-from-an-agent
   title: Asking a Database a Question by Meaning from an Agent
   part: 01-meaning

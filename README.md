@@ -44,6 +44,7 @@ ScOWL is an early version, with no release yet. It reads ontology files in Turtl
 | [Connecting to PostgreSQL](Book/parts/01-meaning/chapters/01-tables/recipes/connect-to-postgresql/recipe.adoc) | Accepted |
 | [Connecting to SQL Server](Book/parts/01-meaning/chapters/01-tables/recipes/connect-to-sql-server/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning](Book/parts/01-meaning/chapters/02-questions/recipes/ask-a-database-by-meaning/recipe.adoc) | Accepted |
+| [Adding Up and Counting by Meaning](Book/parts/01-meaning/chapters/02-questions/recipes/add-up-by-meaning/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/ask-a-database-by-meaning-from-an-agent/recipe.adoc) | Accepted |
 | [Finding Out What Your ScOWL Can Do](Book/parts/01-meaning/chapters/04-the-program/recipes/find-out-what-your-scowl-can-do/recipe.adoc) | Accepted |
 
