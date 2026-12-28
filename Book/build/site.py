@@ -288,6 +288,11 @@ def fold_claims_and_references(content):
     return content
 
 
+def headings_one_level_up(content):
+    """On a recipe's own page its title is the main heading (h1), and the headings below it follow without a gap."""
+    return re.sub(r"(</?h)([2-6])(?=[\s>])", lambda m: f"{m.group(1)}{int(m.group(2)) - 1}", content)
+
+
 def search_text(r):
     """What the contents page's search looks in besides the item's own text (its title and Problem,
     which scowly.js reads from the page): key, surface, protocols, options, types, tools."""
@@ -397,7 +402,7 @@ def write_book_pages(values, index, titles):
             links.append(f'<a class="next" href="{nxt["key"]}.html"><span>Next</span><b>{html.escape(nxt["title"])}</b></a>')
         prevnext = '<nav class="prevnext" aria-label="Recipe">' + "".join(links) + "</nav>"
         (OUT / "recipes" / f'{r["key"]}.html').write_text(
-            page(values, r["title"], r["problem"], content + recipe_types_html(r), root="../", crumbs=crumbs, prevnext=prevnext,
+            page(values, r["title"], r["problem"], headings_one_level_up(content + recipe_types_html(r)), root="../", crumbs=crumbs, prevnext=prevnext,
                  path=f'recipes/{r["key"]}.html', og_type="article", ld=recipe_ld(values, r),
                  markdown=f'recipes/{r["key"]}.md'), encoding="utf-8")
 
@@ -644,6 +649,20 @@ The key is lower-case words joined by hyphens, starting with the command: <code>
 """, encoding="utf-8")
 
 
+def check_headings(out):
+    """Fail the build if a page has no main heading, or more than one, or skips a level on the way down."""
+    wrong = []
+    for p in out.rglob("*.html"):
+        text = p.read_text(encoding="utf-8")
+        if 'http-equiv="refresh"' in text:
+            continue                                  # a renamed recipe's old address, which only forwards
+        levels = [int(n) for n in re.findall(r"<h([1-6])[\s>]", text)]
+        if levels.count(1) != 1 or any(below > above + 1 for above, below in zip(levels, levels[1:])):
+            wrong.append(f"{p.relative_to(out)}: {levels}")
+    if wrong:
+        sys.exit(f"{len(wrong)} page(s) without exactly one h1, or with a gap, for example:\n  " + "\n  ".join(wrong[:20]))
+
+
 def check_links(out):
     """Fail the build if a page links to a file the site lacks, or to an anchor its target page lacks.
     The recipe pages' cross-references broke unnoticed from 2026-11-29 to 2026-12-06; this keeps it from
@@ -753,6 +772,7 @@ def main():
     (OUT / "badge-verified.json").write_text(json.dumps({
         "schemaVersion": 1, "label": "recipes verified", "message": f"{verified:,} of {total:,}",
         "color": "2E7D32" if verified else "lightgrey"}), encoding="utf-8")
+    check_headings(OUT)
     check_links(OUT)
     made_images = render_png_and_pdf()
 

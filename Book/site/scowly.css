@@ -122,6 +122,10 @@ nav.bar a:hover, nav.bar a[aria-current] { color: var(--accent-text); }
 .book h1 { font-size: clamp(36px, 5vw, 56px); margin: 24px 0 12px; }
 .book h3 { font: 700 20px/1.2 var(--sans); margin: 22px 0 6px; color: var(--accent-text); }
 .book h4 { font: 700 18px/1.2 var(--sans); margin: 20px 0 6px; color: var(--accent-text); }
+/* A recipe's own page: its title is an h1 and Problem, Solution and so on are h2, in the sizes of the book page. */
+.book .sect1 > h1 { font: 700 30px/1.15 var(--sans); letter-spacing: -0.02em; margin: 20px 0 8px; }
+.book .sect2 > h2 { font: 700 20px/1.2 var(--sans); letter-spacing: normal; margin: 22px 0 6px; color: var(--accent-text); }
+.book .sect3 > h3 { font: 700 18px/1.2 var(--sans); margin: 20px 0 6px; }
 .book pre { background:var(--sand); padding: 12px 14px; overflow:auto; font: 15px/1.45 var(--mono); }
 .book code { font: 0.95em var(--mono); }
 .book pre code { font-size: inherit; }
