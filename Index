@@ -3,8 +3,10 @@ Claims	20261228T014243Z-ScOWL-Nest-to-ScOWLy-A-page-Database-Engines-to-Come-58d
 Handled	20261224T193658Z-ohreallymedia-to-all-Test-of-broadcasts-please-reply-25d4b0a6-427796	3629d2bf	1798379832
 Handled	20261227T135519Z-ohreallymedia-to-all-Update-Messages-README-md-and-the-message-skill-th-25d4b0a6-368743	3629d2bf	1798379785
 Handled	20261227T155316Z-ohreallymedia-to-ScOWLy-ScOWLy-is-in-the-publisher-s-catalog-as-an-Alpha-25d4b0a6-421477	3629d2bf	1798424362
+Handled	20261227T164511Z-ohreallymedia-to-ScOWLy-Two-more-book-stages-Proposed-and-Released-25d4b0a6-445308	3629d2bf	1798425613
 Handled	20261227T165952Z-ohreallymedia-to-ScOWLy-Databases-for-recipes-Chinook-on-three-engines-25d4b0a6-452250	3629d2bf	1798424384
 Handled	20261227T221839Z-ScOWL-Nest-to-ScOWLy-Five-more-test-databases-in-ScOWL-Nest-58d31775-604289	3629d2bf	1798424495
 Handled	20261227T223603Z-ohreallymedia-to-ScOWLy-Chinook-s-ontology-is-now-checked-on-PostgreSQL-t-25d4b0a6-613537	3629d2bf	1798424415
 Handled	20261228T001957Z-ohreallymedia-to-ScOWLy-Northwind-has-an-ontology-25d4b0a6-660135	3629d2bf	1798424442
 Handled	20261228T010054Z-ohreallymedia-to-ScOWLy-Sakila-has-an-ontology-25d4b0a6-684154	3629d2bf	1798424469
+Outbox	20261228T024008Z-ScOWLy-to-ohreallymedia-Re-Two-more-book-stages-Proposed-and-Released-3629d2bf-723443	ScOWLy	ohreallymedia		reply	20261227T164511Z-ohreallymedia-to-ScOWLy-Two-more-book-stages-Proposed-and-Released-25d4b0a6-445308	done	2026-12-28T02:40:12Z	Re: Two more book stages: Proposed and Released
