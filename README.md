@@ -72,6 +72,12 @@ ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOW
 | [Asking What a Table Means in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/ask-what-a-table-means-in-csharp/recipe.adoc) | Accepted |
 | [Checking That an Ontology Fits a Database in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/check-that-an-ontology-fits-a-database-in-csharp/recipe.adoc) | Accepted |
 | [Finding Text That Contains a Word in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/find-text-that-contains-a-word-in-csharp/recipe.adoc) | Accepted |
+| [Asking About Dates in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/ask-about-dates-in-csharp/recipe.adoc) | Accepted |
+| [Getting Answers a Page at a Time in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/get-answers-a-page-at-a-time-in-csharp/recipe.adoc) | Accepted |
+| [Finding What Is Missing in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/find-what-is-missing-in-csharp/recipe.adoc) | Accepted |
+| [Getting Answers as JSON in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/get-answers-as-json-in-csharp/recipe.adoc) | Accepted |
+| [Adding Up and Counting by Meaning in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/add-up-by-meaning-in-csharp/recipe.adoc) | Accepted |
+| [Giving Up on a Question That Takes Too Long in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/give-up-on-a-long-question-in-csharp/recipe.adoc) | Accepted |
 
 ## Where the databases and ontologies come from
 

@@ -385,7 +385,7 @@ recipes:
     be lost.
   batch: part-1
   triplet: ask-about-dates
-  status: drafted
+  status: accepted
 - key: get-answers-a-page-at-a-time-in-csharp
   title: Getting Answers a Page at a Time in C#
   part: 01-meaning
@@ -397,7 +397,7 @@ recipes:
     stop when it has enough.
   batch: part-1
   triplet: get-answers-a-page-at-a-time
-  status: drafted
+  status: accepted
 - key: find-what-is-missing-in-csharp
   title: Finding What Is Missing in C#
   part: 01-meaning
@@ -409,7 +409,7 @@ recipes:
     and whatever else should be there and is not.
   batch: part-1
   triplet: find-what-is-missing
-  status: drafted
+  status: accepted
 - key: get-answers-as-json-in-csharp
   title: Getting Answers as JSON in C#
   part: 01-meaning
@@ -421,7 +421,7 @@ recipes:
     that is not mixed up with an empty text.
   batch: part-1
   triplet: get-answers-as-json
-  status: drafted
+  status: accepted
 - key: add-up-by-meaning-in-csharp
   title: Adding Up and Counting by Meaning in C#
   part: 01-meaning
@@ -432,7 +432,7 @@ recipes:
   task: Your C# program shows what the orders of each store come to, and what part that is of everything.
   batch: part-1
   triplet: add-up-by-meaning
-  status: drafted
+  status: accepted
 - key: give-up-on-a-long-question-in-csharp
   title: Giving Up on a Question That Takes Too Long in C#
   part: 01-meaning
@@ -443,4 +443,4 @@ recipes:
   task: A question can take minutes, because the table is large or the question has a mistake in it. Your C# program must
     not wait for ever.
   batch: part-1
-  status: drafted
+  status: accepted
