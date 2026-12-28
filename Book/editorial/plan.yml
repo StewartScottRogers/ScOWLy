@@ -374,3 +374,73 @@ recipes:
   batch: part-1
   triplet: find-text-that-contains-a-word
   status: accepted
+- key: ask-about-dates-in-csharp
+  title: Asking About Dates in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: Your C# program shows the orders of a month that a person chooses, and nothing from the last day of the month may
+    be lost.
+  batch: part-1
+  triplet: ask-about-dates
+  status: drafted
+- key: get-answers-a-page-at-a-time-in-csharp
+  title: Getting Answers a Page at a Time in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: A question has many answers, and your C# program wants to use the first ones before the last ones are there, or to
+    stop when it has enough.
+  batch: part-1
+  triplet: get-answers-a-page-at-a-time
+  status: drafted
+- key: find-what-is-missing-in-csharp
+  title: Finding What Is Missing in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: You want a small C# program that runs every night, and reports the stores without an order, the orders without a total,
+    and whatever else should be there and is not.
+  batch: part-1
+  triplet: find-what-is-missing
+  status: drafted
+- key: get-answers-as-json-in-csharp
+  title: Getting Answers as JSON in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: Your C# program must read the answers to any question, with numbers as numbers, dates as dates, and a missing value
+    that is not mixed up with an empty text.
+  batch: part-1
+  triplet: get-answers-as-json
+  status: drafted
+- key: add-up-by-meaning-in-csharp
+  title: Adding Up and Counting by Meaning in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: Your C# program shows what the orders of each store come to, and what part that is of everything.
+  batch: part-1
+  triplet: add-up-by-meaning
+  status: drafted
+- key: give-up-on-a-long-question-in-csharp
+  title: Giving Up on a Question That Takes Too Long in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: A question can take minutes, because the table is large or the question has a mistake in it. Your C# program must
+    not wait for ever.
+  batch: part-1
+  status: drafted

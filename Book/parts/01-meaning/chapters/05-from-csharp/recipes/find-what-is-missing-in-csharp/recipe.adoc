@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-what-is-missing-in-csharp]]
+=== Finding What Is Missing in C#
+
+==== Problem
+
+You want a small C# program that runs every night, and reports the stores without an order, the orders without a total, and whatever else should be there and is not.
+
+==== Solution
+
+Keep a list of checks, each a title and a condition, and ask them one after another:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), `sqlite3` for the example database, see <<sqlite-cli>>, and no installed `scowl`. `dotnet run` runs the one file, without a project.
+
+`ScOWLClients.CreateDefault()` makes a `ScOWLClient`, and its `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+Each check has a condition in SPARQL; see <<sparql11>>. `FILTER NOT EXISTS` keeps a thing if what is in its braces cannot be found. The program puts the same question around each one, so a new check is one more line. Call what you look for `?thing`.
+
+The phone number needs another form, because it can be missing in two ways: no value, or an empty text. `OPTIONAL` with `!BOUND(?phone) || ?phone = ''` finds both.
+
+An order can lack its store in two ways as well. One has nothing in the column. The other names a store that is not in the table. Asking for `?store a ex:Store` inside the braces finds both; see <<find-what-is-missing>>.
+
+The answers are identifiers and not names. A store without a name would not be in an answer that asks for the name, and here that is the kind of thing you look for.
+
+The exit code tells the program that started this one what happened: 0 for nothing missing, 1 for something, and 2 for a check that could not be made. That is this program{apos}s own choice.
+
+The 2 matters. A question that failed gives no answers, and a program that only counts them would report 0 missing. So the program looks at the exit code before it counts, and stops.
+
+`scowl` prints a line with the name of the answers, and then one identifier on each line. Reading lines is enough for identifiers. For names and other text, use JSON; see <<get-answers-as-json-in-csharp>>.
+
+For your own data, use your ontology{apos}s address after `PREFIX ex:`, and write your own checks. The conditions go into the question as they are, so keep them in the source, and never take one from a person.
+
+A long list of things makes a long report. Print `things.Take(10)` to show the first few. With `LIMIT` in the question, the number would be too low.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-what-is-missing>> for more conditions, on the command line.
+* <<find-what-is-missing-from-an-agent>> for the same from an agent.
+* <<check-that-an-ontology-fits-a-database-in-csharp>> for columns that are missing, and not values.

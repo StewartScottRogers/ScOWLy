@@ -1,0 +1,122 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: get-answers-a-page-at-a-time-in-csharp
+title: Getting Answers a Page at a Time in C#
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
+exit-codes: [0, 1]
+references: [sparql11, sparql-json, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Product (ProductID INTEGER PRIMARY KEY, Name TEXT, Price INTEGER);
+    INSERT OR IGNORE INTO Product VALUES
+      (1, 'Bicycle', 900), (2, 'Lamp', 30), (3, 'Helmet', 60), (4, 'Bell', 8),
+      (5, 'Gloves', 30), (6, 'Pump', 20), (7, 'Lock', 30), (8, 'Basket', 45),
+      (9, 'Map', NULL);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Product a owl:Class ;
+        rdfs:comment "A thing that we sell." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:ProductTable
+        rr:logicalTable [ rr:tableName "Product" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ; rr:class ex:Product ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "Price" ] ] .
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Nine products come in three pages of at most four, and the caller sees one list.
+    program: all-products.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        -- asking for 4, after the first 0
+        Bicycle
+        Lamp
+        Helmet
+        Bell
+        -- asking for 4, after the first 4
+        Gloves
+        Pump
+        Lock
+        Basket
+        -- asking for 4, after the first 8
+        Map
+        Products: 9
+
+  - id: stop-early
+    claim: >-
+      When the caller stops after five products, the third page is never asked for.
+    program: all-products.cs
+    args: ["4", "5"]
+    expect:
+      exit: 0
+      stdout: |
+        -- asking for 4, after the first 0
+        Bicycle
+        Lamp
+        Helmet
+        Bell
+        -- asking for 4, after the first 4
+        Gloves
+        Products: 5
+
+  - id: even-pages
+    claim: >-
+      With pages of three, the last full page cannot be told from the others, so one more is asked for, and it is empty.
+    program: all-products.cs
+    args: ["3"]
+    expect:
+      exit: 0
+      stdout: |
+        -- asking for 3, after the first 0
+        Bicycle
+        Lamp
+        Helmet
+        -- asking for 3, after the first 3
+        Bell
+        Gloves
+        Pump
+        -- asking for 3, after the first 6
+        Lock
+        Basket
+        Map
+        -- asking for 3, after the first 9
+        Products: 9
+
+  - id: rename
+    claim: >-
+      For the next claim, somebody renames the table.
+    run: sqlite3 shop.db "ALTER TABLE Product RENAME TO Goods"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: failed
+    claim: >-
+      A page that cannot be read ends the list with a message and exit code 1, and not as if it were the last page.
+    program: all-products.cs
+    args: []
+    expect:
+      exit: 1
+      stdout: |
+        -- asking for 4, after the first 0
+      stderr-contains: "Stopped after 0 products. scowl ask: no such table: Product"

@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-about-dates-in-csharp]]
+=== Asking About Dates in C#
+
+==== Problem
+
+Your C# program shows the orders of a month that a person chooses, and nothing from the last day of the month may be lost.
+
+==== Solution
+
+Work out the first day of the month and of the next one, and ask for what is between them:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), `sqlite3` for the example database, see <<sqlite-cli>>, and no installed `scowl`. `dotnet run` runs the one file, without a project.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+The question is in SPARQL; see <<sparql11>>. It asks from the first day, up to and not including the first day of the next month. So an order of the last afternoon is found. For why `<=` and the last day do not work, see <<ask-about-dates>>.
+
+`scowl` has no functions for dates. C# has them, so the program does that part. `AddMonths(1)` knows how long each month is, and goes from December to January of the next year.
+
+For last month, start from today: `DateOnly.FromDateTime(DateTime.Today).AddMonths(-1)`, and take day 1 of it. That was not tried here, because the answer changes with the day.
+
+`ToQuestionDate` writes the date with the invariant culture. Without it, a computer that is set to Thai writes 2569 for 2026, and one set to Arabic (Saudi Arabia) writes 1447. The question then finds nothing, or the wrong orders, and no message says so.
+
+`TryParseExact` takes a year and a month with all their digits, and nothing else. What a person typed never reaches the question. Only a date that the program wrote does, so it needs no backslashes; compare <<find-text-that-contains-a-word-in-csharp>>.
+
+`--format json` asks for JavaScript Object Notation (JSON), in the form for answers to SPARQL; see <<sparql-json>>. A date arrives as a text, and `DateTime.Parse` makes a `DateTime` of it. It has no time zone here, because the table has none.
+
+For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its word for `placedAt`. An order without a date is in no month; see <<find-what-is-missing-in-csharp>>.
+
+This recipe was run on SQLite only, where the dates are text. A column declared as `TIMESTAMP` and the other calendars were tried by hand.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-about-dates>> for the same on the command line, and for other periods.
+* <<ask-a-database-by-meaning-in-csharp>> for one question, from the start.
+* <<find-the-newest-of-each>> for the newest order of each store.

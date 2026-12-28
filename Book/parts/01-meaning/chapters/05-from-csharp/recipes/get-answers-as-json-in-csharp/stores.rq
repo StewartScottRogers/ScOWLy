@@ -1,0 +1,10 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?store ?name ?phone ?employees ?discount ?distance ?open ?openedAt WHERE {
+  ?store a ex:Store ; ex:name ?name
+  OPTIONAL { ?store ex:phone ?phone }
+  OPTIONAL { ?store ex:employees ?employees }
+  OPTIONAL { ?store ex:discount ?discount }
+  OPTIONAL { ?store ex:distance ?distance }
+  OPTIONAL { ?store ex:isOpen ?open }
+  OPTIONAL { ?store ex:openedAt ?openedAt }
+} ORDER BY ?name

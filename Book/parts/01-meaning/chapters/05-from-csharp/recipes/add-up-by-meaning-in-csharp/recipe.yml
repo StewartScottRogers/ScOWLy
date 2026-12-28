@@ -1,0 +1,108 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: add-up-by-meaning-in-csharp
+title: Adding Up and Counting by Meaning in C#
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 1]
+references: [sparql11, sparql-json, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    CREATE TABLE IF NOT EXISTS Item (ItemID INTEGER PRIMARY KEY, OrderID INTEGER, Product TEXT);
+    INSERT OR IGNORE INTO Store VALUES
+      (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels'), (4, 'Hill Bikes');
+    INSERT OR IGNORE INTO Orders VALUES
+      (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40), (14, 1, 40), (15, 4, 60), (16, 2, NULL);
+    INSERT OR IGNORE INTO Item VALUES (1, 11, 'Bicycle'), (2, 11, 'Helmet'), (3, 13, 'Lamp');
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Company a owl:Class ;
+        rdfs:comment "Any business that we deal with." .
+
+    ex:Store a owl:Class ;
+        rdfs:subClassOf ex:Company ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+
+    ex:name a owl:DatatypeProperty ; rdfs:domain ex:Store .
+    ex:placedBy a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:Store .
+    ex:total a owl:DatatypeProperty ; rdfs:domain ex:Order .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  store-totals.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name (SUM(?total) AS ?sum) (COUNT(?order) AS ?count) WHERE {
+      ?store ex:name ?name
+      OPTIONAL { ?order ex:placedBy ?store OPTIONAL { ?order ex:total ?total } }
+    } GROUP BY ?store ?name ORDER BY DESC(?sum) ?store
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The database adds up and counts, and the program works out the shares.
+    program: store-shares.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        Hill Bikes: 330, 55.9 percent, orders: 3
+        Lake Cycles: 200, 33.9 percent, orders: 3
+        Hill Bikes: 60, 10.2 percent, orders: 1
+        Town Wheels: 0, 0.0 percent, orders: 0
+        Everything: 590
+
+  - id: share-in-question
+    claim: >-
+      ScOWL refuses a calculation with a total in it, so the question cannot give the share.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (100 * SUM(?total) / 590 AS ?share) WHERE { ?order <http://example.com/shop/total> ?total }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "scowl ask: The question, line 1, column 18: ScOWL does not support SUM yet."
+
+  - id: quiet-database
+    claim: >-
+      For the next claim, there is a second database, with one store and no orders.
+    run: sqlite3 quiet.db "CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT); CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER); INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes');"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: no-orders
+    claim: >-
+      With no orders at all, the share is 0, and nothing is divided by zero.
+    program: store-shares.cs
+    args: ["quiet.db"]
+    expect:
+      exit: 0
+      stdout: |
+        Hill Bikes: 0, 0.0 percent, orders: 0
+        Everything: 0

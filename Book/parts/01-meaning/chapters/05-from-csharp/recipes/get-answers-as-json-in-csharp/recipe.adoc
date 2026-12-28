@@ -1,0 +1,52 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[get-answers-as-json-in-csharp]]
+=== Getting Answers as JSON in C#
+
+==== Problem
+
+Your C# program must read the answers to any question, with numbers as numbers, dates as dates, and a missing value that is not mixed up with an empty text.
+
+==== Solution
+
+Take the answers as JSON, and choose the C# type by the datatype of each value:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), `sqlite3` for the example database, see <<sqlite-cli>>, and no installed `scowl`. `dotnet run` runs the one file, without a project.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+`--format json` asks for JavaScript Object Notation (JSON), in the form for answers to SPARQL; see <<sparql-json>>. `head` has the names, and `results` has one object for each answer. The program takes the names from `head`, because an object leaves out what is missing.
+
+That is how to know a missing value. Lake Cycles has no phone number, and the program gives `null`. Town Wheels has an empty one, and gets an empty text. Test for the name with `TryGetProperty`; `GetProperty` would throw an exception.
+
+Every value is written as text. A number, a date or a yes-or-no has a `datatype` beside it, and a text has none. `ReadValue` turns five datatypes into `long`, `decimal`, `double`, `bool` and `DateTime`, and leaves any other as text.
+
+The datatype comes from the column, or from `rr:datatype` in the ontology files. These columns have five kinds, and SQLite goes by the word that the table was made with.
+
+The identifier of a thing has the type `uri`, and becomes a `Uri`.
+
+`CultureInfo.InvariantCulture` reads the numbers in the same way on every computer. `double.Parse` also reads `5E-05`, which is how `scowl` writes a very small one.
+
+A whole number too large for `long`, or a decimal too large for `decimal`, throws an `OverflowException`. That is better than a wrong number, and was tried by hand for `decimal`.
+
+If you know the question when you write the program, a record of your own is better: the compiler then knows the names. See <<ask-a-database-by-meaning-in-csharp>>. This way is for a table on a screen, an export, or a question that somebody else writes.
+
+The question, `stores.rq`, is in SPARQL; see <<sparql11>>. Each `OPTIONAL` keeps the stores without that value.
+
+Look at the exit code first. A question that `scowl` refuses has no JSON, and reading it would throw an exception that hides the real message.
+
+This recipe was run on SQLite only. Another database has other types of columns, so try yours.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<get-answers-as-json>> for what the JSON looks like.
+* <<ask-a-database-by-meaning-in-csharp>> for one question, from the start.
+* <<get-answers-a-page-at-a-time-in-csharp>> for a long list.

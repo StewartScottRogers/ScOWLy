@@ -12,6 +12,9 @@ Every recipe was run again with 0.4.0-preview.1, from nuget.org, 2026-12-28, Win
 ## Output and exit codes
 Answers go to standard output, the names first. CSV lines end with a carriage return and a line feed. Messages go to standard error. 0: answered, also with no answers or a shortened list. 1: the question, the files or the database cannot be used. 2: the command line is wrong, such as an unknown format.
 
+## In a C# program
+Checked with ScOWLy.ScOWL.Api 0.4.0-preview.1 on SQLite. `RunAsync` works on the calling thread and returns a finished task. Its token is looked at between answers only: a count, a sum or a sort in the database runs to its end, and the exception comes after it. JSON has the datatypes integer, decimal, double, boolean and dateTime for SQLite's columns; a text has none. A double can be written as `5E-05`.
+
 ## MCP
 The tool `ask`, with `query`, required. Always comma-separated values, and at most 200 answers; then the message that there are more follows in the same text, and `isError` is false. A refused question has `isError` true. A tool that does not exist is a protocol error, not a result.
 

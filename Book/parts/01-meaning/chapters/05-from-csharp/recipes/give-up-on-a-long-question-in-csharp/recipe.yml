@@ -1,0 +1,109 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: give-up-on-a-long-question-in-csharp
+title: Giving Up on a Question That Takes Too Long in C#
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
+exit-codes: [0, 2, 3]
+references: [sparql11, sqlite-cli, dotnet-api]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, Total INTEGER);
+    WITH RECURSIVE Numbers(N) AS (SELECT 1 UNION ALL SELECT N + 1 FROM Numbers WHERE N < 3000)
+    INSERT OR IGNORE INTO Orders SELECT N, N FROM Numbers;
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  every-triple.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT (COUNT(?a) AS ?count) WHERE {
+      ?a a ex:Order . ?b a ex:Order . ?c a ex:Order
+    }
+  every-order.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT (COUNT(?order) AS ?count) WHERE { ?order a ex:Order }
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The question counts 27 thousand million combinations. The program gives up after two seconds, with exit code 3.
+    program: ask-with-a-limit.cs
+    args: ["every-triple.rq", "2"]
+    expect:
+      exit: 3
+      stdout: |
+        No answer within 2 seconds.
+
+  - id: in-time
+    claim: >-
+      A question that is answered in time gives its answer and its exit code.
+    program: ask-with-a-limit.cs
+    args: ["every-order.rq", "20"]
+    expect:
+      exit: 0
+      stdout: |
+        count
+        3000
+
+  - id: long-list
+    claim: >-
+      A list that has no end in sight is given up in the same way.
+    fixtures:
+      every-list.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?a ?b ?c WHERE {
+          ?a a ex:Order . ?b a ex:Order . ?c a ex:Order
+        }
+    program: ask-with-a-limit.cs
+    args: ["every-list.rq", "2"]
+    expect:
+      exit: 3
+      stdout: |
+        No answer within 2 seconds.
+
+  - id: token-only
+    claim: >-
+      The token alone does not stop a count. The exception comes when the database has finished, long after the limit.
+    fixtures:
+      some-triples.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (COUNT(?a) AS ?count) WHERE {
+          ?a a ex:Order . ?b a ex:Order . ?c ex:total ?total FILTER(?total <= 20)
+        }
+    program: token-only.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        Cancelled, after more than five times the limit: True
+
+  - id: no-limit
+    claim: >-
+      Without a number of seconds, the program asks nothing.
+    program: ask-with-a-limit.cs
+    args: ["every-order.rq"]
+    expect:
+      exit: 2
+      stdout: |
+        Give a question file and a number of seconds.

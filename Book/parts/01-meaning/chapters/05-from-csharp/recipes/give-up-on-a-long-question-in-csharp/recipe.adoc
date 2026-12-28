@@ -1,0 +1,52 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[give-up-on-a-long-question-in-csharp]]
+=== Giving Up on a Question That Takes Too Long in C#
+
+==== Problem
+
+A question can take minutes, because the table is large or the question has a mistake in it. Your C# program must not wait for ever.
+
+==== Solution
+
+Run the question in a task of its own, and wait for it only as long as the limit:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), `sqlite3` for the example database, see <<sqlite-cli>>, and no installed `scowl`. `dotnet run` runs the one file, without a project.
+
+`ScOWLClients.CreateDefault()` makes a `ScOWLClient`, and its `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+The question, `every-triple.rq`, is in SPARQL; see <<sparql11>>. It has a common mistake: three orders, and nothing that ties one to another. With 3,000 orders, that is every combination of three, 27 thousand million of them.
+
+`RunAsync` does its work before it returns, so the program puts it in `Task.Run`. `WaitAsync(limit)` then waits for the task, and throws a `TimeoutException` when the time is up.
+
+The `CancellationToken` looks like enough, and is not. `scowl` looks at it between two answers. A long list ends that way. A count is one answer, and the database works until it has it. `token-only.cs` shows it: the exception comes only when the count is done.
+
+So use both. The token ends a long list, and with it the work. `WaitAsync` ends the waiting in every case.
+
+Giving up does not stop the database. A program that then ends, as this one does, takes the work with it. A program that goes on, such as a web server, still has it, and it keeps a processor busy to its end.
+
+There, start the `scowl` command as a process, and end that process at the limit; see `Process` in <<dotnet-api>>. That stops the work on SQLite, because SQLite works inside that process. It needs an installed `scowl`; see <<install-scowl>>.
+
+A database server can go on after its client is gone. Set a limit in the server too, if it has one.
+
+The program has an exit code of its own, 3, for no answer in time. A person who sees it knows that nothing was wrong with the question{apos}s words.
+
+Choose a limit well above the usual time. The first question in a program takes longer than the next ones, because .NET is still starting up.
+
+A limit does not repair the question. Look first for a variable that nothing ties to the rest.
+
+This recipe was run on SQLite only. The work that goes on after giving up, and the process that is ended, were tried by hand.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<get-answers-a-page-at-a-time-in-csharp>> for a list that is long, and not slow.
+* <<ask-a-database-by-meaning-in-csharp>> for one question, from the start.
+* <<ask-a-database-by-meaning>> for `--most-answers`, a limit on the number of answers.

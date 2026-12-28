@@ -1,0 +1,144 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: get-answers-as-json-in-csharp
+title: Getting Answers as JSON in C#
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 1]
+references: [sparql11, sparql-json, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT, Employees INTEGER, Discount NUMERIC, Distance REAL, IsOpen BOOLEAN, OpenedAt TIMESTAMP);
+    INSERT OR IGNORE INTO Store VALUES
+      (1, 'Hill Bikes', '555-0101', 12, 7.5, 3.2, 1, '2019-04-01 09:00:00'),
+      (2, 'Lake Cycles', NULL, NULL, NULL, NULL, NULL, NULL),
+      (3, 'Town Wheels', '', 7, 0, 0.00005, 0, '2021-10-15 10:30:00');
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:phone ; rr:objectMap [ rr:column "Phone" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:employees ; rr:objectMap [ rr:column "Employees" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:discount ; rr:objectMap [ rr:column "Discount" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:distance ; rr:objectMap [ rr:column "Distance" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:isOpen ; rr:objectMap [ rr:column "IsOpen" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:openedAt ; rr:objectMap [ rr:column "OpenedAt" ] ] .
+  stores.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?store ?name ?phone ?employees ?discount ?distance ?open ?openedAt WHERE {
+      ?store a ex:Store ; ex:name ?name
+      OPTIONAL { ?store ex:phone ?phone }
+      OPTIONAL { ?store ex:employees ?employees }
+      OPTIONAL { ?store ex:discount ?discount }
+      OPTIONAL { ?store ex:distance ?distance }
+      OPTIONAL { ?store ex:isOpen ?open }
+      OPTIONAL { ?store ex:openedAt ?openedAt }
+    } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Each value has the C# type that fits its datatype. A missing value is nothing, and an empty text is a text.
+    program: answers.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        store: http://example.com/shop/store/1 (Uri)
+        name: "Hill Bikes" (String)
+        phone: "555-0101" (String)
+        employees: 12 (Int64)
+        discount: 7.5 (Decimal)
+        distance: 3.2 (Double)
+        open: True (Boolean)
+        openedAt: 2019-04-01 09:00 (DateTime)
+
+        store: http://example.com/shop/store/2 (Uri)
+        name: "Lake Cycles" (String)
+        phone: nothing
+        employees: nothing
+        discount: nothing
+        distance: nothing
+        open: nothing
+        openedAt: nothing
+
+        store: http://example.com/shop/store/3 (Uri)
+        name: "Town Wheels" (String)
+        phone: "" (String)
+        employees: 7 (Int64)
+        discount: 0 (Decimal)
+        distance: 5E-05 (Double)
+        open: False (Boolean)
+        openedAt: 2021-10-15 10:30 (DateTime)
+
+        Answers: 3
+
+  - id: totals
+    claim: >-
+      The program knows nothing about the question, so another one works too.
+    fixtures:
+      people.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (COUNT(?store) AS ?stores) (SUM(?employees) AS ?people) (AVG(?employees) AS ?average) WHERE {
+          ?store ex:employees ?employees
+        }
+    program: answers.cs
+    args: ["people.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        stores: 2 (Int64)
+        people: 19 (Int64)
+        average: 9.5 (Decimal)
+
+        Answers: 1
+
+  - id: no-answers
+    claim: >-
+      No answers is an empty list, with exit code 0.
+    fixtures:
+      none.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store ex:name ?name ; ex:employees ?employees FILTER(?employees > 1000)
+        }
+    program: answers.cs
+    args: ["none.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        Answers: 0
+
+  - id: refused
+    claim: >-
+      A question that ScOWL refuses has no JSON to read. The exit code is 1.
+    fixtures:
+      unknown.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?store ex:nickname ?name }
+    program: answers.cs
+    args: ["unknown.rq"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "scowl ask: The ontology files link no table to nickname <http://example.com/shop/nickname>."

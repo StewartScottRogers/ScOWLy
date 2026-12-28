@@ -1,0 +1,93 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: ask-about-dates-in-csharp
+title: Asking About Dates in C#
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 2]
+references: [sparql11, sparql-json, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, PlacedAt TEXT);
+    INSERT OR IGNORE INTO Orders VALUES
+      (10, '2025-12-31 16:20:00'), (11, '2026-01-01 00:00:00'), (12, '2026-01-31 14:30:00'),
+      (13, '2026-02-01 00:00:00'), (14, '2026-03-09 11:05:00'), (15, NULL),
+      (16, '2026-10-05 09:15:00');
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedAt ; rr:objectMap [ rr:column "PlacedAt" ] ] .
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The program prints every order of January, one on the afternoon of the last day too.
+    program: orders-of-month.cs
+    args: ["2026-01"]
+    expect:
+      exit: 0
+      stdout: |
+        1 January 2026, 00:00
+        31 January 2026, 14:30
+        Orders: 2
+
+  - id: over-the-year
+    claim: >-
+      The month after December is January of the next year, and the program needs nothing special for it.
+    program: orders-of-month.cs
+    args: ["2025-12"]
+    expect:
+      exit: 0
+      stdout: |
+        31 December 2025, 16:20
+        Orders: 1
+
+  - id: empty-month
+    claim: >-
+      A month without orders is not an error.
+    program: orders-of-month.cs
+    args: ["2026-05"]
+    expect:
+      exit: 0
+      stdout: |
+        Orders: 0
+
+  - id: no-such-month
+    claim: >-
+      A month that does not exist is refused before the question is asked, with exit code 2.
+    program: orders-of-month.cs
+    args: ["2026-13"]
+    expect:
+      exit: 2
+      stdout: |
+        Give a month, such as 2026-01.
+
+  - id: one-digit
+    claim: >-
+      So is a month without its zero, which would find nothing.
+    program: orders-of-month.cs
+    args: ["2026-1"]
+    expect:
+      exit: 2
+      stdout: |
+        Give a month, such as 2026-01.

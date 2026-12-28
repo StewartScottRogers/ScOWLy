@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[get-answers-a-page-at-a-time-in-csharp]]
+=== Getting Answers a Page at a Time in C#
+
+==== Problem
+
+A question has many answers, and your C# program wants to use the first ones before the last ones are there, or to stop when it has enough.
+
+==== Solution
+
+Ask with `LIMIT` and `OFFSET` in a loop, and give the answers to the caller one by one:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), `sqlite3` for the example database, see <<sqlite-cli>>, and no installed `scowl`. `dotnet run` runs the one file, without a project.
+
+`ScOWLClients.CreateDefault()` makes a `ScOWLClient`, and its `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+`RunAsync` returns when every answer is there, in one long text. With pages, the program holds one page at a time. If your list fits in memory and you want all of it, one question is simpler and quicker, so use <<ask-a-database-by-meaning-in-csharp>>.
+
+`ReadProductNames` returns an `IAsyncEnumerable`. The caller writes `await foreach` and sees one list, with no pages in it. `yield return` hands over a name, and the next page is asked for only when somebody wants more.
+
+So `break` saves work. After five products, the third page is never asked for. The lines with two hyphens are there to show it. Leave them out of your program.
+
+The question is in SPARQL; see <<sparql11>>. `ORDER BY ?product` makes the pages fit together, because the product is different for every answer. Sorted by the name alone, two products with one name could change places between two pages.
+
+A page with fewer answers than `LIMIT` is the last. If the last page is full, one more question is needed, and its page is empty.
+
+A page that failed must not look like that. The program throws an exception if the exit code is not 0, and the caller says how many products it had. Without this check, a list that broke off would pass for a whole one.
+
+A page size of 0 would ask for ever, so the program refuses anything under 1. That was tried by hand.
+
+If the table changes between two pages, an answer can be missed or come twice. Each page is a question of its own.
+
+`--format json` asks for JavaScript Object Notation (JSON), in the form for answers to SPARQL; see <<sparql-json>>. It is used here because a name can have a line break in it, which makes counting lines wrong.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<get-answers-a-page-at-a-time>> for the same on the command line, and for counting the pages first.
+* <<get-answers-a-page-at-a-time-from-an-agent>> for the same from an agent.
+* <<give-up-on-a-long-question-in-csharp>> for a question that takes too long.

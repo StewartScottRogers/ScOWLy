@@ -1,0 +1,13 @@
+@prefix ex: <http://example.com/shop/> .
+@prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+ex:StoreTable
+    rr:logicalTable [ rr:tableName "Store" ] ;
+    rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+    rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:phone ; rr:objectMap [ rr:column "Phone" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:employees ; rr:objectMap [ rr:column "Employees" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:discount ; rr:objectMap [ rr:column "Discount" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:distance ; rr:objectMap [ rr:column "Distance" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:isOpen ; rr:objectMap [ rr:column "IsOpen" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:openedAt ; rr:objectMap [ rr:column "OpenedAt" ] ] .
