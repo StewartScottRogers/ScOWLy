@@ -27,9 +27,11 @@ The command takes no database, and refuses the `--database` option that other co
 
 Use whichever name you have. The table's full name, `sales.customer`, gives the same answer as the class `Customer`. Capitals do not matter in either. With no name at all, the command lists every class, with its table where it has one. Start there with an ontology you have not seen before.
 
+A property has a meaning too. `scowl describe buyer` says who the buyer is, and that the column `StoreID` of the table holds it.
+
 Ask about `Party` to see how classes relate. No table holds it, and the answer says so, but `Person` and `Store` are listed as kinds of it.
 
-`--ontology` takes a folder or a file. Give it once for each file, in any order. Without the file that links the tables, the meaning is still printed, and the class is `not linked to a table`. Without the option, the exit code is 2.
+`--ontology` takes a folder or a file. Give it once for each file, in any order. Without the file that links the tables, the meaning is still printed, and the class is `not linked to a table`. Without the file that holds the meaning, the table is found and the answer says that there is no description. Without the option, the exit code is 2.
 
 This is the wrong command for finding out whether the files are right about the database. For that, use `check`; see <<check-that-an-ontology-fits-a-database>>. The `--help` option lists every command.
 

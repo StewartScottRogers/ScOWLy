@@ -18,5 +18,6 @@ ADR-0004 lists commands only. Most of what ScOWL lacks is not a command: another
 ## Consequences
 
 - The first round has 43 candidates and 5 rejected ideas. The first five to build are a package to install, text matching, PostgreSQL, "either, or", and parts of a date.
+- PostgreSQL left the list the same day, when the book moved to ScOWL `f518cf9`, which answers from it.
 - The scores are judgments made in one session, without a survey of users.
 - Trying each feature first took some off the list, because ScOWL has them: narrower properties, and counting without repeats.

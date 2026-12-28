@@ -31,9 +31,9 @@ A good count is not proof that the meaning is right. A link to a class that no f
 
 A link to a query in the Structured Query Language (SQL), as in `query.ttl`, ends the same way. R2RML allows one, and `scowl` does not support it yet.
 
-`--ontology` takes a file or a folder, and can be given more than once. `--database` is the kind, `sqlite` or `sqlserver`, in small letters; anything else ends with exit code 2. `--connection` says which database: for SQLite, the path of the file. A path that does not exist ends with exit code 1.
+`--ontology` takes a file or a folder, and can be given more than once. `--database` is the kind, `sqlite`, `sqlserver` or `postgresql`, in small letters; anything else ends with exit code 2. `--connection` says which database: for SQLite, the path of the file. A path that does not exist ends with exit code 1.
 
-For SQL Server, `--connection` takes a connection string, which can hold a password. The message you get without the option names the way to keep one off the command line: the variable `SCOWL_CONNECTION`. This recipe was not run on SQL Server; see <<scowl-readme>> for the string.
+For SQL Server, `--connection` takes a connection string, which can hold a password. The message you get without the option names the way to keep one off the command line: the variable `SCOWL_CONNECTION`. This recipe was run on SQLite only. For SQL Server, see <<connect-to-sql-server>>, and for PostgreSQL, <<scowl-readme>>.
 
 include::.generated/claims.adoc[]
 

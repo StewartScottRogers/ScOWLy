@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; see ../LICENSE.txt.
 # Features to Come (ADR-0005): what the commands ScOWL has could learn. A new command goes in
 # candidate-protocols.yml. The form is the same, with one more field, today: what ScOWL does now, tried with
-# ScOWL ebfcbc8 on 2026-12-27, or read in its README. schemes holds a short key, for the entry's address only.
+# ScOWL f518cf9 on 2026-12-27, or read in its README. schemes holds a short key, for the entry's address only.
 groups:
   - id: install
     title: "Getting ScOWL"
@@ -67,25 +67,13 @@ candidates:
     status: candidate
     group: install
     researched: 2026-12-27
-  - name: "PostgreSQL"
-    schemes: [postgres]
-    kind: feature
-    for: both
-    standard: "PostgreSQL, open source"
-    what: "Would describe, check and ask with a PostgreSQL database."
-    today: "The kinds are sqlserver and sqlite."
-    why: "It is one of the most used databases, it is open source, and ScOWL-Nest has one to test with."
-    scores: {use: 9, need: 9, open: 10, ease: 7}
-    status: candidate
-    group: connect
-    researched: 2026-12-27
   - name: "MySQL and MariaDB"
     schemes: [mysql]
     kind: feature
     for: both
     standard: "MySQL and MariaDB, open source"
     what: "Would do the same for MySQL and MariaDB."
-    today: "The kinds are sqlserver and sqlite."
+    today: "The kinds are sqlserver, postgresql and sqlite."
     why: "A great many websites and older systems keep their data in one of them."
     scores: {use: 8, need: 8, open: 9, ease: 6}
     status: candidate
@@ -109,7 +97,7 @@ candidates:
     for: both
     standard: "Oracle Database, a commercial product"
     what: "Would do the same for Oracle."
-    today: "The kinds are sqlserver and sqlite."
+    today: "The kinds are sqlserver, postgresql and sqlite."
     why: "Large, old databases with unclear names need an ontology most, and many of them are Oracle."
     scores: {use: 6, need: 7, open: 3, ease: 5}
     status: candidate
@@ -121,7 +109,7 @@ candidates:
     for: both
     standard: "None shared: each product has its own SQL"
     what: "Would do the same for services such as Snowflake, BigQuery and Databricks."
-    today: "The kinds are sqlserver and sqlite."
+    today: "The kinds are sqlserver, postgresql and sqlite."
     why: "Company reports often come from one. Each is work of its own, and tests cost money."
     scores: {use: 6, need: 6, open: 3, ease: 3}
     status: candidate

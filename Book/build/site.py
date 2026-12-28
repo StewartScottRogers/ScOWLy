@@ -773,7 +773,7 @@ The same recipe is documentation, a test and an AI's source.
 
 ## What it is
 
-[ScOWL]({SCOWL}) is a C# program that puts an ontology, a map of what the data means, on top of a database you already have. It reads ontology files in Turtle and RDF/XML, and answers questions from SQL Server and SQLite. It only reads: it never changes a database. Each recipe will show one task done with `scowl`, as a command, as a C# program, or as an AI agent driving the `scowl-mcp` host. ScOWLy is the sibling of [Surly]({SURLY}) and [Snippy]({SNIPPY}): the same method, for what a database means.
+[ScOWL]({SCOWL}) is a C# program that puts an ontology, a map of what the data means, on top of a database you already have. It reads ontology files in Turtle and RDF/XML, and answers questions from SQL Server, PostgreSQL and SQLite. It only reads: it never changes a database. Each recipe will show one task done with `scowl`, as a command, as a C# program, or as an AI agent driving the `scowl-mcp` host. ScOWLy is the sibling of [Surly]({SURLY}) and [Snippy]({SNIPPY}): the same method, for what a database means.
 
 - **Recipes that run.** A recipe is an executable specification. Every claim the text makes is a test case run against a pinned build, and the book prints the result beside the claim.
 - **In the works.** ScOWL is an early version with no release yet, and only a few recipes are written.

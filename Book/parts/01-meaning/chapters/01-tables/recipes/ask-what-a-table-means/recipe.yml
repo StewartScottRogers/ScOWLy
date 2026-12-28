@@ -98,6 +98,18 @@ cases:
           In the database: not linked to a table
           Kinds of it: Person, Store
 
+  - id: property
+    claim: The name of a property gives its meaning, the column that holds it, and what kind of thing it leads to.
+    run: scowl describe buyer --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        buyer  <http://example.com/shop/buyer>
+          Who the customer is.
+          In the database: Sales.Customer (StoreID)
+          Property of: Customer
+          Its value: Party
+
   - id: two-files
     claim: Files can be named one by one, in any order, with --ontology before each.
     run: scowl describe Customer --ontology ontology/tables.ttl --ontology ontology/meaning.ttl
@@ -115,6 +127,13 @@ cases:
     expect:
       exit: 0
       stdout-matches: "a person or a store[.]\\s+In the database: not linked to a table"
+
+  - id: links-only
+    claim: Without the file that holds the meaning, the class and its table are still found, and the answer says that there is no description.
+    run: scowl describe Customer --ontology ontology/tables.ttl
+    expect:
+      exit: 0
+      stdout-matches: "The ontology files give no description of it[.]\\s+In the database: Sales.Customer"
 
   - id: unknown
     claim: A name that the files do not explain ends with exit code 1 and a message, not a guess.

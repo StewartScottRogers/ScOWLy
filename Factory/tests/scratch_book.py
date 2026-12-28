@@ -27,7 +27,7 @@ cases:
     run: scowl status
     expect:
       exit: 0
-      stdout: "ScOWL is an early version. It reads Turtle and RDF/XML files and answers a small part of SPARQL from SQL Server and SQLite, read-only.\\n"
+      stdout: "ScOWL is an early version. It reads Turtle and RDF/XML files and answers a small part of SPARQL from SQL Server, PostgreSQL and SQLite, read-only.\\n"
   - id: help
     claim: scowl --help lists the status command.
     run: scowl --help

@@ -20,7 +20,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        ScOWL is an early version. It reads Turtle and RDF/XML files and answers a small part of SPARQL from SQL Server and SQLite, read-only.
+        ScOWL is an early version. It reads Turtle and RDF/XML files and answers a small part of SPARQL from SQL Server, PostgreSQL and SQLite, read-only.
 
   - id: version
     claim: The --version option prints the version.
@@ -77,7 +77,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        ScOWL is an early version. It reads Turtle and RDF/XML files and answers a small part of SPARQL from SQL Server and SQLite, read-only.
+        ScOWL is an early version. It reads Turtle and RDF/XML files and answers a small part of SPARQL from SQL Server, PostgreSQL and SQLite, read-only.
 
   - id: missing-part
     claim: >-

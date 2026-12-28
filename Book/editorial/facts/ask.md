@@ -1,6 +1,6 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # ask facts
-Checked against: scowl 0.1.0 (ScOWL ebfcbc8), 2026-12-27, Windows, SQLite only.
+Checked against: scowl 0.1.0 (ScOWL f518cf9), 2026-12-27, Windows, SQLite only.
 
 ## Options
 - `--ontology`, `--database`, `--connection`: as for `check`.

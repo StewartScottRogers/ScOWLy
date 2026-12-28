@@ -1,10 +1,10 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # check facts
-Checked against: scowl 0.1.0 (ScOWL ebfcbc8), 2026-12-27, Windows, SQLite and SQL Server 2022.
+Checked against: scowl 0.1.0 (ScOWL f518cf9), 2026-12-27, Windows, SQLite and SQL Server 2022.
 
 ## Options
 - `--ontology <file or folder>`: required, once for each.
-- `--database <kind>`: required, `sqlserver` or `sqlite`.
+- `--database <kind>`: required, `sqlserver`, `postgresql` or `sqlite`. PostgreSQL has not been probed for a recipe.
 - `--connection <information>`: for SQLite, the file's path. For SQL Server, an ODBC connection string. The variable `SCOWL_CONNECTION` does the same.
 
 ## Output and exit codes

@@ -458,7 +458,7 @@ def getting_started_markdown(site, index):
         packages = ("No ScOWL package is on nuget.org yet. Build it from source:\n\n```\n"
                     "git clone https://github.com/StewartScottRogers/ScOWL\ncd ScOWL\n"
                     "dotnet run --project Hosts/ScOWL/ScOWL.Console -- status\n```\n\n"
-                    "Its commands: `describe` says what a table or class means, `check` compares an ontology with a database, `ask` answers a question, and `status` says how far along ScOWL is.")
+                    "Its commands: `describe` says what a table, class or property means, `check` compares an ontology with a database, `ask` answers a question, and `status` says how far along ScOWL is.")
     return f"""# Getting started
 
 > ScOWLy: the ScOWL cookbook. ScOWL is a C# program (.NET 10) that puts an ontology, a map of what

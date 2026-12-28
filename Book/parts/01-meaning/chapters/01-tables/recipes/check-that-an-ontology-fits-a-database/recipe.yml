@@ -153,11 +153,11 @@ cases:
       stderr-contains: "unable to open database file"
 
   - id: kinds
-    claim: The kinds of database are sqlserver and sqlite. Any other ends with exit code 2.
+    claim: The kinds of database are sqlserver, sqlite and postgresql. Any other ends with exit code 2.
     run: scowl check --ontology ontology --database oracle --connection shop.db
     expect:
       exit: 2
-      stderr-contains: "unknown database 'oracle'. Supported: sqlserver, sqlite."
+      stderr-contains: "unknown database 'oracle'. Supported: sqlserver, sqlite, postgresql."
 
   - id: kind-capitals
     claim: Capitals do matter in the kind of database.

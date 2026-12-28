@@ -118,6 +118,14 @@ cases:
       exit: 0
       stdout-matches: '^isError: false\nOrder  <http://example.com/shop/Order>\n'
 
+  - id: property-name
+    claim: The name can be a property's. The answer says which column holds it.
+    program: call.cs
+    args: [describe, total]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: false\ntotal  <http://example.com/shop/total>\n.*In the database: Orders \(Total\)'
+
   - id: unknown-class
     claim: A name that the ontology does not have is an error, with a message that names it.
     program: call.cs

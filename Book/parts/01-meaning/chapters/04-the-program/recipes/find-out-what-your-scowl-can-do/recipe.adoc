@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-The copy that this recipe was checked with reads two databases, SQL Server and SQLite, and two ontology formats, Turtle and RDF/XML. The answer comes from the program that you have, so it is right for your copy when this book, or a page on the web, is about another.
+The copy that this recipe was checked with reads three kinds of database, SQL Server, PostgreSQL and SQLite, and two ontology formats, Turtle and RDF/XML. The answer comes from the program that you have, so it is right for your copy when this book, or a page on the web, is about another.
 
 RDF is the Resource Description Framework, and XML the Extensible Markup Language. A file whose name ends in `.owl` can also be in another format, OWL/XML, which `scowl status` does not name and that copy refuses. Save it as one of the two.
 
