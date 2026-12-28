@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" width="1200" height="1600" role="img" aria-label="The cover of ScOWLy: The ScOWL Cookbook, its title over a film of the source growing, with OWL written across a scowling owl">
-  <!-- Copyright (c) 2026 Stewart Rogers. All rights reserved. A placeholder until the author approves a design. -->
+  <!-- Copyright (c) 2026 Stewart Rogers. All rights reserved. -->
   <!-- The film panel (1128 by 504, with a sand border of 36 on its top, left and right): build/site.py fills it. The still
        covers get film-still, a frame of the Gource film, and film-qr, a code to the whole film; the website's cover drops the
        backing, the still and the code, and plays the film's panel loop behind this picture instead. -->

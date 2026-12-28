@@ -17,3 +17,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-27 | Database Engines to Come, the first round: 8 candidates in two groups (ADR-0007) | Accept | "accept", in reply to the draft and its picture |
 | 2026-12-27 | `connect-to-postgresql` | Accept | "acept", in reply to the reviewed recipe; publishing after all three platforms pass was named as part of it |
 | 2026-12-27 | `add-up-by-meaning` | Accept | "1", which stood for "accept", after its review and after all three platforms passed. The author did not choose to have the `HAVING` fault reported to ScOWL |
+| 2026-12-28 | The cover | Accept | "accept", to the word OWL across the owl, in the crayon lettering of the covers of Surly and Snippy. Approved first as a description, then as a picture beside the other two |
