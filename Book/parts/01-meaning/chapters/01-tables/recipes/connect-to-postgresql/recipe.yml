@@ -1,0 +1,236 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 4
+key: connect-to-postgresql
+title: Connecting to PostgreSQL
+protocols: [check, ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query"]
+exit-codes: [0, 1, 2]
+references: [scowl-readme, psql, postgresql-connection, postgresql-ssl]
+needs: [postgresql]      # verify gives {{postgresql}} the address of a server; see build/README.md
+
+fixtures:
+  shop.sql: |
+    SELECT 'CREATE DATABASE shop'
+      WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'shop') \gexec
+    SELECT 'CREATE ROLE shop_reader LOGIN PASSWORD ''Change-Me-1'''
+      WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'shop_reader') \gexec
+    \connect shop
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    CREATE TABLE IF NOT EXISTS Payment (PaymentID INTEGER PRIMARY KEY, Amount INTEGER);
+    INSERT INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels')
+      ON CONFLICT DO NOTHING;
+    INSERT INTO Orders VALUES (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40)
+      ON CONFLICT DO NOTHING;
+    GRANT SELECT ON Store, Orders TO shop_reader;
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Company a owl:Class ;
+        rdfs:comment "Any business that we deal with." .
+
+    ex:Store a owl:Class ;
+        rdfs:subClassOf ex:Company ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+
+    ex:name a owl:DatatypeProperty ; rdfs:domain ex:Store .
+    ex:placedBy a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:Store .
+    ex:total a owl:DatatypeProperty ; rdfs:domain ex:Order .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+
+setup:
+  - psql -v ON_ERROR_STOP=1 -f shop.sql postgresql://postgres@{{postgresql}}/postgres
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      With an address, scowl check opens the database on the server and finds every column that the files name, although PostgreSQL keeps the names in small letters.
+    run: scowl check --ontology ontology --database postgresql --connection "postgresql://shop_reader:Change-Me-1@{{postgresql}}/shop"
+    expect:
+      exit: 0
+      stdout: |
+        5 of 5 linked columns are in the database.
+
+
+  - id: small-letters
+    claim: >-
+      PostgreSQL made the table with its name in small letters.
+    run: psql -At -c "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename" postgresql://postgres@{{postgresql}}/shop
+    expect:
+      exit: 0
+      stdout-matches: "^orders\\r?\\npayment\\r?\\nstore\\r?\\n$"
+
+
+  - id: ask
+    claim: >-
+      The same options work for scowl ask.
+    run: scowl ask --query "SELECT ?total WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?store <http://example.com/shop/name> ?name FILTER(?name = 'Hill Bikes') } ORDER BY ?total" --ontology ontology --database postgresql --connection "postgresql://shop_reader:Change-Me-1@{{postgresql}}/shop"
+    expect:
+      exit: 0
+      stdout: |
+        total
+        40
+        250
+
+
+  - id: ask-capitals
+    claim: >-
+      Capitals matter in a value: hill bikes finds nothing, and the exit code is still 0.
+    run: scowl ask --query "SELECT ?total WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?store <http://example.com/shop/name> ?name FILTER(?name = 'hill bikes') } ORDER BY ?total" --ontology ontology --database postgresql --connection "postgresql://shop_reader:Change-Me-1@{{postgresql}}/shop"
+    expect:
+      exit: 0
+      stdout: |
+        total
+
+
+  - id: cannot-write
+    claim: >-
+      The login that the script makes cannot change the data.
+    run: psql -c "DELETE FROM Store" postgresql://shop_reader:Change-Me-1@{{postgresql}}/shop
+    expect:
+      exit: 1
+      stderr-contains: "permission denied for table store"
+
+
+  - id: dotnet-form
+    claim: >-
+      A string of settings, as .NET programs have, works as well as an address.
+    run: scowl check --ontology ontology --database postgresql --connection "Host={{postgresql-host}};Port={{postgresql-port}};Database=shop;Username=shop_reader;Password=Change-Me-1"
+    expect:
+      exit: 0
+      stdout: |
+        5 of 5 linked columns are in the database.
+
+
+  - id: unknown-setting
+    claim: >-
+      A setting that scowl does not know ends with exit code 1. The message names it, and lists those that it knows.
+    run: scowl check --ontology ontology --database postgresql --connection "Host={{postgresql-host}};Port={{postgresql-port}};Database=shop;Username=shop_reader;Password=Change-Me-1;Pooling=true"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not know the PostgreSQL setting 'pooling'. It knows Host, Port, Database, Username, Password and SslMode."
+
+
+  - id: percent
+    claim: >-
+      In an address, a sign can be written as a percent sign and its code: %2D is a hyphen.
+    run: scowl check --ontology ontology --database postgresql --connection "postgresql://shop_reader:Change%2DMe%2D1@{{postgresql}}/shop"
+    expect:
+      exit: 0
+      stdout: |
+        5 of 5 linked columns are in the database.
+
+
+  - id: wrong-password
+    claim: >-
+      A wrong password ends with exit code 1. The message names the login, and not the password.
+    run: scowl check --ontology ontology --database postgresql --connection "postgresql://shop_reader:Wrong-1@{{postgresql}}/shop"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-matches: '^(?!.*Wrong-1).*password authentication failed for user "shop_reader"'
+
+
+  - id: no-database
+    claim: >-
+      Without a database in the address, the server looks for one named after the login.
+    run: scowl check --ontology ontology --database postgresql --connection "postgresql://shop_reader:Change-Me-1@{{postgresql}}"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'database "shop_reader" does not exist'
+
+
+  - id: database-capitals
+    claim: >-
+      Capitals do matter in the name of the database.
+    run: scowl check --ontology ontology --database postgresql --connection "postgresql://shop_reader:Change-Me-1@{{postgresql}}/Shop"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'database "Shop" does not exist'
+
+
+  - id: no-permission
+    claim: >-
+      A table that the login may not read is reported as missing.
+    fixtures:
+      payment.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:PaymentTable
+            rr:logicalTable [ rr:tableName "Payment" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/payment/{PaymentID}" ; rr:class ex:Payment ] ;
+            rr:predicateObjectMap [ rr:predicate ex:amount ; rr:objectMap [ rr:column "Amount" ] ] .
+    run: scowl check --ontology payment.ttl --database postgresql --connection "postgresql://shop_reader:Change-Me-1@{{postgresql}}/shop"
+    expect:
+      exit: 1
+      stdout: |
+        Missing: Payment, column PaymentID
+        Missing: Payment, column Amount
+        0 of 2 linked columns are in the database.
+
+
+  - id: require
+    claim: >-
+      With sslmode=require, scowl connects to a server that made its own certificate.
+    run: scowl check --ontology ontology --database postgresql --connection "postgresql://shop_reader:Change-Me-1@{{postgresql}}/shop?sslmode=require"
+    expect:
+      exit: 0
+      stdout: |
+        5 of 5 linked columns are in the database.
+
+
+  - id: verify-full
+    claim: >-
+      With sslmode=verify-full, scowl refuses that server with exit code 1.
+    run: scowl check --ontology ontology --database postgresql --connection "postgresql://shop_reader:Change-Me-1@{{postgresql}}/shop?sslmode=verify-full"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "certificate is not valid for this server, or not from an authority that this computer trusts"
+
+
+  - id: variable
+    claim: >-
+      With the address in the variable SCOWL_CONNECTION, the option can be left out.
+    env:
+      SCOWL_CONNECTION: "postgresql://shop_reader:Change-Me-1@{{postgresql}}/shop"
+    run: scowl check --ontology ontology --database postgresql
+    expect:
+      exit: 0
+      stdout: |
+        5 of 5 linked columns are in the database.
+
+
+  - id: no-connection
+    claim: >-
+      Without the option or the variable, the exit code is 2, and the message names the variable.
+    run: scowl check --ontology ontology --database postgresql
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "set the variable SCOWL_CONNECTION instead"

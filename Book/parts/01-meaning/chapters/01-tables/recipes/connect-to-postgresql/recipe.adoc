@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[connect-to-postgresql]]
+=== Connecting to PostgreSQL
+
+==== Problem
+
+Your data is in PostgreSQL, and you have ontology files that link its tables to what they mean. You want `scowl` to open the database with a login that can only read.
+
+==== Solution
+
+Give `scowl check` the kind `postgresql` and the address of the database:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+You need no driver. `scowl` speaks PostgreSQL{apos}s network protocol itself; see <<scowl-readme>>.
+
+The first commands are for trying this on a test server. `psql` asks for the password of the administrator, `postgres`, and runs `shop.sql`; see <<psql>>. `-v ON_ERROR_STOP=1` stops at an error. The script makes a small database, and a login, `shop_reader`, that can read two of its tables and not change them.
+
+With a database of your own, you need the last command, your own ontology files, and a login that can only read. An administrator makes one with `CREATE ROLE` and gives it the tables with `GRANT SELECT`, as `shop.sql` does. Choose your own password; the one here is printed in this book.
+
+`--database` is the kind of database, and `--connection` is its address: the login, a colon, the password, `@`, the server, `/` and the database. Put a port after the server, as in `localhost:5432`. `psql` takes the same address; see <<postgresql-connection>>. `--ontology` takes the files, as in <<check-that-an-ontology-fits-a-database>>.
+
+Some signs have a meaning in an address, such as `@`, `/` and `#`. In a password, write them as a percent sign and their code: `%40`, `%2F` and `%23`.
+
+The settings of a .NET program work too, with semicolons between them: `Host`, `Port`, `Database`, `Username` and `Password`. Take out any others, except `SslMode`. `scowl` refuses a setting that it does not know, such as `Pooling`, and names it.
+
+The files say `Store`, and the table is `store`: PostgreSQL turns a name into small letters unless it is in double quotes. `scowl` finds the table all the same. It does not do this for the database: with `/Shop` at the end, the server says that there is no such database.
+
+*Missing* can mean that the login may not read the table. `shop.sql` makes a table `Payment` and does not grant it, and `scowl check` reports its columns as missing. Before you change the files, ask the administrator what the login can read.
+
+`scowl` encrypts the connection if the server can, but then trusts any certificate, so you do not know that you reached the right server. Over a network, put `?sslmode=verify-full` after the database. `scowl` then refuses a server whose certificate your computer does not trust, as it does this test server; see <<postgresql-ssl>>.
+
+A password on the command line can be seen by others on the computer, and stays in the shell{apos}s history. For a real one, put the whole address in the variable `SCOWL_CONNECTION` and leave out `--connection`.
+
+Do not type the address into the command that sets the variable, or it stays in the history too. In `sh`, `IFS= read -r SCOWL_CONNECTION` waits for you to paste it; then `export SCOWL_CONNECTION`.
+
+`scowl ask` takes the same options, and a question too, here with `--query`. In a value, capitals matter: `Hill Bikes` finds the store, and `hill bikes` does not. SQL Server often finds both; see <<connect-to-sql-server>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<check-that-an-ontology-fits-a-database>> for what `scowl check` tells you.
+* <<ask-a-database-by-meaning>> for writing the question.
+* <<connect-to-sql-server>> for Microsoft SQL Server.

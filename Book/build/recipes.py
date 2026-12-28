@@ -27,7 +27,7 @@ REQUIRED = ["schema", "key", "title", "protocols", "tier", "cases"]
 TIERS = ["meaning"]   # a part folder names its tier (01-meaning -> meaning); add each new part here
 SCHEMAS = [1, 2, 3, 4]
 SURFACES = ["console", "csharp", "mcp"]
-NEEDS = ["sqlserver"]   # servers that verify does not start itself: build/README.md, "Recipes that need a server"
+NEEDS = ["sqlserver", "postgresql"]   # servers that verify does not start itself: build/README.md, "Recipes that need a server"
 CASE_KINDS = ["run", "program", "mcp"]
 PACKAGE_LINE = re.compile(r"^#:package\s+([A-Za-z0-9_.-]+)(?:@(\S+))?\s*$", re.M)
 PROJECT_LINE = re.compile(r"^#:project\s+(\S+)", re.M)
@@ -165,7 +165,7 @@ def book_values(spec=None):
     values = {name: str(int(BOOK_PORT) + i) for i, name in enumerate(PORT_NAMES)}
     values["null"] = "/dev/null"
     values["dir"] = BOOK_DIR
-    values["sqlserver"] = "localhost"
+    values.update({"sqlserver": "localhost", "postgresql": "localhost", "postgresql-host": "localhost", "postgresql-port": "5432"})
     return values
 
 

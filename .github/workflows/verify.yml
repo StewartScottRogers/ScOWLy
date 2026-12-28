@@ -38,6 +38,28 @@ jobs:
       - run: sqlite3 --version
       - name: Get the pinned ScOWL
         run: python Book/build/fetch_pins.py --out programs/pins --scowl-src programs/ScOWL --mcp --github-env
+      # A throwaway PostgreSQL for the recipes that need one (ADR-0006), of another version on each platform: the
+      # Linux and Windows computers have one, and macOS downloads it. If this fails, those recipes are not run.
+      - name: Start a PostgreSQL
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -e
+          temp="$RUNNER_TEMP"
+          case "$RUNNER_OS" in
+            Linux) bin=$(ls -d /usr/lib/postgresql/*/bin | tail -1) ;;
+            Windows) bin=$(cygpath -u "$PGBIN"); temp=$(cygpath -u "$RUNNER_TEMP") ;;
+            macOS)
+              cd "$temp"
+              curl -sSLo postgresql.zip https://get.enterprisedb.com/postgresql/postgresql-18.6-1-osx-binaries.zip
+              echo "2a6739fccbbc36474cb2446e4e7b4f377abb8471653d3a294e4e5092271e4796  postgresql.zip" | shasum -a 256 -c -
+              unzip -q postgresql.zip 'pgsql/bin/*' 'pgsql/lib/*' 'pgsql/share/*'
+              bin="$temp/pgsql/bin"
+              cd "$GITHUB_WORKSPACE" ;;
+          esac
+          PATH="$bin:$PATH" PGPASSWORD=Verify-Only-1 sh Book/build/start_postgresql.sh "$temp/postgresql" 15432
+          if [ "$RUNNER_OS" = Windows ]; then cygpath -w "$bin"; else echo "$bin"; fi >> "$GITHUB_PATH"
+          printf 'SCOWLY_POSTGRESQL=127.0.0.1:15432\nPGPASSWORD=Verify-Only-1\n' >> "$GITHUB_ENV"
       # A throwaway SQL Server for the recipes that need one (ADR-0006). If one of these steps fails, those
       # recipes are not run, and every other recipe still is. The password is for a server that lives as long as the job.
       - name: Start a SQL Server (Linux)

@@ -7,7 +7,7 @@ protocols: [check]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection"]
 exit-codes: [0, 1, 2]
-references: [scowl-readme, r2rml, sqlite-cli]
+references: [r2rml, sqlite-cli]
 
 fixtures:
   shop.sql: |

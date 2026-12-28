@@ -375,16 +375,30 @@ def run_lines(lines, what, root, values, bins):
     return None
 
 
+# For each server a recipe can need: its name, the variables with its address and its administrator's password, its client.
+SERVERS = {"sqlserver": ("a SQL Server", ("SCOWLY_SQLSERVER", "SQLCMDPASSWORD"), "sqlcmd"),
+           "postgresql": ("a PostgreSQL", ("SCOWLY_POSTGRESQL", "PGPASSWORD"), "psql")}
+
+
 def missing_server(spec):
-    """Why this recipe cannot run on this computer, or None. A recipe that needs a SQL Server runs only where
-    SCOWLY_SQLSERVER has the address of one, and SQLCMDPASSWORD the password of its administrator, sa."""
-    if "sqlserver" in (spec.get("needs") or []):
-        unset = [v for v in ("SCOWLY_SQLSERVER", "SQLCMDPASSWORD") if not os.environ.get(v)]
+    """Why this recipe cannot run on this computer, or None. A recipe that needs a server runs only where
+    the variables say where a throwaway one is, and the client that its setup uses is on PATH."""
+    for need in spec.get("needs") or []:
+        name, variables, client = SERVERS[need]
+        unset = [v for v in variables if not os.environ.get(v)]
         if unset:
-            return f"needs a SQL Server, and {' and '.join(unset)} {'are' if len(unset) > 1 else 'is'} not set"
-        if not shutil.which("sqlcmd"):
-            return "needs sqlcmd, which is not on PATH"
+            return f"needs {name}, and {' and '.join(unset)} {'are' if len(unset) > 1 else 'is'} not set"
+        if not shutil.which(client):
+            return f"needs {client}, which is not on PATH"
     return None
+
+
+def server_values():
+    """The placeholders for those servers. PostgreSQL's address has a part before the colon and one after it."""
+    postgresql = os.environ.get("SCOWLY_POSTGRESQL", "")
+    host, _, port = postgresql.partition(":")
+    return {"sqlserver": os.environ.get("SCOWLY_SQLSERVER", ""), "postgresql": postgresql,
+            "postgresql-host": host, "postgresql-port": port or "5432"}
 
 
 def verify_recipe(recipe, spec, bins):
@@ -392,7 +406,7 @@ def verify_recipe(recipe, spec, bins):
     root = Path(tempfile.mkdtemp(prefix=f"scowly-{spec['key']}-")).resolve()
     ports = {name: free_port() for name in PORT_NAMES}
     values = windows_values(ports, root) if WINDOWS else posix_values(ports, root)
-    values["sqlserver"] = os.environ.get("SCOWLY_SQLSERVER", "")
+    values.update(server_values())
     write_fixtures(root, spec.get("fixtures"))
     set_fixture_times(root, fixture_times(spec))
     servers = spec.get("servers") or {}

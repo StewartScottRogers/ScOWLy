@@ -61,7 +61,9 @@ SCOWLY_NUGET_SOURCE=/path/to/feed python3 build/verify.py <key>   # add a local 
 
 `needs: [sqlserver]` in `recipe.yml` says that a recipe runs against a SQL Server that verify does not start. Give it a throwaway one, never a real one, because `setup:` makes databases and logins: set `SCOWLY_SQLSERVER` to its address, such as `127.0.0.1,1433`, and `SQLCMDPASSWORD` to the password of `sa`. `sqlcmd` reads the second by itself. In the recipe the address is `{{sqlserver}}`, which the book prints as `localhost`. Setup must be able to run twice on one server. Without the variables, verify says `not run` and writes no result, and the website then names the platform that is missing.
 
-On a developer's computer, ScOWL-Nest starts one: `scowl-nest up sqlserver/chinook`, then use the address and the password in `adminConnection`.
+`needs: [postgresql]` is the same for PostgreSQL: `SCOWLY_POSTGRESQL` is its address, such as `127.0.0.1:15432`, and `PGPASSWORD` the password of `postgres`, which `psql` reads by itself. The placeholder is `{{postgresql}}`, or `{{postgresql-host}}` and `{{postgresql-port}}`. The server must encrypt, with a certificate that it made itself. `sh build/start_postgresql.sh <new folder> <port>` starts one like that from PostgreSQL's own programs, here and in the verify workflow. ScOWL-Nest's PostgreSQL does not encrypt, so two cases fail on it.
+
+On a developer's computer, ScOWL-Nest starts a SQL Server: `scowl-nest up sqlserver/chinook`, then use the address and the password in `adminConnection`.
 
 ## MCP recipes (schema 2, ADR-0008 as amended)
 

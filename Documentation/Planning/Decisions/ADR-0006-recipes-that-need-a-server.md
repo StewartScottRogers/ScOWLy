@@ -21,5 +21,5 @@ Every recipe before this one made its own SQLite file. A recipe about SQL Server
 
 - On 2026-12-27 the first run with a server on all three platforms passed. macOS runs it in a virtual machine, and its job took 25 minutes, against 5 on Windows and 2 on Linux.
 - The macOS step downloads three programs at fixed versions, with their checksums, in `.github/workflows/verify.yml`. They are updated by hand.
-- PostgreSQL can be added the same way when ScOWL supports it.
+- PostgreSQL was added the same way on 2026-12-27: `needs: [postgresql]`, with `SCOWLY_POSTGRESQL` and `PGPASSWORD`. `Book/build/start_postgresql.sh` starts it on every platform from PostgreSQL's own programs, without a container.
 - The workflow accepts Microsoft's licence terms for SQL Server and its ODBC driver, for testing only.

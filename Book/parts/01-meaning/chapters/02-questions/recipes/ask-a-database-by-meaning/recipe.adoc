@@ -39,7 +39,7 @@ Some other spelling mistakes are not caught. A misspelled value, such as a store
 
 This is the wrong recipe for finding out what a word in the ontology means. For that, see <<ask-what-a-table-means>>.
 
-This recipe was run on SQLite only. For SQL Server, see <<connect-to-sql-server>>.
+This recipe was run on SQLite only. For SQL Server, see <<connect-to-sql-server>>, and for PostgreSQL, <<connect-to-postgresql>>.
 
 include::.generated/claims.adoc[]
 

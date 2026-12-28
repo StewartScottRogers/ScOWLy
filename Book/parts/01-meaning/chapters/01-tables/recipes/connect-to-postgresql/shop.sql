@@ -1,0 +1,13 @@
+SELECT 'CREATE DATABASE shop'
+  WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'shop') \gexec
+SELECT 'CREATE ROLE shop_reader LOGIN PASSWORD ''Change-Me-1'''
+  WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'shop_reader') \gexec
+\connect shop
+CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+CREATE TABLE IF NOT EXISTS Payment (PaymentID INTEGER PRIMARY KEY, Amount INTEGER);
+INSERT INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels')
+  ON CONFLICT DO NOTHING;
+INSERT INTO Orders VALUES (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40)
+  ON CONFLICT DO NOTHING;
+GRANT SELECT ON Store, Orders TO shop_reader;
