@@ -12,6 +12,7 @@ One sentence on standard output, exit code 0. It is a fixed text in the program,
 No tool.
 
 ## Gotchas
+- `scowl --help` leaves out `--query-file`.
 - It opens no file and no database.
 - `scowl` with no command prints the help with exit code 0. `scowl help` is an unknown command.
 - The version is 0.1.0 at `ebfcbc8` and at ScOWL's `master` of 2026-12-27.

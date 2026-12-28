@@ -17,17 +17,23 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-The answer comes from the program that you have, so it is right for your copy when this book, or a page on the web, is about another. Turtle and RDF/XML are ways to write an ontology in a file; RDF is the Resource Description Framework. SPARQL is the language of the questions; <<ask-a-database-by-meaning>> has one.
+This copy reads two databases, SQL Server and SQLite, and two ontology formats, Turtle and RDF/XML. The answer comes from the program that you have, so it is right for your copy when this book, or a page on the web, is about another.
 
-A small part of SPARQL is as much as `scowl status` says. For the list, see <<scowl-readme>>. A part that is missing is refused with a message, so trying your question is a quick test too.
+RDF is the Resource Description Framework, and XML the Extensible Markup Language. A file whose name ends in `.owl` can also be in another format, OWL/XML, which `scowl status` does not name and this copy refuses. Save it as one of the two.
 
-`--version` prints a number to give when you report a fault. Do not rely on it to tell two copies apart yet. ScOWL has had no release, and its number has stayed the same while the program changed. If you built it yourself, note the commit as well.
+SPARQL is the language of the questions; <<ask-a-database-by-meaning>> has one.
 
-`--help` lists the commands with their options. It goes straight after `scowl`: a command has no help of its own, and `scowl status --help` ends with exit code 2. With no command at all, `scowl` prints the same list and ends with exit code 0, so a script that loses its command by mistake does not fail.
+A small part of SPARQL is as much as `scowl status` says. For the list, see <<scowl-readme>>. That page describes the newest ScOWL, which may do more than your copy. `scowl ask` refuses a part that is missing, such as `BIND`, with a message and exit code 1, before it opens any file, so trying your question is a test too.
+
+`--version` prints a number to give when you report a fault. Do not rely on it to tell two copies apart. ScOWL has had no release (see <<scowl-readme>>), and in its source the number has been 0.1.0 since `--version` was added. If you built it yourself, note the commit as well.
+
+`--help` lists the commands with most of their options; it leaves out `--query-file`, which `scowl ask` also takes. It goes straight after `scowl`: a command has no help of its own, and `scowl status --help` ends with exit code 2.
+
+With no command at all, `scowl` prints the same list and ends with exit code 0, so a script that runs `scowl` with nothing after it does not fail.
 
 A command that your copy does not have ends with exit code 2. So does one with a capital letter, such as `Status`.
 
-This is the wrong recipe for finding out whether a database can be reached. `scowl status` takes no database and opens none: with a connection that cannot work, it prints the same and ends with exit code 0. Use `scowl check`; see <<check-that-an-ontology-fits-a-database>>.
+This is the wrong recipe for finding out whether a database can be reached. `scowl status` takes no database and opens none: with a connection that cannot work, it prints the same and ends with exit code 0. Nor does it look for the driver that SQL Server needs; see <<connect-to-sql-server>>. To try a database, use `scowl check`; see <<check-that-an-ontology-fits-a-database>>.
 
 include::.generated/claims.adoc[]
 
@@ -35,4 +41,4 @@ include::.generated/claims.adoc[]
 
 * <<check-that-an-ontology-fits-a-database>> for testing a database and its ontology.
 * <<ask-what-a-table-means>> for a first command to try.
-* <<scowl-readme>> for the formats, databases and parts of SPARQL, in full.
+* <<scowl-readme>> for the formats, databases and parts of SPARQL of the newest ScOWL.
