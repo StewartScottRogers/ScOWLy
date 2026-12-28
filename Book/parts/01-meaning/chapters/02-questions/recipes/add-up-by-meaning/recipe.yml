@@ -1,0 +1,252 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: add-up-by-meaning
+title: Adding Up and Counting by Meaning
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0, 1]
+references: [scowl-readme, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    CREATE TABLE IF NOT EXISTS Item (ItemID INTEGER PRIMARY KEY, OrderID INTEGER, Product TEXT);
+    INSERT OR IGNORE INTO Store VALUES
+      (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels'), (4, 'Hill Bikes');
+    INSERT OR IGNORE INTO Orders VALUES
+      (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40), (14, 1, 40), (15, 4, 60), (16, 2, NULL);
+    INSERT OR IGNORE INTO Item VALUES (1, 11, 'Bicycle'), (2, 11, 'Helmet'), (3, 13, 'Lamp');
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Company a owl:Class ;
+        rdfs:comment "Any business that we deal with." .
+
+    ex:Store a owl:Class ;
+        rdfs:subClassOf ex:Company ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+
+    ex:name a owl:DatatypeProperty ; rdfs:domain ex:Store .
+    ex:placedBy a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:Store .
+    ex:total a owl:DatatypeProperty ; rdfs:domain ex:Order .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  store-totals.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name (SUM(?total) AS ?sum) WHERE {
+      ?store ex:name ?name
+      OPTIONAL { ?order ex:placedBy ?store ; ex:total ?total }
+    } GROUP BY ?store ?name ORDER BY DESC(?sum)
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      SUM with GROUP BY gives one line for each store, with what its orders come to.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file store-totals.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Hill Bikes,330
+        Lake Cycles,200
+        Hill Bikes,60
+        Town Wheels,0
+
+  - id: without-optional
+    claim: >-
+      Without OPTIONAL, a store that has no orders is left out.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?store <http://example.com/shop/name> ?name } GROUP BY ?store ?name ORDER BY DESC(?sum)"
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Hill Bikes,330
+        Lake Cycles,200
+        Hill Bikes,60
+
+  - id: same-name
+    claim: >-
+      Grouped by the name alone, two stores with one name become one line.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total } } GROUP BY ?name ORDER BY DESC(?sum)"
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Hill Bikes,390
+        Lake Cycles,200
+        Town Wheels,0
+
+  - id: not-grouped
+    claim: >-
+      A variable that is in the answer and not in GROUP BY ends with exit code 1, and the message names it.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?store <http://example.com/shop/name> ?name }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "?name can be answered or sorted by only if it is in GROUP BY"
+
+  - id: counted-twice
+    claim: >-
+      With the items in the question, an order is added once for each of its items. The two orders come to 290, and the answer is 540.
+    fixtures:
+      items.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:ItemTable
+            rr:logicalTable [ rr:tableName "Item" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/item/{ItemID}" ; rr:class ex:Item ] ;
+            rr:predicateObjectMap [ rr:predicate ex:partOf ; rr:objectMap [ rr:template "http://example.com/shop/order/{OrderID}" ] ] .
+    run: scowl ask --ontology ontology --ontology items.ttl --database sqlite --connection shop.db --query "SELECT (SUM(?total) AS ?sum) WHERE { ?item <http://example.com/shop/partOf> ?order . ?order <http://example.com/shop/total> ?total }"
+    expect:
+      exit: 0
+      stdout: |
+        sum
+        540
+
+  - id: everything
+    claim: >-
+      Without GROUP BY, there is one answer for everything.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (SUM(?total) AS ?sum) WHERE { ?order <http://example.com/shop/total> ?total }"
+    expect:
+      exit: 0
+      stdout: |
+        sum
+        590
+
+  - id: distinct
+    claim: >-
+      SUM(DISTINCT ?total) adds equal amounts once. Two orders of 40 count as one, and the answer is 40 too low.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (SUM(DISTINCT ?total) AS ?sum) WHERE { ?order <http://example.com/shop/total> ?total }"
+    expect:
+      exit: 0
+      stdout: |
+        sum
+        550
+
+  - id: others
+    claim: >-
+      COUNT, AVG, MIN and MAX work in the same way as SUM.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (COUNT(?order) AS ?orders) (AVG(?total) AS ?average) (MIN(?total) AS ?least) (MAX(?total) AS ?most) WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?store <http://example.com/shop/name> ?name } GROUP BY ?store ?name ORDER BY ?store"
+    expect:
+      exit: 0
+      stdout: |
+        name,orders,average,least,most
+        Hill Bikes,3,110,40,250
+        Lake Cycles,2,100,80,120
+        Hill Bikes,1,60,60,60
+
+  - id: no-orders
+    claim: >-
+      For a store that has no orders, the lowest amount is empty.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (MIN(?total) AS ?least) WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total } } GROUP BY ?store ?name ORDER BY ?store"
+    expect:
+      exit: 0
+      stdout: |
+        name,least
+        Hill Bikes,40
+        Lake Cycles,80
+        Town Wheels,
+        Hill Bikes,60
+
+  - id: missing-value
+    claim: >-
+      COUNT counts what has a value. There are seven orders, and six have a total.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (COUNT(?order) AS ?orders) (COUNT(?total) AS ?totals) WHERE { ?order a <http://example.com/shop/Order> OPTIONAL { ?order <http://example.com/shop/total> ?total } }"
+    expect:
+      exit: 0
+      stdout: |
+        orders,totals
+        7,6
+
+  - id: average
+    claim: >-
+      The average leaves out the order that has no total: it is 590 over six, not over seven.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (AVG(?total) AS ?average) WHERE { ?order a <http://example.com/shop/Order> OPTIONAL { ?order <http://example.com/shop/total> ?total } }"
+    expect:
+      exit: 0
+      stdout-matches: "^average\\r?\\n98[.]3333"
+
+  - id: having
+    claim: >-
+      HAVING keeps the groups whose sum is large enough.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?store <http://example.com/shop/name> ?name } GROUP BY ?store ?name HAVING (?sum > 100) ORDER BY DESC(?sum)"
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Hill Bikes,330
+        Lake Cycles,200
+
+  - id: filter
+    claim: >-
+      FILTER leaves out orders before they are added.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?store <http://example.com/shop/name> ?name FILTER(?total > 100) } GROUP BY ?store ?name ORDER BY DESC(?sum)"
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Hill Bikes,250
+        Lake Cycles,120
+
+  - id: largest
+    claim: >-
+      With LIMIT 1, only the first line is given.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?store <http://example.com/shop/name> ?name } GROUP BY ?store ?name ORDER BY DESC(?sum) LIMIT 1"
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Hill Bikes,330
+
+  - id: used-name
+    claim: >-
+      The name after AS must be a new one. If not, the exit code is 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (SUM(?total) AS ?total) WHERE { ?order <http://example.com/shop/total> ?total }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "The result name ?total is already used"
+
+  - id: arithmetic
+    claim: >-
+      A calculation inside SUM, such as a price times two, is refused with exit code 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (SUM(?total * 2) AS ?double) WHERE { ?order <http://example.com/shop/total> ?total }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "expected ')', but found '*'"
+
+  - id: text
+    claim: >-
+      SQLite adds up names without an error, and the sum is 0.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (SUM(?name) AS ?sum) WHERE { ?store <http://example.com/shop/name> ?name }"
+    expect:
+      exit: 0
+      stdout: |
+        sum
+        0

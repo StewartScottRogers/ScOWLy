@@ -1,0 +1,52 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[add-up-by-meaning]]
+=== Adding Up and Counting by Meaning
+
+==== Problem
+
+You want a total for each of something, such as what the orders of each store come to, and no store may be missing or counted wrongly.
+
+==== Solution
+
+Write the calculation in the question, say what to group by, and give it to `scowl ask`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `store-totals.rq`, is in SPARQL; see <<sparql11>>. `SUM(?total) AS ?sum` adds up the totals and names the result. `GROUP BY` says what gets a line of its own.
+
+`OPTIONAL` keeps the stores that have no orders. Town Wheels has none, and its sum is 0. Without `OPTIONAL`, it is not in the answer, and nothing tells you so.
+
+Two stores are called Hill Bikes. `GROUP BY ?store ?name` keeps them apart, because `?store` is the store itself and not its name. With `GROUP BY ?name` they become one line, with a sum that belongs to neither.
+
+`?name` must be in `GROUP BY` as well, because it is in the answer. If it is not, `scowl` says so and ends with exit code 1.
+
+Ask only for what you add up. If the question also has the items of each order, an order with two items is added twice, and the sum is too high. No message warns you. Ask about the items in a question of their own.
+
+`SUM(DISTINCT ?total)` does not repair that. It adds equal amounts once, so two different orders of 40 count as one.
+
+`COUNT`, `AVG`, `MIN` and `MAX` work in the same way. A store without orders has a count and a sum of 0, but no lowest amount: that place is empty.
+
+A missing value is left out. One order here has no total, so `COUNT(?order)` can give seven and `COUNT(?total)` six. The average is over the six.
+
+To keep only some of the groups, put `HAVING (?sum > 100)` after `GROUP BY`. `FILTER` is different: it leaves out single orders before they are added. For the largest group only, sort with `ORDER BY DESC(?sum)` and add `LIMIT 1`.
+
+The name after `AS` must be new. `scowl` takes one variable inside `SUM`, and refuses a calculation there, such as `?total * 2`. For the rest of what it supports, see <<scowl-readme>>.
+
+Do not add up text. SQLite gives 0 and no error.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+This recipe was run on SQLite. The main questions were also tried by hand on PostgreSQL and SQL Server, with the same sums and counts. An average with many decimals had a different number of digits on each. Adding up text was an error on both.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-a-database-by-meaning>> for writing a question.
+* <<ask-what-a-table-means>> for the words that you can use in one.
+* <<connect-to-postgresql>> and <<connect-to-sql-server>> for other databases.
