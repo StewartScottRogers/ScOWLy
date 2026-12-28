@@ -1,6 +1,18 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: check-that-an-ontology-fits-a-database
 
+## Review of the move to ScOWL f518cf9
+
+Verdict: accept
+
+By a separate agent, which did not write the change, 2026-12-27, against ScOWL f518cf9 on Windows, with SQLite: 12 of 12 cases pass, and lint has no findings. `--database postgresql` is accepted, and `PostgreSQL` and `postgres` end with exit code 2. With no server there, `postgresql` ends with exit code 1. The message for a missing `--connection` is as the text says. ScOWL's README at that commit has the form of the connection information for PostgreSQL, as the new pointer promises.
+
+Not tried: Linux, macOS, `run.sh`, `run.ps1`, and a PostgreSQL server that answers.
+
+No findings.
+
+## Review before the move
+
 Verdict: accept
 
 Third review, by the same separate agent, which did not write the recipe, 2026-12-27, against ScOWL ebfcbc8 on Windows: 12 of 12 cases pass, and lint has no findings. The changed text was checked against the program, and `run.sh` and `run.ps1` (PowerShell 7) gave the printed answer in new folders. Linux, macOS and SQL Server were not tried.

@@ -1,6 +1,19 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: ask-what-a-table-means
 
+## Review of the move to ScOWL f518cf9
+
+Verdict: accept
+
+By a separate agent, which did not write the change, 2026-12-27, against ScOWL f518cf9 on Windows, with SQLite: 13 of 13 cases pass, and lint has no findings. `run.sh` and `run.ps1` (PowerShell 7) gave the printed answer in new folders. `buyer`, `Customer` and `sales.customer` were tried with both files and with each file alone, and the unchanged text was read against the changes in ScOWL's source.
+
+Not tried: Linux, macOS, and a PostgreSQL server.
+
+1. Minor, item 5, fixed, and confirmed by the same reviewer: "says who the buyer is" promises more than the answer gives, which is "Who the customer is." It names nobody. To satisfy: "`scowl describe buyer` says what `buyer` means, and that the column `StoreID` of the table holds it."
+2. Minor, item 14, fixed, and confirmed by the same reviewer; the last sentence now names the option, which is right: with the new sentence, the paragraph that starts "`--ontology` takes a folder or a file" has more than 60 words. To satisfy: start a new paragraph at "Without the file that links the tables".
+
+## Review before the move
+
 Verdict: accept
 
 Second review, by a session that wrote neither the recipe nor the fixes, 2026-12-27, against ScOWL ebfcbc8 on Windows: 11 of 11 cases pass. The six findings below are fixed. `run.sh`, `run.ps1` and `run.ps1` pasted into PowerShell 7 were each run in an empty folder: same answer, and the files stay in that folder. No new finding for the recipe.

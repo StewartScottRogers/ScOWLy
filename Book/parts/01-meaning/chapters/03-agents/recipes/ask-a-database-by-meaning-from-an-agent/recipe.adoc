@@ -29,7 +29,9 @@ There are two tools. `describe` takes a `name`, of a class, a table or a propert
 
 `ask` takes a `query`, in the language SPARQL; see <<sparql11>>. The answer is comma-separated values, with the names first. An agent can get the words right and still write the wrong question: one misspelled variable can list every store, with no error. Read the question as well as the answer; see <<ask-a-database-by-meaning>>.
 
-Each result says whether it is an error. A class that the ontology does not have is one, and so is a property that no file links to a table. The message names the word. The agent can then list the classes, look up the right one, and try again. A question with no answers is not an error: the agent gets the line of names and nothing below it.
+Each result says whether it is an error. A name that the ontology does not have is one, and so is a question with a property that no file links to a table. The message names the word. The agent can then list the classes, look up the right one, and try again.
+
+A question with no answers is not an error: the agent gets the line of names and nothing below it.
 
 `ask` gives at most 200 answers. If there are more, a message after the last one says so, but the result is not marked as an error. An agent that skips the message may add up part of the data. Ask it to count and add in the question, with `COUNT` and `SUM`.
 

@@ -1,6 +1,18 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: ask-a-database-by-meaning-from-an-agent
 
+## Review of the move to ScOWL f518cf9
+
+Verdict: accept
+
+By a separate agent, which did not write the change, 2026-12-27, against ScOWL f518cf9 on Windows, with SQLite: 14 of 14 cases pass, and lint has no findings. `scowl-mcp` was also sent messages directly, at f518cf9 and at ebfcbc8, with one more ontology file that declares a property, `price`, and links it to no table.
+
+Not tried: Linux, macOS, `run.sh`, `run.ps1`, a PostgreSQL server, a real AI program, and the .NET 10 SDK (this computer has 11.0.101).
+
+1. Major, items 4, 5, fixed with the wording below. The same reviewer, whose first verdict was revise, confirmed it; 14 of 14 cases pass again. An unchanged sentence was false for one of the two tools. "Each result says whether it is an error. A class that the ontology does not have is one, and so is a property that no file links to a table." At ebfcbc8, `describe` with `price` was an error. At f518cf9 it is not: `isError` is false, and the text says `In the database: not linked to a column`. Only `ask` still gives an error. To satisfy: "Each result says whether it is an error. A name that the ontology does not have is one, and so is a question with a property that no file links to a table." The cases `unknown-class` and `unknown-word` prove that wording.
+
+## Review before the move
+
 Verdict: accept
 
 Second review, by the same separate agent, which did not write the recipe, 2026-12-27, against ScOWL ebfcbc8 on Windows: 13 of 13 cases pass, and lint has no findings. All eight findings of the first review are fixed. The changed text was checked against the program, and `run.sh`, with `ask.cs` beside it, gave the printed answer in a new folder. `ask` was tried with five wrong database paths, and each gave an error. The variable `SCOWL_CONNECTION` worked in place of `--connection`.

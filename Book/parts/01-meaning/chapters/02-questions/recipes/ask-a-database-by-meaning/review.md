@@ -1,6 +1,18 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: ask-a-database-by-meaning
 
+## Review of the move to ScOWL f518cf9
+
+Verdict: accept
+
+By a separate agent, which did not write the change, 2026-12-27, against ScOWL f518cf9 on Windows, with SQLite: 14 of 14 cases pass, and lint has no findings. The part of ScOWL that writes SQL changed; the reader of questions did not. Sixteen questions with unsupported or unlinked parts were tried, and each was refused with a message.
+
+Not tried: Linux, macOS, `run.sh`, `run.ps1`, and a PostgreSQL server.
+
+No findings.
+
+## Review before the move
+
 Verdict: accept
 
 Second review, by the same separate agent, which did not write the recipe, 2026-12-27, against ScOWL ebfcbc8 on Windows: 14 of 14 cases pass, and lint has no findings. The changed text was checked against the program, and `run.sh` gave the printed answer in a new folder. The new `run.ps1`, Linux, macOS and SQL Server were not tried.

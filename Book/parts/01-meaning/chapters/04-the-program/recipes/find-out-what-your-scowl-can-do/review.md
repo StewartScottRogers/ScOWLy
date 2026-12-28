@@ -1,6 +1,18 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: find-out-what-your-scowl-can-do
 
+## Review of the move to ScOWL f518cf9
+
+Verdict: accept
+
+By a separate agent, which did not write the change, 2026-12-27, against ScOWL f518cf9 on Windows, with SQLite: 10 of 10 cases pass, and lint has no findings. `run.sh` gave the printed answer in a new folder. `--help` was compared with that of ebfcbc8: only the line for `describe` differs, and `--query-file` is still left out. The version is still 0.1.0.
+
+Not tried: Linux, macOS, `run.ps1`, and a PostgreSQL server.
+
+No findings.
+
+## Review before the move
+
 Verdict: accept
 
 Second review, by the same separate agent, which did not write the recipe, 2026-12-27, against ScOWL ebfcbc8 on Windows: 10 of 10 cases pass, and lint has no findings. `run.sh` and `run.ps1` gave the printed answer in a new folder. The changed text was checked against the program and its source, with three more OWL/XML files and five more questions. All nine findings of the first review are fixed; the new text has the two minor findings below. Linux, macOS, SQL Server and a computer without its driver were not tried.
