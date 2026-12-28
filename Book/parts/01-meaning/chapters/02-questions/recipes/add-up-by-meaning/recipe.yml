@@ -111,7 +111,7 @@ cases:
 
   - id: counted-twice
     claim: >-
-      With the items in the question, an order is added once for each of its items. The two orders come to 290, and the answer is 540.
+      With the items in the question, an order is added once for each of its items, and orders without items are left out. The two orders with items come to 290, and the answer is 540.
     fixtures:
       items.ttl: |
         @prefix ex: <http://example.com/shop/> .
@@ -173,6 +173,45 @@ cases:
         Town Wheels,
         Hill Bikes,60
 
+  - id: count-star
+    claim: >-
+      COUNT(*) counts a store that has no orders as 1, and COUNT(?order) counts it as 0.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (COUNT(*) AS ?lines) (COUNT(?order) AS ?orders) WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?order <http://example.com/shop/placedBy> ?store } } GROUP BY ?store ?name ORDER BY ?store"
+    expect:
+      exit: 0
+      stdout: |
+        name,lines,orders
+        Hill Bikes,3,3
+        Lake Cycles,3,3
+        Town Wheels,1,0
+        Hill Bikes,1,1
+
+  - id: count-without-total
+    claim: >-
+      With an OPTIONAL of its own for the total, an order that has none is counted too.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (COUNT(?order) AS ?orders) (SUM(?total) AS ?sum) WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?order <http://example.com/shop/placedBy> ?store OPTIONAL { ?order <http://example.com/shop/total> ?total } } } GROUP BY ?store ?name ORDER BY ?store"
+    expect:
+      exit: 0
+      stdout: |
+        name,orders,sum
+        Hill Bikes,3,330
+        Lake Cycles,3,200
+        Town Wheels,0,0
+        Hill Bikes,1,60
+
+  - id: average-of-none
+    claim: >-
+      The average of a store that has no orders is 0.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (AVG(?total) AS ?average) WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total } } GROUP BY ?store ?name ORDER BY ?store"
+    expect:
+      exit: 0
+      stdout: |
+        name,average
+        Hill Bikes,110
+        Lake Cycles,100
+        Town Wheels,0
+        Hill Bikes,60
+
   - id: missing-value
     claim: >-
       COUNT counts what has a value. There are seven orders, and six have a total.
@@ -202,16 +241,49 @@ cases:
         Hill Bikes,330
         Lake Cycles,200
 
-  - id: filter
+  - id: filter-inside
     claim: >-
-      FILTER leaves out orders before they are added.
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?store <http://example.com/shop/name> ?name FILTER(?total > 100) } GROUP BY ?store ?name ORDER BY DESC(?sum)"
+      FILTER inside the braces of OPTIONAL leaves out orders before they are added, and keeps every store.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total FILTER(?total > 100) } } GROUP BY ?store ?name ORDER BY ?store"
     expect:
       exit: 0
       stdout: |
         name,sum
         Hill Bikes,250
         Lake Cycles,120
+        Town Wheels,0
+        Hill Bikes,0
+
+  - id: filter-after
+    claim: >-
+      FILTER after those braces also leaves out every store that has no such order.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total } FILTER(?total > 100) } GROUP BY ?store ?name ORDER BY ?store"
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Hill Bikes,250
+        Lake Cycles,120
+
+  - id: having-low
+    claim: >-
+      HAVING (?sum < 100) leaves out the store that has no orders, although its sum is printed as 0.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total } } GROUP BY ?store ?name HAVING (?sum < 100)"
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Hill Bikes,60
+
+  - id: having-none
+    claim: >-
+      HAVING (COUNT(?order) = 0) finds the store that has no orders.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total } } GROUP BY ?store ?name HAVING (COUNT(?order) = 0)"
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Town Wheels,0
 
   - id: largest
     claim: >-

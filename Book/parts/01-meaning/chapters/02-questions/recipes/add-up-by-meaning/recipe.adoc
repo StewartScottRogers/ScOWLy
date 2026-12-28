@@ -19,29 +19,39 @@ include::.generated/solution.adoc[]
 
 The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `store-totals.rq`, is in SPARQL; see <<sparql11>>. `SUM(?total) AS ?sum` adds up the totals and names the result. `GROUP BY` says what gets a line of its own.
 
+SPARQL is a language for questions. For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its words for `name`, `placedBy` and `total`.
+
 `OPTIONAL` keeps the stores that have no orders. Town Wheels has none, and its sum is 0. Without `OPTIONAL`, it is not in the answer, and nothing tells you so.
 
 Two stores are called Hill Bikes. `GROUP BY ?store ?name` keeps them apart, because `?store` is the store itself and not its name. With `GROUP BY ?name` they become one line, with a sum that belongs to neither.
 
 `?name` must be in `GROUP BY` as well, because it is in the answer. If it is not, `scowl` says so and ends with exit code 1.
 
-Ask only for what you add up. If the question also has the items of each order, an order with two items is added twice, and the sum is too high. No message warns you. Ask about the items in a question of their own.
+Ask only for what you add up. If the question also has the items of each order, an order with two items is added twice, and an order without items is left out. The sum is wrong either way, and no message warns you. Ask about the items in a question of their own.
 
 `SUM(DISTINCT ?total)` does not repair that. It adds equal amounts once, so two different orders of 40 count as one.
 
-`COUNT`, `AVG`, `MIN` and `MAX` work in the same way. A store without orders has a count and a sum of 0, but no lowest amount: that place is empty.
+`COUNT`, `AVG`, `MIN` and `MAX` work in the same way. A store without orders has no lowest or highest amount: that place is empty. Its average is 0, not empty.
 
-A missing value is left out. One order here has no total, so `COUNT(?order)` can give seven and `COUNT(?total)` six. The average is over the six.
+Count with `COUNT(?order)`. `COUNT(*)` gives 1 for a store without orders. The question above leaves out an order that has no total. To count it too, give `?total` an `OPTIONAL` of its own, inside the first.
 
-To keep only some of the groups, put `HAVING (?sum > 100)` after `GROUP BY`. `FILTER` is different: it leaves out single orders before they are added. For the largest group only, sort with `ORDER BY DESC(?sum)` and add `LIMIT 1`.
+A missing value is left out. One order here has no total, so there are seven orders and six totals. The average is over the six. An order without a store is in no store{apos}s sum.
+
+To leave out single orders before they are added, put `FILTER(?total > 100)` inside the braces of `OPTIONAL`. After them, it also leaves out every store with no such order.
+
+To keep only some of the groups, put `HAVING (?sum > 100)` after `GROUP BY`. Be careful with small sums: `HAVING (?sum < 100)` leaves out a store without orders, although its sum is printed as 0. `HAVING (COUNT(?order) = 0)` finds it.
+
+For the largest group only, sort with `ORDER BY DESC(?sum)` and add `LIMIT 1`.
 
 The name after `AS` must be new. `scowl` takes one variable inside `SUM`, and refuses a calculation there, such as `?total * 2`. For the rest of what it supports, see <<scowl-readme>>.
 
-Do not add up text. SQLite gives 0 and no error.
+Do not add up text. For names, SQLite gives 0 and no error. For other text, it takes the number at the start: `1,200` counted as 1.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
 
 This recipe was run on SQLite. The main questions were also tried by hand on PostgreSQL and SQL Server, with the same sums and counts. An average with many decimals had a different number of digits on each. Adding up text was an error on both.
+
+The text `1,200` and an order without a store were tried by hand too, on SQLite.
 
 include::.generated/claims.adoc[]
 

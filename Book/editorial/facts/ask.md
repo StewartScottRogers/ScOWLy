@@ -21,10 +21,13 @@ The tool `ask`, with `query`, required. Always comma-separated values, and at mo
 - Without `ORDER BY`, do not depend on the order of the answers.
 - `--query` with full addresses in `<...>` needs no prefix, and works inside double quotes in cmd.exe and sh.
 - `GROUP BY ?name` merges two things with one name. Group by the thing and its name.
-- A join to something with many values, such as an order's items, adds the order once for each. `DISTINCT` does not repair it.
-- `SUM` and `COUNT` of nothing are 0, `MIN` and `MAX` are empty. `AVG` of nothing is 0 too, over a whole question.
-- `SUM` of text: 0 on SQLite; an error on PostgreSQL and SQL Server.
+- A join to something with many values, such as an order's items, adds the order once for each, and leaves out an order that has none. `DISTINCT` does not repair a `SUM`; `COUNT(DISTINCT ?order)` is right.
+- `SUM` and `COUNT` of nothing are 0, `MIN` and `MAX` are empty. `AVG` of nothing is 0, also for a group.
+- `SUM` of text: on SQLite, the number at the start of each text, or 0 if there is none; an error on PostgreSQL and SQL Server.
 - `AVG` of 590 over 6: 98.3333333333333 on SQLite, 98.3333333333333333 on PostgreSQL, 98.333333 on SQL Server.
+- `COUNT(*)` gives 1 for a group that only `OPTIONAL` keeps. `COUNT(?order)` gives 0.
+- `FILTER` inside `OPTIONAL` keeps every group. After it, the groups without a match are gone.
+- `HAVING (?sum < 100)` leaves out a group whose sum is printed as 0 because nothing was added. Probably a fault in ScOWL; not reported yet.
 - `HAVING` takes the name after `AS` or the calculation. `ORDER BY` takes the name only.
 
 ## Recipes
