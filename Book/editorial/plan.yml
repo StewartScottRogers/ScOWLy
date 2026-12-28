@@ -107,7 +107,7 @@ recipes:
   task: You have a table whose names say little, such as `Cust` with a column `Nm`, and no ontology files. You want to write
     the first ones, so that you can ask about customers and names.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: link-a-table-that-joins-two-others
   title: Linking a Table That Joins Two Others
   part: 01-meaning
@@ -120,7 +120,7 @@ recipes:
   task: A product has several suppliers, and a supplier has several products, so your database keeps the pairs in a table
     between the two. You want to ask who supplies what, without that table in the question.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: use-an-ontology-saved-as-rdf-xml
   title: Using an Ontology Saved as RDF/XML
   part: 01-meaning
@@ -132,7 +132,7 @@ recipes:
   task: Somebody gave you an ontology in a file that ends in `.owl`, with angle brackets inside. You want to use it with your
     database, without writing it again.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: find-what-is-missing
   title: Finding What Is Missing
   part: 01-meaning
@@ -143,7 +143,7 @@ recipes:
   task: 'You want to know what is not there: the stores that never ordered, the orders without a total, the customers whose
     phone number nobody wrote down.'
   batch: part-1
-  status: drafted
+  status: accepted
 - key: find-text-that-contains-a-word
   title: Finding Text That Contains a Word
   part: 01-meaning
@@ -153,7 +153,7 @@ recipes:
   - ask
   task: You remember a part of a name, such as "bicycle", and want everything whose name has it, with capitals or without.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: ask-for-one-thing-or-another
   title: Asking for One Thing or Another
   part: 01-meaning
@@ -163,7 +163,7 @@ recipes:
   - ask
   task: You want what meets at least one of two conditions, such as the products that are red or cost less than 10.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: ask-about-dates
   title: Asking About Dates
   part: 01-meaning
@@ -174,7 +174,7 @@ recipes:
   task: You want everything from a period, such as the orders of January, and nothing from the last day of the month may be
     lost.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: ask-several-tables-as-one
   title: Asking Several Tables as One
   part: 01-meaning
@@ -186,7 +186,7 @@ recipes:
   task: Your customers are in two tables, one for stores and one for people, with different columns. You want one list of
     customers from one question.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: get-answers-a-page-at-a-time
   title: Getting Answers a Page at a Time
   part: 01-meaning
@@ -196,7 +196,7 @@ recipes:
   - ask
   task: A question has more answers than you want at once. You want them a page at a time, with none missing and none twice.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: get-answers-as-json
   title: Getting the Answers as JSON
   part: 01-meaning
@@ -206,4 +206,4 @@ recipes:
   - ask
   task: A program will read the answers, and it must know a missing value from an empty one, and a number from a text.
   batch: part-1
-  status: drafted
+  status: accepted

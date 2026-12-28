@@ -43,8 +43,18 @@ ScOWL is an early version, with [downloads](https://github.com/StewartScottRoger
 | [Checking That an Ontology Fits a Database](Book/parts/01-meaning/chapters/01-tables/recipes/check-that-an-ontology-fits-a-database/recipe.adoc) | Accepted |
 | [Connecting to PostgreSQL](Book/parts/01-meaning/chapters/01-tables/recipes/connect-to-postgresql/recipe.adoc) | Accepted |
 | [Connecting to SQL Server](Book/parts/01-meaning/chapters/01-tables/recipes/connect-to-sql-server/recipe.adoc) | Accepted |
+| [Writing the Ontology Files for a Table](Book/parts/01-meaning/chapters/01-tables/recipes/write-an-ontology-for-a-table/recipe.adoc) | Accepted |
+| [Linking a Table That Joins Two Others](Book/parts/01-meaning/chapters/01-tables/recipes/link-a-table-that-joins-two-others/recipe.adoc) | Accepted |
+| [Using an Ontology Saved as RDF/XML](Book/parts/01-meaning/chapters/01-tables/recipes/use-an-ontology-saved-as-rdf-xml/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning](Book/parts/01-meaning/chapters/02-questions/recipes/ask-a-database-by-meaning/recipe.adoc) | Accepted |
 | [Adding Up and Counting by Meaning](Book/parts/01-meaning/chapters/02-questions/recipes/add-up-by-meaning/recipe.adoc) | Accepted |
+| [Finding What Is Missing](Book/parts/01-meaning/chapters/02-questions/recipes/find-what-is-missing/recipe.adoc) | Accepted |
+| [Finding Text That Contains a Word](Book/parts/01-meaning/chapters/02-questions/recipes/find-text-that-contains-a-word/recipe.adoc) | Accepted |
+| [Asking for One Thing or Another](Book/parts/01-meaning/chapters/02-questions/recipes/ask-for-one-thing-or-another/recipe.adoc) | Accepted |
+| [Asking About Dates](Book/parts/01-meaning/chapters/02-questions/recipes/ask-about-dates/recipe.adoc) | Accepted |
+| [Asking Several Tables as One](Book/parts/01-meaning/chapters/02-questions/recipes/ask-several-tables-as-one/recipe.adoc) | Accepted |
+| [Getting Answers a Page at a Time](Book/parts/01-meaning/chapters/02-questions/recipes/get-answers-a-page-at-a-time/recipe.adoc) | Accepted |
+| [Getting the Answers as JSON](Book/parts/01-meaning/chapters/02-questions/recipes/get-answers-as-json/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/ask-a-database-by-meaning-from-an-agent/recipe.adoc) | Accepted |
 | [Finding Out What Your ScOWL Can Do](Book/parts/01-meaning/chapters/04-the-program/recipes/find-out-what-your-scowl-can-do/recipe.adoc) | Accepted |
 
