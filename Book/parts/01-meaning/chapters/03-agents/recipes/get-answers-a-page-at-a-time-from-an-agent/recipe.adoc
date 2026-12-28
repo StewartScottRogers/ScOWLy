@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[get-answers-a-page-at-a-time-from-an-agent]]
+=== Getting Answers a Page at a Time from an Agent
+
+==== Problem
+
+Your AI agent needs a whole list, such as every product, and the tool gives at most 200 answers at a time.
+
+==== Solution
+
+Let the agent ask for 200 at a time, until a page is short:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`scowl-mcp` is a server for the Model Context Protocol (MCP), which AI programs use to call tools; see <<mcp>>. The program here stands in for the agent: it makes the calls that an agent would, with no AI model.
+
+To run it you need the .NET 10 software development kit (SDK) and `scowl-mcp` on your `PATH`, and `sqlite3` for the example database; see <<sqlite-cli>>. For the settings of a real agent, see <<ask-a-database-by-meaning-from-an-agent>>.
+
+Each question to the `ask` tool has `LIMIT 200` and an `OFFSET`, the number of answers that the agent already has. The language is SPARQL; see <<sparql11>>. A page with fewer than 200 answers is the last one.
+
+`ORDER BY ?product` is what makes the pages fit together. The product is different for each answer, so the order is always the same. If your question can give one product twice, sort by the other thing too.
+
+Asked for everything at once, the tool gives the first 200 answers and then a message that there are more. The result is not marked as an error. A larger `LIMIT` changes nothing.
+
+The message is there only if the question asks for more than 200. With `LIMIT 200` there is none, although 250 products are left. So the program goes by the number of answers, and not by the message.
+
+If the number of answers is a multiple of 200, the last page is empty: the line of names and nothing below it. That is not an error, and the program stops there.
+
+The program counts lines. A value with a line break in it takes more than one, so read such answers with a program for comma-separated values.
+
+Before all this, ask whether the agent needs the list. For a number or a sum, `COUNT` or `SUM` in the question works on every row, in one call. A long list also takes up much of what an AI model can read at once.
+
+`--ontology`, `--database` and `--connection` are set when the server starts, and mean what they mean to `scowl ask`. No tool takes them.
+
+This recipe was run on SQLite only, and with the program above, not with an AI model.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<get-answers-a-page-at-a-time>> for the same on the command line, with more on the order.
+* <<add-up-by-meaning>> for `COUNT` and `SUM`.
+* <<ask-a-database-by-meaning-from-an-agent>> for the two tools, and how to set up an agent.

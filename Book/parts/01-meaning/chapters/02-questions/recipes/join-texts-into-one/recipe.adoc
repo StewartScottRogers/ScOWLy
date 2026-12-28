@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[join-texts-into-one]]
+=== Joining Texts into One
+
+==== Problem
+
+A name is in two columns, first name and last name, and you want it as one text, such as "Ann Lee".
+
+==== Solution
+
+Join the parts with `CONCAT`, and give the result a name with `BIND`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `full-names.rq`, is in SPARQL; see <<sparql11>>. `CONCAT` puts the texts one after another. The space between them is a text of its own.
+
+For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its words for `Employee`, `firstName` and `lastName`.
+
+`BIND(... AS ?name)` goes inside the braces, after the statements that find the parts. The name after `AS` must be new. After that line, it works like any other: `ORDER BY`, `GROUP BY` and a later `FILTER` can use it.
+
+Do not put `CONCAT` after `SELECT`. `scowl` refuses it there with exit code 1, and the message says to use `BIND`.
+
+If one part is missing, the whole result is missing. Cy has no town, so `CONCAT(?first, ' in ', ?town)` gives an empty place, without the first name either. Put the town in `OPTIONAL`, or Cy is not in the answer at all. `FILTER(!BOUND(?place))` finds the ones without a result.
+
+`UCASE` gives a text in capitals and `LCASE` in small letters, inside `CONCAT` too. A number can be a part as well, such as the salary.
+
+A result with a comma in it is printed between quotation marks: `"Lee, Ann"`. The answers are comma-separated values, and the marks say that this is one value. For a program, consider <<get-answers-as-json>>.
+
+For what else `scowl` supports, see <<scowl-readme>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+This is the wrong recipe for putting the values of many rows in one place, such as every product on an order. `CONCAT` joins the parts of one answer.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-text-that-contains-a-word>> for conditions on a text.
+* <<find-what-is-missing>> for the missing parts.
+* <<ask-a-database-by-meaning>> for writing a question.

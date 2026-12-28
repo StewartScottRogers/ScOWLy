@@ -1,0 +1,150 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: ask-the-chinook-music-store
+title: Asking the Chinook Music Store
+protocols: [ask, check, describe]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0]
+references: [chinook, scowl-wisdom, sparql11, curl]
+
+fixtures:
+  top-artists.rq: |
+    PREFIX ch: <http://example.com/chinook/>
+    SELECT ?name (SUM(?quantity) AS ?sold) WHERE {
+      ?sale ch:sold ?track ; ch:quantity ?quantity .
+      ?track ch:onAlbum ?album .
+      ?album ch:madeBy ?artist .
+      ?artist ch:name ?name
+    } GROUP BY ?artist ?name ORDER BY DESC(?sold) LIMIT 3
+
+setup:
+  - curl -sSfL --retry 3 -o chinook.db https://github.com/lerocha/chinook-database/releases/download/v1.4.5/Chinook_Sqlite.sqlite
+  - curl -sSfL --retry 3 --create-dirs -o ontology/music.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/19cdb00cece48efff39907bcec573e3ff2e96753/Ontologies/chinook/ontology/music.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/sales.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/19cdb00cece48efff39907bcec573e3ff2e96753/Ontologies/chinook/ontology/sales.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/tables.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/19cdb00cece48efff39907bcec573e3ff2e96753/Ontologies/chinook/ontology/tables.ttl
+  - curl -sSfL --retry 3 -O https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/19cdb00cece48efff39907bcec573e3ff2e96753/Ontologies/chinook/questions/customers-who-spent-most.rq
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The question gives the three artists who sold the most tracks.
+    run: scowl ask --ontology ontology --database sqlite --connection chinook.db --query-file top-artists.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,sold
+        Iron Maiden,140
+        U2,107
+        Metallica,91
+
+  - id: check
+    claim: >-
+      Every column that the ontology names is in the database.
+    run: scowl check --ontology ontology --database sqlite --connection chinook.db
+    expect:
+      exit: 0
+      stdout: |
+        35 of 35 linked columns are in the database.
+
+  - id: given-question
+    claim: >-
+      The question that came with the ontology works as it is.
+    run: scowl ask --ontology ontology --database sqlite --connection chinook.db --query-file customers-who-spent-most.rq
+    expect:
+      exit: 0
+      stdout: |
+        firstName,lastName,country,spent
+        Helena,Holý,Czech Republic,49.62
+        Richard,Cunningham,USA,47.62
+        Luis,Rojas,Chile,46.62
+        Ladislav,Kovács,Hungary,45.62
+        Hugh,O'Reilly,Ireland,45.62
+
+  - id: words
+    claim: >-
+      Without a name, scowl describe lists the classes that you can ask about, with their tables.
+    run: scowl describe --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        Album  (Album)
+        Artist  (Artist)
+        Customer  (Customer)
+        Employee  (Employee)
+        Genre  (Genre)
+        Invoice  (Invoice)
+        Person  (Customer, Employee)
+        Playlist  (Playlist)
+        Sale  (InvoiceLine)
+        Track  (Track)
+
+  - id: track
+    claim: >-
+      With a name, it explains one, with its properties.
+    run: scowl describe Track --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        Track  <http://example.com/chinook/Track>
+          One recording that the store sells: a song, or an episode of a television series.
+          In the database: Track
+          - composer  <http://example.com/chinook/composer>: string  Who wrote it, as one text that can name several people. Often not known.
+          - genre  <http://example.com/chinook/genre>: Genre
+          - milliseconds  <http://example.com/chinook/milliseconds>: integer  How long the track lasts.
+          - on album  <http://example.com/chinook/onAlbum>: Album
+
+  - id: composers
+    claim: >-
+      Many tracks have no composer. A question with the composer counts 2525 tracks.
+    run: scowl ask --ontology ontology --database sqlite --connection chinook.db --query "SELECT (COUNT(?track) AS ?tracks) WHERE { ?track a <http://example.com/chinook/Track> ; <http://example.com/chinook/composer> ?composer }"
+    expect:
+      exit: 0
+      stdout: |
+        tracks
+        2525
+
+  - id: all-tracks
+    claim: >-
+      Without the composer, it counts all 3503.
+    run: scowl ask --ontology ontology --database sqlite --connection chinook.db --query "SELECT (COUNT(?track) AS ?tracks) WHERE { ?track a <http://example.com/chinook/Track> }"
+    expect:
+      exit: 0
+      stdout: |
+        tracks
+        3503
+
+  - id: income
+    claim: >-
+      All invoices together come to 2328.6.
+    run: scowl ask --ontology ontology --database sqlite --connection chinook.db --query "SELECT (SUM(?total) AS ?income) WHERE { ?invoice a <http://example.com/chinook/Invoice> ; <http://example.com/chinook/total> ?total }"
+    expect:
+      exit: 0
+      stdout: |
+        income
+        2328.6
+
+  - id: income-too-high
+    claim: >-
+      With the sales in the question, an invoice is added once for each of its lines, and the sum is far too high.
+    run: scowl ask --ontology ontology --database sqlite --connection chinook.db --query "SELECT (SUM(?total) AS ?income) WHERE { ?sale <http://example.com/chinook/onInvoice> ?invoice . ?invoice <http://example.com/chinook/total> ?total }"
+    expect:
+      exit: 0
+      stdout: |
+        income
+        20848.62
+
+  - id: playlists
+    claim: >-
+      Four names belong to two playlists each, so group by the playlist and not by its name.
+    run: scowl ask --ontology ontology --database sqlite --connection chinook.db --query "SELECT ?name (COUNT(?playlist) AS ?playlists) WHERE { ?playlist a <http://example.com/chinook/Playlist> ; <http://example.com/chinook/name> ?name } GROUP BY ?name HAVING (COUNT(?playlist) > 1) ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name,playlists
+        Audiobooks,2
+        Movies,2
+        Music,2
+        TV Shows,2

@@ -1,0 +1,102 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is scowl-mcp, as an AI agent drives it.
+# key MUST equal the folder name and never changes once published.
+schema: 4
+key: get-answers-a-page-at-a-time-from-an-agent
+title: Getting Answers a Page at a Time from an Agent
+protocols: [ask]
+tier: meaning
+surface: mcp
+mcp-tools: [ask]
+mcp-args: ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"]
+exit-codes: [0]
+references: [mcp, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Product (ProductID INTEGER PRIMARY KEY, Name TEXT);
+    WITH RECURSIVE Numbers(N) AS (SELECT 1 UNION ALL SELECT N + 1 FROM Numbers WHERE N < 450)
+    INSERT OR IGNORE INTO Product SELECT N, 'Part ' || N FROM Numbers;
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Product a owl:Class ;
+        rdfs:comment "A thing that we sell." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:ProductTable
+        rr:logicalTable [ rr:tableName "Product" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ; rr:class ex:Product ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Three pages give all 450 products, each once.
+    program: pages.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        200 answers
+        200 answers
+        50 answers
+        450 in all, 450 different
+
+  - id: no-pages
+    claim: >-
+      Asked for all at once, the tool gives the first 200, and then a message that there are more. The result is not an error.
+    program: call.cs
+    args: ["ask", "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name } ORDER BY ?product"]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: false\nname\n(Part \d+\n){200}[^\n]*there are more answers'
+
+  - id: larger-limit
+    claim: >-
+      A LIMIT above 200 does not change that.
+    program: call.cs
+    args: ["ask", "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name } ORDER BY ?product LIMIT 300"]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: false\nname\n(Part \d+\n){200}[^\n]*there are more answers'
+
+  - id: limit-200
+    claim: >-
+      With LIMIT 200 there is no message, although there are more products.
+    program: call.cs
+    args: ["ask", "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name } ORDER BY ?product LIMIT 200"]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: false\nname\n(Part \d+\n){199}Part \d+\s*$'
+
+  - id: how-many
+    claim: >-
+      COUNT works on all of them, in one call.
+    program: call.cs
+    args: ["ask", "SELECT (COUNT(?product) AS ?products) WHERE { ?product <http://example.com/shop/name> ?name }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        products
+        450
+
+  - id: past-the-end
+    claim: >-
+      A page after the last one has the line of names and nothing else, and is not an error.
+    program: call.cs
+    args: ["ask", "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name } ORDER BY ?product LIMIT 200 OFFSET 600"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        name

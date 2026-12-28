@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-text-that-contains-a-word-from-an-agent]]
+=== Finding Text That Contains a Word from an Agent
+
+==== Problem
+
+A person asks your AI agent for "Bicycle", and no product has exactly that name. You want the agent to find the ones that contain the word, whatever a person types.
+
+==== Solution
+
+Let the agent look for the whole name first, and then inside every name:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`scowl-mcp` is a server for the Model Context Protocol (MCP), which AI programs use to call tools; see <<mcp>>. The program here stands in for the agent: it makes the calls that an agent would, with no AI model.
+
+To run it you need the .NET 10 software development kit (SDK) and `scowl-mcp` on your `PATH`, and `sqlite3` for the example database; see <<sqlite-cli>>. For the settings of a real agent, see <<ask-a-database-by-meaning-from-an-agent>>.
+
+The program sends a question to the `ask` tool, in the language SPARQL; see <<sparql11>>. No answers is not an error: the result is the line of names and nothing below it. An agent that stops there tells the person that there is no such product. This one asks again, with `CONTAINS`.
+
+`LCASE` makes each name small for the comparison, so the word must be small too. With a capital in it, the search finds nothing, and that is no error either.
+
+The word comes from a person, so it can have a quotation mark in it, such as `26"` for the size of a wheel. In a question, a text ends at the next quotation mark. The program puts a backslash before each one, and one before each backslash.
+
+Without that, the wheel gives an error. A cleverer word does worse: it closes the text, adds a condition that is always true, and gets every product. Whoever types the word then writes part of the question.
+
+`scowl-mcp` only reads, so such a question cannot change anything. It can show more than you meant to show. The program above treats the same word as a text, and finds nothing.
+
+An agent that writes its own questions needs the same rule. Put it in the agent{apos}s instructions, or let a program like this one build the question.
+
+`--ontology`, `--database` and `--connection` are set when the server starts, and mean what they mean to `scowl ask`. No tool takes them.
+
+This recipe was run on SQLite only, and with the program above, not with an AI model.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-text-that-contains-a-word>> for the same search on the command line.
+* <<ask-a-database-by-meaning-from-an-agent>> for the two tools, and how to set up an agent.
+* <<find-what-is-missing-from-an-agent>> for a question that is refused.

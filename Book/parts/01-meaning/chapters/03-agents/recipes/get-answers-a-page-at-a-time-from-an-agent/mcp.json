@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "scowl": {
+      "command": "scowl-mcp",
+      "args": [
+        "--ontology",
+        "ontology",
+        "--database",
+        "sqlite",
+        "--connection",
+        "shop.db"
+      ]
+    }
+  }
+}

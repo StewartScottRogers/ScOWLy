@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-the-chinook-music-store]]
+=== Asking the Chinook Music Store
+
+==== Problem
+
+You want to try `scowl` on a database of a real size, without writing ontology files first.
+
+==== Solution
+
+Download the Chinook music store and the ontology that ScOWL-Wisdom has for it, and ask:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Chinook is a sample database: artists, albums, tracks, customers and invoices, all made up or public; see <<chinook>>. The first command downloads it as one SQLite file of about 1 megabyte.
+
+ScOWL-Wisdom has ontologies for well-known databases; see <<scowl-wisdom>>. The next three commands download the three files for Chinook, and the last a question that comes with them. The long number in each address is a version, so that you get the files this recipe was checked with.
+
+With `curl`, `-f` ends with an error if a file is not there, `-sS` shows errors and nothing else, `-L` follows a move, and `--retry 3` tries again. `-o` names the file, `--create-dirs` makes its folder, and `-O` keeps the name it has; see <<curl>>.
+
+The question, `top-artists.rq`, is in SPARQL; see <<sparql11>>. It goes from a sale to its track, its album and its artist. In the database that is four tables, and the question names none.
+
+To find what else you can ask, run `scowl describe --ontology ontology`. It lists ten classes. With a name, such as `Track`, it explains one, with its properties. `scowl check` finds all 35 columns that the files name.
+
+Three things surprise people. Many tracks have no composer: ask for it, and 978 of the 3503 tracks are left out, unless you put it in `OPTIONAL`.
+
+The total belongs to the invoice, and not to the sale. Add it up in a question that also has the sales, and 2328.6 becomes 20848.62; see <<add-up-by-meaning>>.
+
+Two playlists can have the same name. Four names here have two each, so group by the playlist as well.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-a-database-by-meaning>> for writing a question.
+* <<ask-what-a-table-means>> for looking around in an ontology.
+* <<write-an-ontology-for-a-table>> for a database of your own.

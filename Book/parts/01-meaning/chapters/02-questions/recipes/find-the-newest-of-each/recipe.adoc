@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-the-newest-of-each]]
+=== Finding the Newest of Each
+
+==== Problem
+
+You want the newest order of every store, with its total, and not only the newest day.
+
+==== Solution
+
+Ask for each order for which no newer one of the same store exists:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `newest.rq`, is in SPARQL; see <<sparql11>>. For each order, it looks for another one of the same store with a later day. `FILTER NOT EXISTS` keeps the orders that have none.
+
+For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its words for `placedBy`, `number`, `placedOn`, `total` and `name`.
+
+Use the same `?store` inside the braces and outside. With no store inside, only the newest order of all is left.
+
+Lake Cycles ordered twice on its newest day. The part after `||` settles that: on the same day, the higher number is the newer. Without it, both orders are in the answer. That can be what you want, but it is not one line for each store.
+
+`MAX(?day)` with `GROUP BY` is shorter, and enough if you want the day alone. It cannot give the total of that order. `MAX(?total)` beside it is the store{apos}s largest total, here 250 for Hill Bikes, whose newest order came to 40. No message warns you.
+
+Compare something else, and the question finds something else. With the totals, it is the largest order of each store. With `<`, it is the oldest day.
+
+A store without orders is not in the answer, and an order without a day is never the newest. <<find-what-is-missing>> finds both.
+
+The days here are texts with the year first, which sort in the right order; see <<ask-about-dates>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+For the newest order of all, this is the wrong recipe. `ORDER BY DESC(?day) LIMIT 1` is enough.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<add-up-by-meaning>> for `MAX` and `GROUP BY`.
+* <<find-what-is-missing>> for more on `FILTER NOT EXISTS`.
+* <<ask-about-dates>> for comparing dates.

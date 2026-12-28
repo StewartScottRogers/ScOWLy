@@ -1,0 +1,5 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name WHERE {
+  ?employee a ex:Employee ; ex:firstName ?first ; ex:lastName ?last
+  BIND(CONCAT(?first, " ", ?last) AS ?name)
+} ORDER BY ?name

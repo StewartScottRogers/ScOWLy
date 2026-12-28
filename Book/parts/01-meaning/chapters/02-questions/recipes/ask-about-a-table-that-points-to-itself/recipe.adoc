@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-about-a-table-that-points-to-itself]]
+=== Asking About a Table That Points to Itself
+
+==== Problem
+
+Each row of a table names another row of the same table, as an employee names a manager, who is an employee too. You want both in one answer.
+
+==== Solution
+
+Link the column to the table{apos}s own template, and use two variables for the two people:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `managers.rq`, is in SPARQL; see <<sparql11>>. `?employee` is one person and `?boss` another. Both come from the table `Employee`, and the question does not say so.
+
+The link is the last part of `tables.ttl`, in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework. The template for `reportsTo` is the one for employees, with `ManagerID` in the braces.
+
+Ann has no manager. `OPTIONAL` keeps her line, with an empty place. Without it, the list looks complete and lacks the person at the top.
+
+`FILTER NOT EXISTS` finds who has no manager. Turn the statement round, `?other ex:reportsTo ?employee`, and it finds who manages nobody.
+
+To count the people who report to each manager, group by the manager; see <<add-up-by-meaning>>. The count is of the people one step below, and not of everybody under them.
+
+With both in one question, you can compare them. Cy earns more than the manager: `FILTER(?salary > ?more)`.
+
+For the manager{apos}s manager, take the step twice, with a third variable. SPARQL can take a step any number of times, written `ex:reportsTo+`. `scowl` does not, and ends with exit code 1. So decide how many steps you need, and write each one.
+
+`scowl describe reportsTo` shows that the property leads from an employee to an employee.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<link-a-table-that-joins-two-others>> for a table that lies between two others.
+* <<find-what-is-missing>> for more on `FILTER NOT EXISTS`.
+* <<write-an-ontology-for-a-table>> for the two files, from the start.

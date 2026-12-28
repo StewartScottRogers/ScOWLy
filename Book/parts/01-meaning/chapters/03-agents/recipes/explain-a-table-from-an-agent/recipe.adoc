@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[explain-a-table-from-an-agent]]
+=== Explaining a Table to an Agent
+
+==== Problem
+
+Your AI agent finds a table called `Cust` and has to work with it. You want it to look up what the table means, and not guess, without giving it the database.
+
+==== Solution
+
+Start `scowl-mcp` with the ontology files and no connection. The agent asks the `describe` tool:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`scowl-mcp` is a server for the Model Context Protocol (MCP), which AI programs use to call tools; see <<mcp>>. The program here stands in for the agent: it makes the calls that an agent would, with no AI model.
+
+To run it you need the .NET 10 software development kit (SDK) and `scowl-mcp` on your `PATH`. For the settings of a real agent, see <<ask-a-database-by-meaning-from-an-agent>>.
+
+`describe` without a name lists every class, with its tables behind it. That tells an agent what there is. With the name of a table, it says what a row is, and what is known about it.
+
+The ontology files have those words: `meaning.ttl` in the Web Ontology Language (OWL), see <<owl2>>, and `tables.ttl` in the RDB to RDF Mapping Language (R2RML), see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework. The better their comments, the more the agent learns.
+
+There is no `--connection` here, so the agent learns about the data and sees none of it. The `ask` tool is still in the list, and gives an error. `--database` must be there all the same, or the server does not start.
+
+An agent that writes its own query needs the columns. `describe` with the name of a property, such as `customerSince`, says which column holds it. It does not work the other way: `Nm`, a column, is an error. So let the agent look up the table, and then each property.
+
+Capitals do not matter in the name of a table. A table that no file links is an error, and the message names it. Tell the agent to say so then, and not to guess.
+
+The answer comes from the files alone. If the database has changed since, the agent is told what used to be true. Check the files first; see <<check-that-an-ontology-fits-a-database>>.
+
+If the agent only needs answers, give it the connection, and let it ask by meaning; see <<ask-a-database-by-meaning-from-an-agent>>.
+
+This recipe was run with the program above, not with an AI model.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-what-a-table-means>> for the same on the command line.
+* <<write-an-ontology-for-a-table>> for writing the files.
+* <<ask-a-database-by-meaning-from-an-agent>> for an agent that asks as well.

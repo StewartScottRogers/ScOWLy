@@ -207,3 +207,104 @@ recipes:
   task: A program will read the answers, and it must know a missing value from an empty one, and a number from a text.
   batch: part-1
   status: accepted
+- key: join-texts-into-one
+  title: Joining Texts into One
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: A name is in two columns, first name and last name, and you want it as one text, such as "Ann Lee".
+  batch: part-1
+  status: drafted
+- key: ask-about-a-table-that-points-to-itself
+  title: Asking About a Table That Points to Itself
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  - describe
+  task: Each row of a table names another row of the same table, as an employee names a manager, who is an employee too. You
+    want both in one answer.
+  batch: part-1
+  status: drafted
+- key: find-duplicates
+  title: Finding Duplicates
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You suspect that some stores are in the database twice, perhaps with other capitals, and you want to find them.
+  batch: part-1
+  status: drafted
+- key: find-the-newest-of-each
+  title: Finding the Newest of Each
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want the newest order of every store, with its total, and not only the newest day.
+  batch: part-1
+  status: drafted
+- key: ask-the-chinook-music-store
+  title: Asking the Chinook Music Store
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  - check
+  - describe
+  task: You want to try `scowl` on a database of a real size, without writing ontology files first.
+  batch: part-1
+  status: drafted
+- key: find-text-that-contains-a-word-from-an-agent
+  title: Finding Text That Contains a Word from an Agent
+  part: 01-meaning
+  chapter: 03-agents
+  surface: mcp
+  protocols:
+  - ask
+  task: A person asks your AI agent for "Bicycle", and no product has exactly that name. You want the agent to find the ones
+    that contain the word, whatever a person types.
+  batch: part-1
+  triplet: find-text-that-contains-a-word
+  status: drafted
+- key: find-what-is-missing-from-an-agent
+  title: Finding What Is Missing from an Agent
+  part: 01-meaning
+  chapter: 03-agents
+  surface: mcp
+  protocols:
+  - ask
+  task: You ask your AI agent which stores never ordered. Its first question uses a word that ScOWL does not support, and
+    you want it to recover instead of giving up.
+  batch: part-1
+  triplet: find-what-is-missing
+  status: drafted
+- key: get-answers-a-page-at-a-time-from-an-agent
+  title: Getting Answers a Page at a Time from an Agent
+  part: 01-meaning
+  chapter: 03-agents
+  surface: mcp
+  protocols:
+  - ask
+  task: Your AI agent needs a whole list, such as every product, and the tool gives at most 200 answers at a time.
+  batch: part-1
+  triplet: get-answers-a-page-at-a-time
+  status: drafted
+- key: explain-a-table-from-an-agent
+  title: Explaining a Table to an Agent
+  part: 01-meaning
+  chapter: 03-agents
+  surface: mcp
+  protocols:
+  - describe
+  task: Your AI agent finds a table called `Cust` and has to work with it. You want it to look up what the table means, and
+    not guess, without giving it the database.
+  batch: part-1
+  triplet: ask-what-a-table-means
+  status: drafted

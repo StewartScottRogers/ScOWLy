@@ -1,0 +1,152 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: join-texts-into-one
+title: Joining Texts into One
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0, 1]
+references: [scowl-readme, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Employee (EmployeeID INTEGER PRIMARY KEY, FirstName TEXT, LastName TEXT, Town TEXT, Salary INTEGER, ManagerID INTEGER);
+    INSERT OR IGNORE INTO Employee VALUES
+      (1, 'Ann', 'Lee', 'Dayton', 90, NULL), (2, 'Bo', 'Park', 'Akron', 60, 1),
+      (3, 'Cy', 'Ruiz', NULL, 95, 1), (4, 'Di', 'Park', 'Akron', 40, 2);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Employee a owl:Class ;
+        rdfs:comment "A person who works here." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:EmployeeTable
+        rr:logicalTable [ rr:tableName "Employee" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/employee/{EmployeeID}" ; rr:class ex:Employee ] ;
+        rr:predicateObjectMap [ rr:predicate ex:firstName ; rr:objectMap [ rr:column "FirstName" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:lastName ; rr:objectMap [ rr:column "LastName" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:town ; rr:objectMap [ rr:column "Town" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:salary ; rr:objectMap [ rr:column "Salary" ] ] .
+  full-names.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name WHERE {
+      ?employee a ex:Employee ; ex:firstName ?first ; ex:lastName ?last
+      BIND(CONCAT(?first, " ", ?last) AS ?name)
+    } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      CONCAT joins the two names with a space between them, and BIND gives the result a name.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file full-names.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Ann Lee
+        Bo Park
+        Cy Ruiz
+        Di Park
+
+  - id: comma
+    claim: >-
+      A joined text with a comma in it is printed between quotation marks, so that a program reads it as one value.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/lastName> ?last BIND(CONCAT(?last, ', ', ?first) AS ?name) } ORDER BY ?name LIMIT 1"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        "Lee, Ann"
+
+  - id: capitals
+    claim: >-
+      UCASE gives a text in capitals, inside CONCAT too.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/lastName> ?last BIND(CONCAT(UCASE(?last), ' ', ?first) AS ?name) } ORDER BY ?name LIMIT 1"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        LEE Ann
+
+  - id: one-missing
+    claim: >-
+      If one part is missing, the whole result is missing. Cy has no town, and gets an empty place.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?first ?place WHERE { ?employee <http://example.com/shop/firstName> ?first OPTIONAL { ?employee <http://example.com/shop/town> ?town } BIND(CONCAT(?first, ' in ', ?town) AS ?place) } ORDER BY ?first"
+    expect:
+      exit: 0
+      stdout: |
+        first,place
+        Ann,Ann in Dayton
+        Bo,Bo in Akron
+        Cy,
+        Di,Di in Akron
+
+  - id: find-them
+    claim: >-
+      The things without a result are found with !BOUND.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?first WHERE { ?employee <http://example.com/shop/firstName> ?first OPTIONAL { ?employee <http://example.com/shop/town> ?town } BIND(CONCAT(?first, ' in ', ?town) AS ?place) FILTER(!BOUND(?place)) }"
+    expect:
+      exit: 0
+      stdout: |
+        first
+        Cy
+
+  - id: number
+    claim: >-
+      CONCAT takes a number too.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?text WHERE { ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/salary> ?salary BIND(CONCAT(?first, ' ', ?salary) AS ?text) } ORDER BY ?text LIMIT 1"
+    expect:
+      exit: 0
+      stdout: |
+        text
+        Ann 90
+
+  - id: filter
+    claim: >-
+      A FILTER after BIND can use the new name.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/lastName> ?last BIND(CONCAT(?first, ' ', ?last) AS ?name) FILTER(STRENDS(?name, 'Park')) } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Bo Park
+        Di Park
+
+  - id: group
+    claim: >-
+      GROUP BY can use the new name too.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?place (COUNT(?employee) AS ?people) WHERE { ?employee <http://example.com/shop/town> ?town BIND(UCASE(?town) AS ?place) } GROUP BY ?place ORDER BY ?place"
+    expect:
+      exit: 0
+      stdout: |
+        place,people
+        AKRON,2
+        DAYTON,1
+
+  - id: in-select
+    claim: >-
+      CONCAT after SELECT is refused with exit code 1, and the message says to use BIND.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (CONCAT(?first, ' ', ?last) AS ?name) WHERE { ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/lastName> ?last }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Use BIND inside the braces"
+
+  - id: used-name
+    claim: >-
+      The name after AS must be new.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?first WHERE { ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/lastName> ?last BIND(UCASE(?last) AS ?first) }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "because the question already uses it"

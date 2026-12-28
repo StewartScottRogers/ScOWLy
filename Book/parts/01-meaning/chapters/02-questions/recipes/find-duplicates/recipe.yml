@@ -1,0 +1,154 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: find-duplicates
+title: Finding Duplicates
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0, 1]
+references: [scowl-readme, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, Town TEXT, Phone TEXT);
+    INSERT OR IGNORE INTO Store VALUES
+      (1, 'Hill Bikes', 'Akron', '555-0101'), (2, 'Lake Cycles', 'Dayton', NULL), (3, 'hill bikes', 'Akron', '555-0101'),
+      (4, 'Town Wheels', 'Akron', NULL), (5, 'Hill Bikes', 'Dayton', '555-0105'), (6, 'Hill  Bikes', 'Akron', '555-0106');
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "StoreID" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:town ; rr:objectMap [ rr:column "Town" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:phone ; rr:objectMap [ rr:column "Phone" ] ] .
+  duplicates.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?key (COUNT(?store) AS ?stores) WHERE {
+      ?store a ex:Store ; ex:name ?name
+      BIND(LCASE(?name) AS ?key)
+    } GROUP BY ?key HAVING (COUNT(?store) > 1)
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The name that more than one store has is found, with the number of stores, whatever the capitals.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file duplicates.rq
+    expect:
+      exit: 0
+      stdout: |
+        key,stores
+        hill bikes,3
+
+  - id: exact
+    claim: >-
+      Without LCASE, a name with other capitals is another name.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (COUNT(?store) AS ?stores) WHERE { ?store <http://example.com/shop/name> ?name } GROUP BY ?name HAVING (COUNT(?store) > 1)"
+    expect:
+      exit: 0
+      stdout: |
+        name,stores
+        Hill Bikes,2
+
+  - id: two-things
+    claim: >-
+      With the town in GROUP BY as well, only stores with the same name in the same town count as duplicates.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?key ?town (COUNT(?store) AS ?stores) WHERE { ?store <http://example.com/shop/name> ?name ; <http://example.com/shop/town> ?town BIND(LCASE(?name) AS ?key) } GROUP BY ?key ?town HAVING (COUNT(?store) > 1)"
+    expect:
+      exit: 0
+      stdout: |
+        key,town,stores
+        hill bikes,Akron,2
+
+  - id: which
+    claim: >-
+      To see which stores they are, ask for two stores with one phone number, and keep each pair once by comparing their numbers.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?a ?b ?phone WHERE { ?a <http://example.com/shop/phone> ?phone ; <http://example.com/shop/number> ?x . ?b <http://example.com/shop/phone> ?phone ; <http://example.com/shop/number> ?y FILTER(?x < ?y) }"
+    expect:
+      exit: 0
+      stdout: |
+        a,b,phone
+        http://example.com/shop/store/1,http://example.com/shop/store/3,555-0101
+
+  - id: both-ways
+    claim: >-
+      With != between the two stores, each pair is listed twice.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?a ?b ?phone WHERE { ?a <http://example.com/shop/phone> ?phone . ?b <http://example.com/shop/phone> ?phone FILTER(?a != ?b) } ORDER BY ?a"
+    expect:
+      exit: 0
+      stdout: |
+        a,b,phone
+        http://example.com/shop/store/1,http://example.com/shop/store/3,555-0101
+        http://example.com/shop/store/3,http://example.com/shop/store/1,555-0101
+
+  - id: compare-things
+    claim: >-
+      With < between the two stores themselves, nothing is found, and no message says so.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?a ?b ?phone WHERE { ?a <http://example.com/shop/phone> ?phone . ?b <http://example.com/shop/phone> ?phone FILTER(?a < ?b) }"
+    expect:
+      exit: 0
+      stdout: |
+        a,b,phone
+      stderr-matches: "^$"
+
+  - id: with-itself
+    claim: >-
+      Without any comparison, each store is a pair with itself as well.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?a ?b WHERE { ?a <http://example.com/shop/phone> ?phone . ?b <http://example.com/shop/phone> ?phone } ORDER BY ?a ?b"
+    expect:
+      exit: 0
+      stdout: |
+        a,b
+        http://example.com/shop/store/1,http://example.com/shop/store/1
+        http://example.com/shop/store/1,http://example.com/shop/store/3
+        http://example.com/shop/store/3,http://example.com/shop/store/1
+        http://example.com/shop/store/3,http://example.com/shop/store/3
+        http://example.com/shop/store/5,http://example.com/shop/store/5
+        http://example.com/shop/store/6,http://example.com/shop/store/6
+
+  - id: missing
+    claim: >-
+      Two stores without a phone number are not duplicates of each other. They are not in the answer.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?phone (COUNT(?store) AS ?stores) WHERE { ?store <http://example.com/shop/phone> ?phone } GROUP BY ?phone ORDER BY ?phone"
+    expect:
+      exit: 0
+      stdout: |
+        phone,stores
+        555-0101,2
+        555-0105,1
+        555-0106,1
+
+  - id: missing-optional
+    claim: >-
+      With the phone in OPTIONAL, the stores without one become a group of their own, with an empty place.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?phone (COUNT(?store) AS ?stores) WHERE { ?store a <http://example.com/shop/Store> OPTIONAL { ?store <http://example.com/shop/phone> ?phone } } GROUP BY ?phone HAVING (COUNT(?store) > 1) ORDER BY ?phone"
+    expect:
+      exit: 0
+      stdout: |
+        phone,stores
+        ,2
+        555-0101,2
+
+  - id: replace
+    claim: >-
+      REPLACE, which could take out a second space, is refused with exit code 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?key WHERE { ?store <http://example.com/shop/name> ?name BIND(REPLACE(?name, '  ', ' ') AS ?key) }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not support REPLACE yet"

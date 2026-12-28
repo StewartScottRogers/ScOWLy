@@ -1,0 +1,119 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is scowl-mcp, as an AI agent drives it.
+# key MUST equal the folder name and never changes once published.
+schema: 4
+key: explain-a-table-from-an-agent
+title: Explaining a Table to an Agent
+protocols: [describe]
+tier: meaning
+surface: mcp
+mcp-tools: [describe, ask]
+mcp-args: ["--ontology", "ontology", "--database", "sqlite"]
+exit-codes: [0]
+references: [mcp, owl2, r2rml]
+
+fixtures:
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Customer a owl:Class ;
+        rdfs:comment "A shop that buys from us." .
+
+    ex:name a owl:DatatypeProperty ;
+        rdfs:domain ex:Customer ;
+        rdfs:comment "What the shop calls itself." .
+
+    ex:customerSince a owl:DatatypeProperty ;
+        rdfs:domain ex:Customer ;
+        rdfs:comment "The year of its first order." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:CustomerTable
+        rr:logicalTable [ rr:tableName "Cust" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustID}" ; rr:class ex:Customer ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Nm" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:customerSince ; rr:objectMap [ rr:column "Since" ] ] .
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The describe tool lists the classes with their tables, and then explains the table Cust: what a row is, and what is known about it.
+    program: explain.cs
+    args: ["Cust"]
+    expect:
+      exit: 0
+      stdout: |
+        Customer  (Cust)
+
+        Customer  <http://example.com/shop/Customer>
+          A shop that buys from us.
+          In the database: Cust
+          - customerSince  <http://example.com/shop/customerSince>  The year of its first order.
+          - name  <http://example.com/shop/name>  What the shop calls itself.
+
+  - id: property
+    claim: >-
+      Asked for a property, the tool names the column that holds it.
+    program: call.cs
+    args: ["describe", "customerSince"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        customerSince  <http://example.com/shop/customerSince>
+          The year of its first order.
+          In the database: Cust (Since)
+          Property of: Customer
+
+  - id: column
+    claim: >-
+      It does not look up a column by its own name. That is an error.
+    program: call.cs
+    args: ["describe", "Nm"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: true
+        scowl describe: The ontology files say nothing about 'Nm'.
+
+  - id: capitals
+    claim: >-
+      Capitals do not matter in the name of a table.
+    program: call.cs
+    args: ["describe", "CUST"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        Customer  <http://example.com/shop/Customer>
+          A shop that buys from us.
+          In the database: Cust
+          - customerSince  <http://example.com/shop/customerSince>  The year of its first order.
+          - name  <http://example.com/shop/name>  What the shop calls itself.
+
+  - id: unknown-table
+    claim: >-
+      A table that no file links is an error, with a message that names it.
+    program: call.cs
+    args: ["describe", "Invoice"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: true
+        scowl describe: The ontology files say nothing about 'Invoice'.
+
+  - id: ask
+    claim: >-
+      Without a connection, the ask tool is still there, and gives an error.
+    program: call.cs
+    args: ["ask", "SELECT ?name WHERE { ?customer <http://example.com/shop/name> ?name }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: true
+        scowl ask: --connection is missing. To keep a password off the command line, set the variable SCOWL_CONNECTION instead.

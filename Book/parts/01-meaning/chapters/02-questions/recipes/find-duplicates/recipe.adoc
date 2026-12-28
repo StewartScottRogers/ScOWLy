@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-duplicates]]
+=== Finding Duplicates
+
+==== Problem
+
+You suspect that some stores are in the database twice, perhaps with other capitals, and you want to find them.
+
+==== Solution
+
+Group by what should be different, and keep the groups with more than one:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `duplicates.rq`, is in SPARQL; see <<sparql11>>. `BIND(LCASE(?name) AS ?key)` gives each name in small letters, `GROUP BY` puts equal ones together, and `HAVING` keeps the groups of more than one.
+
+For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its words for `Store` and `name`.
+
+Without `LCASE`, the store called `hill bikes` is not found with the other two.
+
+Two stores can have one name and be different. Add what else must be the same: with `?town` in the answer and in `GROUP BY`, two of the three are left.
+
+The solution gives the name, and not the stores. To see them, ask for two stores that share a value, `?a ex:phone ?phone` and `?b ex:phone ?phone`. Without a comparison, each store is also a pair with itself.
+
+`FILTER(?a != ?b)` removes those, and lists each remaining pair twice. To get it once, compare a number that each store has, `FILTER(?x < ?y)`. Do not write `?a < ?b`: `scowl` finds nothing then, and no message says why.
+
+A missing value is not a duplicate of another. The two stores without a phone number are not in the answer. Put the phone in `OPTIONAL`, and they become a group with an empty place, which says nothing about duplicates.
+
+This finds what is equal, and not what is similar. `Hill  Bikes`, with two spaces, is missed. `REPLACE`, which could remove one, is refused with exit code 1. For what `scowl` supports, see <<scowl-readme>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
+
+`scowl` only reads, so it cannot remove what you find.
+
+This recipe was run on SQLite only. Some databases ignore capitals when they compare, with or without `LCASE`.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<add-up-by-meaning>> for `GROUP BY`, `COUNT` and `HAVING`.
+* <<find-text-that-contains-a-word>> for names that are similar.
+* <<ask-a-database-by-meaning>> for writing a question.

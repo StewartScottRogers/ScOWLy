@@ -1,0 +1,139 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is scowl-mcp, as an AI agent drives it.
+# key MUST equal the folder name and never changes once published.
+schema: 4
+key: find-text-that-contains-a-word-from-an-agent
+title: Finding Text That Contains a Word from an Agent
+protocols: [ask]
+tier: meaning
+surface: mcp
+mcp-tools: [ask]
+mcp-args: ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"]
+exit-codes: [0]
+references: [mcp, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Product (ProductID INTEGER PRIMARY KEY, Name TEXT);
+    INSERT OR IGNORE INTO Product VALUES
+      (1, 'Road Bicycle'), (2, 'Bicycle Lamp'), (3, 'Helmet'), (4, 'bicycle bell'), (5, '26" Wheel');
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Product a owl:Class ;
+        rdfs:comment "A thing that we sell." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:ProductTable
+        rr:logicalTable [ rr:tableName "Product" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ; rr:class ex:Product ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The word is no product's whole name. The program then looks inside the names, and finds three.
+    program: find.cs
+    args: ["Bicycle"]
+    expect:
+      exit: 0
+      stdout: |
+        Exactly: 0 found
+        Inside a name: 3 found
+        name
+        Bicycle Lamp
+        Road Bicycle
+        bicycle bell
+
+  - id: whole-name
+    claim: >-
+      A word that is a whole name is found at once, and nothing more is asked.
+    program: find.cs
+    args: ["Helmet"]
+    expect:
+      exit: 0
+      stdout: |
+        Exactly: 1 found
+
+  - id: nothing
+    claim: >-
+      A word that is nowhere gives no answers, twice, and no error.
+    program: find.cs
+    args: ["Tandem"]
+    expect:
+      exit: 0
+      stdout: |
+        Exactly: 0 found
+        Inside a name: 0 found
+        name
+
+  - id: quotation-mark
+    claim: >-
+      A quotation mark in the word is found like any other character, because the program puts a backslash before it.
+    program: find.cs
+    args: ["26\""]
+    expect:
+      exit: 0
+      stdout: |
+        Exactly: 0 found
+        Inside a name: 1 found
+        name
+        "26"" Wheel"
+
+  - id: bare-quotation-mark
+    claim: >-
+      Without the backslash, the quotation mark ends the text, and the question is an error.
+    program: call.cs
+    args: ["ask", "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(CONTAINS(?name, \"26\"\")) }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: true
+        scowl ask: The question, line 1, column 95: expected ')', but found '"'.
+
+  - id: smuggled
+    claim: >-
+      Worse, a word can then change the question. This one closes the text and adds a condition that is always true, and every product is listed.
+    program: call.cs
+    args: ["ask", "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(CONTAINS(?name, \"x\") || BOUND(?name) || CONTAINS(?name, \"x\")) } ORDER BY ?product"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        name
+        Road Bicycle
+        Bicycle Lamp
+        Helmet
+        bicycle bell
+        "26"" Wheel"
+
+  - id: smuggled-escaped
+    claim: >-
+      The same word given to the program is only a text, and nothing is found.
+    program: find.cs
+    args: ["x\") || BOUND(?name) || CONTAINS(?name, \"x"]
+    expect:
+      exit: 0
+      stdout: |
+        Exactly: 0 found
+        Inside a name: 0 found
+        name
+
+  - id: capital
+    claim: >-
+      Without small letters in the word, the search finds nothing and is not an error.
+    program: call.cs
+    args: ["ask", "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(CONTAINS(LCASE(?name), \"Bicycle\")) }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        name

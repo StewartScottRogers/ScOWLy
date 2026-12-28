@@ -1,0 +1,139 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is scowl-mcp, as an AI agent drives it.
+# key MUST equal the folder name and never changes once published.
+schema: 4
+key: find-what-is-missing-from-an-agent
+title: Finding What Is Missing from an Agent
+protocols: [ask]
+tier: meaning
+surface: mcp
+mcp-tools: [ask]
+mcp-args: ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"]
+exit-codes: [0]
+references: [mcp, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES
+      (1, 'Hill Bikes', '555-0101'), (2, 'Lake Cycles', NULL), (3, 'Town Wheels', '');
+    INSERT OR IGNORE INTO Orders VALUES
+      (10, 2, 80), (11, 1, 250), (12, 1, NULL), (13, NULL, 60), (14, 9, 70);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:phone ; rr:objectMap [ rr:column "Phone" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  minus.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name WHERE {
+      ?store a ex:Store ; ex:name ?name
+      MINUS { ?order ex:placedBy ?store }
+    }
+  not-exists.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name WHERE {
+      ?store a ex:Store ; ex:name ?name
+      FILTER NOT EXISTS { ?order ex:placedBy ?store }
+    }
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The question with MINUS is refused, with a message that names the word. The one with FILTER NOT EXISTS is answered.
+    program: missing.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        minus.rq is refused:
+        scowl ask: The question, line 4, column 9: ScOWL does not support MINUS yet.
+        not-exists.rq is answered:
+        name
+        Town Wheels
+
+  - id: empty-places
+    claim: >-
+      In the answer to a list with OPTIONAL, a missing phone number and an empty one look the same.
+    program: call.cs
+    args: ["ask", "SELECT ?name ?phone WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?store <http://example.com/shop/phone> ?phone } } ORDER BY ?name"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        name,phone
+        Hill Bikes,555-0101
+        Lake Cycles,
+        Town Wheels,
+
+  - id: really-missing
+    claim: >-
+      FILTER NOT EXISTS gives only the store whose number is missing.
+    program: call.cs
+    args: ["ask", "SELECT ?name WHERE { ?store a <http://example.com/shop/Store> ; <http://example.com/shop/name> ?name FILTER NOT EXISTS { ?store <http://example.com/shop/phone> ?phone } }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        name
+        Lake Cycles
+
+  - id: wrong-variable
+    claim: >-
+      With another variable inside the braces, the answer is empty and not an error, although one store has no orders.
+    program: call.cs
+    args: ["ask", "SELECT ?name WHERE { ?store a <http://example.com/shop/Store> ; <http://example.com/shop/name> ?name FILTER NOT EXISTS { ?order <http://example.com/shop/placedBy> ?shop } }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        name
+
+  - id: count
+    claim: >-
+      COUNT gives a number to check the answer with. The stores with orders and those without add up to all of them.
+    program: call.cs
+    args: ["ask", "SELECT (COUNT(DISTINCT ?store) AS ?withOrders) WHERE { ?store a <http://example.com/shop/Store> . ?order <http://example.com/shop/placedBy> ?store }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        withOrders
+        2
+
+  - id: all
+    claim: >-
+      There are three stores.
+    program: call.cs
+    args: ["ask", "SELECT (COUNT(?store) AS ?stores) WHERE { ?store a <http://example.com/shop/Store> }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        stores
+        3

@@ -1,0 +1,149 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: ask-about-a-table-that-points-to-itself
+title: Asking About a Table That Points to Itself
+protocols: [ask, describe]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0, 1]
+references: [r2rml, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Employee (EmployeeID INTEGER PRIMARY KEY, FirstName TEXT, LastName TEXT, Town TEXT, Salary INTEGER, ManagerID INTEGER);
+    INSERT OR IGNORE INTO Employee VALUES
+      (1, 'Ann', 'Lee', 'Dayton', 90, NULL), (2, 'Bo', 'Park', 'Akron', 60, 1),
+      (3, 'Cy', 'Ruiz', NULL, 95, 1), (4, 'Di', 'Park', 'Akron', 40, 2);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Employee a owl:Class ;
+        rdfs:comment "A person who works here." .
+
+    ex:reportsTo a owl:ObjectProperty ;
+        rdfs:domain ex:Employee ;
+        rdfs:range ex:Employee ;
+        rdfs:comment "The manager of this employee." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:EmployeeTable
+        rr:logicalTable [ rr:tableName "Employee" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/employee/{EmployeeID}" ; rr:class ex:Employee ] ;
+        rr:predicateObjectMap [ rr:predicate ex:firstName ; rr:objectMap [ rr:column "FirstName" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:salary ; rr:objectMap [ rr:column "Salary" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:reportsTo ; rr:objectMap [ rr:template "http://example.com/shop/employee/{ManagerID}" ] ] .
+  managers.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?manager WHERE {
+      ?employee a ex:Employee ; ex:firstName ?name
+      OPTIONAL { ?employee ex:reportsTo ?boss . ?boss ex:firstName ?manager }
+    } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Each employee is listed with the name of their manager, and the one who has no manager is listed too.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file managers.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,manager
+        Ann,
+        Bo,Ann
+        Cy,Ann
+        Di,Bo
+
+  - id: without-optional
+    claim: >-
+      Without OPTIONAL, the employee who has no manager is left out.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?manager WHERE { ?employee <http://example.com/shop/firstName> ?name ; <http://example.com/shop/reportsTo> ?boss . ?boss <http://example.com/shop/firstName> ?manager } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name,manager
+        Bo,Ann
+        Cy,Ann
+        Di,Bo
+
+  - id: the-top
+    claim: >-
+      FILTER NOT EXISTS finds who has no manager.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?employee <http://example.com/shop/firstName> ?name FILTER NOT EXISTS { ?employee <http://example.com/shop/reportsTo> ?boss } }"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Ann
+
+  - id: nobody-below
+    claim: >-
+      Turned round, it finds who manages nobody.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?employee <http://example.com/shop/firstName> ?name FILTER NOT EXISTS { ?other <http://example.com/shop/reportsTo> ?employee } } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Cy
+        Di
+
+  - id: how-many
+    claim: >-
+      COUNT with GROUP BY gives the number of people who report to each manager.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?manager (COUNT(?employee) AS ?people) WHERE { ?employee <http://example.com/shop/reportsTo> ?boss . ?boss <http://example.com/shop/firstName> ?manager } GROUP BY ?boss ?manager ORDER BY ?manager"
+    expect:
+      exit: 0
+      stdout: |
+        manager,people
+        Ann,2
+        Bo,1
+
+  - id: two-steps
+    claim: >-
+      For the manager of the manager, the question takes the step twice.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?top WHERE { ?employee <http://example.com/shop/firstName> ?name ; <http://example.com/shop/reportsTo> ?boss . ?boss <http://example.com/shop/reportsTo> ?higher . ?higher <http://example.com/shop/firstName> ?top }"
+    expect:
+      exit: 0
+      stdout: |
+        name,top
+        Di,Ann
+
+  - id: compare
+    claim: >-
+      Two people in one question can be compared, such as an employee who earns more than the manager.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?manager WHERE { ?employee <http://example.com/shop/firstName> ?name ; <http://example.com/shop/salary> ?salary ; <http://example.com/shop/reportsTo> ?boss . ?boss <http://example.com/shop/firstName> ?manager ; <http://example.com/shop/salary> ?more FILTER(?salary > ?more) }"
+    expect:
+      exit: 0
+      stdout: |
+        name,manager
+        Cy,Ann
+
+  - id: any-number
+    claim: >-
+      A step taken any number of times, written with a plus sign, ends with exit code 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?employee <http://example.com/shop/firstName> ?name ; <http://example.com/shop/reportsTo>+ ?boss }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "The question, line 1"
+
+  - id: describe
+    claim: >-
+      scowl describe shows that reportsTo leads from an employee to an employee.
+    run: scowl describe reportsTo --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        reportsTo  <http://example.com/shop/reportsTo>
+          The manager of this employee.
+          In the database: Employee (ManagerID)
+          Property of: Employee
+          Its value: Employee

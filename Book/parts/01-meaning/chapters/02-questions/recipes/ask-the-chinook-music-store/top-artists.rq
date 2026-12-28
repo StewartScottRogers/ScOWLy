@@ -1,0 +1,7 @@
+PREFIX ch: <http://example.com/chinook/>
+SELECT ?name (SUM(?quantity) AS ?sold) WHERE {
+  ?sale ch:sold ?track ; ch:quantity ?quantity .
+  ?track ch:onAlbum ?album .
+  ?album ch:madeBy ?artist .
+  ?artist ch:name ?name
+} GROUP BY ?artist ?name ORDER BY DESC(?sold) LIMIT 3

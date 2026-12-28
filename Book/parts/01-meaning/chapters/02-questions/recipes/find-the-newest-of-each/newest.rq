@@ -1,0 +1,9 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name ?day ?total WHERE {
+  ?order ex:placedBy ?store ; ex:number ?number ; ex:placedOn ?day ; ex:total ?total .
+  ?store ex:name ?name
+  FILTER NOT EXISTS {
+    ?other ex:placedBy ?store ; ex:number ?otherNumber ; ex:placedOn ?otherDay
+    FILTER(?otherDay > ?day || ?otherDay = ?day && ?otherNumber > ?number)
+  }
+} ORDER BY ?name

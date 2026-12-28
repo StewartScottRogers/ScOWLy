@@ -14,6 +14,9 @@ Every off-site source the recipes lean on, under a stable key. A recipe cites th
 * [[[sparql-json]]] _SPARQL 1.1 Query Results JSON Format_, World Wide Web Consortium. https://www.w3.org/TR/sparql11-results-json/
 * [[[turtle]]] _RDF 1.1 Turtle_, World Wide Web Consortium. https://www.w3.org/TR/turtle/
 * [[[rdf-xml]]] _RDF 1.1 XML Syntax_, World Wide Web Consortium. https://www.w3.org/TR/rdf-syntax-grammar/
+* [[[chinook]]] _Chinook Database_, Luis Rocha. https://github.com/lerocha/chinook-database
+* [[[scowl-wisdom]]] _ScOWL-Wisdom_, Stewart Rogers. https://github.com/StewartScottRogers/ScOWL-Wisdom
+* [[[curl]]] _curl man page_, the curl project. https://curl.se/docs/manpage.html
 * [[[mcp]]] _Model Context Protocol_, the specification. https://modelcontextprotocol.io/specification/
 * [[[sqlite-cli]]] _Command Line Shell For SQLite_, SQLite. https://sqlite.org/cli.html
 * [[[odbc-driver]]] _Download ODBC Driver for SQL Server_, Microsoft. https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server

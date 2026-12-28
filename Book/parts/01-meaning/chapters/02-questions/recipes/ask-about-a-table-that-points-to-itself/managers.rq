@@ -1,0 +1,5 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name ?manager WHERE {
+  ?employee a ex:Employee ; ex:firstName ?name
+  OPTIONAL { ?employee ex:reportsTo ?boss . ?boss ex:firstName ?manager }
+} ORDER BY ?name
