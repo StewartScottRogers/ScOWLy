@@ -28,7 +28,7 @@
   <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#F3E6D0">
     <text x="90" y="300" font-size="228" font-weight="800" letter-spacing="-10">ScOWLy</text>
     <text x="96" y="410" font-size="54" font-weight="500">The ScOWL Cookbook</text>
-    <text x="96" y="468" font-size="34" fill="#D9C7A8">Teach your database what its data means</text>
+    <text x="96" y="468" font-size="34" fill="#D9C7A8">Build an ontology: teach your database what its data means</text>
   </g>
   <image href="owl.svg" x="300" y="565" width="600" height="640"/>
   <!-- The animal's name across its body, in wobbly crayon block letters as a child would print them. -->

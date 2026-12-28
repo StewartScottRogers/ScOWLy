@@ -4,7 +4,7 @@
 
 # ScOWLy
 
-### The ScOWL Cookbook: teach your database what its data means
+### The ScOWL Cookbook: build an ontology, and teach your database what its data means
 
 ![Status](https://img.shields.io/badge/status-in_the_works-6B5E4D?style=for-the-badge)
 
