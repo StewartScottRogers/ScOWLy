@@ -1,0 +1,143 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is scowl-mcp, as an AI agent drives it.
+# key MUST equal the folder name and never changes once published.
+schema: 4
+key: keep-a-column-from-an-agent
+title: Keeping a Column from an Agent
+protocols: [ask, describe]
+tier: meaning
+surface: mcp
+mcp-tools: [describe, ask]
+mcp-args: ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"]
+exit-codes: [0]
+references: [mcp, r2rml, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Customer (CustomerID INTEGER PRIMARY KEY, Name TEXT, CreditLimit INTEGER);
+    INSERT OR IGNORE INTO Customer VALUES (1, 'Ann Lee', 500), (2, 'Bob Ray', 9000);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Customer a owl:Class ;
+        rdfs:comment "A person who buys from us." .
+
+    ex:name a owl:DatatypeProperty ;
+        rdfs:domain ex:Customer ;
+        rdfs:comment "First name and last name." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:CustomerTable
+        rr:logicalTable [ rr:tableName "Customer" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustomerID}" ; rr:class ex:Customer ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The agent gets the names. A question for the credit limit is refused, because no file links it to a table.
+    program: credit.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        name is answered:
+        value
+        Ann Lee
+        Bob Ray
+        creditLimit is refused:
+        scowl ask: The ontology files link no table to creditLimit <http://example.com/shop/creditLimit>.
+
+  - id: not-described
+    claim: >-
+      The describe tool shows the name, and nothing about a credit limit.
+    program: call.cs
+    args: ["describe", "Customer"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        Customer  <http://example.com/shop/Customer>
+          A person who buys from us.
+          In the database: Customer
+          - name  <http://example.com/shop/name>  First name and last name.
+
+  - id: any-property
+    claim: >-
+      A question for every property, whatever it is called, is refused.
+    program: call.cs
+    args: ["ask", "SELECT ?property ?value WHERE { ?customer ?property ?value }"]
+    expect:
+      exit: 0
+      stdout-matches: "^isError: true[\\s\\S]*does not support a variable as the property yet"
+
+  - id: sql
+    claim: >-
+      So is a question in SQL.
+    program: call.cs
+    args: ["ask", "SELECT CreditLimit FROM Customer"]
+    expect:
+      exit: 0
+      stdout-matches: "^isError: true[\\s\\S]*expected [*] or a variable"
+
+  - id: described
+    claim: >-
+      If a file describes the credit limit without linking it, the agent learns that there is one.
+    fixtures:
+      ontology/credit.ttl: |
+        @prefix ex:   <http://example.com/shop/> .
+        @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+        ex:creditLimit a owl:DatatypeProperty ;
+            rdfs:domain ex:Customer ;
+            rdfs:comment "How much the customer may owe us." .
+    program: call.cs
+    args: ["describe", "creditLimit"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        creditLimit  <http://example.com/shop/creditLimit>
+          How much the customer may owe us.
+          In the database: not linked to a column
+          Property of: Customer
+
+  - id: still-refused
+    claim: >-
+      It still does not get the value.
+    program: call.cs
+    args: ["ask", "SELECT ?limit WHERE { ?customer <http://example.com/shop/creditLimit> ?limit }"]
+    expect:
+      exit: 0
+      stdout-matches: "^isError: true[\\s\\S]*link no table to creditLimit"
+
+  - id: linked-elsewhere
+    claim: >-
+      One more file in the folder that links the column is enough to show it.
+    fixtures:
+      ontology/more.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:CreditTable
+            rr:logicalTable [ rr:tableName "Customer" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustomerID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:creditLimit ; rr:objectMap [ rr:column "CreditLimit" ] ] .
+    program: call.cs
+    args: ["ask", "SELECT ?limit WHERE { ?customer <http://example.com/shop/creditLimit> ?limit } ORDER BY ?limit"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        limit
+        500
+        9000

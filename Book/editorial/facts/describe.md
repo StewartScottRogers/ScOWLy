@@ -17,6 +17,7 @@ The tool `describe`, with `name`, optional: a class, a table or a property. With
 - It never opens a database, so it cannot tell whether the tables exist. `check` does that.
 - It explains properties too, with the column that holds each. The list without a name has classes only.
 - A class need not be declared. With only the file that maps the tables, the class it names is listed, with no description.
+- A property that is declared and not linked is explained as "not linked to a column".
 - A missing file's message holds an absolute path: do not match all of it.
 
 ## Recipes

@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-the-top-three]]
+=== Finding the Top Three
+
+==== Problem
+
+You want the three products with the highest prices, and if two share the third place, you want to see both.
+
+==== Solution
+
+For each product, count the others that cost more, and keep those with fewer than three:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `top.rq`, is in SPARQL, a language for questions; see <<sparql11>>.
+
+`?product` is the product in the answer, and `?other` is each one with a higher price. `COUNT(?other)` says how many those are, and `HAVING` keeps the products with fewer than three. Add one to `above`, and you have the place.
+
+The Helmet and the Lock both have two products above them, so both are third. The answer has four lines, and that is right.
+
+The short way is to sort with `ORDER BY DESC(?price)` and add `LIMIT 3`. It gives three lines whatever the prices are. The Lock is left out here, and no message says so. Use it when a tie does not matter.
+
+`OPTIONAL` keeps the product that has nothing above it. Without it, the Bicycle is missing, and it is the first of all.
+
+A tie higher up takes places too. If two products are first, the next one is third, and the list ends there.
+
+For the lowest prices, write `<` in place of `>`, and sort with `ORDER BY ?price`. A product without a price is in neither list.
+
+For the highest price of each kind, give both products the same `?kind`, and keep those with fewer than one above. Put `?kind` in `GROUP BY` too.
+
+The database compares each product with every other. For a very long list, use `LIMIT`.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<add-up-by-meaning>> for the store that ordered the most.
+* <<find-the-newest-of-each>> for the same idea with dates.
+* <<keep-a-running-total>> for the place of each order.

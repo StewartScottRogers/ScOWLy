@@ -1,0 +1,10 @@
+@prefix ex:   <http://example.com/shop/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:Order a owl:Class ;
+    rdfs:comment "What a store bought at one time." .
+
+ex:placedAt a owl:DatatypeProperty ;
+    rdfs:domain ex:Order ;
+    rdfs:comment "When the order was placed. Written like 2026-01-31 14:30:00." .

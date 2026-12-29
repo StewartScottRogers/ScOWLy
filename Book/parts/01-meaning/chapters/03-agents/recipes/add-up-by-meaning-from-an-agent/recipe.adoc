@@ -1,0 +1,52 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[add-up-by-meaning-from-an-agent]]
+=== Adding Up and Counting by Meaning from an Agent
+
+==== Problem
+
+You ask your AI agent what the orders of each store come to. It gets at most 200 answers at a time, and must not add up a part of them and call it the total.
+
+==== Solution
+
+Let the agent ask for the totals, and not for the orders:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`scowl-mcp` is a server for the Model Context Protocol (MCP), which AI programs use to call tools; see <<mcp>>. The program here stands in for the agent: it makes the calls that an agent would, with no AI model.
+
+To run it you need the .NET 10 software development kit (SDK) and `scowl-mcp` on your `PATH`, and `sqlite3` for the example database; see <<sqlite-cli>>. For the settings of a real agent, see <<ask-a-database-by-meaning-from-an-agent>>.
+
+The program sends `totals.rq` to the `ask` tool. The question is in the language SPARQL; see <<sparql11>>. `COUNT` and `SUM` work in the database, on all 250 orders, and only three lines come back.
+
+An agent can also ask for the orders, and add them up itself. The tool gives it the first 200. Here they come to 2000, and the right sum is 2500.
+
+The result of that question is not marked as an error. The only sign is a message after the last answer, which says that there are more. An agent that passes over it reports a wrong total, and nobody notices.
+
+So put a rule in the agent{apos}s instructions: for a sum, a count or an average, use `SUM`, `COUNT` or `AVG` in the question, and never add up lines.
+
+The agent can check its answer. The same question without a store and without `GROUP BY` gives one line for everything: 250 orders and 2500. The lines of the stores must come to that. An order without a store would make a difference.
+
+The limit counts the lines of the answer, not the orders behind them. With more than 200 stores, this answer would be cut off too. To read a long list to its end, see <<get-answers-a-page-at-a-time-from-an-agent>>.
+
+`OPTIONAL` keeps the store that has no orders. Without it, Town Wheels is missing, and that is no error either. An agent should name it in the question whenever a person says "each" or "every".
+
+A forgotten `GROUP BY` does less harm: the result is an error, and the message names the variable. The agent can read it and ask again.
+
+Other mistakes give a wrong sum without a message, such as asking about the items of an order in the same question. <<add-up-by-meaning>> has them.
+
+`--ontology`, `--database` and `--connection` are set when the server starts, and mean what they mean to `scowl ask`. No tool takes them.
+
+This recipe was run on SQLite only, and with the program above, not with an AI model.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<add-up-by-meaning>> for the same questions on the command line, and more ways to add up.
+* <<get-answers-a-page-at-a-time-from-an-agent>> for when the agent needs every line.
+* <<find-what-is-missing-from-an-agent>> for the stores without orders.

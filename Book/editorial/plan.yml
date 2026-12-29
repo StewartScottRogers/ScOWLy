@@ -54,9 +54,8 @@ recipes:
   surface: console
   protocols:
   - ask
-  task: You want an answer from a database, such as which orders came to more than 100, and which
-    store placed each. You have ontology files
-    that link its tables to what they mean, and you do not want to work out the tables and joins yourself.
+  task: You want an answer from a database, such as which orders came to more than 100, and which store placed each. You have
+    ontology files that link its tables to what they mean, and you do not want to work out the tables and joins yourself.
   batch: part-1
   triplet: ask-a-database-by-meaning
   status: accepted
@@ -116,7 +115,8 @@ recipes:
   protocols:
   - ask
   - check
-  task: You want to ask for something that no column holds, such as a sum or a fixed value, and an ontology file cannot say it.
+  task: You want to ask for something that no column holds, such as a sum or a fixed value, and an ontology file cannot say
+    it.
   batch: part-1
   status: accepted
 - key: link-a-table-that-joins-two-others
@@ -502,8 +502,8 @@ recipes:
   surface: csharp
   protocols:
   - ask
-  task: Your C# program already has a connection string for PostgreSQL, and must ask that database by meaning, without a
-    password in the program.
+  task: Your C# program already has a connection string for PostgreSQL, and must ask that database by meaning, without a password
+    in the program.
   batch: part-1
   status: accepted
 - key: connect-to-sql-server-in-csharp
@@ -569,3 +569,49 @@ recipes:
     not wait for ever.
   batch: part-1
   status: accepted
+- key: find-the-top-three
+  title: Finding the Top Three
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want the three products with the highest prices, and if two share the third place, you want to see both.
+  batch: part-1
+  status: drafted
+- key: add-up-by-meaning-from-an-agent
+  title: Adding Up and Counting by Meaning from an Agent
+  part: 01-meaning
+  chapter: 03-agents
+  surface: mcp
+  protocols:
+  - ask
+  task: You ask your AI agent what the orders of each store come to. It gets at most 200 answers at a time, and must not add
+    up a part of them and call it the total.
+  batch: part-1
+  triplet: add-up-by-meaning
+  status: drafted
+- key: ask-about-dates-from-an-agent
+  title: Asking About Dates from an Agent
+  part: 01-meaning
+  chapter: 03-agents
+  surface: mcp
+  protocols:
+  - ask
+  - describe
+  task: You ask your AI agent for the orders of last month. The database does not know what "last month" is, and the agent
+    does not know how the dates are written.
+  batch: part-1
+  triplet: ask-about-dates
+  status: drafted
+- key: keep-a-column-from-an-agent
+  title: Keeping a Column from an Agent
+  part: 01-meaning
+  chapter: 03-agents
+  surface: mcp
+  protocols:
+  - ask
+  - describe
+  task: Your AI agent answers questions about customers. One column, such as the credit limit, is not for the agent to see.
+  batch: part-1
+  status: drafted

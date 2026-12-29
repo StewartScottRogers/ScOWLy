@@ -1,0 +1,141 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is scowl-mcp, as an AI agent drives it.
+# key MUST equal the folder name and never changes once published.
+schema: 4
+key: ask-about-dates-from-an-agent
+title: Asking About Dates from an Agent
+protocols: [ask, describe]
+tier: meaning
+surface: mcp
+mcp-tools: [describe, ask]
+mcp-args: ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"]
+exit-codes: [0]
+references: [mcp, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, PlacedAt TEXT);
+    INSERT OR IGNORE INTO Orders VALUES
+      (10, '2025-12-31 16:20:00'), (11, '2026-01-01 00:00:00'), (12, '2026-01-31 14:30:00'),
+      (13, '2026-02-01 00:00:00');
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+
+    ex:placedAt a owl:DatatypeProperty ;
+        rdfs:domain ex:Order ;
+        rdfs:comment "When the order was placed. Written like 2026-01-31 14:30:00." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedAt ; rr:objectMap [ rr:column "PlacedAt" ] ] .
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Counted from 10 February 2026, last month is January. Both of its orders are found, and the one from the first moment of February is not.
+    program: last-month.cs
+    args: ["2026-02-10"]
+    expect:
+      exit: 0
+      stdout: |
+        placedAt  <http://example.com/shop/placedAt>
+          When the order was placed. Written like 2026-01-31 14:30:00.
+          In the database: Orders (PlacedAt)
+          Property of: Order
+
+        From 2026-01-01, and before 2026-02-01:
+        order,when
+        http://example.com/shop/order/11,2026-01-01 00:00:00
+        http://example.com/shop/order/12,2026-01-31 14:30:00
+
+  - id: new-year
+    claim: >-
+      Counted from a day in January, last month is December of the year before.
+    program: last-month.cs
+    args: ["2026-01-15"]
+    expect:
+      exit: 0
+      stdout: |
+        placedAt  <http://example.com/shop/placedAt>
+          When the order was placed. Written like 2026-01-31 14:30:00.
+          In the database: Orders (PlacedAt)
+          Property of: Order
+
+        From 2025-12-01, and before 2026-01-01:
+        order,when
+        http://example.com/shop/order/10,2025-12-31 16:20:00
+
+  - id: today
+    claim: >-
+      Without a day, the program counts from the computer's own date.
+    program: last-month.cs
+    args: []
+    expect:
+      exit: 0
+      stdout-matches: "From [0-9]{4}-[0-9]{2}-01, and before [0-9]{4}-[0-9]{2}-01:"
+
+  - id: now
+    claim: >-
+      A question with NOW, the moment of the question, is an error, and the message names the word.
+    program: call.cs
+    args: ["ask", "SELECT ?order WHERE { ?order <http://example.com/shop/placedAt> ?when FILTER(?when < NOW()) }"]
+    expect:
+      exit: 0
+      stdout-matches: "^isError: true[\\s\\S]*does not support NOW yet"
+
+  - id: month
+    claim: >-
+      So is one with MONTH.
+    program: call.cs
+    args: ["ask", "SELECT ?order WHERE { ?order <http://example.com/shop/placedAt> ?when FILTER(MONTH(?when) = 1) }"]
+    expect:
+      exit: 0
+      stdout-matches: "^isError: true[\\s\\S]*does not support MONTH yet"
+
+  - id: last-day
+    claim: >-
+      With <= and the last day of the month, the order placed during that day is left out, and the result is not marked as an error.
+    program: call.cs
+    args: ["ask", "SELECT ?order WHERE { ?order <http://example.com/shop/placedAt> ?when FILTER(?when >= '2026-01-01' && ?when <= '2026-01-31') }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        order
+        http://example.com/shop/order/11
+
+  - id: other-way
+    claim: >-
+      Dates written with the month first find nothing, and the result is not marked as an error.
+    program: call.cs
+    args: ["ask", "SELECT ?order WHERE { ?order <http://example.com/shop/placedAt> ?when FILTER(?when >= '01/01/2026' && ?when < '02/01/2026') }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        order
+
+  - id: first-and-last
+    claim: >-
+      MIN and MAX show the first date and the last, and how they are written.
+    program: call.cs
+    args: ["ask", "SELECT (MIN(?when) AS ?first) (MAX(?when) AS ?last) WHERE { ?order <http://example.com/shop/placedAt> ?when }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        first,last
+        2025-12-31 16:20:00,2026-02-01 00:00:00

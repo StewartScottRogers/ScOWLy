@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-about-dates-from-an-agent]]
+=== Asking About Dates from an Agent
+
+==== Problem
+
+You ask your AI agent for the orders of last month. The database does not know what "last month" is, and the agent does not know how the dates are written.
+
+==== Solution
+
+Say in the ontology how the dates are written. Let the agent look that up, work out the two days, and ask for what lies between them:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`scowl-mcp` is a server for the Model Context Protocol (MCP), which AI programs use to call tools; see <<mcp>>. The program here stands in for the agent: it makes the calls that an agent would, with no AI model.
+
+To run it you need the .NET 10 software development kit (SDK) and `scowl-mcp` on your `PATH`, and `sqlite3` for the example database; see <<sqlite-cli>>. For the settings of a real agent, see <<ask-a-database-by-meaning-from-an-agent>>.
+
+The program calls two tools. `describe` says what `placedAt` means. Its comment in `meaning.ttl` ends with an example of a date, so whoever reads it knows how to write one. `ask` takes the question, in the language SPARQL; see <<sparql11>>.
+
+The period goes from the first day of last month up to, and not including, the first day of this one. The program works out both from a day that you give it, or from the computer{apos}s own date. In January, last month is in the year before.
+
+An AI model does not always know what day it is. Give it the date in its instructions, or a tool that tells it.
+
+It may also try `NOW` or `MONTH` in the question. ScOWL supports neither: the result is an error, and the message names the word.
+
+A wrong period is worse, because it is no error. With `<=` and the last day of the month, the order of 14:30 on that day is missing. An agent then reports one order too few.
+
+The way the date is written matters as much. SQLite has no type for dates, and the ones here are texts. Written as `01/01/2026` and `02/01/2026`, the same month has no orders, and that is no error either.
+
+If you cannot change the ontology, let the agent ask for `MIN` and `MAX` first. The answer shows how the dates are written, and also whether the data reaches as far as last month. No orders in a month can mean that nobody has loaded them yet.
+
+`--ontology`, `--database` and `--connection` are set when the server starts, and mean what they mean to `scowl ask`. No tool takes them.
+
+This recipe was run on SQLite only, and with the program above, not with an AI model.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-about-dates>> for the same questions on the command line, and more about dates that are texts.
+* <<ask-about-dates-in-csharp>> for a program of your own.
+* <<explain-a-table-from-an-agent>> for more on what `describe` tells an agent.

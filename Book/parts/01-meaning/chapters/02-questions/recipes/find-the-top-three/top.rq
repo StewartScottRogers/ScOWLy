@@ -1,0 +1,5 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name ?price (COUNT(?other) AS ?above) WHERE {
+  ?product ex:name ?name ; ex:price ?price
+  OPTIONAL { ?other ex:price ?higher FILTER(?higher > ?price) }
+} GROUP BY ?product ?name ?price HAVING (COUNT(?other) < 3) ORDER BY DESC(?price) ?name

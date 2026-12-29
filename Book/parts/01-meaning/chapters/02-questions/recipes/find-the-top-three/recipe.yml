@@ -1,0 +1,146 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: find-the-top-three
+title: Finding the Top Three
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Product (ProductID INTEGER PRIMARY KEY, Name TEXT, Kind TEXT, Price INTEGER);
+    INSERT OR IGNORE INTO Product VALUES
+      (1, 'Bicycle', 'vehicle', 900), (2, 'Helmet', 'part', 60), (3, 'Lamp', 'part', 25),
+      (4, 'Lock', 'part', 60), (5, 'Pump', 'part', NULL), (6, 'Trailer', 'vehicle', 300);
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:ProductTable
+        rr:logicalTable [ rr:tableName "Product" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ; rr:class ex:Product ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:kind ; rr:objectMap [ rr:column "Kind" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "Price" ] ] .
+  top.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?price (COUNT(?other) AS ?above) WHERE {
+      ?product ex:name ?name ; ex:price ?price
+      OPTIONAL { ?other ex:price ?higher FILTER(?higher > ?price) }
+    } GROUP BY ?product ?name ?price HAVING (COUNT(?other) < 3) ORDER BY DESC(?price) ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The products with fewer than three others above them are given. Two share the third place, and both are there.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file top.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,price,above
+        Bicycle,900,0
+        Trailer,300,1
+        Helmet,60,2
+        Lock,60,2
+
+  - id: limit
+    claim: >-
+      LIMIT 3 gives three products, and leaves out one that costs as much as the third.
+    fixtures:
+      limit.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?price WHERE {
+          ?product ex:name ?name ; ex:price ?price
+        } ORDER BY DESC(?price) ?name LIMIT 3
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file limit.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,price
+        Bicycle,900
+        Trailer,300
+        Helmet,60
+
+  - id: without-optional
+    claim: >-
+      Without OPTIONAL, the product with the highest price is missing, because nothing is above it.
+    fixtures:
+      without-optional.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?price (COUNT(?other) AS ?above) WHERE {
+          ?product ex:name ?name ; ex:price ?price .
+          ?other ex:price ?higher FILTER(?higher > ?price)
+        } GROUP BY ?product ?name ?price HAVING (COUNT(?other) < 3) ORDER BY DESC(?price) ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file without-optional.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,price,above
+        Trailer,300,1
+        Helmet,60,2
+        Lock,60,2
+
+  - id: lowest
+    claim: >-
+      With < in place of >, and the sorting turned round, the question gives the lowest prices. The product without a price is not among them.
+    fixtures:
+      lowest.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?price (COUNT(?other) AS ?below) WHERE {
+          ?product ex:name ?name ; ex:price ?price
+          OPTIONAL { ?other ex:price ?lower FILTER(?lower < ?price) }
+        } GROUP BY ?product ?name ?price HAVING (COUNT(?other) < 3) ORDER BY ?price ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file lowest.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,price,below
+        Lamp,25,0
+        Helmet,60,1
+        Lock,60,1
+
+  - id: each-kind
+    claim: >-
+      With the same ?kind for both products, and fewer than one above, the question gives the highest price of each kind.
+    fixtures:
+      each-kind.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?kind ?name ?price WHERE {
+          ?product ex:kind ?kind ; ex:name ?name ; ex:price ?price
+          OPTIONAL { ?other ex:kind ?kind ; ex:price ?higher FILTER(?higher > ?price) }
+        } GROUP BY ?kind ?product ?name ?price HAVING (COUNT(?other) < 1) ORDER BY ?kind ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file each-kind.rq
+    expect:
+      exit: 0
+      stdout: |
+        kind,name,price
+        part,Helmet,60
+        part,Lock,60
+        vehicle,Bicycle,900
+
+  - id: tie-higher-up
+    claim: >-
+      For the next claim, a second product costs as much as the first.
+    run: sqlite3 shop.db "INSERT INTO Product VALUES (7, 'Tandem', 'vehicle', 900)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: places-skipped
+    claim: >-
+      After two products in the first place, the next one is third, and the list ends there.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file top.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,price,above
+        Bicycle,900,0
+        Tandem,900,0
+        Trailer,300,2
