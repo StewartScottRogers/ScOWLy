@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[save-answers-for-a-spreadsheet-in-csharp]]
+=== Saving Answers for a Spreadsheet in C#
+
+==== Problem
+
+Somebody wants the answers in a spreadsheet. The comma-separated values of `scowl` open in Excel, but the code `0042` becomes 42, `Zoë` becomes unreadable, and a name that starts with `=` runs as a formula.
+
+==== Solution
+
+Take the answers as JSON, which says what is a text and what is a number, and write the file with a mark and a tab where they are needed:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`stores.csv` then has a line of names, and a line for each store. This is what the program does for a spreadsheet:
+
+* The file starts with a byte order mark. Without it, Excel read `Zoë` as other letters.
+* A text that does not start with a letter gets a tab in front, in quotation marks. Excel then keeps `0042`, and does not run `=1+1`.
+* A number gets no tab, so a balance of -40.5 can be added up.
+
+All of this was tried by hand in Excel for Windows, with American settings. No other spreadsheet program was tried.
+
+The formula is more than a nuisance. If other people can type a name into your database, they can type a formula, and it runs on the computer of whoever opens the file. This is called CSV injection; see <<csv-injection>>. That page also says that the protection can be lost when Excel saves the file and opens it again.
+
+The tab stays in the cell, where nobody sees it. A formula that looks for `0042` does not find it. For a file that another program reads, leave the tabs out: the plain output of `scowl ask` is right for that.
+
+A few texts that start with a letter are changed all the same: Excel reads `TRUE` as a yes-or-no and `MAR1` as a day in March. If your texts can look like that, put the tab before every text.
+
+In some countries, Excel expects semicolons in place of commas, and a comma in a number. Such a computer can put a whole line in one cell. That was not tried.
+
+Commas, quotation marks and line breaks are written as the usual rules for such files say; see <<rfc4180>>. A missing value is an empty cell, and so is an empty text.
+
+JSON gives a number a `datatype` and a plain text none. That is how `ToCell` knows them apart; see <<sparql-json>>. A date has a datatype too, so it gets no tab, and Excel can read it as a date.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs. The program looks at the exit code before it writes, so a question that fails does not empty an older file.
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example database; see <<sqlite-cli>>. The question is in SPARQL; see <<sparql11>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<get-answers-as-json-in-csharp>> for all the datatypes.
+* <<get-answers-a-page-at-a-time-in-csharp>> for a long list.
+* <<join-texts-into-one>> for several values in one cell.

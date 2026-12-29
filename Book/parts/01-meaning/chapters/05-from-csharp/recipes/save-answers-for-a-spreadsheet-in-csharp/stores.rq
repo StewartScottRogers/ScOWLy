@@ -1,0 +1,5 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name ?code ?balance WHERE {
+  ?store a ex:Store ; ex:name ?name ; ex:balance ?balance
+  OPTIONAL { ?store ex:code ?code }
+} ORDER BY DESC(?balance)

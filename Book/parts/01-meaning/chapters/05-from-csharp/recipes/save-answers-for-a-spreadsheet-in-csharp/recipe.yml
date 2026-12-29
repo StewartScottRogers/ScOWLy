@@ -1,0 +1,96 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: save-answers-for-a-spreadsheet-in-csharp
+title: Saving Answers for a Spreadsheet in C#
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 1]
+references: [csv-injection, rfc4180, sparql11, sparql-json, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, Code TEXT, Balance NUMERIC);
+    INSERT OR IGNORE INTO Store VALUES
+      (1, 'Hill Bikes', '0042', 290),
+      (2, 'Zoë''s, "Fast" Wheels', 'A-17', -40.5),
+      (3, '=1+1', NULL, 0);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:code ; rr:objectMap [ rr:column "Code" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:balance ; rr:objectMap [ rr:column "Balance" ] ] .
+  stores.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?code ?balance WHERE {
+      ?store a ex:Store ; ex:name ?name ; ex:balance ?balance
+      OPTIONAL { ?store ex:code ?code }
+    } ORDER BY DESC(?balance)
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The program saves the answers in a file and says how many there are.
+    program: save-stores.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        Saved 3 answers in stores.csv.
+      files:
+        stores.csv: "\ufeffname,code,balance\nHill Bikes,\"\t0042\",290\n\"\t=1+1\",,0\n\"Zoë's, \"\"Fast\"\" Wheels\",A-17,-40.5\n"
+
+  - id: again
+    claim: >-
+      An older file is written over.
+    fixtures:
+      stores.csv: |
+        old
+      nobody.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?store ex:name ?name ; ex:balance ?balance FILTER(?balance > 9000) }
+    program: save-stores.cs
+    args: ["nobody.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        Saved 0 answers in stores.csv.
+      files:
+        stores.csv: "\ufeffname\n"
+
+  - id: refused
+    claim: >-
+      When ScOWL cannot answer, the older file stays as it was. The exit code is 1.
+    fixtures:
+      stores.csv: |
+        old
+      unknown.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?store ex:nickname ?name }
+    program: save-stores.cs
+    args: ["unknown.rq"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "scowl ask: The ontology files link no table to nickname"
+      files:
+        stores.csv: "old\n"
