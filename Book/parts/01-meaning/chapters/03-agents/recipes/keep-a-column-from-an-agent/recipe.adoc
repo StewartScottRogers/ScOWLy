@@ -35,7 +35,7 @@ If a file describes the credit limit and does not link it, the agent learns that
 
 Keep a folder of ontology files for the agent only. The server reads all of it, with the folders inside, again for each question. One more file that links the column is enough to show it.
 
-After each change, search the files for the name of the column, `CreditLimit`. Asking for `creditLimit` is not enough: a file can link the column under another name, and that question is still refused. A view or another table can hold the same value too.
+After each change, search the files for the name of the column, `CreditLimit`, in capitals or small letters. Asking for `creditLimit` is not enough: a file can link the column under another name, and that question is still refused. A view or another table can hold the same value too.
 
 This closes the server{apos}s door, and no other. An agent that can also run commands or read files on the same computer can open the database without `scowl-mcp`. One that can write files can add a link.
 

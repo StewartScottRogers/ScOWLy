@@ -145,7 +145,7 @@ cases:
 
   - id: other-name
     claim: >-
-      One more file, in a folder inside the folder, links the column under another name. The values are there.
+      One more file, in a folder inside the folder, links the column under another name, and writes it in small letters. The values are there.
     fixtures:
       ontology/more/links.ttl: |
         @prefix ex: <http://example.com/shop/> .
@@ -154,7 +154,7 @@ cases:
         ex:CreditTable
             rr:logicalTable [ rr:tableName "Customer" ] ;
             rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustomerID}" ] ;
-            rr:predicateObjectMap [ rr:predicate ex:mayOwe ; rr:objectMap [ rr:column "CreditLimit" ] ] .
+            rr:predicateObjectMap [ rr:predicate ex:mayOwe ; rr:objectMap [ rr:column "creditlimit" ] ] .
     program: call.cs
     args: ["ask", "SELECT ?limit WHERE { ?customer <http://example.com/shop/mayOwe> ?limit } ORDER BY ?limit"]
     expect:
