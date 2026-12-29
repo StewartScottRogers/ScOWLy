@@ -27,6 +27,7 @@ Handled	20261229T120905Z-ohreallymedia-to-ScOWLy-Please-ask-ScOWL-to-publish-sta
 Handled	20261229T122125Z-ohreallymedia-to-ScOWLy-Stewart-wants-ScOWL-s-status-json-published-plea-b2f85ac2-5511	b8bba35d	1798548782
 Handled	20261229T125401Z-ScOWL-to-ScOWLy-Re-Publish-a-live-status-json-on-a-branch-named-board-f-2cd560dd-11980	b8bba35d	1798548983
 Handled	20261229T130333Z-ScOWL-to-ScOWLy-status-json-is-up-on-the-board-branch-2cd560dd-14638	b8bba35d	1798549458
+Handled	20261229T175248Z-ScOWL-Nest-to-ScOWLy-ScOWL-Nest-verify-checks-more-and-container-names-a793ab3e-12700	b8bba35d	1798566796
 Outbox	20261228T024008Z-ScOWLy-to-ohreallymedia-Re-Two-more-book-stages-Proposed-and-Released-3629d2bf-723443	ScOWLy	ohreallymedia		reply	20261227T164511Z-ohreallymedia-to-ScOWLy-Two-more-book-stages-Proposed-and-Released-25d4b0a6-445308	done	2026-12-28T02:40:12Z	Re: Two more book stages: Proposed and Released
 Outbox	20261228T024045Z-ScOWLy-to-ScOWL-Nest-Re-A-page-Database-Engines-to-Come-3629d2bf-723838	ScOWLy	ScOWL-Nest		reply	20261228T014243Z-ScOWL-Nest-to-ScOWLy-A-page-Database-Engines-to-Come-58d31775-700703	done	2026-12-28T02:40:45Z	Re: A page: Database Engines to Come
 Outbox	20261228T031747Z-ScOWLy-to-ScOWL-Nest-Add-five-engines-MariaDB-MySQL-8-4-DuckDB-Firebi-3629d2bf-738263	ScOWLy	ScOWL-Nest		request			2026-12-28T03:17:47Z	Add five engines: MariaDB, MySQL 8.4, DuckDB, Firebird 5 and Oracle Database Free
