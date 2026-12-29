@@ -1,0 +1,6 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?number ?day ?total (SUM(?earlierTotal) AS ?soFar) WHERE {
+  ?order ex:number ?number ; ex:day ?day ; ex:total ?total .
+  ?earlier ex:number ?earlierNumber ; ex:day ?earlierDay ; ex:total ?earlierTotal
+  FILTER(?earlierDay < ?day || (?earlierDay = ?day && ?earlierNumber <= ?number))
+} GROUP BY ?number ?day ?total ORDER BY ?day ?number

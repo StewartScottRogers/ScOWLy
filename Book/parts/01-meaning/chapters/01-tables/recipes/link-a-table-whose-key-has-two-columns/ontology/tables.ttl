@@ -1,0 +1,14 @@
+@prefix ex: <http://example.com/shop/> .
+@prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+ex:LineTable
+    rr:logicalTable [ rr:tableName "OrderLine" ] ;
+    rr:subjectMap [ rr:template "http://example.com/shop/line/{OrderID}/{LineNumber}" ; rr:class ex:Line ] ;
+    rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:column "Product" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:quantity ; rr:objectMap [ rr:column "Quantity" ] ] .
+
+ex:DeliveryTable
+    rr:logicalTable [ rr:tableName "Delivery" ] ;
+    rr:subjectMap [ rr:template "http://example.com/shop/delivery/{DeliveryID}" ; rr:class ex:Delivery ] ;
+    rr:predicateObjectMap [ rr:predicate ex:day ; rr:objectMap [ rr:column "Day" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:brings ; rr:objectMap [ rr:template "http://example.com/shop/line/{OrderID}/{LineNumber}" ] ] .

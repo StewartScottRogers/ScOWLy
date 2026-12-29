@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[link-a-table-whose-key-has-two-columns]]
+=== Linking a Table Whose Key Has Two Columns
+
+==== Problem
+
+No single column tells the rows of your table apart. An order line, for example, needs the number of the order and the number of the line.
+
+==== Solution
+
+Put both columns in the address, with a slash between them, and write the address in the same way wherever a table points to such a row:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `deliveries.rq`, is in SPARQL; see <<sparql11>>.
+
+`rr:template` makes the address of a row; see <<r2rml>>. `{OrderID}/{LineNumber}` gives `10/1` for the first line of order 10, and no other row has that address.
+
+The table of deliveries has the same two columns. Its `rr:template` is the same text, so `ex:brings` leads to the right line.
+
+Find the key in the database, in the words `PRIMARY KEY`. Use all of its columns. With only `{OrderID}`, the two lines of order 10 become one thing with two products and two quantities. The answers then mix them: the claims below show two lamps, which nobody ordered.
+
+`scowl check` does not find this mistake, because every column is there. Ask for the lines of one order that you know, and compare them with the table.
+
+Keep the order of the columns the same everywhere. `{LineNumber}/{OrderID}` is another address, and the delivery then leads to another line or to none.
+
+Between two columns, `scowl` wants a character such as `/` or `;`. Without one, line 11 of order 1 and line 1 of order 11 would have the same address. A dash is refused.
+
+To count such rows, use `COUNT(*)`. `scowl` cannot yet count different addresses that are made of two columns.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<link-a-table-that-joins-two-others>> for a table that only connects two others.
+* <<write-an-ontology-for-a-table>> for a table with a key of one column.
+* <<test-an-ontology-in-csharp>> for finding such a mistake each time.

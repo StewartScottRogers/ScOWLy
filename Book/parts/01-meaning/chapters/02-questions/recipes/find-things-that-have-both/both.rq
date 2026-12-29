@@ -1,0 +1,8 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT DISTINCT ?store ?name WHERE {
+  ?store ex:name ?name .
+  ?order1 ex:placedBy ?store .
+  ?line1 ex:partOf ?order1 ; ex:product "Helmet" .
+  ?order2 ex:placedBy ?store .
+  ?line2 ex:partOf ?order2 ; ex:product "Bell"
+} ORDER BY ?name

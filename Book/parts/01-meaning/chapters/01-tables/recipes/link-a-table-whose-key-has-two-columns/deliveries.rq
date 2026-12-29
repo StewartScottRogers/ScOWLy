@@ -1,0 +1,5 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?day ?line ?product ?quantity WHERE {
+  ?delivery ex:day ?day ; ex:brings ?line .
+  ?line ex:product ?product ; ex:quantity ?quantity
+} ORDER BY ?day

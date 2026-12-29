@@ -132,6 +132,17 @@ recipes:
     between the two. You want to ask who supplies what, without that table in the question.
   batch: part-1
   status: accepted
+- key: link-a-table-whose-key-has-two-columns
+  title: Linking a Table Whose Key Has Two Columns
+  part: 01-meaning
+  chapter: 01-tables
+  surface: console
+  protocols:
+  - ask
+  - check
+  task: No single column tells the rows of your table apart, and other tables point to those rows.
+  batch: part-1
+  status: drafted
 - key: use-an-ontology-saved-as-rdf-xml
   title: Using an Ontology Saved as RDF/XML
   part: 01-meaning
@@ -270,6 +281,36 @@ recipes:
   task: You want the newest order of every store, with its total, and not only the newest day.
   batch: part-1
   status: accepted
+- key: find-what-is-bought-together
+  title: Finding What Is Bought Together
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want to know which products are often in the same order.
+  batch: part-1
+  status: drafted
+- key: find-things-that-have-both
+  title: Finding Things That Have Both
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want the stores that bought one product and also another.
+  batch: part-1
+  status: drafted
+- key: keep-a-running-total
+  title: Keeping a Running Total
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want to see, beside each order, how much was sold up to then.
+  batch: part-1
+  status: drafted
 - key: ask-the-chinook-music-store
   title: Asking the Chinook Music Store
   part: 01-meaning

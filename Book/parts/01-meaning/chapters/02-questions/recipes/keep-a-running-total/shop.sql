@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, Day TEXT, Total INTEGER);
+INSERT OR IGNORE INTO Orders VALUES (10, '2026-03-02', 120), (11, '2026-03-05', 250),
+                                    (12, '2026-03-05', 80), (13, '2026-03-04', 40);

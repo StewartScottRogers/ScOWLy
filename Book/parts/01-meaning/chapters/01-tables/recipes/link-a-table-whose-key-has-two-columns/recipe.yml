@@ -1,0 +1,202 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: link-a-table-whose-key-has-two-columns
+title: Linking a Table Whose Key Has Two Columns
+protocols: [ask, check]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [r2rml, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS OrderLine (OrderID INTEGER, LineNumber INTEGER, Product TEXT, Quantity INTEGER,
+                                          PRIMARY KEY (OrderID, LineNumber));
+    CREATE TABLE IF NOT EXISTS Delivery (DeliveryID INTEGER PRIMARY KEY, OrderID INTEGER, LineNumber INTEGER, Day TEXT);
+    INSERT OR IGNORE INTO OrderLine VALUES (10, 1, 'Helmet', 2), (10, 2, 'Lamp', 4), (11, 1, 'Helmet', 5);
+    INSERT OR IGNORE INTO Delivery VALUES (100, 10, 1, '2026-03-02'), (101, 10, 2, '2026-03-05'), (102, 11, 1, '2026-03-06');
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:LineTable
+        rr:logicalTable [ rr:tableName "OrderLine" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/line/{OrderID}/{LineNumber}" ; rr:class ex:Line ] ;
+        rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:column "Product" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:quantity ; rr:objectMap [ rr:column "Quantity" ] ] .
+
+    ex:DeliveryTable
+        rr:logicalTable [ rr:tableName "Delivery" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/delivery/{DeliveryID}" ; rr:class ex:Delivery ] ;
+        rr:predicateObjectMap [ rr:predicate ex:day ; rr:objectMap [ rr:column "Day" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:brings ; rr:objectMap [ rr:template "http://example.com/shop/line/{OrderID}/{LineNumber}" ] ] .
+  deliveries.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?day ?line ?product ?quantity WHERE {
+      ?delivery ex:day ?day ; ex:brings ?line .
+      ?line ex:product ?product ; ex:quantity ?quantity
+    } ORDER BY ?day
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Each delivery finds the one line that it brings.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file deliveries.rq
+    expect:
+      exit: 0
+      stdout: |
+        day,line,product,quantity
+        2026-03-02,http://example.com/shop/line/10/1,Helmet,2
+        2026-03-05,http://example.com/shop/line/10/2,Lamp,4
+        2026-03-06,http://example.com/shop/line/11/1,Helmet,5
+
+  - id: half-a-key
+    claim: >-
+      With only the order number in the address, products and quantities of different lines are mixed, with exit code 0.
+    fixtures:
+      half.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:LineTable
+            rr:logicalTable [ rr:tableName "OrderLine" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/line/{OrderID}" ; rr:class ex:Line ] ;
+            rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:column "Product" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:quantity ; rr:objectMap [ rr:column "Quantity" ] ] .
+
+        ex:DeliveryTable
+            rr:logicalTable [ rr:tableName "Delivery" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/delivery/{DeliveryID}" ; rr:class ex:Delivery ] ;
+            rr:predicateObjectMap [ rr:predicate ex:day ; rr:objectMap [ rr:column "Day" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:brings ; rr:objectMap [ rr:template "http://example.com/shop/line/{OrderID}" ] ] .
+      lines.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?line ?product ?quantity WHERE {
+          ?line ex:product ?product ; ex:quantity ?quantity
+        } ORDER BY ?line ?product ?quantity
+    run: scowl ask --ontology half.ttl --database sqlite --connection shop.db --query-file lines.rq
+    expect:
+      exit: 0
+      stdout: |
+        line,product,quantity
+        http://example.com/shop/line/10,Helmet,2
+        http://example.com/shop/line/10,Helmet,4
+        http://example.com/shop/line/10,Lamp,2
+        http://example.com/shop/line/10,Lamp,4
+        http://example.com/shop/line/11,Helmet,5
+
+  - id: check-does-not-see-it
+    claim: >-
+      scowl check finds nothing wrong with half a key.
+    run: scowl check --ontology half.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        6 of 6 linked columns are in the database.
+
+  - id: swapped
+    claim: >-
+      With the two columns the other way round in one of the two places, deliveries disappear without a message.
+    fixtures:
+      swapped.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:LineTable
+            rr:logicalTable [ rr:tableName "OrderLine" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/line/{OrderID}/{LineNumber}" ; rr:class ex:Line ] ;
+            rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:column "Product" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:quantity ; rr:objectMap [ rr:column "Quantity" ] ] .
+
+        ex:DeliveryTable
+            rr:logicalTable [ rr:tableName "Delivery" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/delivery/{DeliveryID}" ; rr:class ex:Delivery ] ;
+            rr:predicateObjectMap [ rr:predicate ex:day ; rr:objectMap [ rr:column "Day" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:brings ; rr:objectMap [ rr:template "http://example.com/shop/line/{LineNumber}/{OrderID}" ] ] .
+    run: scowl ask --ontology swapped.ttl --database sqlite --connection shop.db --query-file deliveries.rq
+    expect:
+      exit: 0
+      stdout: |
+        day,line,product,quantity
+
+  - id: glued
+    claim: >-
+      Two columns with nothing between them are refused. The exit code is 1.
+    fixtures:
+      glued.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:LineTable
+            rr:logicalTable [ rr:tableName "OrderLine" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/line/{OrderID}{LineNumber}" ; rr:class ex:Line ] ;
+            rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:column "Product" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:quantity ; rr:objectMap [ rr:column "Quantity" ] ] .
+
+        ex:DeliveryTable
+            rr:logicalTable [ rr:tableName "Delivery" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/delivery/{DeliveryID}" ; rr:class ex:Delivery ] ;
+            rr:predicateObjectMap [ rr:predicate ex:day ; rr:objectMap [ rr:column "Day" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:brings ; rr:objectMap [ rr:template "http://example.com/shop/line/{OrderID}{LineNumber}" ] ] .
+    run: scowl ask --ontology glued.ttl --database sqlite --connection shop.db --query-file deliveries.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "needs a character such as '/' or ';' between its columns."
+
+  - id: dash
+    claim: >-
+      A dash between the two is refused too.
+    fixtures:
+      dash.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:LineTable
+            rr:logicalTable [ rr:tableName "OrderLine" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/line/{OrderID}-{LineNumber}" ; rr:class ex:Line ] ;
+            rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:column "Product" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:quantity ; rr:objectMap [ rr:column "Quantity" ] ] .
+
+        ex:DeliveryTable
+            rr:logicalTable [ rr:tableName "Delivery" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/delivery/{DeliveryID}" ; rr:class ex:Delivery ] ;
+            rr:predicateObjectMap [ rr:predicate ex:day ; rr:objectMap [ rr:column "Day" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:brings ; rr:objectMap [ rr:template "http://example.com/shop/line/{OrderID}-{LineNumber}" ] ] .
+    run: scowl ask --ontology dash.ttl --database sqlite --connection shop.db --query-file deliveries.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "needs a character such as '/' or ';' between its columns."
+
+  - id: count-rows
+    claim: >-
+      COUNT(*) counts the lines.
+    fixtures:
+      count.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (COUNT(*) AS ?lines) WHERE { ?line a ex:Line }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file count.rq
+    expect:
+      exit: 0
+      stdout: |
+        lines
+        3
+
+  - id: count-distinct
+    claim: >-
+      COUNT(DISTINCT ?line) is refused for an address of two columns. The exit code is 1.
+    fixtures:
+      distinct.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (COUNT(DISTINCT ?line) AS ?lines) WHERE { ?line a ex:Line }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file distinct.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "The values of ?line come from different kinds of columns"

@@ -42,6 +42,9 @@ The tool `ask`, with `query`, required. Always comma-separated values, and at mo
 - JSON leaves out a missing value; CSV shows it like an empty text.
 - An address that nothing has gives no answers, with exit code 0. `store/01` finds store 1 on SQLite. A row whose text key is empty gets an address that ends in `/`, and asking for that address finds nothing. Both are probably faults in ScOWL; not reported yet.
 - In a short name, a slash needs a backslash: `ex:store\/1`. A variable as the property, the class of a thing, `IF`, paths, `rr:sqlQuery` and `rr:constant` are refused. A view works like a table.
+- `<=` between two addresses finds nothing, with exit code 0. Compare a number or a text.
+- `COUNT(DISTINCT ?line)` is refused when the address of `?line` has two columns. Half a key in `rr:template` mixes the values of different rows, and `check` does not see it. Two columns need a character such as `/` or `;` between them; `-` is refused.
+- `COALESCE` and a `SELECT` inside a question are refused.
 
 ## Recipes
 ask-a-database-by-meaning, add-up-by-meaning, ask-a-database-by-meaning-from-an-agent, find-what-is-missing, find-text-that-contains-a-word, ask-for-one-thing-or-another, ask-about-dates, ask-several-tables-as-one, get-answers-a-page-at-a-time, get-answers-as-json

@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[keep-a-running-total]]
+=== Keeping a Running Total
+
+==== Problem
+
+You want to see, beside each order, how much was sold up to then.
+
+==== Solution
+
+Ask for each order together with all orders that are not later, and add those up:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `running.rq`, is in SPARQL; see <<sparql11>>.
+
+`?order` is the order in the answer. `?earlier` is each order that counts for it: one of a day before, or one of the same day with a number that is not higher. `GROUP BY` puts these together again, and `SUM` adds up their totals.
+
+The number decides between two orders of one day. Without it, both get the sum of the whole day.
+
+The order itself counts too, because of `<=`. With `<`, you get the sum before each order, and the first order is missing from the answers.
+
+Compare the number, and not the address: `?earlier <= ?order` finds nothing, and there is no message. That is why the ontology file also links the column `OrderID` as `ex:number`.
+
+With `COUNT(*)` in place of `SUM`, you get the place of each order: first, second, third.
+
+The database compares each order with every other. For 1,000 orders, that is a million pairs, so ask for a month or one store at a time. The sum then starts at the first order that you ask for. In a program, you can also ask for the orders in the right sequence, and add them up yourself.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<add-up-by-meaning>> for one sum for each group.
+* <<ask-about-dates>> for asking for one month.
+* <<find-the-newest-of-each>> for the last order of each store.

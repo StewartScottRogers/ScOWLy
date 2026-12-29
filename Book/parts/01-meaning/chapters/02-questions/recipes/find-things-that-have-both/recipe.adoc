@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-things-that-have-both]]
+=== Finding Things That Have Both
+
+==== Problem
+
+You want the stores that bought a helmet and also a bell. A question for a line that is both finds nothing.
+
+==== Solution
+
+Ask for two lines, each with its own name, that lead to the same store:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `both.rq`, is in SPARQL; see <<sparql11>>.
+
+A name such as `?line1` stands for one thing at a time. No single line is a helmet and a bell, so `&&` finds nothing, without a message. With `?line1` and `?line2`, there may be two lines.
+
+`?order1` and `?order2` may be two orders, or the same one. When both products must be in one order, use one name, `?order`, for both lines.
+
+`DISTINCT` leaves out repeated answers. Hill Bikes bought helmets in two orders, and would come twice. `?store` is in the answers so that two stores with the same name stay two.
+
+`IN` alone is for one or the other. For a long list, combine it with counting: group by store, count the different products with `COUNT(DISTINCT ?product)`, and let `HAVING` keep the stores with the full number. When the list changes, change the number too.
+
+For a helmet and no bell, put the second part in `FILTER NOT EXISTS`; see <<find-what-is-missing>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-for-one-thing-or-another>> for one or the other.
+* <<find-what-is-bought-together>> for all pairs of products.
+* <<find-what-is-missing>> for things that lack something.

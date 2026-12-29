@@ -1,0 +1,6 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?one ?other (COUNT(DISTINCT ?order) AS ?orders) WHERE {
+  ?line1 ex:partOf ?order ; ex:product ?one .
+  ?line2 ex:partOf ?order ; ex:product ?other
+  FILTER(?one < ?other)
+} GROUP BY ?one ?other ORDER BY DESC(?orders) ?one ?other

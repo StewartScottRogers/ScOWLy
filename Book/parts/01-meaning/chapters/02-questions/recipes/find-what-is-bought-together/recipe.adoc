@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-what-is-bought-together]]
+=== Finding What Is Bought Together
+
+==== Problem
+
+You want to know which products are often in the same order.
+
+==== Solution
+
+Ask for two lines of the same order, and count the orders for each pair of products:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `together.rq`, is in SPARQL; see <<sparql11>>.
+
+`?line1` and `?line2` are two names for a line. Both lead to the same `?order`, so the two lines are always in one order. `GROUP BY` then makes one group for each pair of products.
+
+`FILTER(?one < ?other)` keeps the pair in which the first name comes before the second. Without it, a product also makes a pair with itself, because `?line1` and `?line2` may be the same line. With `!=`, every pair comes twice, once each way round.
+
+`COUNT(DISTINCT ?order)` counts orders. An order with lamps on two lines would count twice without `DISTINCT`.
+
+A pair that is in one order says little. Put `HAVING(?orders >= 2)` before `ORDER BY` to leave those out. A product that is in nearly every order also makes many pairs, and that says little about the other product.
+
+For one product, write its name in place of `?one`, as in `ex:product "Lamp"`. The question then finds what goes with it.
+
+The number of pairs grows fast with the length of the orders: an order of 100 different products has 4,950. On a large database, ask for one product first.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-things-that-have-both>> for the stores that bought two products.
+* <<add-up-by-meaning>> for `GROUP BY` and `HAVING`.
+* <<find-duplicates>> for another question with the same thing twice.

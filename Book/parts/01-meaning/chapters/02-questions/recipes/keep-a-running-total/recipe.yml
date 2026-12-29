@@ -1,0 +1,130 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: keep-a-running-total
+title: Keeping a Running Total
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, Day TEXT, Total INTEGER);
+    INSERT OR IGNORE INTO Orders VALUES (10, '2026-03-02', 120), (11, '2026-03-05', 250),
+                                        (12, '2026-03-05', 80), (13, '2026-03-04', 40);
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "OrderID" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:day ; rr:objectMap [ rr:column "Day" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  running.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?number ?day ?total (SUM(?earlierTotal) AS ?soFar) WHERE {
+      ?order ex:number ?number ; ex:day ?day ; ex:total ?total .
+      ?earlier ex:number ?earlierNumber ; ex:day ?earlierDay ; ex:total ?earlierTotal
+      FILTER(?earlierDay < ?day || (?earlierDay = ?day && ?earlierNumber <= ?number))
+    } GROUP BY ?number ?day ?total ORDER BY ?day ?number
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Each order has the sum of all orders up to and including itself.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file running.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,day,total,soFar
+        10,2026-03-02,120,120
+        13,2026-03-04,40,160
+        11,2026-03-05,250,410
+        12,2026-03-05,80,490
+
+  - id: day-only
+    claim: >-
+      With only the day in the FILTER, two orders of one day get the same sum.
+    fixtures:
+      day-only.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?number ?day ?total (SUM(?earlierTotal) AS ?soFar) WHERE {
+          ?order ex:number ?number ; ex:day ?day ; ex:total ?total .
+          ?earlier ex:number ?earlierNumber ; ex:day ?earlierDay ; ex:total ?earlierTotal
+          FILTER(?earlierDay <= ?day)
+        } GROUP BY ?number ?day ?total ORDER BY ?day ?number
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file day-only.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,day,total,soFar
+        10,2026-03-02,120,120
+        13,2026-03-04,40,160
+        11,2026-03-05,250,490
+        12,2026-03-05,80,490
+
+  - id: without-itself
+    claim: >-
+      With < in place of <=, the first order is missing, because nothing came before it.
+    fixtures:
+      before.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?number ?day ?total (SUM(?earlierTotal) AS ?soFar) WHERE {
+          ?order ex:number ?number ; ex:day ?day ; ex:total ?total .
+          ?earlier ex:number ?earlierNumber ; ex:day ?earlierDay ; ex:total ?earlierTotal
+          FILTER(?earlierDay < ?day || (?earlierDay = ?day && ?earlierNumber < ?number))
+        } GROUP BY ?number ?day ?total ORDER BY ?day ?number
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file before.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,day,total,soFar
+        13,2026-03-04,40,120
+        11,2026-03-05,250,160
+        12,2026-03-05,80,410
+
+  - id: compare-addresses
+    claim: >-
+      Comparing the addresses of the orders with <= finds nothing, without a message.
+    fixtures:
+      addresses.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?number ?day ?total (SUM(?earlierTotal) AS ?soFar) WHERE {
+          ?order ex:number ?number ; ex:day ?day ; ex:total ?total .
+          ?earlier ex:number ?earlierNumber ; ex:day ?earlierDay ; ex:total ?earlierTotal
+          FILTER(?earlier <= ?order)
+        } GROUP BY ?number ?day ?total ORDER BY ?day ?number
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file addresses.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,day,total,soFar
+
+  - id: place
+    claim: >-
+      COUNT in place of SUM gives the place of each order.
+    fixtures:
+      place.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?number (COUNT(*) AS ?place) WHERE {
+          ?order ex:number ?number ; ex:day ?day .
+          ?earlier ex:number ?earlierNumber ; ex:day ?earlierDay
+          FILTER(?earlierDay < ?day || (?earlierDay = ?day && ?earlierNumber <= ?number))
+        } GROUP BY ?number ORDER BY ?place
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file place.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,place
+        10,1
+        13,2
+        11,3
+        12,4
