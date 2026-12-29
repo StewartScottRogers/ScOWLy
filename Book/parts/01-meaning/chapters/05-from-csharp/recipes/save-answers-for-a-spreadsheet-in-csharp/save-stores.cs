@@ -4,6 +4,7 @@
 // An argument is another question file.
 #:package ScOWLy.ScOWL.Api@0.4.0-preview.1
 
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using ScOWL.Api;
@@ -41,7 +42,16 @@ string header = string.Join(',', names);
 string contents = string.Concat(rows.Prepend(header).Select(line => line + "\r\n"));
 // The mark at the start of the file tells Excel that the letters are in UTF-8.
 var utf8WithMark = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
-await File.WriteAllTextAsync(SpreadsheetFile, contents, utf8WithMark);
+try
+{
+    await File.WriteAllTextAsync(SpreadsheetFile, contents, utf8WithMark);
+}
+catch (IOException problem)
+{
+    Console.Error.WriteLine($"{SpreadsheetFile} was not written. Is it open in Excel? {problem.Message}");
+    return 1;
+}
+
 Console.WriteLine($"Saved {rows.Length} answers in {SpreadsheetFile}.");
 return 0;
 
@@ -54,10 +64,17 @@ static string ToCell(JsonElement binding, string name)
     }
 
     string value = cell.GetProperty("value").GetString()!;
-    bool isPlainText = cell.GetProperty("type").GetString() == "literal" && !cell.TryGetProperty("datatype", out _);
+    // The datatype is only what the ontology file says, so a formula can have one too.
+    bool isNumberOrDate = cell.TryGetProperty("datatype", out _) && LooksLikeNumberOrDate(value);
     // A spreadsheet runs =1+1 as a formula and makes 42 of 0042. A tab in front keeps both as they are.
-    bool couldBeChanged = isPlainText && value.Length > 0 && !char.IsLetter(value[0]);
+    bool couldBeChanged = value.Length > 0 && !char.IsLetter(value[0]) && !isNumberOrDate;
     return Quote(couldBeChanged ? "\t" + value : value);
+}
+
+static bool LooksLikeNumberOrDate(string value)
+{
+    bool startsWithDigit = value.Length > 0 && char.IsAsciiDigit(value[0]);
+    return startsWithDigit || double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _);
 }
 
 static string Quote(string value)

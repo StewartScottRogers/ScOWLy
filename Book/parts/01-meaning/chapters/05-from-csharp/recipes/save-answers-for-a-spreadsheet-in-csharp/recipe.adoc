@@ -31,11 +31,17 @@ The tab stays in the cell, where nobody sees it. A formula that looks for `0042`
 
 A few texts that start with a letter are changed all the same: Excel reads `TRUE` as a yes-or-no and `MAR1` as a day in March. If your texts can look like that, put the tab before every text.
 
-In some countries, Excel expects semicolons in place of commas, and a comma in a number. Such a computer can put a whole line in one cell. That was not tried.
+In some countries, Excel expects semicolons in place of commas, and a comma in a number. Such a computer can put a whole line in one cell. That was not tried. There, the tab protects less: a text such as `A;=1+1` is split at the semicolon, and its second half can run.
 
 Commas, quotation marks and line breaks are written as the usual rules for such files say; see <<rfc4180>>. A missing value is an empty cell, and so is an empty text.
 
-JSON gives a number a `datatype` and a plain text none. That is how `ToCell` knows them apart; see <<sparql-json>>. A date has a datatype too, so it gets no tab, and Excel can read it as a date.
+JSON gives a number a `datatype` and a plain text none; see <<sparql-json>>. The datatype is only what the ontology file says, so `ToCell` looks at the value as well. A formula in a column that is called a number gets the tab too.
+
+A day in a date column has a datatype, so it gets no tab, and Excel reads it as a date. A day with a time stays a text.
+
+Excel keeps 15 digits of a number, and writes zeros for the rest. For longer ones, such as the number of a parcel, write `(STR(?number) AS ?code)` in the question. The answer is then a text, and gets the tab.
+
+Excel locks a file that it has open. The program then says so and ends with exit code 1. That was tried by hand.
 
 `ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs. The program looks at the exit code before it writes, so a question that fails does not empty an older file.
 

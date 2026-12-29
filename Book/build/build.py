@@ -346,7 +346,9 @@ def write_recipe_files(recipe, spec):
                   + "; ".join(f"Stop-Process $server{i}" for i in range(len(servers))) + " }")
     else:
         ps += env_lines_ps(case_env(sol, ps_values)) + [ps_cmd]
-    (recipe / "run.ps1").write_text("\n".join(ps) + "\n", encoding="utf-8", newline="\n")
+    ps_text = "\n".join(ps) + "\n"
+    # Windows PowerShell 5.1 reads letters outside ASCII wrongly unless the script starts with a byte order mark.
+    (recipe / "run.ps1").write_text(ps_text, encoding="utf-8" if ps_text.isascii() else "utf-8-sig", newline="\n")
     if spec["surface"] == "mcp":
         # mcp.json: the host, for a reader's own MCP client; run.sh runs the C# agent.
         (recipe / "mcp.json").write_text(mcp_config(spec), encoding="utf-8", newline="\n")

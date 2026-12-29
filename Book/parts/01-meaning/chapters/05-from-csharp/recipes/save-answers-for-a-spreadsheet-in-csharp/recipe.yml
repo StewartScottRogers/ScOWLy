@@ -59,6 +59,47 @@ cases:
       files:
         stores.csv: "\ufeffname,code,balance\nHill Bikes,\"\t0042\",290\n\"\t=1+1\",,0\n\"Zoë's, \"\"Fast\"\" Wheels\",A-17,-40.5\n"
 
+  - id: long-number
+    claim: >-
+      STR in the question makes a text of a number, and the text gets the tab.
+    fixtures:
+      as-text.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (STR(?balance) AS ?code) WHERE { ?store ex:name ?name ; ex:balance ?balance FILTER(?name = 'Hill Bikes') }
+    program: save-stores.cs
+    args: ["as-text.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        Saved 1 answers in stores.csv.
+      files:
+        stores.csv: "\ufeffcode\n\"\t290\"\n"
+
+  - id: formula-called-a-number
+    claim: >-
+      A formula gets the tab too when the ontology files call its column a whole number.
+    fixtures:
+      ontology/numbers.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:StoreNumbers
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "Name" ; rr:datatype xsd:integer ] ] .
+      numbers.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?number WHERE { ?store ex:number ?number ; ex:balance ?balance FILTER(?balance = 0) }
+    program: save-stores.cs
+    args: ["numbers.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        Saved 1 answers in stores.csv.
+      files:
+        stores.csv: "\ufeffnumber\n\"\t=1+1\"\n"
+
   - id: again
     claim: >-
       An older file is written over.
