@@ -170,3 +170,153 @@ cases:
         Blue,4,5
         Red,1,2
         Red,3,6
+
+  - id: open-in-the-way
+    claim: >-
+      The question for a new booking, from 13:00 to 14:00, does not see the booking without an end.
+    fixtures:
+      later.rq: |
+        PREFIX ex: <http://example.com/rooms/>
+        SELECT ?number ?start WHERE {
+          ?booking ex:room "Red" ; ex:number ?number ; ex:startsAt ?start ; ex:endsAt ?end
+          FILTER(?start < "2026-03-02 14:00" && ?end > "2026-03-02 13:00")
+        }
+    run: scowl ask --ontology ontology --database sqlite --connection rooms.db --query-file later.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,start
+
+  - id: open-in-the-way-found
+    claim: >-
+      With the end in OPTIONAL and !BOUND, it does.
+    fixtures:
+      later-open.rq: |
+        PREFIX ex: <http://example.com/rooms/>
+        SELECT ?number ?start WHERE {
+          ?booking ex:room "Red" ; ex:number ?number ; ex:startsAt ?start
+          OPTIONAL { ?booking ex:endsAt ?end }
+          FILTER(?start < "2026-03-02 14:00" && (!BOUND(?end) || ?end > "2026-03-02 13:00"))
+        }
+    run: scowl ask --ontology ontology --database sqlite --connection rooms.db --query-file later-open.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,start
+        6,2026-03-02 11:30
+
+  - id: open-looks-free
+    claim: >-
+      In the question for free rooms, the Red room looks free from 13:00 to 14:00.
+    fixtures:
+      free-later.rq: |
+        PREFIX ex: <http://example.com/rooms/>
+        SELECT DISTINCT ?room WHERE {
+          ?any ex:room ?room
+          FILTER NOT EXISTS {
+            ?booking ex:room ?room ; ex:startsAt ?start ; ex:endsAt ?end
+            FILTER(?start < "2026-03-02 14:00" && ?end > "2026-03-02 13:00")
+          }
+        } ORDER BY ?room
+    run: scowl ask --ontology ontology --database sqlite --connection rooms.db --query-file free-later.rq
+    expect:
+      exit: 0
+      stdout: |
+        room
+        Blue
+        Red
+
+  - id: open-not-free
+    claim: >-
+      With the same change there, only the Blue room is free.
+    fixtures:
+      free-open.rq: |
+        PREFIX ex: <http://example.com/rooms/>
+        SELECT DISTINCT ?room WHERE {
+          ?any ex:room ?room
+          FILTER NOT EXISTS {
+            ?booking ex:room ?room ; ex:startsAt ?start
+            OPTIONAL { ?booking ex:endsAt ?end }
+            FILTER(?start < "2026-03-02 14:00" && (!BOUND(?end) || ?end > "2026-03-02 13:00"))
+          }
+        } ORDER BY ?room
+    run: scowl ask --ontology ontology --database sqlite --connection rooms.db --query-file free-open.rq
+    expect:
+      exit: 0
+      stdout: |
+        room
+        Blue
+
+  - id: later-booking
+    claim: >-
+      For the next claim, a booking comes after the one without an end.
+    run: sqlite3 rooms.db "INSERT INTO Booking VALUES (7, 'Red', '2026-03-02 15:00', '2026-03-02 16:00')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: open-first
+    claim: >-
+      A booking without an end is found as the first of a pair too.
+    run: scowl ask --ontology ontology --database sqlite --connection rooms.db --query-file open.rq
+    expect:
+      exit: 0
+      stdout: |
+        room,first,second
+        Blue,4,5
+        Red,1,2
+        Red,3,6
+        Red,6,7
+
+  - id: cancelled
+    claim: >-
+      For the next claims, booking 2 is cancelled.
+    run: sqlite3 rooms.db "ALTER TABLE Booking ADD COLUMN Status TEXT; UPDATE Booking SET Status = 'ok'; UPDATE Booking SET Status = 'cancelled' WHERE BookingID = 2"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: status-on-one
+    claim: >-
+      With the status on the first booking only, the cancelled one is still found as the second.
+    fixtures:
+      status.ttl: |
+        @prefix ex: <http://example.com/rooms/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:StatusTable
+            rr:logicalTable [ rr:tableName "Booking" ] ;
+            rr:subjectMap [ rr:template "http://example.com/rooms/booking/{BookingID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:status ; rr:objectMap [ rr:column "Status" ] ] .
+      ok-one.rq: |
+        PREFIX ex: <http://example.com/rooms/>
+        SELECT ?room ?first ?second WHERE {
+          ?a ex:status "ok" ; ex:room ?room ; ex:number ?first ; ex:startsAt ?startA ; ex:endsAt ?endA .
+          ?b ex:room ?room ; ex:number ?second ; ex:startsAt ?startB ; ex:endsAt ?endB
+          FILTER(?first < ?second && ?startA < ?endB && ?startB < ?endA)
+        } ORDER BY ?room ?first ?second
+    run: scowl ask --ontology ontology --ontology status.ttl --database sqlite --connection rooms.db --query-file ok-one.rq
+    expect:
+      exit: 0
+      stdout: |
+        room,first,second
+        Blue,4,5
+        Red,1,2
+
+  - id: status-on-both
+    claim: >-
+      With the status on both, that pair is gone.
+    fixtures:
+      ok-both.rq: |
+        PREFIX ex: <http://example.com/rooms/>
+        SELECT ?room ?first ?second WHERE {
+          ?a ex:status "ok" ; ex:room ?room ; ex:number ?first ; ex:startsAt ?startA ; ex:endsAt ?endA .
+          ?b ex:status "ok" ; ex:room ?room ; ex:number ?second ; ex:startsAt ?startB ; ex:endsAt ?endB
+          FILTER(?first < ?second && ?startA < ?endB && ?startB < ?endA)
+        } ORDER BY ?room ?first ?second
+    run: scowl ask --ontology ontology --ontology status.ttl --database sqlite --connection rooms.db --query-file ok-both.rq
+    expect:
+      exit: 0
+      stdout: |
+        room,first,second
+        Blue,4,5

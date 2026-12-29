@@ -158,3 +158,31 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "IF"
+
+  - id: text-totals
+    claim: >-
+      For the next claim, a table holds its totals as text.
+    run: sqlite3 shop.db "CREATE TABLE Bill (BillID INTEGER PRIMARY KEY, Total TEXT); INSERT INTO Bill VALUES (1, '20'), (2, '100'), (3, '1000')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: text-wrong
+    claim: >-
+      As text, 20 and 1000 are both in the second size, with exit code 0.
+    fixtures:
+      bills.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:BillTable
+            rr:logicalTable [ rr:tableName "Bill" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/bill/{BillID}" ; rr:class ex:Order ] ;
+            rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ; rr:datatype xsd:integer ] ] .
+    run: scowl ask --ontology bills.ttl --database sqlite --connection shop.db --query-file sizes.rq
+    expect:
+      exit: 0
+      stdout: |
+        size,orders,sold
+        2 from 100,3,1120

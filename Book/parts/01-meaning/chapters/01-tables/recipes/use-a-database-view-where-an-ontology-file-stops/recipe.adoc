@@ -33,7 +33,7 @@ A view keeps no copy. The database works it out for each question, so a new orde
 
 Whoever makes the view must be allowed to change the database, and `scowl` never does that. The login that `scowl` uses needs the right to read the view. On PostgreSQL and SQL Server, that right is given for the view itself. That was not tried here.
 
-If you may not change the database, put the sum in the question instead; see <<add-up-by-meaning>>. A fixed value can be there too: `("NL" AS ?country)`. That is also better for something that you ask only once. A word for a group needs the view, because `scowl` does not support `IF`.
+If you may not change the database, put the sum in the question instead; see <<add-up-by-meaning>>. A fixed value can be there too: `("NL" AS ?country)`. That is also better for something that you ask only once. A word for a group can be there as well, with one part for each group; see <<count-by-size>>.
 
 The question, `stores.rq`, is in SPARQL; see <<sparql11>>. `--query-file` names it, and `--ontology`, `--database` and `--connection` say which files and which database; see <<ask-a-database-by-meaning>>.
 

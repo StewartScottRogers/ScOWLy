@@ -1,6 +1,6 @@
 PREFIX ex: <http://example.com/shop/>
 SELECT ?number (MIN(?later) AS ?next) WHERE {
-  ?invoice ex:number ?number .
-  ?other ex:number ?later FILTER(?later > ?number)
-  FILTER NOT EXISTS { ?follower ex:number ?following FILTER(?following = ?number + 1) }
+  ?invoice a ex:Invoice ; ex:number ?number .
+  ?other a ex:Invoice ; ex:number ?later FILTER(?later > ?number)
+  FILTER NOT EXISTS { ?follower a ex:Invoice ; ex:number ?following FILTER(?following = ?number + 1) }
 } GROUP BY ?number ORDER BY ?number

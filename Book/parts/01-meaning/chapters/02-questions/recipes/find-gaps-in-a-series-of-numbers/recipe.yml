@@ -27,9 +27,9 @@ fixtures:
   gaps.rq: |
     PREFIX ex: <http://example.com/shop/>
     SELECT ?number (MIN(?later) AS ?next) WHERE {
-      ?invoice ex:number ?number .
-      ?other ex:number ?later FILTER(?later > ?number)
-      FILTER NOT EXISTS { ?follower ex:number ?following FILTER(?following = ?number + 1) }
+      ?invoice a ex:Invoice ; ex:number ?number .
+      ?other a ex:Invoice ; ex:number ?later FILTER(?later > ?number)
+      FILTER NOT EXISTS { ?follower a ex:Invoice ; ex:number ?following FILTER(?following = ?number + 1) }
     } GROUP BY ?number ORDER BY ?number
 
 setup:
@@ -54,10 +54,10 @@ cases:
     fixtures:
       first-missing.rq: |
         PREFIX ex: <http://example.com/shop/>
-        SELECT (?number + 1 AS ?missing) WHERE {
-          ?invoice ex:number ?number
-          FILTER NOT EXISTS { ?follower ex:number ?following FILTER(?following = ?number + 1) }
-        } ORDER BY ?number
+        SELECT DISTINCT (?number + 1 AS ?missing) WHERE {
+          ?invoice a ex:Invoice ; ex:number ?number
+          FILTER NOT EXISTS { ?follower a ex:Invoice ; ex:number ?following FILTER(?following = ?number + 1) }
+        } ORDER BY ?missing
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file first-missing.rq
     expect:
       exit: 0
@@ -107,8 +107,8 @@ cases:
         PREFIX ex: <http://example.com/shop/>
         SELECT ?number (MIN(?later) AS ?next) WHERE {
           ?invoice ex:series "shop" ; ex:number ?number .
-          ?other ex:number ?later FILTER(?later > ?number)
-          FILTER NOT EXISTS { ?follower ex:number ?following FILTER(?following = ?number + 1) }
+          ?other a ex:Invoice ; ex:number ?later FILTER(?later > ?number)
+          FILTER NOT EXISTS { ?follower a ex:Invoice ; ex:number ?following FILTER(?following = ?number + 1) }
         } GROUP BY ?number ORDER BY ?number
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file series-on-one.rq
     expect:
@@ -127,7 +127,7 @@ cases:
 
         ex:InvoiceTable
             rr:logicalTable [ rr:tableName "Invoice" ] ;
-            rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ; rr:class ex:Invoice ] ;
             rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "Number" ] ] .
     run: scowl ask --ontology plain.ttl --database sqlite --connection shop.db --query-file gaps.rq
     expect:
@@ -153,3 +153,64 @@ cases:
         number,next
         1002,1004
         1004,1007
+
+  - id: short-once
+    claim: >-
+      The short question gives each missing number once, also after a number that is used twice.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file first-missing.rq
+    expect:
+      exit: 0
+      stdout: |
+        missing
+        1003
+        1005
+        1009
+
+  - id: text-numbers
+    claim: >-
+      For the next claims, a table holds its numbers as text, and a view turns them into numbers.
+    run: sqlite3 shop.db "CREATE TABLE Paper (Number TEXT); INSERT INTO Paper VALUES ('998'), ('999'), ('1000'), ('1003'); CREATE VIEW PaperNumber AS SELECT CAST(Number AS INTEGER) AS Number FROM Paper"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: text-wrong
+    claim: >-
+      Numbers held as text give a gap that is not there, with exit code 0.
+    fixtures:
+      paper.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:InvoiceTable
+            rr:logicalTable [ rr:tableName "Paper" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/invoice/{Number}" ; rr:class ex:Invoice ] ;
+            rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "Number" ; rr:datatype xsd:integer ] ] .
+    run: scowl ask --ontology paper.ttl --database sqlite --connection shop.db --query-file gaps.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,next
+        1000,1003
+        1003,998
+
+  - id: text-view
+    claim: >-
+      Linked to the view, they give the right answer.
+    fixtures:
+      paper-view.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:InvoiceTable
+            rr:logicalTable [ rr:tableName "PaperNumber" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/invoice/{Number}" ; rr:class ex:Invoice ] ;
+            rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "Number" ; rr:datatype xsd:integer ] ] .
+    run: scowl ask --ontology paper-view.ttl --database sqlite --connection shop.db --query-file gaps.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,next
+        1000,1003

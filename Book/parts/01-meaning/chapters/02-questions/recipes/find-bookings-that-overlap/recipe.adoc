@@ -21,7 +21,7 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 `?a` and `?b` are two bookings with the same `?room`. The two conditions on the times are enough for every kind of overlap. Bookings 1 and 2 overlap partly, and booking 5 lies inside booking 4.
 
-Booking 3 starts at the moment that booking 2 ends, and that is no overlap. If you need time between two bookings, to clean the room for example, write `+<=+` in place of `<` for the times. Bookings that touch are then given too.
+Booking 3 starts at the moment that booking 2 ends, and that is no overlap. To find bookings with no time at all between them as well, write `+<=+` in place of `<` for the times. That does not find a break that is too short: `scowl` does not calculate with times.
 
 `?first < ?second` gives each pair once. With `!=` it comes twice, the second time turned round. With no such condition, each booking would overlap itself.
 
@@ -29,7 +29,11 @@ To see what is in the way of a new booking, put its two times in the question, a
 
 For the rooms that are free, put the same condition inside `FILTER NOT EXISTS`. The answer has only rooms that somebody has booked at some time, because this table knows no others. If you have a table of rooms, start from that.
 
-A booking without an end is left out, and no message says so. If a missing end means "until further notice", put each end in `OPTIONAL`, and let `!BOUND(?endB)` count as an end that never comes.
+A booking without an end is left out, and no message says so. If a missing end means "until further notice", put each end in `OPTIONAL`, and let `!BOUND(?endA)` and `!BOUND(?endB)` count as ends that never come.
+
+The same booking makes a room look free. In that question, and in the one for a new booking, put the end in `OPTIONAL` too, and write `(!BOUND(?end) || ?end > ...)`.
+
+To leave out cancelled bookings, put the condition on `?a` and on `?b`. With it on one alone, a cancelled booking is still found as the other.
 
 The times here are texts, and SQLite compares them as texts. That works when all are written the same way, with the year first and with the zeros; see <<ask-about-dates>>.
 

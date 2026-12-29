@@ -23,11 +23,15 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 The last invoice has nothing after it, so it is not a gap, and it is left out.
 
-A shorter question gives `?number + 1` for each number that is not followed. It shows 1003 and 1005, and not 1006, because it knows only where a gap begins. It also gives 1009, the number that the next invoice will get.
+A shorter question gives `DISTINCT (?number + 1 AS ?missing)` for each number that is not followed. It shows 1003 and 1005, and not 1006, because it knows only where a gap begins. It also gives 1009, the number that the next invoice will get.
 
 Neither question sees what is missing before the first number or after the last. Ask for `MIN` and `MAX`, and compare them with what you expect.
 
 The link gives the column `rr:datatype xsd:integer`. Without it, ScOWL does not know that the column is a number. It then refuses `?number + 1`, with exit code 1.
+
+The column must hold numbers in the database too. If it holds texts, the answer can be wrong, and no message says so: here, 998 is given as the number after 1003. Make a view with `CAST(Number AS INTEGER)`, and link to that; see <<use-a-database-view-where-an-ontology-file-stops>>.
+
+`a ex:Invoice` is there three times, because other things in your ontology may have a number too. Without it, the number of an order would count as a used invoice.
 
 If the table holds more than one series, put the series on all three invoices in the question. With it on the first alone, the numbers of the other series count as used. Here the gap after 1002 then ends too early, and no message says so.
 

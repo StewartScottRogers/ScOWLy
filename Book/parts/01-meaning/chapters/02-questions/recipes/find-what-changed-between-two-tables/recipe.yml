@@ -36,9 +36,9 @@ fixtures:
     SELECT ?change ?code ?old ?new WHERE {
       { ?product ex:oldCode ?code ; ex:oldPrice ?old ; ex:newPrice ?new FILTER(?old != ?new) BIND("changed" AS ?change) }
       UNION
-      { ?product ex:oldCode ?code ; ex:oldPrice ?old FILTER NOT EXISTS { ?product ex:newCode ?any } BIND("gone" AS ?change) }
+      { ?product ex:oldCode ?code OPTIONAL { ?product ex:oldPrice ?old } FILTER NOT EXISTS { ?product ex:newCode ?any } BIND("gone" AS ?change) }
       UNION
-      { ?product ex:newCode ?code ; ex:newPrice ?new FILTER NOT EXISTS { ?product ex:oldCode ?any } BIND("new" AS ?change) }
+      { ?product ex:newCode ?code OPTIONAL { ?product ex:newPrice ?new } FILTER NOT EXISTS { ?product ex:oldCode ?any } BIND("new" AS ?change) }
     } ORDER BY ?change ?code
 
 setup:
@@ -129,19 +129,127 @@ cases:
         gone,lamp,25,
         new,pump,,30
 
-  - id: removed-found
+  - id: removed-one-question
     claim: >-
-      A question of its own finds it: in both tables, with a price in the old one only.
+      Two more parts in the same question name the price that was removed and the one that was added.
     fixtures:
-      removed.rq: |
+      all-changes.rq: |
         PREFIX ex: <http://example.com/shop/>
-        SELECT ?code ?old WHERE {
-          ?product ex:oldCode ?code ; ex:newCode ?code ; ex:oldPrice ?old
-          FILTER NOT EXISTS { ?product ex:newPrice ?new }
-        } ORDER BY ?code
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file removed.rq
+        SELECT ?change ?code ?old ?new WHERE {
+          { ?product ex:oldCode ?code ; ex:oldPrice ?old ; ex:newPrice ?new FILTER(?old != ?new) BIND("changed" AS ?change) }
+          UNION
+          { ?product ex:oldCode ?code OPTIONAL { ?product ex:oldPrice ?old } FILTER NOT EXISTS { ?product ex:newCode ?any } BIND("gone" AS ?change) }
+          UNION
+          { ?product ex:newCode ?code OPTIONAL { ?product ex:newPrice ?new } FILTER NOT EXISTS { ?product ex:oldCode ?any } BIND("new" AS ?change) }
+          UNION
+          { ?product ex:oldCode ?code ; ex:newCode ?code ; ex:oldPrice ?old FILTER NOT EXISTS { ?product ex:newPrice ?none } BIND("price removed" AS ?change) }
+          UNION
+          { ?product ex:oldCode ?code ; ex:newCode ?code ; ex:newPrice ?new FILTER NOT EXISTS { ?product ex:oldPrice ?none } BIND("price added" AS ?change) }
+        } ORDER BY ?change ?code
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file all-changes.rq
     expect:
       exit: 0
       stdout: |
-        code,old
-        lock,55
+        change,code,old,new
+        changed,helmet,60,65
+        gone,lamp,25,
+        new,pump,,30
+        price removed,lock,55,
+
+  - id: no-prices
+    claim: >-
+      For the next claims, the bell had no price in the old table, and a new horn has none yet.
+    run: sqlite3 shop.db "UPDATE OldPrice SET Price = NULL WHERE Code = 'bell'; INSERT INTO NewPrice VALUES ('horn', NULL)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: new-without-price
+    claim: >-
+      A new product without a price is given, with an empty place. The first price of the bell is not given.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file changes.rq
+    expect:
+      exit: 0
+      stdout: |
+        change,code,old,new
+        changed,helmet,60,65
+        gone,lamp,25,
+        new,horn,,
+        new,pump,,30
+
+  - id: price-added
+    claim: >-
+      The question with five parts gives that one too.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file all-changes.rq
+    expect:
+      exit: 0
+      stdout: |
+        change,code,old,new
+        changed,helmet,60,65
+        gone,lamp,25,
+        new,horn,,
+        new,pump,,30
+        price added,bell,,10
+        price removed,lock,55,
+
+  - id: cents
+    claim: >-
+      For the next claim, the prices have cents.
+    run: sqlite3 shop.db "CREATE TABLE OldFee (Code TEXT, Price NUMERIC); CREATE TABLE NewFee (Code TEXT, Price NUMERIC); INSERT INTO OldFee VALUES ('bell', 8.50); INSERT INTO NewFee VALUES ('bell', 8.99)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: cents-integer
+    claim: >-
+      With xsd:integer in the links, a rise from 8.50 to 8.99 is given as 0.
+    fixtures:
+      fees-integer.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:OldFeeTable
+            rr:logicalTable [ rr:tableName "OldFee" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{Code}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:oldCode ; rr:objectMap [ rr:column "Code" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:oldPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .
+
+        ex:NewFeeTable
+            rr:logicalTable [ rr:tableName "NewFee" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{Code}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:newCode ; rr:objectMap [ rr:column "Code" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:newPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .
+    run: scowl ask --ontology fees-integer.ttl --database sqlite --connection shop.db --query-file up.rq
+    expect:
+      exit: 0
+      stdout: |
+        code,old,new,more
+        bell,8.5,8.99,0
+
+  - id: cents-decimal
+    claim: >-
+      With xsd:decimal, it is 0.49.
+    fixtures:
+      fees-decimal.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:OldFeeTable
+            rr:logicalTable [ rr:tableName "OldFee" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{Code}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:oldCode ; rr:objectMap [ rr:column "Code" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:oldPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:decimal ] ] .
+
+        ex:NewFeeTable
+            rr:logicalTable [ rr:tableName "NewFee" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{Code}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:newCode ; rr:objectMap [ rr:column "Code" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:newPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:decimal ] ] .
+    run: scowl ask --ontology fees-decimal.ttl --database sqlite --connection shop.db --query-file up.rq
+    expect:
+      exit: 0
+      stdout: |
+        code,old,new,more
+        bell,8.5,8.99,0.49
