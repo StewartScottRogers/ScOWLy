@@ -47,6 +47,7 @@ ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOW
 | [Linking a Table That Joins Two Others](Book/parts/01-meaning/chapters/01-tables/recipes/link-a-table-that-joins-two-others/recipe.adoc) | Accepted |
 | [Using an Ontology Saved as RDF/XML](Book/parts/01-meaning/chapters/01-tables/recipes/use-an-ontology-saved-as-rdf-xml/recipe.adoc) | Accepted |
 | [Using a Database View Where an Ontology File Stops](Book/parts/01-meaning/chapters/01-tables/recipes/use-a-database-view-where-an-ontology-file-stops/recipe.adoc) | Accepted |
+| [Linking a Table Whose Key Has Two Columns](Book/parts/01-meaning/chapters/01-tables/recipes/link-a-table-whose-key-has-two-columns/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning](Book/parts/01-meaning/chapters/02-questions/recipes/ask-a-database-by-meaning/recipe.adoc) | Accepted |
 | [Adding Up and Counting by Meaning](Book/parts/01-meaning/chapters/02-questions/recipes/add-up-by-meaning/recipe.adoc) | Accepted |
 | [Finding What Is Missing](Book/parts/01-meaning/chapters/02-questions/recipes/find-what-is-missing/recipe.adoc) | Accepted |
@@ -63,6 +64,9 @@ ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOW
 | [Asking the Chinook Music Store](Book/parts/01-meaning/chapters/02-questions/recipes/ask-the-chinook-music-store/recipe.adoc) | Accepted |
 | [Calculating with Prices and Quantities](Book/parts/01-meaning/chapters/02-questions/recipes/calculate-with-prices-and-quantities/recipe.adoc) | Accepted |
 | [Asking about One Thing by Its Address](Book/parts/01-meaning/chapters/02-questions/recipes/ask-about-one-thing-by-its-address/recipe.adoc) | Accepted |
+| [Finding What Is Bought Together](Book/parts/01-meaning/chapters/02-questions/recipes/find-what-is-bought-together/recipe.adoc) | Accepted |
+| [Finding Things That Have Both](Book/parts/01-meaning/chapters/02-questions/recipes/find-things-that-have-both/recipe.adoc) | Accepted |
+| [Keeping a Running Total](Book/parts/01-meaning/chapters/02-questions/recipes/keep-a-running-total/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/ask-a-database-by-meaning-from-an-agent/recipe.adoc) | Accepted |
 | [Finding Text That Contains a Word from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/find-text-that-contains-a-word-from-an-agent/recipe.adoc) | Accepted |
 | [Finding What Is Missing from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/find-what-is-missing-from-an-agent/recipe.adoc) | Accepted |

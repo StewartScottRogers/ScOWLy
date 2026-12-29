@@ -142,7 +142,7 @@ recipes:
   - check
   task: No single column tells the rows of your table apart, and other tables point to those rows.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: use-an-ontology-saved-as-rdf-xml
   title: Using an Ontology Saved as RDF/XML
   part: 01-meaning
@@ -290,7 +290,7 @@ recipes:
   - ask
   task: You want to know which products are often in the same order.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: find-things-that-have-both
   title: Finding Things That Have Both
   part: 01-meaning
@@ -300,7 +300,7 @@ recipes:
   - ask
   task: You want the stores that bought one product and also another.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: keep-a-running-total
   title: Keeping a Running Total
   part: 01-meaning
@@ -310,7 +310,7 @@ recipes:
   - ask
   task: You want to see, beside each order, how much was sold up to then.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: ask-the-chinook-music-store
   title: Asking the Chinook Music Store
   part: 01-meaning
