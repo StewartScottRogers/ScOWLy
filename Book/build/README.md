@@ -55,7 +55,7 @@ SCOWLY_NUGET_SOURCE=/path/to/feed python3 build/verify.py <key>   # add a local 
 
 ## Cases that set a variable
 
-`env:` on a case is a map of environment variables, name to text, set for that case's command only. The book prints them beside the command.
+`env:` on a case is a map of environment variables, name to text, set for that case's command only. The book prints them beside the command. In the Solution, `run.sh` and `run.ps1` they are lines that set them before the command (ADR-0010).
 
 ## Recipes that need a server
 

@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[connect-to-postgresql-in-csharp]]
+=== Connecting to PostgreSQL in C#
+
+==== Problem
+
+Your C# program already has a connection string for PostgreSQL. You want to ask that database a question by meaning, with the same string, and without a password in the program.
+
+==== Solution
+
+Read the string from a variable, take out the settings for the connection pool, and give it to `scowl ask`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The commands before `dotnet run` are for trying this on a test server. `psql` runs `shop.sql` as the administrator, `postgres`; see <<psql>>. The script makes a small database and a login, `bikes_reader`, that can only read. <<connect-to-postgresql>> explains such a login.
+
+You need the .NET 10 software development kit (SDK). The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need no driver, and Npgsql, the usual one for .NET, is not used.
+
+A connection string has a password in it, so it does not belong in the program or on its command line. This program reads the variable `ConnectionStrings__Shop`. That is the name under which an ASP.NET Core program finds the connection string `Shop`; see <<dotnet-configuration>>.
+
+The Solution types the variable into the shell, because its password is printed in this book anyway. Do not do that with a real one: the shell keeps a history. In `sh`, `IFS= read -r ConnectionStrings__Shop` waits for you to paste it; then `export ConnectionStrings__Shop`.
+
+`scowl` takes the settings that Npgsql uses, but only some of them: `Host`, `Port`, `Database`, `Username`, `Password` and `SslMode`. It refuses any other by name; see <<npgsql-connection>> for the whole list.
+
+`WithoutPoolSettings` takes out those that only say how connections are kept and used again. `DbConnectionStringBuilder` is part of .NET. It reads the string, takes out a setting whatever its capitals, and writes the rest with quotes where they are needed. The password here has a semicolon in it for that reason.
+
+Do not take out everything that `scowl` does not know. `Search Path` says in which schema a table is found, so without it the answers could come from another table. The program leaves such a setting in, and `scowl` refuses it. For a table in another schema, write the schema in the ontology files.
+
+`SslMode` can stay if it is `Disable`, `Prefer`, `Require` or `VerifyFull`. Over a network, use `VerifyFull`: with the others, you do not know that you reached the right server. <<connect-to-postgresql>> says more.
+
+A program without a string of its own needs less. The library reads the variable `SCOWL_CONNECTION` by itself, and `own-variable.cs`, below, leaves out `--connection`. The variable can have an address too, as in <<postgresql-connection>>.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs. A wrong password throws nothing: the code is 1, and the message is on standard error. It has the name of the login and not the password.
+
+A column of the type `TIMESTAMPTZ` comes out in Universal Time (UTC), and the answer does not say so. Do not read it as a local time. In C#, `DateTimeOffset.Parse` with `DateTimeStyles.AssumeUniversal` reads it rightly; that was tried by hand.
+
+The question, `big-orders.rq`, is in SPARQL; see <<sparql11>>. The program prints the answers as they come. <<ask-a-database-by-meaning-in-csharp>> reads them into types of its own.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<connect-to-postgresql>> for the same on the command line, and for encryption.
+* <<connect-to-sql-server-in-csharp>> for Microsoft SQL Server.
+* <<check-that-an-ontology-fits-a-database-in-csharp>> for testing the database when a program starts.

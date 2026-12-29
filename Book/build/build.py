@@ -181,6 +181,15 @@ def time_lines_ps(times):
             for path, when in times.items()]
 
 
+def env_lines_sh(env):
+    """The lines that set the solution's environment variables, for sh (ADR-0010)."""
+    return [f"export {name}={sh_quote(text)}" for name, text in env.items()]
+
+
+def env_lines_ps(env):
+    return [f"$env:{name} = {ps_string(text)}" for name, text in env.items()]
+
+
 def ps_string(text):
     """A PowerShell double-quoted string holding text exactly, line ends included, whatever the
     line endings of the .ps1 file that holds it."""
@@ -240,7 +249,7 @@ def write_recipe_files(recipe, spec):
     adoc = (recipe / "recipe.adoc").read_text(encoding="utf-8")
     shown = {n for n in files if f"include::{n}[" in adoc}
     times = fixture_times(spec)
-    cmds = fixture_lines_sh(files, shown) + time_lines_sh(times) + setup + [s + " &" for s in servers] + seed + [sol_cmd]
+    cmds = fixture_lines_sh(files, shown) + time_lines_sh(times) + setup + [s + " &" for s in servers] + seed + env_lines_sh(case_env(sol, values)) + [sol_cmd]
     printed = expected_lines(sol, observed.get(sol["id"]))
     status_note = ""
     if v.get("status") == "verified":
@@ -315,7 +324,7 @@ def write_recipe_files(recipe, spec):
         sh.append(s + " &")
     # A solution that is meant to fail must not end the script before the server is stopped.
     fails = "expect" in sol and sol["expect"].get("exit", 0) != 0
-    sh += (["sleep 1"] if servers else []) + seed + [sol_cmd + (" || true" if fails else "")] + (["kill $(jobs -p)"] if servers else [])
+    sh += (["sleep 1"] if servers else []) + seed + env_lines_sh(case_env(sol, values)) + [sol_cmd + (" || true" if fails else "")] + (["kill $(jobs -p)"] if servers else [])
     (recipe / "run.sh").write_text("\n".join(sh) + "\n", encoding="utf-8", newline="\n")
     (recipe / "run.sh").chmod(0o755)
     # Setup lines run through cmd, so a redirect writes bytes, not Windows PowerShell 5.1's UTF-16.
@@ -329,6 +338,7 @@ def write_recipe_files(recipe, spec):
         exe, *args = s.replace("{{null}}", "NUL").split()
         ps.append(f"$server{i} = Start-Process {exe} -ArgumentList {', '.join(repr(a) for a in args)} -PassThru -NoNewWindow")
     ps_cmd = case_command(sol, ps_values)
+    ps += env_lines_ps(case_env(sol, ps_values))
     ps += seed_commands(spec, ps_values) if not servers else []
     if servers:
         ps.append("Start-Sleep 1")

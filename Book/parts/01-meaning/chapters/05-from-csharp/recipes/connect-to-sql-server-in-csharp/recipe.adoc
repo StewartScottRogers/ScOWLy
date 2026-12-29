@@ -1,0 +1,54 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[connect-to-sql-server-in-csharp]]
+=== Connecting to SQL Server in C#
+
+==== Problem
+
+Your C# program already has a connection string for Microsoft SQL Server, and `scowl` refuses it. You want to ask that database a question by meaning, with the same string, and without a password in the program.
+
+==== Solution
+
+Read the string from a variable, change it into the form that `scowl` takes, and give it to `scowl ask`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The commands before `dotnet run` are for trying this on a test server. `sqlcmd` runs `shop.sql` as the administrator, `sa`; see <<sqlcmd>>. The script makes a small database and a login, `bikes_reader`, that can only read. <<connect-to-sql-server>> explains such a login.
+
+You need the .NET 10 software development kit (SDK), and Microsoft{apos}s driver for Open Database Connectivity (ODBC), version 17 or 18; see <<odbc-driver>>. The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself.
+
+A connection string has a password in it, so it does not belong in the program or on its command line. This program reads the variable `ConnectionStrings__Shop`. That is the name under which an ASP.NET Core program finds the connection string `Shop`; see <<dotnet-configuration>>.
+
+The Solution types the variable into the shell, because its password is printed in this book anyway. Do not do that with a real one: the shell keeps a history. In `sh`, `IFS= read -r ConnectionStrings__Shop` waits for you to paste it; then `export ConnectionStrings__Shop`.
+
+A .NET program reaches SQL Server with SqlClient, and `scowl` with ODBC. The two write a connection string in different ways; see <<sqlclient-connection>> and <<odbc-keywords>>. `User Id` is `UID`, `Password` is `PWD`, and `True` is `yes`. `ToOdbc` changes one into the other.
+
+`DbConnectionStringBuilder` is part of .NET. It reads the string, and with `useOdbcRules` it writes one with braces where ODBC needs them. The password here has a semicolon in it for that reason. Do not change the string with `Replace`: a password can contain the same words.
+
+Since version 4.0, SqlClient encrypts the connection unless the string says otherwise, and so does driver 18. Driver 17 does not. `ToOdbc` therefore starts with `Encrypt=yes`, and a string that has its own `Encrypt` changes that.
+
+`TrustServerCertificate=True` accepts a server that made its own certificate, as this test server did. Leave it out for a server that matters. You then know that you reached the right one.
+
+The program leaves out settings that never change an answer, such as those for the pool. `Connect Timeout` is one of them, so a server that cannot be reached takes as long as the driver decides: about 15 seconds when this was tried by hand.
+
+It refuses any setting that it does not know. `Integrated Security` and `Authentication` say who logs in, and a program that dropped them would log in as somebody else, or not at all. Add a `case` for one that you need, and try it.
+
+A program without a string of its own needs less. The library reads the variable `SCOWL_CONNECTION` by itself, and `own-variable.cs`, below, leaves out `--connection`. That variable has the ODBC form.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs. A wrong password throws nothing: the code is 1, and the message is on standard error. It has the name of the login and not the password.
+
+A column of the type `DATETIMEOFFSET` keeps its zone, but `scowl` gives it as text. Its JSON has no datatype for it, so `DateTimeOffset.Parse` is for you to call. Both were tried by hand.
+
+The question, `big-orders.rq`, is in SPARQL; see <<sparql11>>. The program prints the answers as they come. <<ask-a-database-by-meaning-in-csharp>> reads them into types of its own.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<connect-to-sql-server>> for the same on the command line, and for certificates.
+* <<connect-to-postgresql-in-csharp>> for PostgreSQL.
+* <<check-that-an-ontology-fits-a-database-in-csharp>> for testing the database when a program starts.

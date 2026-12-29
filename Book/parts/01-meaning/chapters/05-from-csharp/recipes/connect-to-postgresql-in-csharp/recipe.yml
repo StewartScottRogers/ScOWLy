@@ -1,0 +1,158 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 4
+key: connect-to-postgresql-in-csharp
+title: Connecting to PostgreSQL in C#
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 1, 2]
+references: [psql, postgresql-connection, npgsql-connection, dotnet-configuration, sparql11]
+needs: [postgresql]      # verify gives {{postgresql}} the address of a server; see build/README.md
+
+fixtures:
+  shop.sql: |
+    SELECT 'CREATE DATABASE bikes'
+      WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'bikes') \gexec
+    SELECT 'CREATE ROLE bikes_reader LOGIN PASSWORD ''Change;Me-1'''
+      WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'bikes_reader') \gexec
+    \connect bikes
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER, PlacedAt TIMESTAMPTZ);
+    INSERT INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels')
+      ON CONFLICT DO NOTHING;
+    INSERT INTO Orders VALUES (10, 2, 120, '2026-01-31 23:30:00+02:00'), (11, 1, 250, NULL), (12, 2, 80, NULL)
+      ON CONFLICT DO NOTHING;
+    GRANT SELECT ON Store, Orders TO bikes_reader;
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedAt ; rr:objectMap [ rr:column "PlacedAt" ] ] .
+  big-orders.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?total WHERE {
+      ?order ex:placedBy ?store ; ex:total ?total .
+      ?store ex:name ?name
+      FILTER(?total > 100)
+    } ORDER BY DESC(?total)
+
+setup:
+  - psql -v ON_ERROR_STOP=1 -f shop.sql postgresql://postgres@{{postgresql}}/postgres
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The program takes the connection string that a .NET program has, and prints the big orders. The settings for the pool do no harm.
+    env:
+      ConnectionStrings__Shop: "Host={{postgresql-host}};Port={{postgresql-port}};Database=bikes;Username=bikes_reader;Password=\"Change;Me-1\";Pooling=true;Maximum Pool Size=20"
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        name,total
+        Hill Bikes,250
+        Lake Cycles,120
+
+  - id: other-names
+    claim: >-
+      Server and User Id work as well as Host and Username.
+    env:
+      ConnectionStrings__Shop: "Server={{postgresql-host}};Port={{postgresql-port}};Database=bikes;User Id=bikes_reader;Password=\"Change;Me-1\""
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        name,total
+        Hill Bikes,250
+        Lake Cycles,120
+
+  - id: not-set
+    claim: >-
+      Without the variable, the program says so and ends with exit code 2.
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Set the variable ConnectionStrings__Shop to the connection string."
+
+  - id: not-dropped
+    claim: >-
+      A setting that could change the answers is not dropped. ScOWL refuses it by name, with exit code 1.
+    env:
+      ConnectionStrings__Shop: "Host={{postgresql-host}};Port={{postgresql-port}};Database=bikes;Username=bikes_reader;Password=\"Change;Me-1\";Search Path=sales"
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not know the PostgreSQL setting 'search path'"
+
+  - id: wrong-password
+    claim: >-
+      A wrong password ends with exit code 1. The message names the login, and not the password.
+    env:
+      ConnectionStrings__Shop: "Host={{postgresql-host}};Port={{postgresql-port}};Database=bikes;Username=bikes_reader;Password=Wrong-1"
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-matches: '^(?!.*Wrong-1).*password authentication failed for user "bikes_reader"'
+
+  - id: own-variable
+    claim: >-
+      The library reads the variable SCOWL_CONNECTION by itself, so a program can leave out --connection.
+    env:
+      SCOWL_CONNECTION: "postgresql://bikes_reader:Change%3BMe-1@{{postgresql}}/bikes"
+    program: own-variable.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        name,total
+        Hill Bikes,250
+        Lake Cycles,120
+
+  - id: times
+    claim: >-
+      A time from a TIMESTAMPTZ column comes in Universal Time, without a zone: 23:30 at +02:00 is 21:30.
+    fixtures:
+      when.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?placedAt WHERE { ?order ex:placedAt ?placedAt }
+    env:
+      ConnectionStrings__Shop: "Host={{postgresql-host}};Port={{postgresql-port}};Database=bikes;Username=bikes_reader;Password=\"Change;Me-1\""
+    program: big-orders.cs
+    args: ["when.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        placedAt
+        2026-01-31T21:30:00

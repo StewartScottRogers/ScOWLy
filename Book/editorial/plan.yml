@@ -433,6 +433,28 @@ recipes:
   batch: part-1
   triplet: add-up-by-meaning
   status: accepted
+- key: connect-to-postgresql-in-csharp
+  title: Connecting to PostgreSQL in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: Your C# program already has a connection string for PostgreSQL, and must ask that database by meaning, without a
+    password in the program.
+  batch: part-1
+  status: drafted
+- key: connect-to-sql-server-in-csharp
+  title: Connecting to SQL Server in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: Your C# program already has a connection string for SQL Server, and `scowl` refuses it. You must ask that database
+    by meaning, without a password in the program.
+  batch: part-1
+  status: drafted
 - key: give-up-on-a-long-question-in-csharp
   title: Giving Up on a Question That Takes Too Long in C#
   part: 01-meaning
