@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-12-29, with the first recipes that use it, `connect-to-postgresql-in-csharp` and `connect-to-sql-server-in-csharp`.
+Proposed, 2026-12-28, with the first recipes that use it, `connect-to-postgresql-in-csharp` and `connect-to-sql-server-in-csharp`.
 
 ## Context
 
@@ -11,7 +11,7 @@ ADR-0006 lets a case set environment variables with `env:`, and the book prints 
 ## Decision
 
 1. When the solution case has `env:`, the Solution and `run.sh` have a line `export NAME='text'` for each variable, before the command. `run.ps1` has `$env:NAME = "text"`.
-2. The recipe says that a real password must not be typed that way, because the shell keeps a history.
+2. When a variable holds a password, the recipe says that a real one must not be typed that way, because the shell keeps a history.
 
 ## Consequences
 

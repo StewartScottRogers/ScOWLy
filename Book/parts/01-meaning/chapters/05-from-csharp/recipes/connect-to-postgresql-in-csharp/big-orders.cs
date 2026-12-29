@@ -17,10 +17,21 @@ if (string.IsNullOrWhiteSpace(connectionString))
     return 2;
 }
 
+string settingsForScOWL;
+try
+{
+    settingsForScOWL = WithoutPoolSettings(connectionString);
+}
+catch (ArgumentException)
+{
+    Console.Error.WriteLine($"The variable {ConnectionVariable} is not a connection string.");
+    return 2;
+}
+
 ScOWLResult answer = await ScOWLClients.CreateDefault().RunAsync(
 [
     "ask", "--ontology", "ontology", "--database", "postgresql",
-    "--connection", WithoutPoolSettings(connectionString), "--query-file", questionFile,
+    "--connection", settingsForScOWL, "--query-file", questionFile,
 ]);
 
 Console.Out.Write(answer.StandardOutput);
@@ -32,14 +43,18 @@ static string WithoutPoolSettings(string connectionString)
     // ScOWL refuses a setting that it does not know. These change how connections are reused, and never an answer.
     string[] poolSettings =
     [
-        "Pooling", "Minimum Pool Size", "Maximum Pool Size",
-        "Connection Idle Lifetime", "Connection Pruning Interval", "Connection Lifetime",
+        "pooling", "minimumpoolsize", "minpoolsize", "maximumpoolsize", "maxpoolsize",
+        "connectionidlelifetime", "connectionpruninginterval", "connectionlifetime",
     ];
 
     var settings = new DbConnectionStringBuilder { ConnectionString = connectionString };
-    foreach (string poolSetting in poolSettings)
+    foreach (string name in settings.Keys.Cast<string>().ToArray())
     {
-        settings.Remove(poolSetting);
+        bool isPoolSetting = poolSettings.Contains(name.ToLowerInvariant().Replace(" ", ""));
+        if (isPoolSetting)
+        {
+            settings.Remove(name);
+        }
     }
 
     return settings.ConnectionString;

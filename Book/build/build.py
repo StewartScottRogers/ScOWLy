@@ -182,7 +182,7 @@ def time_lines_ps(times):
 
 
 def env_lines_sh(env):
-    """The lines that set the solution's environment variables, for sh (ADR-0010)."""
+    """The lines that set the solution's environment variables, for sh (ADR-0010 here)."""
     return [f"export {name}={sh_quote(text)}" for name, text in env.items()]
 
 
@@ -338,15 +338,14 @@ def write_recipe_files(recipe, spec):
         exe, *args = s.replace("{{null}}", "NUL").split()
         ps.append(f"$server{i} = Start-Process {exe} -ArgumentList {', '.join(repr(a) for a in args)} -PassThru -NoNewWindow")
     ps_cmd = case_command(sol, ps_values)
-    ps += env_lines_ps(case_env(sol, ps_values))
     ps += seed_commands(spec, ps_values) if not servers else []
     if servers:
         ps.append("Start-Sleep 1")
-        ps += seed_commands(spec, ps_values)
+        ps += seed_commands(spec, ps_values) + env_lines_ps(case_env(sol, ps_values))
         ps.append("try { " + ps_cmd + " } finally { "
                   + "; ".join(f"Stop-Process $server{i}" for i in range(len(servers))) + " }")
     else:
-        ps.append(ps_cmd)
+        ps += env_lines_ps(case_env(sol, ps_values)) + [ps_cmd]
     (recipe / "run.ps1").write_text("\n".join(ps) + "\n", encoding="utf-8", newline="\n")
     if spec["surface"] == "mcp":
         # mcp.json: the host, for a reader's own MCP client; run.sh runs the C# agent.

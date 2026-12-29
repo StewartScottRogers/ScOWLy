@@ -80,9 +80,9 @@ cases:
 
   - id: other-names
     claim: >-
-      Server and User Id work as well as Host and Username.
+      Server and User Id work as well as Host and Username, and MaxPoolSize without spaces is taken out too.
     env:
-      ConnectionStrings__Shop: "Server={{postgresql-host}};Port={{postgresql-port}};Database=bikes;User Id=bikes_reader;Password=\"Change;Me-1\""
+      ConnectionStrings__Shop: "Server={{postgresql-host}};Port={{postgresql-port}};Database=bikes;User Id=bikes_reader;Password=\"Change;Me-1\";MaxPoolSize=20"
     program: big-orders.cs
     args: []
     expect:
@@ -101,6 +101,18 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "Set the variable ConnectionStrings__Shop to the connection string."
+
+  - id: not-a-string
+    claim: >-
+      An address in this variable is not a connection string. The program says so, and ends with exit code 2.
+    env:
+      ConnectionStrings__Shop: "postgresql://bikes_reader:Change%3BMe-1@{{postgresql}}/bikes"
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "The variable ConnectionStrings__Shop is not a connection string."
 
   - id: not-dropped
     claim: >-

@@ -18,6 +18,11 @@ END
 IF SUSER_ID('bikes_reader') IS NULL CREATE LOGIN bikes_reader WITH PASSWORD = 'Change;Me-1';
 IF USER_ID('bikes_reader') IS NULL CREATE USER bikes_reader FOR LOGIN bikes_reader;
 ALTER ROLE db_datareader ADD MEMBER bikes_reader;
+IF SUSER_ID('bikes_braces') IS NULL CREATE LOGIN bikes_braces WITH PASSWORD = '{Change-Me-1}';
+IF USER_ID('bikes_braces') IS NULL CREATE USER bikes_braces FOR LOGIN bikes_braces;
+ALTER ROLE db_datareader ADD MEMBER bikes_braces;
+GO
+CREATE OR ALTER VIEW Caller AS SELECT 1 AS CallerID, APP_NAME() AS Name;
 GO
 EOF
 cat > ontology/meaning.ttl <<'EOF'

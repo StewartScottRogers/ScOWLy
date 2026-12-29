@@ -27,6 +27,11 @@ catch (NotSupportedException problem)
     Console.Error.WriteLine(problem.Message);
     return 2;
 }
+catch (ArgumentException)
+{
+    Console.Error.WriteLine($"The variable {ConnectionVariable} is not a connection string.");
+    return 2;
+}
 
 ScOWLResult answer = await ScOWLClients.CreateDefault().RunAsync(
 [
@@ -41,7 +46,7 @@ return answer.ExitCode;
 static string ToOdbc(string connectionString)
 {
     var dotnetSettings = new DbConnectionStringBuilder { ConnectionString = connectionString };
-    // .NET encrypts unless the string says otherwise, and ODBC driver 17 does not.
+    // Microsoft.Data.SqlClient encrypts unless the string says otherwise, and ODBC driver 17 does not.
     var odbcSettings = new DbConnectionStringBuilder(useOdbcRules: true) { ["Encrypt"] = "yes" };
 
     foreach (string name in dotnetSettings.Keys)
@@ -59,7 +64,11 @@ static string ToOdbc(string connectionString)
                 odbcSettings["UID"] = value;
                 break;
             case "password" or "pwd":
-                odbcSettings["PWD"] = value;
+                // Always in braces: the builder would take a password such as {ab} for one that has them already.
+                odbcSettings["PWD"] = "{" + value.Replace("}", "}}") + "}";
+                break;
+            case "applicationname":
+                odbcSettings["APP"] = value;
                 break;
             case "encrypt":
                 odbcSettings["Encrypt"] = ToYesOrNo(value);
@@ -69,7 +78,7 @@ static string ToOdbc(string connectionString)
                 break;
             // These change how connections are kept and used, and never an answer.
             case "pooling" or "minpoolsize" or "maxpoolsize" or "multipleactiveresultsets"
-                or "persistsecurityinfo" or "applicationname" or "connecttimeout" or "connectiontimeout" or "timeout":
+                or "persistsecurityinfo" or "connecttimeout" or "connectiontimeout" or "timeout":
                 break;
             default:
                 throw new NotSupportedException($"This program does not know the setting '{name}'.");

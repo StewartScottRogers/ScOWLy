@@ -25,15 +25,19 @@ A connection string has a password in it, so it does not belong in the program o
 
 The Solution types the variable into the shell, because its password is printed in this book anyway. Do not do that with a real one: the shell keeps a history. In `sh`, `IFS= read -r ConnectionStrings__Shop` waits for you to paste it; then `export ConnectionStrings__Shop`.
 
+In PowerShell, `$env:ConnectionStrings__Shop = Read-Host` waits in the same way. In both, the string is seen on the screen while you paste it.
+
 `scowl` takes the settings that Npgsql uses, but only some of them: `Host`, `Port`, `Database`, `Username`, `Password` and `SslMode`. It refuses any other by name; see <<npgsql-connection>> for the whole list.
 
-`WithoutPoolSettings` takes out those that only say how connections are kept and used again. `DbConnectionStringBuilder` is part of .NET. It reads the string, takes out a setting whatever its capitals, and writes the rest with quotes where they are needed. The password here has a semicolon in it for that reason.
+`WithoutPoolSettings` takes out those that only say how connections are kept and used again. `DbConnectionStringBuilder` is part of .NET. It reads the string, and writes what is left with quotes where they are needed. The password here has a semicolon in it for that reason. Without the quotes, the rest of the password is read as the name of a setting, and the message shows it.
 
 Do not take out everything that `scowl` does not know. `Search Path` says in which schema a table is found, so without it the answers could come from another table. The program leaves such a setting in, and `scowl` refuses it. For a table in another schema, write the schema in the ontology files.
 
+`scowl` also refuses `Timeout` and `Include Error Detail`, which cannot change an answer. Add such a name to the list if your string has it. That was tried by hand.
+
 `SslMode` can stay if it is `Disable`, `Prefer`, `Require` or `VerifyFull`. Over a network, use `VerifyFull`: with the others, you do not know that you reached the right server. <<connect-to-postgresql>> says more.
 
-A program without a string of its own needs less. The library reads the variable `SCOWL_CONNECTION` by itself, and `own-variable.cs`, below, leaves out `--connection`. The variable can have an address too, as in <<postgresql-connection>>.
+A program without a string of its own needs less. The library reads the variable `SCOWL_CONNECTION` by itself, and `own-variable.cs`, below, leaves out `--connection`. `SCOWL_CONNECTION` can have an address too, as in <<postgresql-connection>>.
 
 `ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs. A wrong password throws nothing: the code is 1, and the message is on standard error. It has the name of the login and not the password.
 

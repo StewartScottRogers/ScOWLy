@@ -27,6 +27,11 @@ fixtures:
     IF SUSER_ID('bikes_reader') IS NULL CREATE LOGIN bikes_reader WITH PASSWORD = 'Change;Me-1';
     IF USER_ID('bikes_reader') IS NULL CREATE USER bikes_reader FOR LOGIN bikes_reader;
     ALTER ROLE db_datareader ADD MEMBER bikes_reader;
+    IF SUSER_ID('bikes_braces') IS NULL CREATE LOGIN bikes_braces WITH PASSWORD = '{Change-Me-1}';
+    IF USER_ID('bikes_braces') IS NULL CREATE USER bikes_braces FOR LOGIN bikes_braces;
+    ALTER ROLE db_datareader ADD MEMBER bikes_braces;
+    GO
+    CREATE OR ALTER VIEW Caller AS SELECT 1 AS CallerID, APP_NAME() AS Name;
     GO
   ontology/meaning.ttl: |
     @prefix ex:   <http://example.com/shop/> .
@@ -97,6 +102,71 @@ cases:
       Data Source, Initial Catalog, UID and PWD work too.
     env:
       ConnectionStrings__Shop: "Data Source={{sqlserver}};Initial Catalog=Bikes;UID=bikes_reader;PWD=\"Change;Me-1\";Trust Server Certificate=true;Encrypt=Mandatory"
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        name,total
+        Hill Bikes,250
+        Lake Cycles,120
+
+  - id: braces
+    claim: >-
+      A password that has braces of its own works.
+    env:
+      ConnectionStrings__Shop: "Server={{sqlserver}};Database=Bikes;User Id=bikes_braces;Password={Change-Me-1};TrustServerCertificate=True"
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        name,total
+        Hill Bikes,250
+        Lake Cycles,120
+
+  - id: application-name
+    claim: >-
+      Application Name reaches the server, where a view can use it.
+    fixtures:
+      ontology/caller.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:CallerView
+            rr:logicalTable [ rr:tableName "Caller" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/caller/{CallerID}" ; rr:class ex:Caller ] ;
+            rr:predicateObjectMap [ rr:predicate ex:callerName ; rr:objectMap [ rr:column "Name" ] ] .
+      caller.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?caller ex:callerName ?name }
+    env:
+      ConnectionStrings__Shop: "Server={{sqlserver}};Database=Bikes;User Id=bikes_reader;Password=\"Change;Me-1\";TrustServerCertificate=True;Application Name=Billing"
+    program: big-orders.cs
+    args: ["caller.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Billing
+
+  - id: not-a-string
+    claim: >-
+      A quote that is not closed is not a connection string. The program says so, and ends with exit code 2.
+    env:
+      ConnectionStrings__Shop: "Server={{sqlserver}};Password=\"Change;Me-1"
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "The variable ConnectionStrings__Shop is not a connection string."
+
+  - id: not-encrypted
+    claim: >-
+      With Encrypt=False, the same server is not refused.
+    env:
+      ConnectionStrings__Shop: "Server={{sqlserver}};Database=Bikes;User Id=bikes_reader;Password=\"Change;Me-1\";Encrypt=False"
     program: big-orders.cs
     args: []
     expect:
