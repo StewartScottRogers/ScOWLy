@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-several-questions-at-once-in-csharp]]
+=== Asking Several Questions at Once in C#
+
+==== Problem
+
+A page in your C# program needs the answers to several questions. Asked one after another, the waiting adds up.
+
+==== Solution
+
+Give each question a task of its own with `Task.Run`, and wait for all of them together:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example database; see <<sqlite-cli>>.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs. One client serves all the questions. ScOWL does not promise that, so it was tried by hand: 400 questions, 40 at a time, all had the right answers.
+
+`Task.Run` is what makes them run side by side. `RunAsync` does its work before it returns, so three calls without `Task.Run` are answered one after another, also with `Task.WhenAll` around them.
+
+`compare-times.cs`, below, asks four slow questions in both ways. Together they took less time than one after another. How much less depends on the database and on the processors of the computer. With one processor, there is nothing to gain.
+
+`Task.WhenAll` gives the results in the order of the tasks, whichever ends first. The program prints them in the order of the files, and not of the answers.
+
+One wrong question does not stop the others. ScOWL throws no exception for it: that result has an exit code that is not 0, and a message. The program prints the message, goes on, and ends with exit code 1. So look at every result.
+
+The questions do not see the database at one moment. An order that comes in between is in one answer and not in another. If the numbers must fit together, put them in one question.
+
+For three questions, start them all. For a hundred, that is unkind to a database that others use too. `Parallel.ForEachAsync` with `MaxDegreeOfParallelism` keeps to a number that you choose; see <<dotnet-api>>. That was not tried here.
+
+Before you do any of this, look at the questions. Two that differ only in a store can often be one, with `GROUP BY`; see <<add-up-by-meaning-in-csharp>>.
+
+The questions are in SPARQL; see <<sparql11>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<give-up-on-a-long-question-in-csharp>> for a limit on the waiting.
+* <<add-up-by-meaning-in-csharp>> for several sums in one question.
+* <<answer-a-question-over-http-in-csharp>> for a page that asks.

@@ -1,0 +1,2 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?order ?total WHERE { ?order ex:total ?total FILTER(?total < 0) } ORDER BY ?order

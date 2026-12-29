@@ -657,3 +657,46 @@ recipes:
     comes to.
   batch: part-1
   status: drafted
+- key: give-an-agent-one-fixed-question-in-csharp
+  title: Giving an Agent One Fixed Question in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: An AI agent should be able to look up the orders of a store, and nothing else. With the `ask` tool of `scowl-mcp`,
+    it can ask for everything that the ontology links.
+  batch: part-1
+  status: drafted
+- key: ask-two-databases-from-an-agent
+  title: Asking Two Databases from an Agent
+  part: 01-meaning
+  chapter: 03-agents
+  surface: mcp
+  protocols:
+  - ask
+  task: The orders are in one database and the help desk in another. You want your AI agent to say which big customers have
+    a ticket open.
+  batch: part-1
+  status: drafted
+- key: ask-several-questions-at-once-in-csharp
+  title: Asking Several Questions at Once in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: A page in your C# program needs the answers to several questions. Asked one after another, the waiting adds up.
+  batch: part-1
+  status: drafted
+- key: check-the-data-in-csharp
+  title: Checking the Data in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: Orders without a store and totals below zero get into the database, and you find out weeks later. You want a program
+    that looks for them every night.
+  batch: part-1
+  status: drafted

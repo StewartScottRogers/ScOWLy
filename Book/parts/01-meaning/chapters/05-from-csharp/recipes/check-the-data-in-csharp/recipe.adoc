@@ -1,0 +1,54 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[check-the-data-in-csharp]]
+=== Checking the Data in C#
+
+==== Problem
+
+Orders without a store and totals below zero get into the database, and you find out weeks later. You want a program that looks for them every night.
+
+==== Solution
+
+Write one question for each mistake, so that a good database has no answers, and let a program ask them all:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Each file in the folder `checks` is a question that finds one kind of mistake. The name of the file says which. To add a check, add a file. The program need not change.
+
+A check without answers is good. One with answers is printed as `WRONG`, with the number of things it found and the first three of them.
+
+`scowl ask` ends with exit code 0 whether it finds something or not, because a question with no answers is a good question. That is why a program has to count.
+
+This program ends with exit code 0 when nothing is wrong, and 1 when a check found something. It ends with 2 when a check could not be asked, or when there are none, and that comes before 1.
+
+Most programs that run others on a schedule can tell you about an exit code that is not 0. That was not tried here.
+
+Keep 1 and 2 apart. With 2, you do not know whether the data is right. A renamed table does that to every check that uses it.
+
+The program looks for `checks`, `ontology` and `shop.db` in the folder where it is started. A program that runs others on a schedule often starts them somewhere else, so set the folder there.
+
+Ask for things, and not for a `COUNT`. A count always has one answer, also when it is 0, so such a check is always wrong.
+
+`order-without-store.rq` finds an order with no store, and one whose store is not in the table. For more questions of this kind, see <<find-what-is-missing>>.
+
+A check knows only what its question asks. No answers means that none of these mistakes is there, and not that the data is right.
+
+A rule in the database itself, such as `NOT NULL` or a foreign key, stops a mistake before it is stored. Use that where you may change the database. These checks are for data that is there already, and for rules that no column can hold.
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example database; see <<sqlite-cli>>.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs. The questions are in SPARQL, see <<sparql11>>, and the answers come as JavaScript Object Notation (JSON); see <<sparql-json>>.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<test-an-ontology-in-csharp>> for finding mistakes in the ontology, and not in the data.
+* <<find-duplicates>> for things that are there twice.
+* <<check-that-an-ontology-fits-a-database-in-csharp>> for tables and columns that are gone.

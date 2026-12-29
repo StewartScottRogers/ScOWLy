@@ -1,0 +1,54 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-two-databases-from-an-agent]]
+=== Asking Two Databases from an Agent
+
+==== Problem
+
+The orders are in one database and the help desk in another. You want your AI agent to say which big customers have a ticket open.
+
+==== Solution
+
+Start `scowl-mcp` twice, once for each database, and let both give a store the same address. The agent asks one, and takes the addresses to the other:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`scowl-mcp` is a server for the Model Context Protocol (MCP), which AI programs use to call tools; see <<mcp>>. The program here stands in for the agent: it makes the calls that an agent would, with no AI model.
+
+To run it you need the .NET 10 software development kit (SDK) and `scowl-mcp` on your `PATH`, and `sqlite3` for the example databases; see <<sqlite-cli>>.
+
+One server opens one database, so there are two. In the settings of a real agent, give each an entry of its own, with a name that says what it holds, such as `shop` and `helpdesk`. `mcp.json`, beside this recipe{apos}s source, has the first, under the name `scowl`: change that to `shop`. See also <<ask-a-database-by-meaning-from-an-agent>>.
+
+Both servers have the same two tools, `describe` and `ask`, so the names of the tools do not tell them apart. The name of the server does, and so does the list that `describe` gives. Say in the agent{apos}s instructions which one holds what.
+
+A question with a word that the server does not know is an error, and the message names the word. A word that both know, such as a name, gets an answer from the wrong one.
+
+The address holds the two together. `rr:template` in both files makes `http://example.com/shop/store/` and the number, although one table calls it `StoreID` and the other `customer_no`; see <<r2rml>>.
+
+The program asks the shop for the stores with an order over 100. It then puts the address of each into one question for the help desk, in `<` and `>`, with `IN`. The questions are in the language SPARQL; see <<sparql11>>.
+
+If one of the files makes another address, the second answer is empty, and it is no error. An agent then reports that no big customer has a ticket.
+
+`describe` does not show the addresses. Let the agent ask the shop for one `?store` that an order is `ex:placedBy`, and the help desk for one that a ticket is `ex:askedBy`, and compare how the two begin.
+
+The numbers must really be the same as well. If the help desk numbers its customers in its own way, the addresses look right, and a store gets the ticket of another. Compare one store that you know in both.
+
+Every address costs room in the second question. For a handful, that is fine. `ask` also gives at most 200 answers. A message after the last one says that there are more, and it is not marked as an error. The program looks for it, and stops. Let an agent start with the question that has the shorter answer.
+
+For the same two lists every day, a program is better than an agent; see <<join-answers-from-two-databases-in-csharp>>.
+
+`--ontology`, `--database` and `--connection` are set when each server starts, and mean what they mean to `scowl ask`. No tool takes them.
+
+This recipe was run on SQLite only, and with the program above, not with an AI model.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-a-database-by-meaning-from-an-agent>> for one database, and the settings of an agent.
+* <<join-answers-from-two-databases-in-csharp>> for the same in a program.
+* <<ask-about-one-thing-by-its-address>> for more on addresses in a question.

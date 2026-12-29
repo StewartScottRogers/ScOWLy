@@ -1,0 +1,2 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT (COUNT(?store) AS ?stores) WHERE { ?store a ex:Store }

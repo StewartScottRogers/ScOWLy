@@ -1,0 +1,112 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: ask-several-questions-at-once-in-csharp
+title: Asking Several Questions at Once in C#
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 1]
+references: [sparql11, sqlite-cli, dotnet-api]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
+    INSERT OR IGNORE INTO Orders VALUES (10, 1, 250), (11, 2, 120), (12, 1, 80), (13, 2, 40);
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  questions/1-stores.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT (COUNT(?store) AS ?stores) WHERE { ?store a ex:Store }
+  questions/2-sold.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT (SUM(?total) AS ?sold) WHERE { ?order ex:total ?total }
+  questions/3-without-orders.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name WHERE {
+      ?store ex:name ?name
+      FILTER NOT EXISTS { ?order ex:placedBy ?store }
+    } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      All the questions in the folder are answered, and the answers come in the order of the files.
+    program: ask-all.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        1-stores.rq
+        stores
+        3
+        2-sold.rq
+        sold
+        490
+        3-without-orders.rq
+        name
+        Town Wheels
+
+  - id: one-wrong
+    claim: >-
+      One question that cannot be answered does not stop the others. Its message is printed, and the exit code is 1.
+    fixtures:
+      questions/2-prices.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?price WHERE { ?product ex:price ?price }
+    program: ask-all.cs
+    args: []
+    expect:
+      exit: 1
+      stdout: |
+        1-stores.rq
+        stores
+        3
+        2-prices.rq
+        2-sold.rq
+        sold
+        490
+        3-without-orders.rq
+        name
+        Town Wheels
+      stderr-contains: "price"
+
+  - id: more-orders
+    claim: >-
+      For the next claim, there are 1,500 orders more.
+    run: sqlite3 shop.db "WITH RECURSIVE n(i) AS (SELECT 1000 UNION ALL SELECT i + 1 FROM n WHERE i < 2499) INSERT INTO Orders SELECT i, 1, i FROM n"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: less-time
+    claim: >-
+      Without Task.Run, the work is done when RunAsync returns. On a computer with two or more processors, four slow questions take less time with it, and get the same answers.
+    program: compare-times.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        Without Task.Run, the work is done when RunAsync returns: True
+        The answers are the same: True
+        With Task.Run it took less time: True

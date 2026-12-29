@@ -1,0 +1,56 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[give-an-agent-one-fixed-question-in-csharp]]
+=== Giving an Agent One Fixed Question in C#
+
+==== Problem
+
+An AI agent should be able to look up the orders of a store, and nothing else. With the `ask` tool of `scowl-mcp`, it can ask for everything that the ontology links.
+
+==== Solution
+
+Write a small server of your own, with one tool. The question is in the program, and the agent gives only the name of the store:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The program is a server for the Model Context Protocol (MCP), which AI programs use to call tools; see <<mcp>>. Its tool is `orders_of_store`, and takes one text, the name of the store. The agent does not see the question, and cannot change it.
+
+With a name after it, as above, the program answers and ends. That is for trying it by hand. With nothing after it, it is the server. A name of two words needs its quotation marks.
+
+In the settings of your AI program, the command is `dotnet`, and its arguments are `run`, `--file` and the full path of `server.cs`. Without `--file`, and in a folder that has a C# project, `dotnet run` runs that project. That was tried by hand.
+
+The program looks for `ontology` and `shop.db` in the folder where it is started, so write full paths for those in the program.
+
+`agent.cs`, below, stands in for the agent. It starts the server, lists its tools and calls one, with no AI model.
+
+The two texts in `Description` are all that an agent knows of the tool. Say there what comes back, and give an example of a name. An agent that types `hill bikes` finds nothing, because the name must be the same, capitals too.
+
+A name goes into the question through `ToSparqlText`, which puts a backslash before each quotation mark and each backslash. Without it, a name could end the text and add a condition of its own. The agent would then have more than one question after all.
+
+A store that does not exist gives the line of names and nothing below it. That is no error. If the question cannot be answered, the result is marked as an error, and has the message of ScOWL. Such a message can name files and tables. Write your own if the agent should not see them.
+
+The tool gives every order that the store has. For a store with thousands, add `LIMIT` to the question, and say so in the description.
+
+Standard output belongs to the protocol. A `Console.WriteLine` in the server would go between its messages, so write notes for yourself to standard error.
+
+After each change, run the program once by hand with a name. The compiler{apos}s warnings go to standard output too, and only the first time. That was tried by hand.
+
+This limits the agent only if it has no other way in. One that can also run commands, or has `scowl-mcp` beside this server, can still ask for everything.
+
+The packages are `ModelContextProtocol.Core`, for the server, and `ScOWLy.ScOWL.Api`, for the question. .NET gets both by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example database; see <<sqlite-cli>>.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs. The question is in SPARQL; see <<sparql11>>.
+
+This recipe was run on SQLite only, and with `agent.cs`, not with an AI model.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-a-database-by-meaning-from-an-agent>> for an agent that may ask anything.
+* <<keep-a-column-from-an-agent>> for hiding one column, and leaving the rest.
+* <<find-text-that-contains-a-word-in-csharp>> for more on a typed word in a question.

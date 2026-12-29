@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "scowl": {
+      "command": "dnx",
+      "args": [
+        "ScOWLy.ScOWL.Mcp@0.4.0-preview.1",
+        "--yes",
+        "--",
+        "--ontology",
+        "shop.ttl",
+        "--database",
+        "sqlite",
+        "--connection",
+        "shop.db"
+      ]
+    }
+  }
+}

@@ -1,0 +1,164 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: check-the-data-in-csharp
+title: Checking the Data in C#
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 1, 2]
+references: [sparql11, sparql-json, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles');
+    INSERT OR IGNORE INTO Orders VALUES (10, 1, 250), (11, 2, 120), (12, NULL, 80), (13, 9, 40);
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  checks/order-without-store.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?order WHERE {
+      ?order a ex:Order
+      FILTER NOT EXISTS { ?order ex:placedBy ?store . ?store a ex:Store }
+    } ORDER BY ?order
+  checks/total-below-zero.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?order ?total WHERE { ?order ex:total ?total FILTER(?total < 0) } ORDER BY ?order
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Two orders have no store that exists, and no total is below zero. The exit code is 1.
+    program: check-data.cs
+    args: []
+    expect:
+      exit: 1
+      stdout: |
+        WRONG: order-without-store, 2 found
+          http://example.com/shop/order/12
+          http://example.com/shop/order/13
+        good: total-below-zero
+
+  - id: many
+    claim: >-
+      For the next claim, there are three more orders without a store, and one with a total below zero.
+    run: sqlite3 shop.db "INSERT INTO Orders VALUES (14, NULL, 10), (15, NULL, 10), (16, NULL, -5)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: first-three
+    claim: >-
+      The number is that of everything found, and three are shown.
+    program: check-data.cs
+    args: []
+    expect:
+      exit: 1
+      stdout: |
+        WRONG: order-without-store, 5 found
+          http://example.com/shop/order/12
+          http://example.com/shop/order/13
+          http://example.com/shop/order/14
+        WRONG: total-below-zero, 1 found
+          http://example.com/shop/order/16, -5
+
+  - id: repaired
+    claim: >-
+      For the next claims, the mistakes are repaired.
+    run: sqlite3 shop.db "UPDATE Orders SET StoreID = 1, Total = 50 WHERE OrderID > 11"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: all-good
+    claim: >-
+      With no mistakes, every check is good and the exit code is 0.
+    program: check-data.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        good: order-without-store
+        good: total-below-zero
+
+  - id: scowl-itself
+    claim: >-
+      scowl ask ends with exit code 0 when a question has no answers.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file checks/total-below-zero.rq
+    expect:
+      exit: 0
+      stdout: |
+        order,total
+
+  - id: empty-folder
+    claim: >-
+      A folder without checks is not good news: the exit code is 2.
+    fixtures:
+      nothing/readme.txt: |
+        No checks here.
+    program: check-data.cs
+    args: ["nothing"]
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "There are no checks in nothing."
+
+  - id: no-folder
+    claim: >-
+      So is a folder that does not exist.
+    program: check-data.cs
+    args: ["elsewhere"]
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "There are no checks in elsewhere."
+
+  - id: count
+    claim: >-
+      A check that asks for a COUNT is always wrong, because 0 is an answer too.
+    fixtures:
+      counted/below-zero.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (COUNT(?order) AS ?orders) WHERE { ?order ex:total ?total FILTER(?total < 0) }
+    program: check-data.cs
+    args: ["counted"]
+    expect:
+      exit: 1
+      stdout: |
+        WRONG: below-zero, 1 found
+          0
+
+  - id: cannot-ask
+    claim: >-
+      A check that cannot be asked gives its message and exit code 2.
+    fixtures:
+      broken/no-price.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?product WHERE { ?product ex:price ?price FILTER(?price < 0) }
+    program: check-data.cs
+    args: ["broken"]
+    expect:
+      exit: 2
+      stdout: |
+        NOT ASKED: no-price
+      stderr-contains: "price"
