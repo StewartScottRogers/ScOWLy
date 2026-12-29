@@ -19,6 +19,8 @@ include::.generated/solution.adoc[]
 
 The commands before `dotnet run` are for trying this on a test server. `sqlcmd` runs `shop.sql` as the administrator, `sa`; see <<sqlcmd>>. The script makes a small database and a login, `bikes_reader`, that can only read. <<connect-to-sql-server>> explains such a login.
 
+It also makes a login `bikes_braces` and a view `Caller`, which only the checked claims below use.
+
 You need the .NET 10 software development kit (SDK), and Microsoft{apos}s driver for Open Database Connectivity (ODBC), version 17 or 18; see <<odbc-driver>>. The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself.
 
 A connection string has a password in it, so it does not belong in the program or on its command line. This program reads the variable `ConnectionStrings__Shop`. That is the name under which an ASP.NET Core program finds the connection string `Shop`; see <<dotnet-configuration>>.
