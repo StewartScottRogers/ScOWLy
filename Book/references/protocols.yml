@@ -3,7 +3,8 @@
 # this file from Surly, where each entry was a network protocol; here each entry is one `scowl` command
 # (ADR-0003). schemes: the command's name (a recipe's protocols: names it); standard: what kind of command
 # it is; cites: the bibliography keys. build.py makes the appendix from this file, with each command's
-# recipe count. List only commands the program has: build/coverage.py checks it against `scowl --help`.
+# recipe count. start-here: for a command with more than 60 recipes, the ones to begin with, by task.
+# List only commands the program has: build/coverage.py checks it against `scowl --help`.
 protocols:
   - name: describe (what a table, class or property means)
     schemes: [describe]
@@ -20,6 +21,16 @@ protocols:
     standard: ScOWL's own command, which takes a small part of SPARQL 1.1
     summary: Answers a question written in the ontology's words, as CSV or JSON.
     cites: [scowl-readme]
+    start-here:  # too many recipes for one list: the basic ones, one for each surface
+      Ask a first question: [ask-a-database-by-meaning, ask-a-database-by-meaning-in-csharp, ask-a-database-by-meaning-from-an-agent]
+      Count and add up: [add-up-by-meaning, add-up-by-meaning-in-csharp, add-up-by-meaning-from-an-agent]
+      Ask about dates: [ask-about-dates, ask-about-dates-in-csharp, ask-about-dates-from-an-agent]
+      Find text that contains a word: [find-text-that-contains-a-word, find-text-that-contains-a-word-in-csharp, find-text-that-contains-a-word-from-an-agent]
+      Find what is missing: [find-what-is-missing, find-what-is-missing-in-csharp, find-what-is-missing-from-an-agent]
+      Get a long answer in parts: [get-answers-a-page-at-a-time, get-answers-a-page-at-a-time-in-csharp, get-answers-a-page-at-a-time-from-an-agent]
+      Get the answers as JSON: [get-answers-as-json, get-answers-as-json-in-csharp]
+      Connect to PostgreSQL: [connect-to-postgresql, connect-to-postgresql-in-csharp]
+      Connect to SQL Server: [connect-to-sql-server, connect-to-sql-server-in-csharp]
   - name: status (how far along ScOWL is)
     schemes: [status]
     standard: ScOWL's own command
