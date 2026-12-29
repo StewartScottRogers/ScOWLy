@@ -27,7 +27,7 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 A pair that is in one order says little. Put `HAVING(?orders >= 2)` before `ORDER BY` to leave those out. A product that is in nearly every order also makes many pairs, and that says little about the other product.
 
-For one product, write its name in place of `?one`, as in `ex:product "Lamp"`. The question then finds what goes with it.
+For one product, write its name after the first `ex:product`, as in `ex:product "Lamp"`. Change the `FILTER` to `FILTER(?other != "Lamp")`, and take `?one` out of the other lines. The question then finds what goes with a lamp.
 
 The number of pairs grows fast with the length of the orders: an order of 100 different products has 4,950. On a large database, ask for one product first.
 

@@ -6,7 +6,7 @@ title: Finding Things That Have Both
 protocols: [ask]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
-exit-codes: [0, 1]
+exit-codes: [0]
 references: [sparql11, sqlite-cli]
 
 fixtures:
@@ -163,6 +163,24 @@ cases:
         http://example.com/shop/store/1,Hill Bikes,2
         http://example.com/shop/store/2,Lake Cycles,2
 
+  - id: old-number
+    claim: >-
+      With a third product in the list and the old number, two stores that bought all three are not found.
+    fixtures:
+      old-number.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?store ?name (COUNT(DISTINCT ?product) AS ?products) WHERE {
+          ?store ex:name ?name .
+          ?order ex:placedBy ?store .
+          ?line ex:partOf ?order ; ex:product ?product
+          FILTER(?product IN ("Helmet", "Bell", "Lamp"))
+        } GROUP BY ?store ?name HAVING(?products = 2) ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file old-number.rq
+    expect:
+      exit: 0
+      stdout: |
+        store,name,products
+
   - id: one-without-the-other
     claim: >-
       FILTER NOT EXISTS finds the stores with a helmet and no bell.
@@ -184,3 +202,32 @@ cases:
       stdout: |
         store,name
         http://example.com/shop/store/3,Town Wheels
+
+  - id: second-hill-bikes
+    claim: >-
+      For the next claim, a second store with the name Hill Bikes buys a helmet and a bell.
+    run: sqlite3 shop.db "INSERT INTO Store VALUES (4, 'Hill Bikes'); INSERT INTO Orders VALUES (15, 4); INSERT INTO OrderLine VALUES (9, 15, 'Helmet'), (10, 15, 'Bell')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: same-name
+    claim: >-
+      Without ?store in the answers, the two stores with one name become one.
+    fixtures:
+      names.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT DISTINCT ?name WHERE {
+          ?store ex:name ?name .
+          ?order1 ex:placedBy ?store .
+          ?line1 ex:partOf ?order1 ; ex:product "Helmet" .
+          ?order2 ex:placedBy ?store .
+          ?line2 ex:partOf ?order2 ; ex:product "Bell"
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file names.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles

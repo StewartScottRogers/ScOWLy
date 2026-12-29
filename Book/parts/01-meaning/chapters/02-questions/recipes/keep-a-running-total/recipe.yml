@@ -6,14 +6,14 @@ title: Keeping a Running Total
 protocols: [ask]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
-exit-codes: [0, 1]
+exit-codes: [0]
 references: [sparql11, sqlite-cli]
 
 fixtures:
   shop.sql: |
-    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, Day TEXT, Total INTEGER);
-    INSERT OR IGNORE INTO Orders VALUES (10, '2026-03-02', 120), (11, '2026-03-05', 250),
-                                        (12, '2026-03-05', 80), (13, '2026-03-04', 40);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Day TEXT, Total INTEGER);
+    INSERT OR IGNORE INTO Orders VALUES (10, 2, '2026-03-02', 120), (11, 1, '2026-03-05', 250),
+                                        (12, 2, '2026-03-05', 80), (13, 1, '2026-03-04', 40);
   ontology/tables.ttl: |
     @prefix ex: <http://example.com/shop/> .
     @prefix rr: <http://www.w3.org/ns/r2rml#> .
@@ -22,6 +22,7 @@ fixtures:
         rr:logicalTable [ rr:tableName "Orders" ] ;
         rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
         rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "OrderID" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
         rr:predicateObjectMap [ rr:predicate ex:day ; rr:objectMap [ rr:column "Day" ] ] ;
         rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
   running.rq: |
@@ -128,3 +129,110 @@ cases:
         13,2
         11,3
         12,4
+
+  - id: from-a-day
+    claim: >-
+      With the condition on both days, the sum starts at the first order asked for.
+    fixtures:
+      from-a-day.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?number ?day ?total (SUM(?earlierTotal) AS ?soFar) WHERE {
+          ?order ex:number ?number ; ex:day ?day ; ex:total ?total .
+          ?earlier ex:number ?earlierNumber ; ex:day ?earlierDay ; ex:total ?earlierTotal
+          FILTER(?day >= "2026-03-04" && ?earlierDay >= "2026-03-04")
+          FILTER(?earlierDay < ?day || (?earlierDay = ?day && ?earlierNumber <= ?number))
+        } GROUP BY ?number ?day ?total ORDER BY ?day ?number
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file from-a-day.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,day,total,soFar
+        13,2026-03-04,40,40
+        11,2026-03-05,250,290
+        12,2026-03-05,80,370
+
+  - id: one-condition
+    claim: >-
+      With the condition on ?day only, the sum still starts at the first order of all.
+    fixtures:
+      one-condition.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?number ?day ?total (SUM(?earlierTotal) AS ?soFar) WHERE {
+          ?order ex:number ?number ; ex:day ?day ; ex:total ?total .
+          ?earlier ex:number ?earlierNumber ; ex:day ?earlierDay ; ex:total ?earlierTotal
+          FILTER(?day >= "2026-03-04")
+          FILTER(?earlierDay < ?day || (?earlierDay = ?day && ?earlierNumber <= ?number))
+        } GROUP BY ?number ?day ?total ORDER BY ?day ?number
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file one-condition.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,day,total,soFar
+        13,2026-03-04,40,160
+        11,2026-03-05,250,410
+        12,2026-03-05,80,490
+
+  - id: each-store
+    claim: >-
+      With the same ?store for both orders, each store has its own sum.
+    fixtures:
+      each-store.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?store ?number ?day ?total (SUM(?earlierTotal) AS ?soFar) WHERE {
+          ?order ex:placedBy ?store ; ex:number ?number ; ex:day ?day ; ex:total ?total .
+          ?earlier ex:placedBy ?store ; ex:number ?earlierNumber ; ex:day ?earlierDay ; ex:total ?earlierTotal
+          FILTER(?earlierDay < ?day || (?earlierDay = ?day && ?earlierNumber <= ?number))
+        } GROUP BY ?store ?number ?day ?total ORDER BY ?store ?day ?number
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file each-store.rq
+    expect:
+      exit: 0
+      stdout: |
+        store,number,day,total,soFar
+        http://example.com/shop/store/1,13,2026-03-04,40,40
+        http://example.com/shop/store/1,11,2026-03-05,250,290
+        http://example.com/shop/store/2,10,2026-03-02,120,120
+        http://example.com/shop/store/2,12,2026-03-05,80,200
+
+  - id: no-total
+    claim: >-
+      For the next claims, there is an order without a total.
+    run: sqlite3 shop.db "INSERT INTO Orders VALUES (14, 2, '2026-03-03', NULL)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: left-out
+    claim: >-
+      The question of the solution leaves that order out.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file running.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,day,total,soFar
+        10,2026-03-02,120,120
+        13,2026-03-04,40,160
+        11,2026-03-05,250,410
+        12,2026-03-05,80,490
+
+  - id: kept
+    claim: >-
+      With its total in OPTIONAL, the order is there, with an empty total.
+    fixtures:
+      kept.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?number ?day ?total (SUM(?earlierTotal) AS ?soFar) WHERE {
+          ?order ex:number ?number ; ex:day ?day .
+          OPTIONAL { ?order ex:total ?total }
+          ?earlier ex:number ?earlierNumber ; ex:day ?earlierDay ; ex:total ?earlierTotal
+          FILTER(?earlierDay < ?day || (?earlierDay = ?day && ?earlierNumber <= ?number))
+        } GROUP BY ?number ?day ?total ORDER BY ?day ?number
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file kept.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,day,total,soFar
+        10,2026-03-02,120,120
+        14,2026-03-03,,120
+        13,2026-03-04,40,160
+        11,2026-03-05,250,410
+        12,2026-03-05,80,490

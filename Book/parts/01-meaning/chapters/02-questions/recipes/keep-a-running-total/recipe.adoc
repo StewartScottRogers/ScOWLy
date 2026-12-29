@@ -19,9 +19,9 @@ include::.generated/solution.adoc[]
 
 The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `running.rq`, is in SPARQL; see <<sparql11>>.
 
-`?order` is the order in the answer. `?earlier` is each order that counts for it: one of a day before, or one of the same day with a number that is not higher. `GROUP BY` puts these together again, and `SUM` adds up their totals.
+`?order` is the order in the answer. `?earlier` is each order that counts for it: one of an earlier day, or one of the same day with a number that is not higher. `GROUP BY` puts these together again, and `SUM` adds up their totals.
 
-The number decides between two orders of one day. Without it, both get the sum of the whole day.
+The number decides between two orders of one day. Without it, both get the sum up to the end of that day.
 
 The order itself counts too, because of `<=`. With `<`, you get the sum before each order, and the first order is missing from the answers.
 
@@ -29,7 +29,13 @@ Compare the number, and not the address: `?earlier <= ?order` finds nothing, and
 
 With `COUNT(*)` in place of `SUM`, you get the place of each order: first, second, third.
 
-The database compares each order with every other. For 1,000 orders, that is a million pairs, so ask for a month or one store at a time. The sum then starts at the first order that you ask for. In a program, you can also ask for the orders in the right sequence, and add them up yourself.
+To start at a day, put the condition on both: `?day >= "2026-03-04" && ?earlierDay >= "2026-03-04"`. With only `?day`, the sum still starts at the first order of all.
+
+For a sum within each store, give both orders the same `?store`, with `ex:placedBy ?store`. Put `?store` in `SELECT` and `GROUP BY` too.
+
+An order without a total is left out. To keep it, ask for its total in `OPTIONAL { ?order ex:total ?total }`.
+
+The database compares each order with every other. For 1,000 orders, that is a million pairs, so ask for a month at a time. In a program, you can also ask for the orders in the right sequence, and add them up yourself.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
 

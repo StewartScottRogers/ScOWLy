@@ -5,5 +5,6 @@ ex:OrderTable
     rr:logicalTable [ rr:tableName "Orders" ] ;
     rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
     rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "OrderID" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:day ; rr:objectMap [ rr:column "Day" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .

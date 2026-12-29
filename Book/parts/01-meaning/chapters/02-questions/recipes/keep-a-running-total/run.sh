@@ -5,9 +5,9 @@ set -e
 case "$0" in *run.sh) cd "$(dirname "$0")" ;; esac
 mkdir -p ontology
 cat > shop.sql <<'EOF'
-CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, Day TEXT, Total INTEGER);
-INSERT OR IGNORE INTO Orders VALUES (10, '2026-03-02', 120), (11, '2026-03-05', 250),
-                                    (12, '2026-03-05', 80), (13, '2026-03-04', 40);
+CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Day TEXT, Total INTEGER);
+INSERT OR IGNORE INTO Orders VALUES (10, 2, '2026-03-02', 120), (11, 1, '2026-03-05', 250),
+                                    (12, 2, '2026-03-05', 80), (13, 1, '2026-03-04', 40);
 EOF
 cat > ontology/tables.ttl <<'EOF'
 @prefix ex: <http://example.com/shop/> .
@@ -17,6 +17,7 @@ ex:OrderTable
     rr:logicalTable [ rr:tableName "Orders" ] ;
     rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
     rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "OrderID" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:day ; rr:objectMap [ rr:column "Day" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
 EOF

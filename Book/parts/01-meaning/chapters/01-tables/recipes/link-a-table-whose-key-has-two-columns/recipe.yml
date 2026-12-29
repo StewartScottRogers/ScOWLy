@@ -200,3 +200,76 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "The values of ?line come from different kinds of columns"
+
+  - id: second-delivery
+    claim: >-
+      For the next claims, line 1 of order 10 gets a second delivery.
+    run: sqlite3 shop.db "INSERT INTO Delivery VALUES (103, 10, 1, '2026-03-09')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: count-delivered
+    claim: >-
+      COUNT(*) now counts that line twice: 4, where there are 3 lines.
+    fixtures:
+      count-delivered.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (COUNT(*) AS ?lines) WHERE { ?line a ex:Line . ?delivery ex:brings ?line }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file count-delivered.rq
+    expect:
+      exit: 0
+      stdout: |
+        lines
+        4
+
+  - id: list-delivered
+    claim: >-
+      SELECT DISTINCT gives each line once.
+    fixtures:
+      list-delivered.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT DISTINCT ?line WHERE { ?line a ex:Line . ?delivery ex:brings ?line } ORDER BY ?line
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file list-delivered.rq
+    expect:
+      exit: 0
+      stdout: |
+        line
+        http://example.com/shop/line/10/1
+        http://example.com/shop/line/10/2
+        http://example.com/shop/line/11/1
+
+  - id: line-of-order-1
+    claim: >-
+      For the next claim, order 1 gets a line 10 with a bell.
+    run: sqlite3 shop.db "INSERT INTO OrderLine VALUES (1, 10, 'Bell', 9)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: swapped-to-another
+    claim: >-
+      With swapped columns, a delivery of line 1 of order 10 then brings the bell, which is wrong, and there is no message.
+    fixtures:
+      swapped.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:LineTable
+            rr:logicalTable [ rr:tableName "OrderLine" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/line/{OrderID}/{LineNumber}" ; rr:class ex:Line ] ;
+            rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:column "Product" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:quantity ; rr:objectMap [ rr:column "Quantity" ] ] .
+
+        ex:DeliveryTable
+            rr:logicalTable [ rr:tableName "Delivery" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/delivery/{DeliveryID}" ; rr:class ex:Delivery ] ;
+            rr:predicateObjectMap [ rr:predicate ex:day ; rr:objectMap [ rr:column "Day" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:brings ; rr:objectMap [ rr:template "http://example.com/shop/line/{LineNumber}/{OrderID}" ] ] .
+    run: scowl ask --ontology swapped.ttl --database sqlite --connection shop.db --query-file deliveries.rq
+    expect:
+      exit: 0
+      stdout: |
+        day,line,product,quantity
+        2026-03-02,http://example.com/shop/line/1/10,Bell,9
+        2026-03-09,http://example.com/shop/line/1/10,Bell,9

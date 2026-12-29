@@ -7,7 +7,7 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-No single column tells the rows of your table apart. An order line, for example, needs the number of the order and the number of the line.
+No single column tells the rows of your table apart. An order line needs the number of the order and the number of the line. This is called a composite key.
 
 ==== Solution
 
@@ -27,11 +27,11 @@ Find the key in the database, in the words `PRIMARY KEY`. Use all of its columns
 
 `scowl check` does not find this mistake, because every column is there. Ask for the lines of one order that you know, and compare them with the table.
 
-Keep the order of the columns the same everywhere. `{LineNumber}/{OrderID}` is another address, and the delivery then leads to another line or to none.
+Keep the order of the columns the same everywhere. `{LineNumber}/{OrderID}` is another address. The delivery then leads to another line or to none, and there is no message.
 
-Between two columns, `scowl` wants a character such as `/` or `;`. Without one, line 11 of order 1 and line 1 of order 11 would have the same address. A dash is refused.
+Between two columns, `scowl` wants a character such as `/` or `;`. Without one, line 11 of order 1 and line 1 of order 11 would have the same address. A dash is refused, because a value can have a dash in it. A slash in a value is written as `%2F`, so it cannot be mistaken for the one between the columns. That was tried by hand.
 
-To count such rows, use `COUNT(*)`. `scowl` cannot yet count different addresses that are made of two columns.
+To count the rows of the table, use `COUNT(*)`. `scowl` cannot yet count different addresses that are made of two columns. When a line comes more than once, as with two deliveries, `COUNT(*)` counts it each time. Then ask for `SELECT DISTINCT ?line`, and count the answers.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
 

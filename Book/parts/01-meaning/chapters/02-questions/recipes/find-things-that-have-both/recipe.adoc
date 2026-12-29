@@ -19,13 +19,13 @@ include::.generated/solution.adoc[]
 
 The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `both.rq`, is in SPARQL; see <<sparql11>>.
 
-A name such as `?line1` stands for one thing at a time. No single line is a helmet and a bell, so `&&` finds nothing, without a message. With `?line1` and `?line2`, there may be two lines.
+A name such as `?line1` stands for one thing at a time. No single line is a helmet and a bell, so `FILTER(?product = "Helmet" && ?product = "Bell")` finds nothing, without a message. With `?line1` and `?line2`, there may be two lines.
 
 `?order1` and `?order2` may be two orders, or the same one. When both products must be in one order, use one name, `?order`, for both lines.
 
 `DISTINCT` leaves out repeated answers. Hill Bikes bought helmets in two orders, and would come twice. `?store` is in the answers so that two stores with the same name stay two.
 
-`IN` alone is for one or the other. For a long list, combine it with counting: group by store, count the different products with `COUNT(DISTINCT ?product)`, and let `HAVING` keep the stores with the full number. When the list changes, change the number too.
+`IN` alone is for one or the other. For a long list, combine it with counting: group by store, count the different products with `COUNT(DISTINCT ?product)`, and let `HAVING` keep the stores with the full number. When the list changes, change the number too. With the old number, the answers are wrong, and there is no message.
 
 For a helmet and no bell, put the second part in `FILTER NOT EXISTS`; see <<find-what-is-missing>>.
 
