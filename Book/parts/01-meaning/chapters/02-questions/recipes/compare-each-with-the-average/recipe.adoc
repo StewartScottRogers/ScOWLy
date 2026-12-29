@@ -1,0 +1,52 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[compare-each-with-the-average]]
+=== Comparing Each with the Average
+
+==== Problem
+
+You want the products that cost more than the average, and how far above it each one is.
+
+==== Solution
+
+Set each product beside every product, and let `AVG` work out the average and the difference:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `above-average.rq`, is in SPARQL, a language for questions; see <<sparql11>>.
+
+`?product` is the one in the answer. `?any` is every product with a price, itself too, so `AVG(?each)` is the average of them all. It is the same on every line.
+
+`AVG(?price - ?each)` is how far the price is above that average, and `HAVING (?above > 0)` keeps those that are above it. For those below, write `<`.
+
+`HAVING` compares with a fixed value only. `HAVING (?price > AVG(?each))` is refused, with exit code 1, and so the question compares the difference with 0.
+
+The averages here are whole numbers. Others have many digits after the point, and how many depends on the database; see <<add-up-by-meaning>>.
+
+The Pump has no price. It is not in the answer, and it does not pull the average down. A price of 0 would.
+
+One very high price moves the average a lot. Here three of the four prices are below it, and the only one above it is the Bicycle.
+
+To compare each product with those of its own kind, give both the same `?kind`: `ex:kind ?kind` for `?product` and for `?any`. The Lamp is then above the average of the parts.
+
+For one kind only, write `ex:kind "part"` for both. With it on `?product` alone, the parts are compared with the average of everything. No part is above that, and no message says why the answer is empty.
+
+If something else in your ontology has a price too, say `a ex:Product` for both, as here. Otherwise its prices are in the average.
+
+The link needs `rr:datatype`. Without it, the question is refused, with exit code 1. For prices with cents, write `xsd:decimal` there. With `xsd:double`, a price that equals the average can come out a hair above it.
+
+The database pairs each product with every other. Tried by hand, 1,000 products took about a second, and 5,000 took 16. For a longer list, ask for the average first, in a question of its own, and put the number into a second one.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<add-up-by-meaning>> for `AVG` for each of something.
+* <<find-the-top-three>> for the highest few.
+* <<count-by-size>> for how many there are of each size.

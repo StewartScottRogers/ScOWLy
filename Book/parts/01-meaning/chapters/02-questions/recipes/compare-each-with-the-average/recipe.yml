@@ -1,0 +1,278 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: compare-each-with-the-average
+title: Comparing Each with the Average
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Product (ProductID INTEGER PRIMARY KEY, Name TEXT, Kind TEXT, Price INTEGER);
+    INSERT OR IGNORE INTO Product VALUES
+      (1, 'Bell', 'part', 10), (2, 'Bicycle', 'vehicle', 900), (3, 'Helmet', 'part', 20), (4, 'Lamp', 'part', 30),
+      (5, 'Pump', 'part', NULL);
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+    @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+    ex:ProductTable
+        rr:logicalTable [ rr:tableName "Product" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ; rr:class ex:Product ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:kind ; rr:objectMap [ rr:column "Kind" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .
+  above-average.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?price (AVG(?each) AS ?average) (AVG(?price - ?each) AS ?above) WHERE {
+      ?product a ex:Product ; ex:name ?name ; ex:price ?price .
+      ?any a ex:Product ; ex:price ?each
+    } GROUP BY ?product ?name ?price HAVING (?above > 0) ORDER BY DESC(?above) ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      One product costs more than the average of the four that have a price.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file above-average.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,price,average,above
+        Bicycle,900,240,660
+
+  - id: below
+    claim: >-
+      With < in place of >, the question gives those below the average. The product without a price is not among them.
+    fixtures:
+      below.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?price (AVG(?each) AS ?average) (AVG(?price - ?each) AS ?above) WHERE {
+          ?product a ex:Product ; ex:name ?name ; ex:price ?price .
+          ?any a ex:Product ; ex:price ?each
+        } GROUP BY ?product ?name ?price HAVING (?above < 0) ORDER BY DESC(?above) ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file below.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,price,average,above
+        Lamp,30,240,-210
+        Helmet,20,240,-220
+        Bell,10,240,-230
+
+  - id: two-sides
+    claim: >-
+      HAVING with a price on one side and AVG on the other is refused, with exit code 1.
+    fixtures:
+      two-sides.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?product ex:name ?name ; ex:price ?price . ?any ex:price ?each
+        } GROUP BY ?product ?name ?price HAVING (?price > AVG(?each))
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file two-sides.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "scowl ask:"
+
+  - id: own-kind
+    claim: >-
+      With the same ?kind for both, each product is compared with its own kind.
+    fixtures:
+      own-kind.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?kind ?name (AVG(?each) AS ?average) (AVG(?price - ?each) AS ?above) WHERE {
+          ?product a ex:Product ; ex:kind ?kind ; ex:name ?name ; ex:price ?price .
+          ?any a ex:Product ; ex:kind ?kind ; ex:price ?each
+        } GROUP BY ?kind ?product ?name ?price HAVING (?above > 0) ORDER BY ?kind ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file own-kind.rq
+    expect:
+      exit: 0
+      stdout: |
+        kind,name,average,above
+        part,Lamp,20,10
+
+  - id: one-kind
+    claim: >-
+      With one kind on both, the parts are compared with the average of the parts.
+    fixtures:
+      parts.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name (AVG(?price - ?each) AS ?above) WHERE {
+          ?product ex:kind "part" ; ex:name ?name ; ex:price ?price .
+          ?any ex:kind "part" ; ex:price ?each
+        } GROUP BY ?product ?name ?price HAVING (?above > 0) ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file parts.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,above
+        Lamp,10
+
+  - id: kind-on-one
+    claim: >-
+      With the kind on ?product only, they are compared with everything, and none is above the average.
+    fixtures:
+      parts-one.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name (AVG(?price - ?each) AS ?above) WHERE {
+          ?product ex:kind "part" ; ex:name ?name ; ex:price ?price .
+          ?any ex:price ?each
+        } GROUP BY ?product ?name ?price HAVING (?above > 0) ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file parts-one.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,above
+
+  - id: average-first
+    claim: >-
+      A question of its own gives the average.
+    fixtures:
+      average.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (AVG(?price) AS ?average) WHERE { ?product a ex:Product ; ex:price ?price }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file average.rq
+    expect:
+      exit: 0
+      stdout: |
+        average
+        240
+
+  - id: then-compared
+    claim: >-
+      With that number in a second question, the answer is the same product.
+    fixtures:
+      above-240.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?product a ex:Product ; ex:name ?name ; ex:price ?price FILTER(?price > 240) }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file above-240.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Bicycle
+
+  - id: no-datatype
+    claim: >-
+      Without rr:datatype in the link, the question is refused, with exit code 1.
+    fixtures:
+      plain.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+        ex:ProductTable
+            rr:logicalTable [ rr:tableName "Product" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ; rr:class ex:Product ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "Price" ] ] .
+    run: scowl ask --ontology plain.ttl --database sqlite --connection shop.db --query-file above-average.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "scowl ask:"
+
+  - id: offers
+    claim: >-
+      For the next claims, there are two offers with high prices.
+    run: sqlite3 shop.db "CREATE TABLE Offer (OfferID INTEGER, Price INTEGER); INSERT INTO Offer VALUES (1, 5000), (2, 6000)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: offers-left-out
+    claim: >-
+      With a ex:Product on both, the offers make no difference.
+    fixtures:
+      offers.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:OfferTable
+            rr:logicalTable [ rr:tableName "Offer" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/offer/{OfferID}" ; rr:class ex:Offer ] ;
+            rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .
+    run: scowl ask --ontology ontology --ontology offers.ttl --database sqlite --connection shop.db --query-file above-average.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,price,average,above
+        Bicycle,900,240,660
+
+  - id: offers-counted
+    claim: >-
+      Without it, their prices are in the average, and no product is above that.
+    fixtures:
+      anything.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name (AVG(?price - ?each) AS ?above) WHERE {
+          ?product a ex:Product ; ex:name ?name ; ex:price ?price .
+          ?any ex:price ?each
+        } GROUP BY ?product ?name ?price HAVING (?above > 0)
+    run: scowl ask --ontology ontology --ontology offers.ttl --database sqlite --connection shop.db --query-file anything.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,above
+
+  - id: cents
+    claim: >-
+      For the next claim, five products have prices with cents, and their average is 59.45.
+    run: sqlite3 shop.db "CREATE TABLE Tyre (TyreID INTEGER PRIMARY KEY, Name TEXT, Price NUMERIC); INSERT INTO Tyre VALUES (1, 'A', 59.45), (2, 'B', 58.91), (3, 'C', 59.99), (4, 'D', 59.00), (5, 'E', 59.90)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: cents-decimal
+    claim: >-
+      With xsd:decimal, the one that costs exactly that is not above it.
+    fixtures:
+      tyres.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:TyreTable
+            rr:logicalTable [ rr:tableName "Tyre" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/tyre/{TyreID}" ; rr:class ex:Product ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:decimal ] ] .
+      tyres.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?product a ex:Product ; ex:name ?name ; ex:price ?price .
+          ?any a ex:Product ; ex:price ?each
+        } GROUP BY ?product ?name ?price HAVING (AVG(?price - ?each) > 0) ORDER BY ?name
+    run: scowl ask --ontology tyres.ttl --database sqlite --connection shop.db --query-file tyres.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        C
+        E
+
+  - id: zero-price
+    claim: >-
+      For the next claim, the Pump costs 0.
+    run: sqlite3 shop.db "UPDATE Product SET Price = 0 WHERE Name = 'Pump'"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: zero-counts
+    claim: >-
+      A price of 0 pulls the average down, from 240 to 192.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file above-average.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,price,average,above
+        Bicycle,900,192,708

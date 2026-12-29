@@ -1,0 +1,122 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: save-the-answers-to-a-file
+title: Saving the Answers to a File
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file", "--most-answers", "--format"]
+exit-codes: [0, 1]
+references: [sparql11, sqlite-cli, rfc4180, powershell-redirection]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, City TEXT);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes', 'Delft'), (2, 'Zoë Cycles', 'Zwolle'), (3, 'Town, Wheels', NULL);
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:city ; rr:objectMap [ rr:column "City" ] ] .
+  stores.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?city WHERE {
+      ?store ex:name ?name OPTIONAL { ?store ex:city ?city }
+    } ORDER BY ?store
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The file has the names and all three answers, and nothing is printed.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file stores.rq > stores.csv
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        stores.csv: |
+          name,city
+          Hill Bikes,Delft
+          Zoë Cycles,Zwolle
+          "Town, Wheels",
+
+  - id: failed
+    claim: >-
+      A question that fails empties an older file. The message is not in it, and the exit code is 1.
+    fixtures:
+      wrong.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?phone WHERE { ?store ex:phone ?phone }
+      old.csv: |
+        the answers of yesterday
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file wrong.rq > old.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to phone"
+      files:
+        old.csv: ""
+
+  - id: cut-off
+    claim: >-
+      With --most-answers, the file stops at that number, with exit code 0. The message is not in it.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file stores.rq --most-answers 1 > first.csv
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "there are more answers"
+      files:
+        first.csv: |
+          name,city
+          Hill Bikes,Delft
+
+  - id: json
+    claim: >-
+      With --format json, a missing value is left out.
+    fixtures:
+      town.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?city WHERE { ?store ex:name ?name OPTIONAL { ?store ex:city ?city } FILTER(?name = "Town, Wheels") }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --format json --query-file town.rq > town.json && scowl ask --ontology ontology --database sqlite --connection shop.db --format json --query-file town.rq
+    expect:
+      exit: 0
+      stdout-matches: '"bindings":\[\s*\{"name":\{"type":"literal","value":"Town, Wheels"\}\}\s*\]'
+
+  - id: kept
+    claim: >-
+      With && and a move, a refused question leaves the old file as it was.
+    platforms: [windows]
+    fixtures:
+      keep.csv: |
+        the answers of yesterday
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file wrong.rq > new.csv && move /y new.csv keep.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to phone"
+      files:
+        keep.csv: |
+          the answers of yesterday
+
+  - id: kept-mv
+    claim: >-
+      So does && with mv.
+    platforms: [linux, macos]
+    fixtures:
+      keep.csv: |
+        the answers of yesterday
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file wrong.rq > new.csv && mv new.csv keep.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to phone"
+      files:
+        keep.csv: |
+          the answers of yesterday

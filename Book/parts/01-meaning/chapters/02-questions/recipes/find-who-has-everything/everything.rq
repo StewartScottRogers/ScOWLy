@@ -1,0 +1,8 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name WHERE {
+  ?store a ex:Store ; ex:name ?name
+  FILTER NOT EXISTS {
+    ?part ex:kind "part"
+    FILTER NOT EXISTS { ?sale ex:soldTo ?store ; ex:soldPart ?part }
+  }
+} ORDER BY ?name

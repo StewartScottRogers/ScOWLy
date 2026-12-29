@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[save-the-answers-to-a-file]]
+=== Saving the Answers to a File
+
+==== Problem
+
+You want the answers in a file, to keep or to send, and nothing lost or changed on the way.
+
+==== Solution
+
+Let the shell write the output to a file, with `>`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `stores.rq`, is in SPARQL, a language for questions; see <<sparql11>>.
+
+The answers go to standard output, and `>` puts that in `stores.csv`. Messages go to standard error, so they are on the screen and never in the file.
+
+The file has comma-separated values: a line of names, and a line for each answer. A name with a comma in it is in quotation marks, as the usual rules say; see <<rfc4180>>. The letters are in the encoding UTF-8.
+
+In Windows PowerShell 5.1, the one that comes with Windows, `>` writes the file in another encoding, UTF-16, and spoils letters with an accent. A program that expects UTF-8 cannot read the file, with accents or without. Put the command in `cmd /c "..."` there.
+
+PowerShell 7.4 and later, `cmd.exe` and the shells of Linux and macOS leave the file as it is; see <<powershell-redirection>>.
+
+`>` empties an old file before `scowl` starts. If the question then fails, the file is empty, and the exit code is 1. So write to a new name, and put it in the place of the old one only if all went well.
+
+`&&` does that: `scowl ask ... > new.csv && move /y new.csv stores.csv` in `cmd.exe`, and `mv` in place of `move /y` on Linux and macOS. In Windows PowerShell 5.1, put all of it in `cmd /c "..."`.
+
+With `--most-answers`, `scowl` stops at that number. The file ends there, with exit code 0, and only the message on the screen says that there were more. Leave the option out for a file that must be complete.
+
+For a program that reads the file, `--format json` says which values are numbers, and which are missing. Then name the file `stores.json`; see <<get-answers-as-json>>.
+
+For a spreadsheet, there is more to look out for: codes such as `0042`, and names that start with `=`. See <<save-answers-for-a-spreadsheet-in-csharp>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only. The two PowerShells were tried by hand, on Windows.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<get-answers-as-json>> for the other format.
+* <<save-answers-for-a-spreadsheet-in-csharp>> for a file that opens well in Excel.
+* <<sort-the-answers>> for lines in the same order each time.

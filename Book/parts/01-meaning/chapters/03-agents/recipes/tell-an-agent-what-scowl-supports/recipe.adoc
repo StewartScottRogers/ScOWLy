@@ -1,0 +1,52 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[tell-an-agent-what-scowl-supports]]
+=== Telling an Agent What ScOWL Supports
+
+==== Problem
+
+Your AI agent writes questions that ScOWL refuses, one after another, before it finds a form that works. You want to tell it beforehand what to write.
+
+==== Solution
+
+Give the agent a short list of rules, `agent-rules.md`, and test the forms in it with a program:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`scowl-mcp` is a server for the Model Context Protocol (MCP), which AI programs use to call tools; see <<mcp>>. An agent asks with its `ask` tool, in the language SPARQL; see <<sparql11>>.
+
+ScOWL supports a part of SPARQL. An AI model has learned all of it, and does not know which part. Each refused question costs a call, and the agent may give up before it finds a form that works.
+
+`agent-rules.md` says what to write in place of each. Copy its lines to where your agent keeps its instructions. Many read a file such as `CLAUDE.md` or `AGENTS.md` in the folder where they work.
+
+The first three rules are about other things that go wrong: words that the ontology does not have, errors that nobody looked at, and a list that ended at 200.
+
+`describe` lists the properties of a class only if the ontology has `rdfs:domain` for them, as `meaning.ttl` does here. Without that, the first rule leads nowhere.
+
+The program stands in for the agent, with no AI model. For each rule about a form it sends two questions. `refused, instead: answered` means that ScOWL refuses the one and takes the other.
+
+It ends with exit code 1 if that is not so; tried by hand, with a question that is allowed. Run it again when you get a new `scowl-mcp`. A new version may support more, and a rule that is not needed only makes the questions longer.
+
+The program does not read `agent-rules.md`. When you change a rule, change its two questions as well. It does not compare the answers either. For what each form means, see <<find-what-is-missing>>, <<count-by-size>> and <<sort-the-answers>>.
+
+A `SELECT` inside a question has no other form, so the agent must ask two questions. If yours needs that often, make a view in the database; see <<use-a-database-view-where-an-ontology-file-stops>>.
+
+Keep the list short. These are forms that a model is likely to try, and not all that ScOWL refuses. For the rest there is the message. It gives the place, and often the word.
+
+To run the program you need the .NET 10 software development kit (SDK) and `scowl-mcp` on your `PATH`, and `sqlite3` for the example database; see <<sqlite-cli>>. For the settings of a real agent, see <<ask-a-database-by-meaning-from-an-agent>>.
+
+`--ontology`, `--database` and `--connection` are set when the server starts, and mean what they mean to `scowl ask`. No tool takes them.
+
+This recipe was run on SQLite only. Whether a model keeps to the rules was not tried.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-a-database-by-meaning-from-an-agent>> for the two tools, and how to set up an agent.
+* <<find-what-is-missing-from-an-agent>> for an agent that recovers from a refused question.
+* <<explain-a-table-from-an-agent>> for what `describe` tells an agent.

@@ -1,0 +1,4 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name ?city WHERE {
+  ?store ex:name ?name OPTIONAL { ?store ex:city ?city }
+} ORDER BY ?store

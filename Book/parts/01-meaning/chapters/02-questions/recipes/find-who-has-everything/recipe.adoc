@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-who-has-everything]]
+=== Finding Who Has Everything
+
+==== Problem
+
+You want the stores that bought every one of your parts, and for the others, what they have not bought yet.
+
+==== Solution
+
+Ask for the stores for which there is no part that they did not buy:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `everything.rq`, is in SPARQL, a language for questions; see <<sparql11>>.
+
+Read it from the inside. The inner `FILTER NOT EXISTS` finds a part that the store did not buy. The outer one keeps the store when there is no such part.
+
+`?store` ties both to the store in the answer, and `?part` ties the sale to the part. With another name in either place, the question asks something else, and no message says so.
+
+Hill Bikes bought all three parts. It also bought the Bicycle, which is no part, and that makes no difference. Lake Cycles lacks one.
+
+To see what each store lacks, put the store and the part side by side, with one `FILTER NOT EXISTS`. A store that has everything is not in that list, and one that never bought anything is there once for each part.
+
+That list asks for names. If a part can lack one, ask for `?part` as well, and put its name in `OPTIONAL`. Otherwise it drops out of the list, and no message says so. That was tried by hand.
+
+You can also count: the parts that each store bought, with `COUNT(DISTINCT ?part)`, and `HAVING` with the number of parts. Without `DISTINCT`, a store that bought the Bell three times passes for one that has all three. You must know the number, and change it when there is a new part.
+
+If there is nothing to have, everybody has it all. Ask for a kind that does not exist, or make a mistake in its name, and every store is in the answer. Ask how many parts there are before you trust a long list.
+
+For two or three things that you can name, see <<find-things-that-have-both>>.
+
+The database looks at each part for each store. Tried by hand, 200 stores, 200 parts and 40,000 sales took 26 seconds. With an index on both columns, `CREATE INDEX SaleByStore ON Sale (StoreID, ProductID)`, they took less than one. Counting was fast without it.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-things-that-have-both>> for a few things that you name.
+* <<find-what-is-missing>> for more on `FILTER NOT EXISTS`.
+* <<find-what-is-bought-together>> for what goes with what.

@@ -745,3 +745,44 @@ recipes:
     and not care which column it is in.
   batch: part-1
   status: drafted
+- key: compare-each-with-the-average
+  title: Comparing Each with the Average
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want the products that cost more than the average, and how far above it each one is.
+  batch: part-1
+  status: drafted
+- key: find-who-has-everything
+  title: Finding Who Has Everything
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want the stores that bought every one of your parts, and for the others, what they have not bought yet.
+  batch: part-1
+  status: drafted
+- key: save-the-answers-to-a-file
+  title: Saving the Answers to a File
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want the answers in a file, to keep or to send, and nothing lost or changed on the way.
+  batch: part-1
+  status: drafted
+- key: tell-an-agent-what-scowl-supports
+  title: Telling an Agent What ScOWL Supports
+  part: 01-meaning
+  chapter: 03-agents
+  surface: mcp
+  protocols:
+  - ask
+  task: Your AI agent writes questions that ScOWL refuses, one after another, before it finds a form that works. You want
+    to tell it beforehand what to write.
+  batch: part-1
+  status: drafted
