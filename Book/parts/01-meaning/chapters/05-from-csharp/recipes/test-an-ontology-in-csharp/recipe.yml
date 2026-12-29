@@ -43,15 +43,15 @@ fixtures:
         rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
   known/big-orders.rq: |
     PREFIX ex: <http://example.com/shop/>
-    SELECT ?name ?total WHERE {
-      ?order ex:placedBy ?store ; ex:total ?total .
+    SELECT ?order ?name ?total WHERE {
+      ?order a ex:Order ; ex:placedBy ?store ; ex:total ?total .
       ?store ex:name ?name
       FILTER(?total > 100)
     } ORDER BY DESC(?total)
   known/big-orders.csv: |
-    name,total
-    Hill Bikes,250
-    Lake Cycles,120
+    order,name,total
+    http://example.com/shop/order/11,Hill Bikes,250
+    http://example.com/shop/order/10,Lake Cycles,120
   known/stores.rq: |
     PREFIX ex: <http://example.com/shop/>
     SELECT ?name WHERE { ?store a ex:Store ; ex:name ?name } ORDER BY ?name
@@ -107,6 +107,64 @@ cases:
       stdout: ""
       stderr-contains: "There are no questions in empty."
 
+  - id: question-gone
+    claim: >-
+      Known answers without their question end the program with exit code 2, so a test cannot disappear unseen.
+    fixtures:
+      renamed/stores.csv: |
+        name
+      renamed/shops.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?store ex:name ?name } ORDER BY ?name
+    program: test-ontology.cs
+    args: ["renamed"]
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "There is no question for stores.csv."
+
+  - id: empty-answer
+    claim: >-
+      An answer without a value is an answer too, and is not taken for the end of the file.
+    fixtures:
+      blank/total-of-store-3.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?total WHERE {
+          <http://example.com/shop/store/3> ex:name ?name
+          OPTIONAL { ?order ex:placedBy <http://example.com/shop/store/3> ; ex:total ?total }
+        }
+      blank/total-of-store-3.csv: |
+        total
+    program: test-ontology.cs
+    args: ["blank"]
+    expect:
+      exit: 1
+      stdout-matches: "^WRONG: total-of-store-3\n  answered, but not known: \n0 of 1 questions"
+
+  - id: wrong-address
+    claim: >-
+      When two orders get one address, the test finds it, because the question asks for the address.
+    fixtures:
+      ontology/tables.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+        ex:OrderTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{StoreID}" ; rr:class ex:Order ] ;
+            rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+    program: test-ontology.cs
+    args: []
+    expect:
+      exit: 1
+      stdout-matches: "^WRONG: big-orders\n"
+
   - id: wrong-column
     claim: >-
       When the ontology file links the wrong column, the test finds it. scowl check would not, because the column exists.
@@ -131,8 +189,8 @@ cases:
       exit: 1
       stdout: |
         WRONG: big-orders
-          known, but not answered: Hill Bikes,250
-          known, but not answered: Lake Cycles,120
+          known, but not answered: http://example.com/shop/order/11,Hill Bikes,250
+          known, but not answered: http://example.com/shop/order/10,Lake Cycles,120
         right: stores
         1 of 2 questions have the known answers.
 

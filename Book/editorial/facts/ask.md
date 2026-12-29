@@ -40,6 +40,8 @@ The tool `ask`, with `query`, required. Always comma-separated values, and at mo
 - On SQLite, dates are text: `2026-1-1` finds nothing, and `<= '2026-01-31'` loses the times of that day.
 - Sort pages by something unique. A filter on the last value skips those that share it.
 - JSON leaves out a missing value; CSV shows it like an empty text.
+- An address that nothing has gives no answers, with exit code 0. `store/01` finds store 1 on SQLite. A row whose text key is empty gets an address that ends in `/`, and asking for that address finds nothing. Both are probably faults in ScOWL; not reported yet.
+- In a short name, a slash needs a backslash: `ex:store\/1`. A variable as the property, the class of a thing, `IF`, paths, `rr:sqlQuery` and `rr:constant` are refused. A view works like a table.
 
 ## Recipes
 ask-a-database-by-meaning, add-up-by-meaning, ask-a-database-by-meaning-from-an-agent, find-what-is-missing, find-text-that-contains-a-word, ask-for-one-thing-or-another, ask-about-dates, ask-several-tables-as-one, get-answers-a-page-at-a-time, get-answers-as-json

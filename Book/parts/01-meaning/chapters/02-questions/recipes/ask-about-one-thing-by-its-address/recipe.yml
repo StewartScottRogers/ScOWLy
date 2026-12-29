@@ -112,7 +112,7 @@ cases:
 
   - id: quoted
     claim: >-
-      In quotation marks, the address is a text, and finds nothing.
+      In a FILTER, an address in quotation marks is a text, and finds nothing.
     fixtures:
       quoted.rq: |
         PREFIX ex: <http://example.com/shop/>
@@ -125,7 +125,7 @@ cases:
 
   - id: slash
     claim: >-
-      A short name cannot have a slash. The exit code is 1.
+      A short name with a bare slash is refused. The exit code is 1.
     fixtures:
       slash.rq: |
         PREFIX ex: <http://example.com/shop/>
@@ -135,6 +135,66 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "but found '/'"
+
+  - id: escaped-slash
+    claim: >-
+      With a backslash in front of the slash, the short name works.
+    fixtures:
+      escaped-slash.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ex:store\/1 ex:name ?name }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file escaped-slash.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+
+  - id: quoted-first
+    claim: >-
+      In front of a property, a text is an error, with exit code 1.
+    fixtures:
+      quoted-first.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { "http://example.com/shop/store/1" ex:name ?name }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file quoted-first.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "a statement cannot be about a text or a number"
+
+  - id: no-orders
+    claim: >-
+      A store without orders gives no answers to the question of the solution.
+    fixtures:
+      orders-of-store-3.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?order ?total WHERE {
+          <http://example.com/shop/store/3> ex:name ?name .
+          ?order ex:placedBy <http://example.com/shop/store/3> ; ex:total ?total
+        } ORDER BY ?order
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file orders-of-store-3.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,order,total
+
+  - id: no-orders-optional
+    claim: >-
+      With OPTIONAL around the orders, the name comes with empty cells.
+    fixtures:
+      maybe-orders-of-store-3.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?order ?total WHERE {
+          <http://example.com/shop/store/3> ex:name ?name
+          OPTIONAL { ?order ex:placedBy <http://example.com/shop/store/3> ; ex:total ?total }
+        } ORDER BY ?order
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file maybe-orders-of-store-3.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,order,total
+        Town Wheels,,
 
   - id: everything
     claim: >-

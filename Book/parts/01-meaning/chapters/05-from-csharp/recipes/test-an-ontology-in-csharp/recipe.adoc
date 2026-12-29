@@ -23,15 +23,17 @@ Work out the known answers from the data, by reading it or with SQL. Do not save
 
 `scowl check` is the first test to run, and it is quick; see <<check-that-an-ontology-fits-a-database>>. It tells you that every linked column exists. It cannot tell you that it is the right column. The claims below have a file that links `total` to the number of the order: `scowl check` finds nothing wrong, and this program does.
 
+The test sees only what the questions ask for. Ask at least once for every property, class and address that matters. `big-orders.rq` asks for `?order` for that reason: without it, two orders with one address would pass.
+
 Use a small database that is made for the test, as `shop.sql` does here. In a real one, the right answers change every day.
 
 Every question needs `ORDER BY`, and by something that no two answers share. Without it, the database may give the same lines in another order.
 
 The program compares line by line, so a line break inside a value shows as two lines. For a few known answers, that does no harm.
 
-It ends with exit code 0 when all is right, and 1 when something is not. A build server stops at an exit code that is not 0, so the program can be a step in it. That was not tried here.
+It ends with exit code 0 when all is right, 1 when something is not, and 2 when the folder has no questions or a question is gone. A build server stops at an exit code that is not 0, so the program can be a step in it. That was not tried here.
 
-A question without known answers counts as wrong, and a folder without questions is an error. Otherwise, a mistake in a file name would look like success. A folder that does not exist ends in an exception.
+A question without known answers counts as wrong, and known answers without a question are an error. Otherwise, a mistake in a file name would look like success. Folders inside `known` are not read. A folder that does not exist ends in an exception.
 
 The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example database; see <<sqlite-cli>>.
 

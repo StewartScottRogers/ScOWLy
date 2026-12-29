@@ -17,6 +17,18 @@ if (questionFiles.Length == 0)
     return 2;
 }
 
+string[] answersWithoutQuestion = Directory
+    .GetFiles(folder, "*.csv")
+    .Where(knownFile => !File.Exists(Path.ChangeExtension(knownFile, ".rq")))
+    .Select(knownFile => Path.GetFileName(knownFile))
+    .Order(StringComparer.Ordinal)
+    .ToArray();
+if (answersWithoutQuestion.Length > 0)
+{
+    Console.Error.WriteLine($"There is no question for {string.Join(", ", answersWithoutQuestion)}.");
+    return 2;
+}
+
 int rightAnswers = 0;
 foreach (string questionFile in questionFiles)
 {
@@ -64,5 +76,11 @@ static async Task<string[]> FindProblemsAsync(string questionFile)
     return differences.Length > 0 ? differences : ["The same lines, in another order or another number of times."];
 }
 
-// Line ends differ between computers, and say nothing about the answers.
-static string[] ToLines(string text) => text.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
+// Line ends differ between computers, and say nothing about the answers. Only the last one goes,
+// because an empty line can be an answer without a value.
+static string[] ToLines(string text)
+{
+    string sameLineEnds = text.ReplaceLineEndings("\n");
+    string withoutLastEnd = sameLineEnds.EndsWith('\n') ? sameLineEnds[..^1] : sameLineEnds;
+    return withoutLastEnd.Split('\n');
+}

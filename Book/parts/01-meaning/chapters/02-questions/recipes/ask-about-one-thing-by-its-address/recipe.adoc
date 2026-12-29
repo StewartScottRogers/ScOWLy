@@ -25,13 +25,15 @@ It is better than the name. Two stores can have one name, and a name can change,
 
 To find an address, ask for the thing itself: `?store` in `SELECT` gives it. Copy it as it is. In an address, some signs are written as a percent sign and a code: a part with the code `A/1 b` has `A%2F1%20b` at the end. That was tried by hand.
 
-A long address that comes back often can have a short form. `PREFIX store: <http://example.com/shop/store/>` lets you write `store:1`. A short name cannot have a slash, so `ex:store/1` is an error.
+A long address that comes back often can have a short form. `PREFIX store: <http://example.com/shop/store/>` lets you write `store:1`. In a short name, a slash needs a backslash in front of it: `ex:store\/1` works, and `ex:store/1` is an error.
 
-For several things, use `FILTER` with `IN`, as the claim below does.
+For several things, use `FILTER(?store IN (store:1, store:3))`, with that `PREFIX`.
 
 Be careful with a mistake in an address. An address that nothing has is not an error: you get no answers and exit code 0, the same as for a store without orders. If an answer is empty, ask for the name of the thing first.
 
-An address in quotation marks is a text, and finds nothing either.
+To get the name also when there are no orders, put the line about the orders in `OPTIONAL { }`. The cells for the order are then empty.
+
+An address in quotation marks is a text. In front of a property it is an error, and in a `FILTER` it finds nothing.
 
 The number is compared as a number. `store/01` found store 1 when that was tried by hand on SQLite, although no answer ever has that address.
 

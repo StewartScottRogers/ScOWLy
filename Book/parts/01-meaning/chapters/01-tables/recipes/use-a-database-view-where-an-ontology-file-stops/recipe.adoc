@@ -19,11 +19,13 @@ include::.generated/solution.adoc[]
 
 The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. A view is a `SELECT` with a name, kept in the database; see <<sqlite-view>>.
 
-`rr:tableName` takes the name of a view as well as that of a table. R2RML, the language of that file, also has `rr:sqlQuery` and `rr:constant` for this; see <<r2rml>>. `scowl` supports neither yet.
+`rr:tableName` takes the name of a view as well as that of a table. The language of that file, the RDB to RDF Mapping Language (R2RML), also has `rr:sqlQuery` and `rr:constant` for this; see <<r2rml>>. `scowl` supports neither yet.
 
 The view here does three things. `'NL' AS Country` is a fixed value. `SUM` adds up the orders, and `LEFT JOIN` with `COALESCE` keeps a store without orders, with 0. `CASE` turns the sum into a word.
 
-The word has a meaning now that nobody can see in the database. `ontology/meaning.ttl` says it: large is more than 200. When you change the number in the view, change the sentence too, because nothing compares the two.
+An answer says `large`, and not what that means. The rule is in the text of the view, and `ontology/meaning.ttl` says it in words: large is more than 200. When you change the number in the view, change the sentence too, because nothing compares the two.
+
+`DROP VIEW IF EXISTS` takes the old view away first. With `CREATE VIEW IF NOT EXISTS`, a changed rule would be ignored without a message.
 
 The view gives a store the same address as a table of stores would, so other files can say more about the same store. Link `StoreID` with the same `rr:template` everywhere.
 
@@ -31,7 +33,7 @@ A view keeps no copy. The database works it out for each question, so a new orde
 
 Whoever makes the view must be allowed to change the database, and `scowl` never does that. The login that `scowl` uses needs the right to read the view. On PostgreSQL and SQL Server, that right is given for the view itself. That was not tried here.
 
-If you may not change the database, put the sum in the question instead; see <<add-up-by-meaning>>. That is also better for something that you ask only once.
+If you may not change the database, put the sum in the question instead; see <<add-up-by-meaning>>. A fixed value can be there too: `("NL" AS ?country)`. That is also better for something that you ask only once. A word for a group needs the view, because `scowl` does not support `IF`.
 
 The question, `stores.rq`, is in SPARQL; see <<sparql11>>. `--query-file` names it, and `--ontology`, `--database` and `--connection` say which files and which database; see <<ask-a-database-by-meaning>>.
 

@@ -15,7 +15,8 @@ fixtures:
     CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
     INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
     INSERT OR IGNORE INTO Orders VALUES (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40);
-    CREATE VIEW IF NOT EXISTS StoreFacts AS
+    DROP VIEW IF EXISTS StoreFacts;
+    CREATE VIEW StoreFacts AS
       SELECT Store.StoreID, Name, 'NL' AS Country, COALESCE(SUM(Total), 0) AS Bought,
              CASE WHEN SUM(Total) > 200 THEN 'large' ELSE 'small' END AS Size
       FROM Store LEFT JOIN Orders ON Orders.StoreID = Store.StoreID
@@ -89,6 +90,62 @@ cases:
       exit: 0
       stdout: |
         5 of 5 linked columns are in the database.
+
+  - id: fixed-value-in-the-question
+    claim: >-
+      A fixed value can be in the question.
+    fixtures:
+      country.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ("NL" AS ?country) WHERE { ?store ex:name ?name } ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file country.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,country
+        Hill Bikes,NL
+        Lake Cycles,NL
+        Town Wheels,NL
+
+  - id: with-a-table
+    claim: >-
+      A file that links the table of orders works beside the view, because the address of a store is the same.
+    fixtures:
+      orders.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:OrderTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+            rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+      orders-of-large.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?size ?total WHERE {
+          ?order ex:placedBy ?store ; ex:total ?total .
+          ?store ex:name ?name ; ex:size ?size FILTER(?size = 'large')
+        } ORDER BY ?total
+    run: scowl ask --ontology ontology --ontology orders.ttl --database sqlite --connection shop.db --query-file orders-of-large.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,size,total
+        Hill Bikes,large,40
+        Hill Bikes,large,250
+
+  - id: no-if
+    claim: >-
+      scowl refuses IF, so a word for a group cannot be made in the question. The exit code is 1.
+    fixtures:
+      if.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name (IF(?bought > 200, "large", "small") AS ?word) WHERE { ?store ex:name ?name ; ex:bought ?bought }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file if.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "ScOWL does not support IF yet."
 
   - id: new-order
     claim: >-
