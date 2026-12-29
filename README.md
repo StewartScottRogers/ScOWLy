@@ -48,6 +48,8 @@ ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOW
 | [Using an Ontology Saved as RDF/XML](Book/parts/01-meaning/chapters/01-tables/recipes/use-an-ontology-saved-as-rdf-xml/recipe.adoc) | Accepted |
 | [Using a Database View Where an Ontology File Stops](Book/parts/01-meaning/chapters/01-tables/recipes/use-a-database-view-where-an-ontology-file-stops/recipe.adoc) | Accepted |
 | [Linking a Table Whose Key Has Two Columns](Book/parts/01-meaning/chapters/01-tables/recipes/link-a-table-whose-key-has-two-columns/recipe.adoc) | Accepted |
+| [Showing Words Instead of Codes](Book/parts/01-meaning/chapters/01-tables/recipes/show-words-instead-of-codes/recipe.adoc) | Accepted |
+| [Linking Several Columns with One Meaning](Book/parts/01-meaning/chapters/01-tables/recipes/link-several-columns-with-one-meaning/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning](Book/parts/01-meaning/chapters/02-questions/recipes/ask-a-database-by-meaning/recipe.adoc) | Accepted |
 | [Adding Up and Counting by Meaning](Book/parts/01-meaning/chapters/02-questions/recipes/add-up-by-meaning/recipe.adoc) | Accepted |
 | [Finding What Is Missing](Book/parts/01-meaning/chapters/02-questions/recipes/find-what-is-missing/recipe.adoc) | Accepted |
@@ -68,6 +70,18 @@ ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOW
 | [Finding Things That Have Both](Book/parts/01-meaning/chapters/02-questions/recipes/find-things-that-have-both/recipe.adoc) | Accepted |
 | [Keeping a Running Total](Book/parts/01-meaning/chapters/02-questions/recipes/keep-a-running-total/recipe.adoc) | Accepted |
 | [Finding the Top Three](Book/parts/01-meaning/chapters/02-questions/recipes/find-the-top-three/recipe.adoc) | Accepted |
+| [Finding Gaps in a Series of Numbers](Book/parts/01-meaning/chapters/02-questions/recipes/find-gaps-in-a-series-of-numbers/recipe.adoc) | Accepted |
+| [Finding Bookings That Overlap](Book/parts/01-meaning/chapters/02-questions/recipes/find-bookings-that-overlap/recipe.adoc) | Accepted |
+| [Finding What Changed between Two Tables](Book/parts/01-meaning/chapters/02-questions/recipes/find-what-changed-between-two-tables/recipe.adoc) | Accepted |
+| [Counting by Size](Book/parts/01-meaning/chapters/02-questions/recipes/count-by-size/recipe.adoc) | Accepted |
+| [Sorting the Answers](Book/parts/01-meaning/chapters/02-questions/recipes/sort-the-answers/recipe.adoc) | Accepted |
+| [Comparing Two Periods](Book/parts/01-meaning/chapters/02-questions/recipes/compare-two-periods/recipe.adoc) | Accepted |
+| [Comparing Each with the Average](Book/parts/01-meaning/chapters/02-questions/recipes/compare-each-with-the-average/recipe.adoc) | Accepted |
+| [Finding Who Has Everything](Book/parts/01-meaning/chapters/02-questions/recipes/find-who-has-everything/recipe.adoc) | Accepted |
+| [Saving the Answers to a File](Book/parts/01-meaning/chapters/02-questions/recipes/save-the-answers-to-a-file/recipe.adoc) | Accepted |
+| [Finding Who Stopped Buying](Book/parts/01-meaning/chapters/02-questions/recipes/find-who-stopped-buying/recipe.adoc) | Accepted |
+| [Reading a Table of Names and Values](Book/parts/01-meaning/chapters/02-questions/recipes/read-a-table-of-names-and-values/recipe.adoc) | Accepted |
+| [Adding Up by Month](Book/parts/01-meaning/chapters/02-questions/recipes/add-up-by-month/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/ask-a-database-by-meaning-from-an-agent/recipe.adoc) | Accepted |
 | [Finding Text That Contains a Word from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/find-text-that-contains-a-word-from-an-agent/recipe.adoc) | Accepted |
 | [Finding What Is Missing from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/find-what-is-missing-from-an-agent/recipe.adoc) | Accepted |
@@ -76,6 +90,8 @@ ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOW
 | [Adding Up and Counting by Meaning from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/add-up-by-meaning-from-an-agent/recipe.adoc) | Accepted |
 | [Asking About Dates from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/ask-about-dates-from-an-agent/recipe.adoc) | Accepted |
 | [Keeping a Column from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/keep-a-column-from-an-agent/recipe.adoc) | Accepted |
+| [Asking Two Databases from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/ask-two-databases-from-an-agent/recipe.adoc) | Accepted |
+| [Telling an Agent What ScOWL Supports](Book/parts/01-meaning/chapters/03-agents/recipes/tell-an-agent-what-scowl-supports/recipe.adoc) | Accepted |
 | [Finding Out What Your ScOWL Can Do](Book/parts/01-meaning/chapters/04-the-program/recipes/find-out-what-your-scowl-can-do/recipe.adoc) | Accepted |
 | [Installing ScOWL](Book/parts/01-meaning/chapters/04-the-program/recipes/install-scowl/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/ask-a-database-by-meaning-in-csharp/recipe.adoc) | Accepted |
@@ -94,6 +110,13 @@ ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOW
 | [Joining Answers from Two Databases in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/join-answers-from-two-databases-in-csharp/recipe.adoc) | Accepted |
 | [Saving Answers for a Spreadsheet in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/save-answers-for-a-spreadsheet-in-csharp/recipe.adoc) | Accepted |
 | [Testing an Ontology with Known Answers in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/test-an-ontology-in-csharp/recipe.adoc) | Accepted |
+| [Giving an Agent One Fixed Question in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/give-an-agent-one-fixed-question-in-csharp/recipe.adoc) | Accepted |
+| [Asking Several Questions at Once in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/ask-several-questions-at-once-in-csharp/recipe.adoc) | Accepted |
+| [Checking the Data in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/check-the-data-in-csharp/recipe.adoc) | Accepted |
+| [Writing a Data Dictionary in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/write-a-data-dictionary-in-csharp/recipe.adoc) | Accepted |
+| [Getting Only What Is New in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/get-only-what-is-new-in-csharp/recipe.adoc) | Accepted |
+| [Keeping the Answers for a While in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/keep-the-answers-for-a-while-in-csharp/recipe.adoc) | Accepted |
+| [Asking the Same Question of Several Databases in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/ask-the-same-question-of-several-databases-in-csharp/recipe.adoc) | Accepted |
 
 ## Where the databases and ontologies come from
 

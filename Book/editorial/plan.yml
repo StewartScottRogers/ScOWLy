@@ -624,7 +624,7 @@ recipes:
   - ask
   task: Your invoices are numbered one after another, and you want to know which numbers are missing.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: find-bookings-that-overlap
   title: Finding Bookings That Overlap
   part: 01-meaning
@@ -634,7 +634,7 @@ recipes:
   - ask
   task: Two people booked the same room at the same time, and you want to find every such pair.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: find-what-changed-between-two-tables
   title: Finding What Changed between Two Tables
   part: 01-meaning
@@ -645,7 +645,7 @@ recipes:
   task: You have the old price list in one table and the new one in another, and you want to know what changed, what is gone
     and what is new.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: count-by-size
   title: Counting by Size
   part: 01-meaning
@@ -656,7 +656,7 @@ recipes:
   task: You want to know how many orders are small, how many are of a middle size and how many are large, and what each size
     comes to.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: give-an-agent-one-fixed-question-in-csharp
   title: Giving an Agent One Fixed Question in C#
   part: 01-meaning
@@ -667,7 +667,7 @@ recipes:
   task: An AI agent should be able to look up the orders of a store, and nothing else. With the `ask` tool of `scowl-mcp`,
     it can ask for everything that the ontology links.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: ask-two-databases-from-an-agent
   title: Asking Two Databases from an Agent
   part: 01-meaning
@@ -678,7 +678,7 @@ recipes:
   task: The orders are in one database and the help desk in another. You want your AI agent to say which big customers have
     a ticket open.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: ask-several-questions-at-once-in-csharp
   title: Asking Several Questions at Once in C#
   part: 01-meaning
@@ -688,7 +688,7 @@ recipes:
   - ask
   task: A page in your C# program needs the answers to several questions. Asked one after another, the waiting adds up.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: check-the-data-in-csharp
   title: Checking the Data in C#
   part: 01-meaning
@@ -699,7 +699,7 @@ recipes:
   task: Orders without a store and totals below zero get into the database, and you find out weeks later. You want a program
     that looks for them every night.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: sort-the-answers
   title: Sorting the Answers
   part: 01-meaning
@@ -710,7 +710,7 @@ recipes:
   task: 'You want the answers in the order that a person expects: names from A to Z, whatever their capitals, and the ones
     without a value at the end.'
   batch: part-1
-  status: drafted
+  status: accepted
 - key: compare-two-periods
   title: Comparing Two Periods
   part: 01-meaning
@@ -720,7 +720,7 @@ recipes:
   - ask
   task: You want to see, for each store, what it bought in January and in February, side by side, and how much that changed.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: show-words-instead-of-codes
   title: Showing Words Instead of Codes
   part: 01-meaning
@@ -732,7 +732,7 @@ recipes:
   task: Your table holds a code, such as 2, and another table says that 2 means "closed". You want the word in the answers,
     and not the code.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: link-several-columns-with-one-meaning
   title: Linking Several Columns with One Meaning
   part: 01-meaning
@@ -744,7 +744,7 @@ recipes:
   task: Your table has several columns for one kind of value, such as `Phone1` and `Phone2`. You want to ask for a phone number,
     and not care which column it is in.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: compare-each-with-the-average
   title: Comparing Each with the Average
   part: 01-meaning
@@ -754,7 +754,7 @@ recipes:
   - ask
   task: You want the products that cost more than the average, and how far above it each one is.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: find-who-has-everything
   title: Finding Who Has Everything
   part: 01-meaning
@@ -764,7 +764,7 @@ recipes:
   - ask
   task: You want the stores that bought every one of your parts, and for the others, what they have not bought yet.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: save-the-answers-to-a-file
   title: Saving the Answers to a File
   part: 01-meaning
@@ -774,7 +774,7 @@ recipes:
   - ask
   task: You want the answers in a file, to keep or to send, and nothing lost or changed on the way.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: tell-an-agent-what-scowl-supports
   title: Telling an Agent What ScOWL Supports
   part: 01-meaning
@@ -785,7 +785,7 @@ recipes:
   task: Your AI agent writes questions that ScOWL refuses, one after another, before it finds a form that works. You want
     to tell it beforehand what to write.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: find-who-stopped-buying
   title: Finding Who Stopped Buying
   part: 01-meaning
@@ -795,7 +795,7 @@ recipes:
   - ask
   task: You want the stores that used to order and have not done so lately, with the day of their last order.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: read-a-table-of-names-and-values
   title: Reading a Table of Names and Values
   part: 01-meaning
@@ -806,7 +806,7 @@ recipes:
   task: 'Your table keeps its facts as rows, with a column for the name of the fact and one for its value: `colour`, `red`.
     You want one line for each product, with its colour and its weight side by side.'
   batch: part-1
-  status: drafted
+  status: accepted
 - key: write-a-data-dictionary-in-csharp
   title: Writing a Data Dictionary in C#
   part: 01-meaning
@@ -817,7 +817,7 @@ recipes:
   task: New colleagues ask what the tables mean. You want one document that explains all of them, made from the ontology files,
     so that it is never out of date.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: get-only-what-is-new-in-csharp
   title: Getting Only What Is New in C#
   part: 01-meaning
@@ -827,7 +827,7 @@ recipes:
   - ask
   task: Every hour, your C# program must pass on the orders that came in since the last time, each one once.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: add-up-by-month
   title: Adding Up by Month
   part: 01-meaning
@@ -837,7 +837,7 @@ recipes:
   - ask
   task: You want the number of orders and their sum for each month, and your table holds the day of each order.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: keep-the-answers-for-a-while-in-csharp
   title: Keeping the Answers for a While in C#
   part: 01-meaning
@@ -847,7 +847,7 @@ recipes:
   - ask
   task: Your program asks the same slow question many times a day, and an answer of ten minutes ago is good enough.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: ask-the-same-question-of-several-databases-in-csharp
   title: Asking the Same Question of Several Databases in C#
   part: 01-meaning
@@ -857,4 +857,4 @@ recipes:
   - ask
   task: Each of your branches has a database of its own, all with the same tables. You want one answer about all of them.
   batch: part-1
-  status: drafted
+  status: accepted
