@@ -67,11 +67,15 @@ ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOW
 | [Finding What Is Bought Together](Book/parts/01-meaning/chapters/02-questions/recipes/find-what-is-bought-together/recipe.adoc) | Accepted |
 | [Finding Things That Have Both](Book/parts/01-meaning/chapters/02-questions/recipes/find-things-that-have-both/recipe.adoc) | Accepted |
 | [Keeping a Running Total](Book/parts/01-meaning/chapters/02-questions/recipes/keep-a-running-total/recipe.adoc) | Accepted |
+| [Finding the Top Three](Book/parts/01-meaning/chapters/02-questions/recipes/find-the-top-three/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/ask-a-database-by-meaning-from-an-agent/recipe.adoc) | Accepted |
 | [Finding Text That Contains a Word from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/find-text-that-contains-a-word-from-an-agent/recipe.adoc) | Accepted |
 | [Finding What Is Missing from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/find-what-is-missing-from-an-agent/recipe.adoc) | Accepted |
 | [Getting Answers a Page at a Time from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/get-answers-a-page-at-a-time-from-an-agent/recipe.adoc) | Accepted |
 | [Explaining a Table to an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/explain-a-table-from-an-agent/recipe.adoc) | Accepted |
+| [Adding Up and Counting by Meaning from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/add-up-by-meaning-from-an-agent/recipe.adoc) | Accepted |
+| [Asking About Dates from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/ask-about-dates-from-an-agent/recipe.adoc) | Accepted |
+| [Keeping a Column from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/keep-a-column-from-an-agent/recipe.adoc) | Accepted |
 | [Finding Out What Your ScOWL Can Do](Book/parts/01-meaning/chapters/04-the-program/recipes/find-out-what-your-scowl-can-do/recipe.adoc) | Accepted |
 | [Installing ScOWL](Book/parts/01-meaning/chapters/04-the-program/recipes/install-scowl/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/ask-a-database-by-meaning-in-csharp/recipe.adoc) | Accepted |

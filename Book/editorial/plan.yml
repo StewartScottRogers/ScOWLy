@@ -578,7 +578,7 @@ recipes:
   - ask
   task: You want the three products with the highest prices, and if two share the third place, you want to see both.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: add-up-by-meaning-from-an-agent
   title: Adding Up and Counting by Meaning from an Agent
   part: 01-meaning
@@ -590,7 +590,7 @@ recipes:
     up a part of them and call it the total.
   batch: part-1
   triplet: add-up-by-meaning
-  status: drafted
+  status: accepted
 - key: ask-about-dates-from-an-agent
   title: Asking About Dates from an Agent
   part: 01-meaning
@@ -603,7 +603,7 @@ recipes:
     does not know how the dates are written.
   batch: part-1
   triplet: ask-about-dates
-  status: drafted
+  status: accepted
 - key: keep-a-column-from-an-agent
   title: Keeping a Column from an Agent
   part: 01-meaning
@@ -614,4 +614,4 @@ recipes:
   - describe
   task: Your AI agent answers questions about customers. One column, such as the credit limit, is not for the agent to see.
   batch: part-1
-  status: drafted
+  status: accepted
