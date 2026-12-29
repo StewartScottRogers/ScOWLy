@@ -118,7 +118,7 @@ recipes:
   - check
   task: You want to ask for something that no column holds, such as a sum or a fixed value, and an ontology file cannot say it.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: link-a-table-that-joins-two-others
   title: Linking a Table That Joins Two Others
   part: 01-meaning
@@ -249,7 +249,7 @@ recipes:
   - ask
   task: An answer gave you the address of a store, and you want to know more about that one store.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: find-duplicates
   title: Finding Duplicates
   part: 01-meaning
@@ -516,7 +516,7 @@ recipes:
   - ask
   task: Somebody changes an ontology file, the questions still work, and the answers are wrong. You want to notice that first.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: give-up-on-a-long-question-in-csharp
   title: Giving Up on a Question That Takes Too Long in C#
   part: 01-meaning

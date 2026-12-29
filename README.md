@@ -46,6 +46,7 @@ ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOW
 | [Writing the Ontology Files for a Table](Book/parts/01-meaning/chapters/01-tables/recipes/write-an-ontology-for-a-table/recipe.adoc) | Accepted |
 | [Linking a Table That Joins Two Others](Book/parts/01-meaning/chapters/01-tables/recipes/link-a-table-that-joins-two-others/recipe.adoc) | Accepted |
 | [Using an Ontology Saved as RDF/XML](Book/parts/01-meaning/chapters/01-tables/recipes/use-an-ontology-saved-as-rdf-xml/recipe.adoc) | Accepted |
+| [Using a Database View Where an Ontology File Stops](Book/parts/01-meaning/chapters/01-tables/recipes/use-a-database-view-where-an-ontology-file-stops/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning](Book/parts/01-meaning/chapters/02-questions/recipes/ask-a-database-by-meaning/recipe.adoc) | Accepted |
 | [Adding Up and Counting by Meaning](Book/parts/01-meaning/chapters/02-questions/recipes/add-up-by-meaning/recipe.adoc) | Accepted |
 | [Finding What Is Missing](Book/parts/01-meaning/chapters/02-questions/recipes/find-what-is-missing/recipe.adoc) | Accepted |
@@ -61,6 +62,7 @@ ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOW
 | [Finding the Newest of Each](Book/parts/01-meaning/chapters/02-questions/recipes/find-the-newest-of-each/recipe.adoc) | Accepted |
 | [Asking the Chinook Music Store](Book/parts/01-meaning/chapters/02-questions/recipes/ask-the-chinook-music-store/recipe.adoc) | Accepted |
 | [Calculating with Prices and Quantities](Book/parts/01-meaning/chapters/02-questions/recipes/calculate-with-prices-and-quantities/recipe.adoc) | Accepted |
+| [Asking about One Thing by Its Address](Book/parts/01-meaning/chapters/02-questions/recipes/ask-about-one-thing-by-its-address/recipe.adoc) | Accepted |
 | [Asking a Database a Question by Meaning from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/ask-a-database-by-meaning-from-an-agent/recipe.adoc) | Accepted |
 | [Finding Text That Contains a Word from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/find-text-that-contains-a-word-from-an-agent/recipe.adoc) | Accepted |
 | [Finding What Is Missing from an Agent](Book/parts/01-meaning/chapters/03-agents/recipes/find-what-is-missing-from-an-agent/recipe.adoc) | Accepted |
@@ -83,6 +85,7 @@ ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOW
 | [Answering a Question over HTTP in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/answer-a-question-over-http-in-csharp/recipe.adoc) | Accepted |
 | [Joining Answers from Two Databases in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/join-answers-from-two-databases-in-csharp/recipe.adoc) | Accepted |
 | [Saving Answers for a Spreadsheet in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/save-answers-for-a-spreadsheet-in-csharp/recipe.adoc) | Accepted |
+| [Testing an Ontology with Known Answers in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/test-an-ontology-in-csharp/recipe.adoc) | Accepted |
 
 ## Where the databases and ontologies come from
 
