@@ -1,0 +1,8 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?size (COUNT(?order) AS ?orders) (SUM(?total) AS ?sold) WHERE {
+  { ?order ex:total ?total FILTER(?total < 100) BIND("1 under 100" AS ?size) }
+  UNION
+  { ?order ex:total ?total FILTER(?total >= 100 && ?total < 500) BIND("2 from 100" AS ?size) }
+  UNION
+  { ?order ex:total ?total FILTER(?total >= 500) BIND("3 from 500" AS ?size) }
+} GROUP BY ?size ORDER BY ?size

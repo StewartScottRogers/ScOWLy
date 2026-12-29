@@ -1,0 +1,15 @@
+@prefix ex:  <http://example.com/shop/> .
+@prefix rr:  <http://www.w3.org/ns/r2rml#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:OldPriceTable
+    rr:logicalTable [ rr:tableName "OldPrice" ] ;
+    rr:subjectMap [ rr:template "http://example.com/shop/product/{Code}" ] ;
+    rr:predicateObjectMap [ rr:predicate ex:oldCode ; rr:objectMap [ rr:column "Code" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:oldPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .
+
+ex:NewPriceTable
+    rr:logicalTable [ rr:tableName "NewPrice" ] ;
+    rr:subjectMap [ rr:template "http://example.com/shop/product/{Code}" ] ;
+    rr:predicateObjectMap [ rr:predicate ex:newCode ; rr:objectMap [ rr:column "Code" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:newPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .

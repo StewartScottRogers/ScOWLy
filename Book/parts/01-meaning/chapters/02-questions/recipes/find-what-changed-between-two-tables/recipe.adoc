@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-what-changed-between-two-tables]]
+=== Finding What Changed between Two Tables
+
+==== Problem
+
+You have the old price list in one table and the new one in another, and you want to know what changed, what is gone and what is new.
+
+==== Solution
+
+Link both tables to the same things, and ask for the three kinds of change in one question:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `changes.rq`, is in SPARQL, a language for questions; see <<sparql11>>.
+
+Look at `rr:template` in `tables.ttl`. Both links make the same address from the code, so a helmet in the old list and a helmet in the new one are one thing. It has an `oldPrice` and a `newPrice`.
+
+That is what everything depends on. With `old/{Code}` in one link and `new/{Code}` in the other, no product is in both lists. The answer then says that all are gone and all are new, with exit code 0.
+
+The question has three parts with `UNION` between them. The first compares the two prices. The second gives the products with no code in the new table, and the third those with no code in the old one. `BIND` puts a word before each line, to say which part it came from.
+
+An empty place in the answer is a value that does not exist: the lamp has no new price.
+
+For the size of a change, write `(?new - ?old AS ?more)` after `SELECT`. With `FILTER(?new > ?old)`, you get only the prices that went up. Calculations need `rr:datatype` in the link, as here.
+
+One kind of change is in none of the three parts: a product that is still in the new table, and has lost its price. Its code is there, so it is not gone. It has no new price to compare, so it is not changed. A question of its own finds it: both codes, an old price, and `FILTER NOT EXISTS` for the new one.
+
+The two tables must be in one database. For two databases, see <<join-answers-from-two-databases-in-csharp>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-what-is-missing>> for more on `FILTER NOT EXISTS`.
+* <<ask-several-tables-as-one>> for tables that hold the same kind of thing.
+* <<calculate-with-prices-and-quantities>> for more on calculations.

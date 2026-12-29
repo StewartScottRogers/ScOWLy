@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-bookings-that-overlap]]
+=== Finding Bookings That Overlap
+
+==== Problem
+
+Two people booked the same room at the same time, and you want to find every such pair.
+
+==== Solution
+
+Two bookings overlap when each one starts before the other ends. Ask for that:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `overlaps.rq`, is in SPARQL, a language for questions; see <<sparql11>>.
+
+`?a` and `?b` are two bookings with the same `?room`. The two conditions on the times are enough for every kind of overlap. Bookings 1 and 2 overlap partly, and booking 5 lies inside booking 4.
+
+Booking 3 starts at the moment that booking 2 ends, and that is no overlap. If you need time between two bookings, to clean the room for example, write `+<=+` in place of `<` for the times. Bookings that touch are then given too.
+
+`?first < ?second` gives each pair once. With `!=` it comes twice, the second time turned round. With no such condition, each booking would overlap itself.
+
+To see what is in the way of a new booking, put its two times in the question, and ask for one booking only: it starts before the new one ends, and ends after the new one starts.
+
+For the rooms that are free, put the same condition inside `FILTER NOT EXISTS`. The answer has only rooms that somebody has booked at some time, because this table knows no others. If you have a table of rooms, start from that.
+
+A booking without an end is left out, and no message says so. If a missing end means "until further notice", put each end in `OPTIONAL`, and let `!BOUND(?endB)` count as an end that never comes.
+
+The times here are texts, and SQLite compares them as texts. That works when all are written the same way, with the year first and with the zeros; see <<ask-about-dates>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-duplicates>> for two rows that say the same.
+* <<find-what-is-missing>> for more on `FILTER NOT EXISTS`.
+* <<ask-about-dates>> for periods, and how dates are written.

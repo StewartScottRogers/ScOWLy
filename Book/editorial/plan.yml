@@ -615,3 +615,45 @@ recipes:
   task: Your AI agent answers questions about customers. One column, such as the credit limit, is not for the agent to see.
   batch: part-1
   status: accepted
+- key: find-gaps-in-a-series-of-numbers
+  title: Finding Gaps in a Series of Numbers
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: Your invoices are numbered one after another, and you want to know which numbers are missing.
+  batch: part-1
+  status: drafted
+- key: find-bookings-that-overlap
+  title: Finding Bookings That Overlap
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: Two people booked the same room at the same time, and you want to find every such pair.
+  batch: part-1
+  status: drafted
+- key: find-what-changed-between-two-tables
+  title: Finding What Changed between Two Tables
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You have the old price list in one table and the new one in another, and you want to know what changed, what is gone
+    and what is new.
+  batch: part-1
+  status: drafted
+- key: count-by-size
+  title: Counting by Size
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want to know how many orders are small, how many are of a middle size and how many are large, and what each size
+    comes to.
+  batch: part-1
+  status: drafted

@@ -1,0 +1,10 @@
+@prefix ex: <http://example.com/rooms/> .
+@prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+ex:BookingTable
+    rr:logicalTable [ rr:tableName "Booking" ] ;
+    rr:subjectMap [ rr:template "http://example.com/rooms/booking/{BookingID}" ; rr:class ex:Booking ] ;
+    rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "BookingID" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:room ; rr:objectMap [ rr:column "Room" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:startsAt ; rr:objectMap [ rr:column "StartsAt" ] ] ;
+    rr:predicateObjectMap [ rr:predicate ex:endsAt ; rr:objectMap [ rr:column "EndsAt" ] ] .

@@ -1,0 +1,8 @@
+@prefix ex:  <http://example.com/shop/> .
+@prefix rr:  <http://www.w3.org/ns/r2rml#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:OrderTable
+    rr:logicalTable [ rr:tableName "Orders" ] ;
+    rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+    rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ; rr:datatype xsd:integer ] ] .

@@ -1,0 +1,160 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: count-by-size
+title: Counting by Size
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, Total INTEGER);
+    INSERT OR IGNORE INTO Orders VALUES (1, 20), (2, 45), (3, 100), (4, 250), (5, 400), (6, 1000), (7, NULL);
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+    @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ; rr:datatype xsd:integer ] ] .
+  sizes.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?size (COUNT(?order) AS ?orders) (SUM(?total) AS ?sold) WHERE {
+      { ?order ex:total ?total FILTER(?total < 100) BIND("1 under 100" AS ?size) }
+      UNION
+      { ?order ex:total ?total FILTER(?total >= 100 && ?total < 500) BIND("2 from 100" AS ?size) }
+      UNION
+      { ?order ex:total ?total FILTER(?total >= 500) BIND("3 from 500" AS ?size) }
+    } GROUP BY ?size ORDER BY ?size
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Each order is counted in one size, and the order of exactly 100 is in the second.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file sizes.rq
+    expect:
+      exit: 0
+      stdout: |
+        size,orders,sold
+        1 under 100,2,65
+        2 from 100,3,750
+        3 from 500,1,1000
+
+  - id: one-by-one
+    claim: >-
+      Without the calculations and GROUP BY, the question gives the size of each order.
+    fixtures:
+      one-by-one.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?order ?total ?size WHERE {
+          { ?order ex:total ?total FILTER(?total < 100) BIND("1 under 100" AS ?size) }
+          UNION
+          { ?order ex:total ?total FILTER(?total >= 100 && ?total < 500) BIND("2 from 100" AS ?size) }
+          UNION
+          { ?order ex:total ?total FILTER(?total >= 500) BIND("3 from 500" AS ?size) }
+        } ORDER BY ?total
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file one-by-one.rq
+    expect:
+      exit: 0
+      stdout: |
+        order,total,size
+        http://example.com/shop/order/1,20,1 under 100
+        http://example.com/shop/order/2,45,1 under 100
+        http://example.com/shop/order/3,100,2 from 100
+        http://example.com/shop/order/4,250,2 from 100
+        http://example.com/shop/order/5,400,2 from 100
+        http://example.com/shop/order/6,1000,3 from 500
+
+  - id: both-ends
+    claim: >-
+      With <= 100 in the first size and >= 100 in the second, the order of 100 is counted twice, and no message says so.
+    fixtures:
+      both-ends.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?size (COUNT(?order) AS ?orders) WHERE {
+          { ?order ex:total ?total FILTER(?total <= 100) BIND("1 up to 100" AS ?size) }
+          UNION
+          { ?order ex:total ?total FILTER(?total >= 100) BIND("2 from 100" AS ?size) }
+        } GROUP BY ?size ORDER BY ?size
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file both-ends.rq
+    expect:
+      exit: 0
+      stdout: |
+        size,orders
+        1 up to 100,3
+        2 from 100,4
+
+  - id: check-the-count
+    claim: >-
+      There are seven orders, and six of them have a total.
+    fixtures:
+      count.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (COUNT(?order) AS ?orders) (COUNT(?total) AS ?with_total) WHERE {
+          ?order a ex:Order OPTIONAL { ?order ex:total ?total }
+        }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file count.rq
+    expect:
+      exit: 0
+      stdout: |
+        orders,with_total
+        7,6
+
+  - id: unknown-size
+    claim: >-
+      One more part with FILTER NOT EXISTS counts the orders without a total.
+    fixtures:
+      unknown.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?size (COUNT(?order) AS ?orders) WHERE {
+          { ?order ex:total ?total BIND("known" AS ?size) }
+          UNION
+          { ?order a ex:Order FILTER NOT EXISTS { ?order ex:total ?none } BIND("unknown" AS ?size) }
+        } GROUP BY ?size ORDER BY ?size
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file unknown.rq
+    expect:
+      exit: 0
+      stdout: |
+        size,orders
+        known,6
+        unknown,1
+
+  - id: empty-size
+    claim: >-
+      A size that no order has gets no line.
+    fixtures:
+      empty.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?size (COUNT(?order) AS ?orders) WHERE {
+          { ?order ex:total ?total FILTER(?total < 5000) BIND("1 under 5000" AS ?size) }
+          UNION
+          { ?order ex:total ?total FILTER(?total >= 5000) BIND("2 from 5000" AS ?size) }
+        } GROUP BY ?size ORDER BY ?size
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file empty.rq
+    expect:
+      exit: 0
+      stdout: |
+        size,orders
+        1 under 5000,6
+
+  - id: if-refused
+    claim: >-
+      IF, which would do this in one part, is refused with exit code 1.
+    fixtures:
+      if.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?order ?size WHERE { ?order ex:total ?total BIND(IF(?total < 100, "small", "large") AS ?size) }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file if.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "IF"

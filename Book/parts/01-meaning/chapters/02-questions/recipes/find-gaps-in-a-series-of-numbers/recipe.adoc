@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-gaps-in-a-series-of-numbers]]
+=== Finding Gaps in a Series of Numbers
+
+==== Problem
+
+Your invoices are numbered one after another, and you want to know which numbers are missing.
+
+==== Solution
+
+Find each number that the next one does not follow, and the first number that comes after it:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `gaps.rq`, is in SPARQL, a language for questions; see <<sparql11>>.
+
+`FILTER NOT EXISTS` keeps a number when no invoice has that number plus one. `MIN(?later)` is then the first number after the gap. After 1002 comes 1004, so 1003 is missing. After 1004 comes 1007, so 1005 and 1006 are.
+
+The last invoice has nothing after it, so it is not a gap, and it is left out.
+
+A shorter question gives `?number + 1` for each number that is not followed. It shows 1003 and 1005, and not 1006, because it knows only where a gap begins. It also gives 1009, the number that the next invoice will get.
+
+Neither question sees what is missing before the first number or after the last. Ask for `MIN` and `MAX`, and compare them with what you expect.
+
+The link gives the column `rr:datatype xsd:integer`. Without it, ScOWL does not know that the column is a number. It then refuses `?number + 1`, with exit code 1.
+
+If the table holds more than one series, put the series on all three invoices in the question. With it on the first alone, the numbers of the other series count as used. Here the gap after 1002 then ends too early, and no message says so.
+
+A number that is used twice is not reported. For those, see <<find-duplicates>>.
+
+A gap is a question and not yet a fault. A cancelled invoice can leave one, and so can a database that gives out a number and then does not use it.
+
+For days without orders, this is the wrong recipe, because `scowl` does not calculate with dates.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-what-is-missing>> for things that lack something.
+* <<find-duplicates>> for numbers that are used twice.
+* <<calculate-with-prices-and-quantities>> for more on calculations.

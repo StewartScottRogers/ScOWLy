@@ -1,0 +1,155 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: find-gaps-in-a-series-of-numbers
+title: Finding Gaps in a Series of Numbers
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Invoice (InvoiceID INTEGER PRIMARY KEY, Number INTEGER, Series TEXT);
+    INSERT OR IGNORE INTO Invoice VALUES
+      (1, 1001, 'shop'), (2, 1002, 'shop'), (3, 1004, 'web'), (4, 1007, 'shop'), (5, 1008, 'web');
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+    @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+    ex:InvoiceTable
+        rr:logicalTable [ rr:tableName "Invoice" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ; rr:class ex:Invoice ] ;
+        rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "Number" ; rr:datatype xsd:integer ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:series ; rr:objectMap [ rr:column "Series" ] ] .
+  gaps.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?number (MIN(?later) AS ?next) WHERE {
+      ?invoice ex:number ?number .
+      ?other ex:number ?later FILTER(?later > ?number)
+      FILTER NOT EXISTS { ?follower ex:number ?following FILTER(?following = ?number + 1) }
+    } GROUP BY ?number ORDER BY ?number
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Each line is a gap: the last number before it, and the first one after it.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file gaps.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,next
+        1002,1004
+        1004,1007
+
+  - id: first-missing
+    claim: >-
+      The short question gives the first missing number of each gap, and also the number after the last invoice.
+    fixtures:
+      first-missing.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (?number + 1 AS ?missing) WHERE {
+          ?invoice ex:number ?number
+          FILTER NOT EXISTS { ?follower ex:number ?following FILTER(?following = ?number + 1) }
+        } ORDER BY ?number
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file first-missing.rq
+    expect:
+      exit: 0
+      stdout: |
+        missing
+        1003
+        1005
+        1009
+
+  - id: first-and-last
+    claim: >-
+      MIN and MAX give the first number and the last.
+    fixtures:
+      ends.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (MIN(?number) AS ?first) (MAX(?number) AS ?last) (COUNT(DISTINCT ?number) AS ?used) WHERE { ?invoice ex:number ?number }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file ends.rq
+    expect:
+      exit: 0
+      stdout: |
+        first,last,used
+        1001,1008,5
+
+  - id: one-series
+    claim: >-
+      With the series on all three invoices, the question gives the gaps of that series.
+    fixtures:
+      shop-only.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?number (MIN(?later) AS ?next) WHERE {
+          ?invoice ex:series "shop" ; ex:number ?number .
+          ?other ex:series "shop" ; ex:number ?later FILTER(?later > ?number)
+          FILTER NOT EXISTS { ?follower ex:series "shop" ; ex:number ?following FILTER(?following = ?number + 1) }
+        } GROUP BY ?number ORDER BY ?number
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file shop-only.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,next
+        1002,1007
+
+  - id: series-on-one
+    claim: >-
+      With the series on the first invoice only, the numbers of other series count as used, and the answer is a different one.
+    fixtures:
+      series-on-one.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?number (MIN(?later) AS ?next) WHERE {
+          ?invoice ex:series "shop" ; ex:number ?number .
+          ?other ex:number ?later FILTER(?later > ?number)
+          FILTER NOT EXISTS { ?follower ex:number ?following FILTER(?following = ?number + 1) }
+        } GROUP BY ?number ORDER BY ?number
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file series-on-one.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,next
+        1002,1004
+
+  - id: no-datatype
+    claim: >-
+      Without rr:datatype in the link, the question is refused, because ScOWL does not know that the column is a number.
+    fixtures:
+      plain.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:InvoiceTable
+            rr:logicalTable [ rr:tableName "Invoice" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "Number" ] ] .
+    run: scowl ask --ontology plain.ttl --database sqlite --connection shop.db --query-file gaps.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "number"
+
+  - id: number-twice
+    claim: >-
+      For the next claim, one number is used twice.
+    run: sqlite3 shop.db "INSERT INTO Invoice VALUES (6, 1002, 'shop')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: twice-not-shown
+    claim: >-
+      A number that is used twice does not change the answer, and is not reported.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file gaps.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,next
+        1002,1004
+        1004,1007

@@ -1,0 +1,8 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?change ?code ?old ?new WHERE {
+  { ?product ex:oldCode ?code ; ex:oldPrice ?old ; ex:newPrice ?new FILTER(?old != ?new) BIND("changed" AS ?change) }
+  UNION
+  { ?product ex:oldCode ?code ; ex:oldPrice ?old FILTER NOT EXISTS { ?product ex:newCode ?any } BIND("gone" AS ?change) }
+  UNION
+  { ?product ex:newCode ?code ; ex:newPrice ?new FILTER NOT EXISTS { ?product ex:oldCode ?any } BIND("new" AS ?change) }
+} ORDER BY ?change ?code

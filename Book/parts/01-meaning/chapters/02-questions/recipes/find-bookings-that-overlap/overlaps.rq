@@ -1,0 +1,6 @@
+PREFIX ex: <http://example.com/rooms/>
+SELECT ?room ?first ?second WHERE {
+  ?a ex:room ?room ; ex:number ?first ; ex:startsAt ?startA ; ex:endsAt ?endA .
+  ?b ex:room ?room ; ex:number ?second ; ex:startsAt ?startB ; ex:endsAt ?endB
+  FILTER(?first < ?second && ?startA < ?endB && ?startB < ?endA)
+} ORDER BY ?room ?first ?second

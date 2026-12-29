@@ -1,0 +1,147 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: find-what-changed-between-two-tables
+title: Finding What Changed between Two Tables
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  prices.sql: |
+    CREATE TABLE IF NOT EXISTS OldPrice (Code TEXT PRIMARY KEY, Price INTEGER);
+    CREATE TABLE IF NOT EXISTS NewPrice (Code TEXT PRIMARY KEY, Price INTEGER);
+    INSERT OR IGNORE INTO OldPrice VALUES ('bell', 10), ('helmet', 60), ('lamp', 25), ('lock', 55);
+    INSERT OR IGNORE INTO NewPrice VALUES ('bell', 10), ('helmet', 65), ('lock', 50), ('pump', 30);
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+    @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+    ex:OldPriceTable
+        rr:logicalTable [ rr:tableName "OldPrice" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/product/{Code}" ] ;
+        rr:predicateObjectMap [ rr:predicate ex:oldCode ; rr:objectMap [ rr:column "Code" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:oldPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .
+
+    ex:NewPriceTable
+        rr:logicalTable [ rr:tableName "NewPrice" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/product/{Code}" ] ;
+        rr:predicateObjectMap [ rr:predicate ex:newCode ; rr:objectMap [ rr:column "Code" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:newPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .
+  changes.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?change ?code ?old ?new WHERE {
+      { ?product ex:oldCode ?code ; ex:oldPrice ?old ; ex:newPrice ?new FILTER(?old != ?new) BIND("changed" AS ?change) }
+      UNION
+      { ?product ex:oldCode ?code ; ex:oldPrice ?old FILTER NOT EXISTS { ?product ex:newCode ?any } BIND("gone" AS ?change) }
+      UNION
+      { ?product ex:newCode ?code ; ex:newPrice ?new FILTER NOT EXISTS { ?product ex:oldCode ?any } BIND("new" AS ?change) }
+    } ORDER BY ?change ?code
+
+setup:
+  - sqlite3 shop.db ".read prices.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Two prices changed, one product is gone and one is new. The bell, which costs the same, is not given.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file changes.rq
+    expect:
+      exit: 0
+      stdout: |
+        change,code,old,new
+        changed,helmet,60,65
+        changed,lock,55,50
+        gone,lamp,25,
+        new,pump,,30
+
+  - id: difference
+    claim: >-
+      A calculation after SELECT gives the difference, and FILTER keeps the prices that went up.
+    fixtures:
+      up.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?code ?old ?new (?new - ?old AS ?more) WHERE {
+          ?product ex:oldCode ?code ; ex:oldPrice ?old ; ex:newPrice ?new FILTER(?new > ?old)
+        } ORDER BY ?code
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file up.rq
+    expect:
+      exit: 0
+      stdout: |
+        code,old,new,more
+        helmet,60,65,5
+
+  - id: other-addresses
+    claim: >-
+      If the two links make different addresses, no product is in both tables, and everything is gone or new.
+    fixtures:
+      apart.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:OldPriceTable
+            rr:logicalTable [ rr:tableName "OldPrice" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/old/{Code}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:oldCode ; rr:objectMap [ rr:column "Code" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:oldPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .
+
+        ex:NewPriceTable
+            rr:logicalTable [ rr:tableName "NewPrice" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/new/{Code}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:newCode ; rr:objectMap [ rr:column "Code" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:newPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .
+    run: scowl ask --ontology apart.ttl --database sqlite --connection shop.db --query-file changes.rq
+    expect:
+      exit: 0
+      stdout: |
+        change,code,old,new
+        gone,bell,10,
+        gone,helmet,60,
+        gone,lamp,25,
+        gone,lock,55,
+        new,bell,,10
+        new,helmet,,65
+        new,lock,,50
+        new,pump,,30
+
+  - id: price-removed
+    claim: >-
+      For the next claims, the lock is still in the new table, without a price.
+    run: sqlite3 shop.db "UPDATE NewPrice SET Price = NULL WHERE Code = 'lock'"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: removed-not-found
+    claim: >-
+      A price that was removed is in none of the three parts, and no message says so.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file changes.rq
+    expect:
+      exit: 0
+      stdout: |
+        change,code,old,new
+        changed,helmet,60,65
+        gone,lamp,25,
+        new,pump,,30
+
+  - id: removed-found
+    claim: >-
+      A question of its own finds it: in both tables, with a price in the old one only.
+    fixtures:
+      removed.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?code ?old WHERE {
+          ?product ex:oldCode ?code ; ex:newCode ?code ; ex:oldPrice ?old
+          FILTER NOT EXISTS { ?product ex:newPrice ?new }
+        } ORDER BY ?code
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file removed.rq
+    expect:
+      exit: 0
+      stdout: |
+        code,old
+        lock,55
