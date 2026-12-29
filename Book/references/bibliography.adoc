@@ -29,6 +29,7 @@ Every off-site source the recipes lean on, under a stable key. A recipe cites th
 * [[[minimal-api-binding]]] _Parameter binding in Minimal API applications_, Microsoft. https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis/parameter-binding
 * [[[csv-injection]]] _CSV Injection_, OWASP Foundation. https://community.owasp.org/attacks/CSV_Injection
 * [[[rfc4180]]] _RFC 4180: Common Format and MIME Type for Comma-Separated Values (CSV) Files_. https://www.rfc-editor.org/rfc/rfc4180
+* [[[cross-origin]]] _Enable Cross-Origin Requests (CORS) in ASP.NET Core_, Microsoft. https://learn.microsoft.com/aspnet/core/security/cors
 * [[[npgsql-connection]]] _Connection String Parameters_, Npgsql. https://www.npgsql.org/doc/connection-string-parameters.html
 * [[[sqlclient-connection]]] _SqlConnection.ConnectionString Property_, Microsoft. https://learn.microsoft.com/dotnet/api/microsoft.data.sqlclient.sqlconnection.connectionstring
 * [[[dotnet-configuration]]] _Configuration in ASP.NET Core_, Microsoft. https://learn.microsoft.com/aspnet/core/fundamentals/configuration/

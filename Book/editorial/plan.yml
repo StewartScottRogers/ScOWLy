@@ -465,7 +465,7 @@ recipes:
   task: A web page or another program must get answers from the database by meaning, and may not see the database.
   batch: part-1
   status: drafted
-- key: ask-two-databases-the-same-way-in-csharp
+- key: join-answers-from-two-databases-in-csharp
   title: Joining Answers from Two Databases in C#
   part: 01-meaning
   chapter: 05-from-csharp

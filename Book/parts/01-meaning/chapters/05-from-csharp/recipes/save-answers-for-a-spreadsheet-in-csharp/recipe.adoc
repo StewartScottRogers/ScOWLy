@@ -11,7 +11,7 @@ Somebody wants the answers in a spreadsheet. The comma-separated values of `scow
 
 ==== Solution
 
-Take the answers as JSON, which says what is a text and what is a number, and write the file with a mark and a tab where they are needed:
+Take the answers as JavaScript Object Notation (JSON), which says what is a text and what is a number, and write the file with a mark and a tab where they are needed:
 
 include::.generated/solution.adoc[]
 

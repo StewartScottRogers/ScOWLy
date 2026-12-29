@@ -21,15 +21,25 @@ if (args is [string path])
 service.Run("http://localhost:8080");
 return 0;
 
-static async Task<IResult> AnswerOrdersAsync(decimal above, CancellationToken requestAborted)
+static async Task<IResult> AnswerOrdersAsync(string? above, CancellationToken requestAborted)
 {
+    bool isAmount = decimal.TryParse(
+        above,
+        NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+        CultureInfo.InvariantCulture,
+        out decimal amount);
+    if (!isAmount)
+    {
+        return Results.BadRequest();
+    }
+
     // The amount is a number by now, so it cannot carry anything else into the question.
     string question = $$"""
         PREFIX ex: <http://example.com/shop/>
         SELECT ?name ?total WHERE {
           ?order ex:placedBy ?store ; ex:total ?total .
           ?store ex:name ?name
-          FILTER(?total > {{above.ToString(CultureInfo.InvariantCulture)}})
+          FILTER(?total > {{amount.ToString(CultureInfo.InvariantCulture)}})
         } ORDER BY DESC(?total)
         """;
 

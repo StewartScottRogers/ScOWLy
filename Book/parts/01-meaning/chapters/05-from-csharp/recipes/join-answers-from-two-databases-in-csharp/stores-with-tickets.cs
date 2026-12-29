@@ -14,7 +14,8 @@ ScOWLResult storeAnswer = await AskAsync("shop-tables.ttl", "shop.db", "store-to
 ScOWLResult ticketAnswer = await AskAsync("helpdesk-tables.ttl", helpdeskDatabase, "open-tickets.rq");
 if (storeAnswer.ExitCode != 0 || ticketAnswer.ExitCode != 0)
 {
-    Console.Error.Write(storeAnswer.StandardError + ticketAnswer.StandardError);
+    Console.Error.WriteLine($"The shop, exit code {storeAnswer.ExitCode}: {storeAnswer.StandardError.Trim()}");
+    Console.Error.WriteLine($"The help desk, exit code {ticketAnswer.ExitCode}: {ticketAnswer.StandardError.Trim()}");
     return 1;
 }
 

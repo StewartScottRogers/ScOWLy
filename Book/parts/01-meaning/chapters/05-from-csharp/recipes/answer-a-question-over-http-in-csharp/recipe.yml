@@ -9,7 +9,7 @@ tier: meaning
 surface: csharp
 api-types: [ScOWLClients, ScOWLResult]
 exit-codes: [0, 1]
-references: [sparql11, sparql-json, sqlite-cli, minimal-api-binding]
+references: [sparql11, sparql-json, sqlite-cli, minimal-api-binding, cross-origin]
 
 fixtures:
   shop.sql: |
@@ -87,6 +87,33 @@ cases:
       Text in place of the number is refused with status 400, before ScOWL is asked. It cannot become a part of the question.
     program: orders-service.cs
     args: ["/orders?above=0)%20||%20(1=1"]
+    expect:
+      exit: 1
+      stdout-matches: "^400 "
+
+  - id: comma
+    claim: >-
+      A comma in the number is refused, and 1,5 is not read as 15.
+    program: orders-service.cs
+    args: ["/orders?above=1,5"]
+    expect:
+      exit: 1
+      stdout-matches: "^400 "
+
+  - id: twice
+    claim: >-
+      Two numbers are refused.
+    program: orders-service.cs
+    args: ["/orders?above=100&above=200"]
+    expect:
+      exit: 1
+      stdout-matches: "^400 "
+
+  - id: empty
+    claim: >-
+      An empty number is refused, and not read as 0.
+    program: orders-service.cs
+    args: ["/orders?above="]
     expect:
       exit: 1
       stdout-matches: "^400 "

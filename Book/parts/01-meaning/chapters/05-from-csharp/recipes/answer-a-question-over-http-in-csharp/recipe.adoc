@@ -11,7 +11,7 @@ A web page, a phone or another program must get answers from your database, by m
 
 ==== Solution
 
-Put the question in a small web service. The caller gives one number, and gets the answers as JSON:
+Put the question in a small web service, which other programs reach over the Hypertext Transfer Protocol (HTTP). The caller gives one number, and gets the answers as JavaScript Object Notation (JSON):
 
 include::.generated/solution.adoc[]
 
@@ -23,7 +23,9 @@ With a path, the program asks itself once, prints the status and the answer, and
 
 .NET starts a web program in the folder of its file, whichever folder you are in. The database and the ontology files are found from there.
 
-`MapGet` ties the path to `AnswerOrdersAsync`. ASP.NET Core reads `above` as a number before the method runs, and refuses anything else with status 400; see <<minimal-api-binding>>.
+`MapGet` ties the path to `AnswerOrdersAsync`, and ASP.NET Core hands it the text of `above`; see <<minimal-api-binding>>. `decimal.TryParse` takes a sign, digits and a point. Anything else is refused with status 400.
+
+A `decimal` in place of the `string` looks shorter, but it reads `1,5` as 15 and an empty text as 0. Both were tried by hand.
 
 This keeps the question yours. The caller chooses a number and nothing more. Do not take a whole question from a caller unless they may see everything that the ontology files link.
 
@@ -39,7 +41,9 @@ The answers go out as `scowl` wrote them, in the form for answers to SPARQL; see
 
 When `scowl` cannot answer, its message can name files, tables and columns. The program writes it to its own standard error, and tells the caller only that it failed.
 
-Anyone who can reach this service can read these orders. It listens on `localhost`, so that is only your own computer. Before you change that, add a login and encryption; this recipe has neither.
+Anyone who can reach this service can read these orders. It listens on `localhost`, so that is only your own computer. A phone or another computer cannot reach it until you change the address in `service.Run`. Before you do, add a login and encryption; this recipe has neither.
+
+A browser lets a web page read the answer only when the page comes from the same address as the service. For a page from elsewhere, the service must allow that address; see <<cross-origin>>. That was not tried here.
 
 The question is in SPARQL; see <<sparql11>>.
 

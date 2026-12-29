@@ -9,7 +9,7 @@ Two recipes and ADR-0010 are written on the branch `verify-run/servers-in-csharp
 
 ## More programs in C#
 
-Two recipes, a web service and two databases, are on the branch `verify-run/more-programs`, which starts from `verify-run/servers-in-csharp`. They wait for a review, a verify run and the author's accept. A third, saving answers for a spreadsheet, is on `verify-run/spreadsheet`, which starts from that one.
+Three recipes, a web service, two databases and a file for a spreadsheet, are on the branch `verify-run/spreadsheet`, which starts from `verify-run/servers-in-csharp`. They wait for a review, a verify run and the author's accept.
 
 ## Waiting for the author
 

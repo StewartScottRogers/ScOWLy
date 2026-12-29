@@ -2,7 +2,7 @@
 # Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
 # key MUST equal the folder name and never changes once published.
 schema: 3
-key: ask-two-databases-the-same-way-in-csharp
+key: join-answers-from-two-databases-in-csharp
 title: Joining Answers from Two Databases in C#
 protocols: [ask]
 tier: meaning
@@ -87,6 +87,46 @@ cases:
         Town Wheels: bought 0, open tickets 1
         Not in the shop: http://example.com/shop/store/9, open tickets 1
 
+  - id: store-without-name
+    claim: >-
+      For the next claim, there is a store without a name, with an open ticket, and an open ticket without a customer.
+    run: sqlite3 shop.db "INSERT INTO Store VALUES (4, NULL)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: tickets-for-nobody
+    claim: >-
+      The two tickets come into the other database.
+    run: sqlite3 helpdesk.db "INSERT INTO tickets VALUES (906, 4, 'open'), (907, NULL, 'open')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: missing-values
+    claim: >-
+      The store without a name is left out, and its ticket is listed as not in the shop. The ticket without a customer is not listed at all.
+    program: stores-with-tickets.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        Hill Bikes: bought 290, open tickets 0
+        Lake Cycles: bought 200, open tickets 2
+        Town Wheels: bought 0, open tickets 1
+        Not in the shop: http://example.com/shop/store/4, open tickets 1
+        Not in the shop: http://example.com/shop/store/9, open tickets 1
+
+  - id: one-fails
+    claim: >-
+      When one of the two cannot be asked, the program says which, and prints no half answer. The exit code is 1.
+    program: stores-with-tickets.cs
+    args: ["missing.db"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "The help desk, exit code 1: scowl ask: unable to open database file"
+
   - id: other-address
     claim: >-
       When the two files make different addresses for a store, nothing joins, and nothing is an error.
@@ -105,13 +145,3 @@ cases:
     expect:
       exit: 0
       stdout-matches: "^Hill Bikes: bought 290, open tickets 0\n.*Not in the shop: http://example.com/shop/customer/2, open tickets 2"
-
-  - id: one-fails
-    claim: >-
-      When one of the two cannot be asked, the program prints no half answer. The exit code is 1.
-    program: stores-with-tickets.cs
-    args: ["missing.db"]
-    expect:
-      exit: 1
-      stdout: ""
-      stderr-contains: "scowl ask: unable to open database file"

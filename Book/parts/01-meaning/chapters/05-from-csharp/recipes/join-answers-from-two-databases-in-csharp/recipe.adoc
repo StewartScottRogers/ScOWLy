@@ -2,7 +2,7 @@
 // Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
 include::.generated/attributes.adoc[]
 
-[[ask-two-databases-the-same-way-in-csharp]]
+[[join-answers-from-two-databases-in-csharp]]
 === Joining Answers from Two Databases in C#
 
 ==== Problem
@@ -21,9 +21,11 @@ One database says `StoreID`, and the other `customer_no`. The two files `shop-ta
 
 That address is the agreement between the databases, so `meaning/shop.ttl` writes it down. If one file makes another address, nothing joins, and there is no error. The program prints the tickets that found no store for that reason: many of them mean that the addresses differ.
 
-The numbers must really be the same. If the help desk gives its customers numbers of its own, no template can repair that. You then need a table that has both.
+The numbers must really be the same. If the help desk gives its customers numbers of its own, no template can repair that, and you need a table that has both. They must be written the same too: `002` in a text column makes another address than `2`. That was tried by hand.
 
-`scowl ask` opens one database at a time, so there are two questions. Each one gets the folder `meaning` and the file for its own tables. Do not give it the other file: `scowl` would then look for tables that this database does not have.
+A missing value makes no answer. A store without a name is left out, and its tickets are then listed as not in the shop. A ticket without a customer number is not listed at all.
+
+`scowl ask` opens one database at a time, so there are two questions. Each one gets the folder `meaning` and the file for its own tables. The other file is not needed. With it, a question about tickets to the shop{apos}s database ends in `no such table`, and `scowl check` reports columns that are missing. Both were tried by hand.
 
 Each question groups in its own database, so the program gets one row for a store and not one for each order. `ToDictionary` throws an exception if an address comes twice, which would be a mistake in the question.
 
@@ -35,9 +37,11 @@ The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself.
 
 The databases are not read at the same moment. An order that comes in between is in neither the first answer nor an error. For a list like this one, that does no harm.
 
-They can also be of different kinds: one on SQLite and one on PostgreSQL, each with its own `--database` and `--connection`. That was not tried here.
+If one SQL statement can reach both databases, as with `ATTACH` in SQLite, that is shorter. This recipe is for when none can.
 
-The questions are in SPARQL, see <<sparql11>>, and the answers come as JSON; see <<sparql-json>>.
+The databases can also be of different kinds: one on SQLite and one on PostgreSQL, each with its own `--database` and `--connection`. That was not tried here.
+
+The questions are in SPARQL, see <<sparql11>>, and the answers come as JavaScript Object Notation (JSON); see <<sparql-json>>.
 
 include::.generated/claims.adoc[]
 
