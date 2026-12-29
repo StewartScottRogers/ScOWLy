@@ -38,16 +38,16 @@ ex:OrderTable
 EOF
 cat > known/big-orders.rq <<'EOF'
 PREFIX ex: <http://example.com/shop/>
-SELECT ?name ?total WHERE {
-  ?order ex:placedBy ?store ; ex:total ?total .
+SELECT ?order ?name ?total WHERE {
+  ?order a ex:Order ; ex:placedBy ?store ; ex:total ?total .
   ?store ex:name ?name
   FILTER(?total > 100)
 } ORDER BY DESC(?total)
 EOF
 cat > known/big-orders.csv <<'EOF'
-name,total
-Hill Bikes,250
-Lake Cycles,120
+order,name,total
+http://example.com/shop/order/11,Hill Bikes,250
+http://example.com/shop/order/10,Lake Cycles,120
 EOF
 cat > known/stores.rq <<'EOF'
 PREFIX ex: <http://example.com/shop/>

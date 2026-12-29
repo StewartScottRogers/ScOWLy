@@ -1,6 +1,6 @@
 PREFIX ex: <http://example.com/shop/>
-SELECT ?name ?total WHERE {
-  ?order ex:placedBy ?store ; ex:total ?total .
+SELECT ?order ?name ?total WHERE {
+  ?order a ex:Order ; ex:placedBy ?store ; ex:total ?total .
   ?store ex:name ?name
   FILTER(?total > 100)
 } ORDER BY DESC(?total)
