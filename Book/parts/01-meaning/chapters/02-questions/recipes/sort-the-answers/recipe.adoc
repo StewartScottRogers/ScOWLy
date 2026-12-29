@@ -1,0 +1,56 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[sort-the-answers]]
+=== Sorting the Answers
+
+==== Problem
+
+You want the answers in the order that a person expects: names from A to Z, whatever their capitals, and the ones without a value at the end.
+
+==== Solution
+
+Make a key to sort by with `BIND`, put the ones without a value in a part of their own, and name both in `ORDER BY`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `by-city.rq`, is in SPARQL, a language for questions; see <<sparql11>>.
+
+The stores are sorted by city, and in each city by name. `LCASE` makes a text small, and `BIND` calls the result `?place` or `?key`. `ORDER BY` sorts by those. The answer still shows the texts as they are, because the keys are not after `SELECT`.
+
+With `ORDER BY ?name` alone, all names with a capital come first on SQLite, and `apple Bikes` ends up after `Valley Bikes`.
+
+The key needs `BIND`, because `scowl` takes only a variable to sort by. `ORDER BY LCASE(?name)` is refused, with exit code 1.
+
+`?part` puts the stores without a city last: 1 for those with one, 2 for those without. With one `OPTIONAL` in place of the two parts, they come first.
+
+The second part needs `FILTER NOT EXISTS { ?store ex:city ?none }`. Without it, every store with a city is listed again, with an empty place.
+
+An empty text is a value, and comes first. To put it last as well, add `FILTER(?city != "")` to the first part, and `FILTER(?none != "")` inside `NOT EXISTS`.
+
+If no value can be missing, one part is enough: `?store ex:name ?name BIND(LCASE(?name) AS ?key)`, sorted by `?key`. Add `?store` after it, and two stores with one name keep the same order each time.
+
+Letters with an accent are after Z here, so `Éclair` comes after `corner Cycles`, and in a list of names alone it is the last. That is how SQLite compares texts. Another database can sort them, and capitals, in its own way.
+
+`DESC(?key)` turns the order round, for that variable only.
+
+Numbers that the database holds as text are sorted as texts, so 10 comes before 9. Give the column `rr:datatype xsd:integer` in the link, and sort by a calculation, `BIND(?code + 0 AS ?key)`. That was tried on SQLite only, and another database may refuse it.
+
+Write `xsd:decimal` there if the numbers have fractions, because `xsd:integer` cuts them off. A code that starts with a letter counts as 0. Both were tried by hand.
+
+Dates held as text sort in the right order when each has the year first, and two digits for the month and for the day. `2026-9-1` comes after `2026-10-01`; see <<ask-about-dates>>.
+
+Without `ORDER BY`, the order is whatever the database finds easiest. It can look sorted today, and not tomorrow.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-the-top-three>> for the first few only.
+* <<get-answers-a-page-at-a-time>> for a long list in parts.
+* <<find-duplicates>> for names that differ in capitals only.

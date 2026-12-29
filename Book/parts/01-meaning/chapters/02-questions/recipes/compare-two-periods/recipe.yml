@@ -1,0 +1,187 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: compare-two-periods
+title: Comparing Two Periods
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, PlacedOn TEXT, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels'), (4, 'Valley Bikes');
+    INSERT OR IGNORE INTO Orders VALUES
+      (10, 1, '2026-01-05', 100), (11, 1, '2026-02-10', 300), (12, 1, '2026-02-28', 50),
+      (13, 2, '2026-01-31', 250), (14, 3, '2026-02-01', 80), (15, 4, '2025-12-31', 500), (16, 3, '2026-02-02', NULL);
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+    @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedOn ; rr:objectMap [ rr:column "PlacedOn" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ; rr:datatype xsd:decimal ] ] .
+  two-months.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name (SUM(?january) AS ?jan) (SUM(?february) AS ?feb) (SUM(?change) AS ?difference) WHERE {
+      ?store ex:name ?name
+      { ?order ex:placedBy ?store ; ex:placedOn ?day ; ex:total ?january FILTER(?day >= "2026-01-01" && ?day < "2026-02-01") BIND(0 - ?january AS ?change) }
+      UNION
+      { ?order ex:placedBy ?store ; ex:placedOn ?day ; ex:total ?february FILTER(?day >= "2026-02-01" && ?day < "2026-03-01") BIND(?february AS ?change) }
+    } GROUP BY ?store ?name ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Each store has its two sums and the difference. A month without orders is 0, and the store with orders in neither month is missing.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file two-months.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,jan,feb,difference
+        Hill Bikes,100,350,250
+        Lake Cycles,250,0,-250
+        Town Wheels,0,80,80
+
+  - id: two-optionals
+    claim: >-
+      With two OPTIONAL parts in place of UNION, the January of Hill Bikes is counted once for each order of February.
+    fixtures:
+      optionals.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name (SUM(?january) AS ?jan) (SUM(?february) AS ?feb) WHERE {
+          ?store ex:name ?name
+          OPTIONAL { ?a ex:placedBy ?store ; ex:placedOn ?day ; ex:total ?january FILTER(?day >= "2026-01-01" && ?day < "2026-02-01") }
+          OPTIONAL { ?b ex:placedBy ?store ; ex:placedOn ?date ; ex:total ?february FILTER(?date >= "2026-02-01" && ?date < "2026-03-01") }
+        } GROUP BY ?store ?name ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file optionals.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,jan,feb
+        Hill Bikes,200,350
+        Lake Cycles,250,0
+        Town Wheels,0,80
+        Valley Bikes,0,0
+
+  - id: around-sums
+    claim: >-
+      A calculation around two sums is refused, with exit code 1.
+    fixtures:
+      around.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (SUM(?a) - SUM(?b) AS ?difference) WHERE { ?order ex:total ?a ; ex:total ?b }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file around.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "scowl ask:"
+
+  - id: stopped-buying
+    claim: >-
+      FILTER NOT EXISTS gives the stores with an order in January and none in February.
+    fixtures:
+      stopped.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT DISTINCT ?name WHERE {
+          ?store ex:name ?name .
+          ?order ex:placedBy ?store ; ex:placedOn ?day FILTER(?day >= "2026-01-01" && ?day < "2026-02-01")
+          FILTER NOT EXISTS { ?later ex:placedBy ?store ; ex:placedOn ?date FILTER(?date >= "2026-02-01" && ?date < "2026-03-01") }
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file stopped.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Lake Cycles
+
+  - id: every-store
+    claim: >-
+      With a third part, the store with orders in neither month is there too, with 0.
+    fixtures:
+      every-store.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name (SUM(?january) AS ?jan) (SUM(?february) AS ?feb) (SUM(?change) AS ?difference) WHERE {
+          ?store ex:name ?name
+          { ?order ex:placedBy ?store ; ex:placedOn ?day ; ex:total ?january FILTER(?day >= "2026-01-01" && ?day < "2026-02-01") BIND(0 - ?january AS ?change) }
+          UNION
+          { ?order ex:placedBy ?store ; ex:placedOn ?day ; ex:total ?february FILTER(?day >= "2026-02-01" && ?day < "2026-03-01") BIND(?february AS ?change) }
+          UNION
+          { ?store a ex:Store }
+        } GROUP BY ?store ?name ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file every-store.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,jan,feb,difference
+        Hill Bikes,100,350,250
+        Lake Cycles,250,0,-250
+        Town Wheels,0,80,80
+        Valley Bikes,0,0,0
+
+  - id: fractions
+    claim: >-
+      For the next claims, Valley Bikes orders for 10.75 in January and for 20.5 in February.
+    run: sqlite3 shop.db "INSERT INTO Orders VALUES (20, 4, '2026-01-10', 10.75), (21, 4, '2026-02-10', 20.5)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: decimal
+    claim: >-
+      The difference is 9.75.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file two-months.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,jan,feb,difference
+        Hill Bikes,100,350,250
+        Lake Cycles,250,0,-250
+        Town Wheels,0,80,80
+        Valley Bikes,10.75,20.5,9.75
+
+  - id: integer
+    claim: >-
+      With xsd:integer in the link, it is given as 10.5, with exit code 0.
+    fixtures:
+      integer.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+        ex:OrderTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+            rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:placedOn ; rr:objectMap [ rr:column "PlacedOn" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ; rr:datatype xsd:integer ] ] .
+    run: scowl ask --ontology integer.ttl --database sqlite --connection shop.db --query-file two-months.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,jan,feb,difference
+        Hill Bikes,100,350,250
+        Lake Cycles,250,0,-250
+        Town Wheels,0,80,80
+        Valley Bikes,10.75,20.5,10.5

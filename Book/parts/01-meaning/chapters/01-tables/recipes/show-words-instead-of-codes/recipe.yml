@@ -1,0 +1,237 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: show-words-instead-of-codes
+title: Showing Words Instead of Codes
+protocols: [ask, describe]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0]
+references: [sparql11, r2rml, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, StateCode INTEGER);
+    CREATE TABLE IF NOT EXISTS State (Code INTEGER PRIMARY KEY, Label TEXT);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes', 1), (2, 'Lake Cycles', 2), (3, 'Town Wheels', 9), (4, 'Valley Bikes', NULL);
+    INSERT OR IGNORE INTO State VALUES (1, 'open'), (2, 'closed');
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:state a owl:ObjectProperty ;
+        rdfs:domain ex:Store ;
+        rdfs:range ex:State ;
+        rdfs:comment "Whether the store still buys from us: open or closed." .
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:state ; rr:objectMap [ rr:template "http://example.com/shop/state/{StateCode}" ] ] .
+
+    ex:StateTable
+        rr:logicalTable [ rr:tableName "State" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/state/{Code}" ; rr:class ex:State ] ;
+        rr:predicateObjectMap [ rr:predicate ex:label ; rr:objectMap [ rr:column "Label" ] ] .
+  states.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?word WHERE {
+      ?store ex:name ?name ; ex:state ?state
+      OPTIONAL { ?state ex:label ?word }
+    } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Each store has the word for its code. A code that no row explains has an empty place, and a store without a code is missing.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file states.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,word
+        Hill Bikes,open
+        Lake Cycles,closed
+        Town Wheels,
+
+  - id: by-word
+    claim: >-
+      A question can choose by the word.
+    fixtures:
+      closed.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?store ex:name ?name ; ex:state ?state . ?state ex:label "closed" }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file closed.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Lake Cycles
+
+  - id: without-optional
+    claim: >-
+      Without OPTIONAL, the store with an unexplained code is missing.
+    fixtures:
+      no-optional.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?word WHERE { ?store ex:name ?name ; ex:state ?state . ?state ex:label ?word } ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file no-optional.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,word
+        Hill Bikes,open
+        Lake Cycles,closed
+
+  - id: unexplained
+    claim: >-
+      The address of the state shows the code that no row explains.
+    fixtures:
+      unexplained.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?state WHERE { ?store ex:name ?name ; ex:state ?state FILTER NOT EXISTS { ?state ex:label ?word } }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file unexplained.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,state
+        Town Wheels,http://example.com/shop/state/9
+
+  - id: no-code
+    claim: >-
+      With one OPTIONAL in the other, the store without a code is in the list, and the unexplained code still shows.
+    fixtures:
+      every-store.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?state ?word WHERE {
+          ?store ex:name ?name
+          OPTIONAL { ?store ex:state ?state OPTIONAL { ?state ex:label ?word } }
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file every-store.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,state,word
+        Hill Bikes,http://example.com/shop/state/1,open
+        Lake Cycles,http://example.com/shop/state/2,closed
+        Town Wheels,http://example.com/shop/state/9,
+        Valley Bikes,,
+
+  - id: side-by-side
+    claim: >-
+      With the two side by side, the store without a code gets every word there is.
+    fixtures:
+      side-by-side.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?word WHERE {
+          ?store ex:name ?name
+          OPTIONAL { ?store ex:state ?state }
+          OPTIONAL { ?state ex:label ?word }
+        } ORDER BY ?name ?word
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file side-by-side.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,word
+        Hill Bikes,open
+        Lake Cycles,closed
+        Town Wheels,
+        Valley Bikes,closed
+        Valley Bikes,open
+
+  - id: word-in-optional
+    claim: >-
+      A word inside OPTIONAL leaves no store out that has a code.
+    fixtures:
+      closed-optional.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?store ex:name ?name ; ex:state ?state OPTIONAL { ?state ex:label "closed" } } ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file closed-optional.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+        Town Wheels
+
+  - id: describe
+    claim: >-
+      scowl describe explains the property and shows its column.
+    run: scowl describe state --ontology ontology
+    expect:
+      exit: 0
+      stdout-matches: 'Whether the store still buys from us[\s\S]*Store \(StateCode\)'
+
+  - id: one-code-table
+    claim: >-
+      For the next claims, one table has the codes of two kinds, and a view has those of one.
+    run: sqlite3 shop.db "CREATE TABLE Code (Kind TEXT, Code INTEGER, Label TEXT); INSERT INTO Code VALUES ('state', 2, 'closed'), ('colour', 2, 'red'); CREATE VIEW StateCode AS SELECT Code, Label FROM Code WHERE Kind = 'state'"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: mixed-kinds
+    claim: >-
+      Linked to that table, code 2 is both a state and a colour.
+    fixtures:
+      all-codes.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:state ; rr:objectMap [ rr:template "http://example.com/shop/state/{StateCode}" ] ] .
+
+        ex:CodeTable
+            rr:logicalTable [ rr:tableName "Code" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/state/{Code}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:label ; rr:objectMap [ rr:column "Label" ] ] .
+      lake.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?word WHERE { ?store ex:name "Lake Cycles" ; ex:state ?state . ?state ex:label ?word } ORDER BY ?word
+    run: scowl ask --ontology all-codes.ttl --database sqlite --connection shop.db --query-file lake.rq
+    expect:
+      exit: 0
+      stdout: |
+        word
+        closed
+        red
+
+  - id: view-of-one-kind
+    claim: >-
+      Linked to the view, it is the state only.
+    fixtures:
+      state-codes.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:state ; rr:objectMap [ rr:template "http://example.com/shop/state/{StateCode}" ] ] .
+
+        ex:CodeTable
+            rr:logicalTable [ rr:tableName "StateCode" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/state/{Code}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:label ; rr:objectMap [ rr:column "Label" ] ] .
+    run: scowl ask --ontology state-codes.ttl --database sqlite --connection shop.db --query-file lake.rq
+    expect:
+      exit: 0
+      stdout: |
+        word
+        closed

@@ -1,0 +1,7 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name (SUM(?january) AS ?jan) (SUM(?february) AS ?feb) (SUM(?change) AS ?difference) WHERE {
+  ?store ex:name ?name
+  { ?order ex:placedBy ?store ; ex:placedOn ?day ; ex:total ?january FILTER(?day >= "2026-01-01" && ?day < "2026-02-01") BIND(0 - ?january AS ?change) }
+  UNION
+  { ?order ex:placedBy ?store ; ex:placedOn ?day ; ex:total ?february FILTER(?day >= "2026-02-01" && ?day < "2026-03-01") BIND(?february AS ?change) }
+} GROUP BY ?store ?name ORDER BY ?name

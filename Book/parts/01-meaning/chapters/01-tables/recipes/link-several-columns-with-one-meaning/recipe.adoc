@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[link-several-columns-with-one-meaning]]
+=== Linking Several Columns with One Meaning
+
+==== Problem
+
+Your table has several columns for one kind of value, such as `Phone1` and `Phone2`. You want to ask for a phone number, and not care which column it is in.
+
+==== Solution
+
+Give each column a property of its own, and say in the ontology that both are phone numbers:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `phones.rq`, is in SPARQL, a language for questions; see <<sparql11>>. The links, in `tables.ttl`, are in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework.
+
+`rdfs:subPropertyOf`, in `meaning.ttl`, says that a `shopPhone` is a `phone`, and that a `mobilePhone` is one too. A question for `ex:phone` then looks in both columns.
+
+A store with two numbers has two lines, and one with a number in either column has one line. A column without a value makes no line. Nothing in the question says how many columns there are, so a third one needs a change in the two files only.
+
+An empty text is a value: it makes a line with an empty place, and is counted. `FILTER(?phone != "")` leaves it out.
+
+The narrow words still work. `ex:mobilePhone` finds the numbers in that column alone. To see which kind each number is, ask for both with `UNION`, and give each part a word with `BIND`.
+
+The short way does not work: `ex:phone` linked to both columns is refused, with exit code 1. The message says that the ontology contradicts itself, and names the two columns. That is so in one link, and also in two links to the same table.
+
+The way back is useful too. With `ex:phone "555-0103"`, you find whose number it is, whichever column it is in.
+
+Counting needs care. `COUNT(?phone)` counts numbers, and a store with two is counted twice. `COUNT(DISTINCT ?store)` counts the stores.
+
+If the same number is in both columns, as for Town Wheels, it is given once, and counted once. That a store has a phone number is one fact, however many columns say so. Both must be written the same way, spaces too.
+
+`scowl describe phone --ontology ontology` shows both columns, and the two narrower properties.
+
+For columns that are not one kind of value, such as a street and a city, this is wrong. To put them in one text, see <<join-texts-into-one>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-several-tables-as-one>> for one kind of thing in several tables.
+* <<ask-for-one-thing-or-another>> for more on `UNION`.
+* <<write-an-ontology-for-a-table>> for the first links to a table.

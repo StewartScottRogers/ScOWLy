@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[show-words-instead-of-codes]]
+=== Showing Words Instead of Codes
+
+==== Problem
+
+Your table holds a code, such as 2, and another table says that 2 means "closed". You want the word in the answers, and not the code.
+
+==== Solution
+
+Link the code to the row that explains it, and ask for the word of that row:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `states.rq`, is in SPARQL, a language for questions; see <<sparql11>>. The links, in `tables.ttl`, are in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework.
+
+In the link for `Store`, `rr:template` turns `StateCode` into the address `state/2`. In the link for `State`, the same template makes the same address from `Code`. So `ex:state` leads from a store to a row with a word, as it would to any other thing.
+
+The question can now choose by the word too. `?state ex:label "closed"`, outside `OPTIONAL`, finds the closed stores, and whoever asks never needs to know that it is a 2. Inside `OPTIONAL`, it leaves no store out.
+
+A code that is not in the other table has no word. Without `OPTIONAL`, its store would be missing from the answer, and no message would say so. Here Town Wheels has the code 9, and an empty place shows it.
+
+Its address is still there, so ask for `?state` as well, and you see which code it is.
+
+A store without any code has no `ex:state` at all, and is missing from this list. To keep it, put one `OPTIONAL` in the other: `OPTIONAL { ?store ex:state ?state OPTIONAL { ?state ex:label ?word } }`.
+
+Do not write the two side by side. A store without a code then gets every word there is, and no message says so.
+
+Codes that are texts must be the same in both tables, capitals and spaces too. If not, the place is empty. That was tried by hand.
+
+Say in the ontology what the words mean. `scowl describe` then explains `state` to a person or an agent, and shows which column holds it. It does not show the codes, because it never opens the database.
+
+Some databases keep the codes of many kinds in one table, with a column for the kind. A link cannot choose rows, so code 2 for a state and code 2 for a colour would become one thing. Make a view for each kind; see <<use-a-database-view-where-an-ontology-file-stops>>.
+
+If no table explains the codes, write the words in the question, with one part for each code; see <<count-by-size>>. If several questions need them, a small table or a view in the database is better.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<write-an-ontology-for-a-table>> for the first links to a table.
+* <<link-a-table-that-joins-two-others>> for a table between two others.
+* <<find-what-is-missing>> for codes that no table explains.

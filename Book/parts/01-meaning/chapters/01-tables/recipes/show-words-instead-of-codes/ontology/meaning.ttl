@@ -1,0 +1,11 @@
+@prefix ex:   <http://example.com/shop/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:Store a owl:Class ;
+    rdfs:comment "A shop that buys from us to sell again." .
+
+ex:state a owl:ObjectProperty ;
+    rdfs:domain ex:Store ;
+    rdfs:range ex:State ;
+    rdfs:comment "Whether the store still buys from us: open or closed." .

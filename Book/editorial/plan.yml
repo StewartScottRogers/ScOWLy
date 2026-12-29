@@ -700,3 +700,48 @@ recipes:
     that looks for them every night.
   batch: part-1
   status: drafted
+- key: sort-the-answers
+  title: Sorting the Answers
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: 'You want the answers in the order that a person expects: names from A to Z, whatever their capitals, and the ones
+    without a value at the end.'
+  batch: part-1
+  status: drafted
+- key: compare-two-periods
+  title: Comparing Two Periods
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want to see, for each store, what it bought in January and in February, side by side, and how much that changed.
+  batch: part-1
+  status: drafted
+- key: show-words-instead-of-codes
+  title: Showing Words Instead of Codes
+  part: 01-meaning
+  chapter: 01-tables
+  surface: console
+  protocols:
+  - ask
+  - describe
+  task: Your table holds a code, such as 2, and another table says that 2 means "closed". You want the word in the answers,
+    and not the code.
+  batch: part-1
+  status: drafted
+- key: link-several-columns-with-one-meaning
+  title: Linking Several Columns with One Meaning
+  part: 01-meaning
+  chapter: 01-tables
+  surface: console
+  protocols:
+  - ask
+  - describe
+  task: Your table has several columns for one kind of value, such as `Phone1` and `Phone2`. You want to ask for a phone number,
+    and not care which column it is in.
+  batch: part-1
+  status: drafted

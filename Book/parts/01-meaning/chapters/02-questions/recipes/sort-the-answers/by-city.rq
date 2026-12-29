@@ -1,0 +1,6 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?city ?name WHERE {
+  { ?store ex:name ?name ; ex:city ?city BIND(1 AS ?part) BIND(LCASE(?city) AS ?place) BIND(LCASE(?name) AS ?key) }
+  UNION
+  { ?store ex:name ?name FILTER NOT EXISTS { ?store ex:city ?none } BIND(2 AS ?part) BIND(LCASE(?name) AS ?key) }
+} ORDER BY ?part ?place ?key

@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, PlacedOn TEXT, Total INTEGER);
+INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels'), (4, 'Valley Bikes');
+INSERT OR IGNORE INTO Orders VALUES
+  (10, 1, '2026-01-05', 100), (11, 1, '2026-02-10', 300), (12, 1, '2026-02-28', 50),
+  (13, 2, '2026-01-31', 250), (14, 3, '2026-02-01', 80), (15, 4, '2025-12-31', 500), (16, 3, '2026-02-02', NULL);

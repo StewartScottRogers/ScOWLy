@@ -1,0 +1,14 @@
+@prefix ex:   <http://example.com/shop/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:phone a owl:DatatypeProperty ;
+    rdfs:comment "A number to call the store on." .
+
+ex:shopPhone a owl:DatatypeProperty ;
+    rdfs:subPropertyOf ex:phone ;
+    rdfs:comment "The number of the shop itself." .
+
+ex:mobilePhone a owl:DatatypeProperty ;
+    rdfs:subPropertyOf ex:phone ;
+    rdfs:comment "The number of whoever runs the store." .

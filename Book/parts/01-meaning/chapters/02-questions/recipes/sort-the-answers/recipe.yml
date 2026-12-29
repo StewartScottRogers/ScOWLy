@@ -1,0 +1,283 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: sort-the-answers
+title: Sorting the Answers
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, City TEXT, Code TEXT);
+    INSERT OR IGNORE INTO Store VALUES
+      (1, 'Valley Bikes', 'Zwolle', '9'), (2, 'corner Cycles', 'Delft', '10'), (3, 'Town Wheels', NULL, '2'),
+      (4, 'Éclair', 'delft', '11'), (5, 'apple Bikes', 'Zwolle', '1');
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+    @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:city ; rr:objectMap [ rr:column "City" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:code ; rr:objectMap [ rr:column "Code" ; rr:datatype xsd:integer ] ] .
+  by-city.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?city ?name WHERE {
+      { ?store ex:name ?name ; ex:city ?city BIND(1 AS ?part) BIND(LCASE(?city) AS ?place) BIND(LCASE(?name) AS ?key) }
+      UNION
+      { ?store ex:name ?name FILTER NOT EXISTS { ?store ex:city ?none } BIND(2 AS ?part) BIND(LCASE(?name) AS ?key) }
+    } ORDER BY ?part ?place ?key
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The cities are sorted from A to Z, and the names in each too, whatever their capitals. The store without a city is last.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file by-city.rq
+    expect:
+      exit: 0
+      stdout: |
+        city,name
+        Delft,corner Cycles
+        delft,Éclair
+        Zwolle,apple Bikes
+        Zwolle,Valley Bikes
+        ,Town Wheels
+
+  - id: by-name
+    claim: >-
+      The names alone are sorted by one key. The one that starts with an accent is last.
+    fixtures:
+      by-name.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store ex:name ?name BIND(LCASE(?name) AS ?key)
+        } ORDER BY ?key ?store
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file by-name.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        apple Bikes
+        corner Cycles
+        Town Wheels
+        Valley Bikes
+        Éclair
+
+  - id: plain
+    claim: >-
+      With ORDER BY ?name, the names with a capital come before those without.
+    fixtures:
+      plain.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?store ex:name ?name } ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file plain.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Town Wheels
+        Valley Bikes
+        apple Bikes
+        corner Cycles
+        Éclair
+
+  - id: function-refused
+    claim: >-
+      A function in ORDER BY is refused, with exit code 1.
+    fixtures:
+      function.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?store ex:name ?name } ORDER BY LCASE(?name)
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file function.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "expected a variable to sort by"
+
+  - id: turned-round
+    claim: >-
+      DESC turns round one variable only: the cities go from A to Z, and the names in each from Z to A.
+    fixtures:
+      city-name.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?city ?name WHERE {
+          ?store ex:city ?city ; ex:name ?name
+          BIND(LCASE(?city) AS ?place) BIND(LCASE(?name) AS ?key)
+        } ORDER BY ?place DESC(?key)
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file city-name.rq
+    expect:
+      exit: 0
+      stdout: |
+        city,name
+        delft,Éclair
+        Delft,corner Cycles
+        Zwolle,Valley Bikes
+        Zwolle,apple Bikes
+
+  - id: missing-first
+    claim: >-
+      With OPTIONAL in place of the two parts, the store without a city comes first.
+    fixtures:
+      missing-first.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?city ?name WHERE {
+          ?store ex:name ?name OPTIONAL { ?store ex:city ?city }
+          BIND(LCASE(?name) AS ?key)
+        } ORDER BY ?city ?key
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file missing-first.rq
+    expect:
+      exit: 0
+      stdout: |
+        city,name
+        ,Town Wheels
+        Delft,corner Cycles
+        Zwolle,apple Bikes
+        Zwolle,Valley Bikes
+        delft,Éclair
+
+  - id: listed-again
+    claim: >-
+      Without FILTER NOT EXISTS in the second part, every store with a city is listed again.
+    fixtures:
+      again.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?city ?name WHERE {
+          { ?store ex:name ?name ; ex:city ?city BIND(1 AS ?part) BIND(LCASE(?city) AS ?place) BIND(LCASE(?name) AS ?key) }
+          UNION
+          { ?store ex:name ?name BIND(2 AS ?part) BIND(LCASE(?name) AS ?key) }
+        } ORDER BY ?part ?place ?key
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file again.rq
+    expect:
+      exit: 0
+      stdout: |
+        city,name
+        Delft,corner Cycles
+        delft,Éclair
+        Zwolle,apple Bikes
+        Zwolle,Valley Bikes
+        ,apple Bikes
+        ,corner Cycles
+        ,Town Wheels
+        ,Valley Bikes
+        ,Éclair
+
+  - id: text-numbers
+    claim: >-
+      Numbers held as text are sorted as texts, although the link calls them integers.
+    fixtures:
+      codes.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?code WHERE { ?store ex:code ?code } ORDER BY ?code
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file codes.rq
+    expect:
+      exit: 0
+      stdout: |
+        code
+        1
+        10
+        11
+        2
+        9
+
+  - id: as-numbers
+    claim: >-
+      Sorted by a calculation, they are in the order of numbers.
+    fixtures:
+      codes-number.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?code WHERE { ?store ex:code ?code BIND(?code + 0 AS ?key) } ORDER BY ?key
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file codes-number.rq
+    expect:
+      exit: 0
+      stdout: |
+        code
+        1
+        2
+        9
+        10
+        11
+
+  - id: two-days
+    claim: >-
+      For the next claim, a table has two days, and one of them lacks its zeros.
+    run: sqlite3 shop.db "CREATE TABLE Visit (Day TEXT); INSERT INTO Visit VALUES ('2026-10-01'), ('2026-9-1')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: days-without-zeros
+    claim: >-
+      The day in September comes after the one in October.
+    fixtures:
+      visits.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+        ex:VisitTable
+            rr:logicalTable [ rr:tableName "Visit" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/visit/{Day}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:day ; rr:objectMap [ rr:column "Day" ] ] .
+      days.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?day WHERE { ?visit ex:day ?day } ORDER BY ?day
+    run: scowl ask --ontology visits.ttl --database sqlite --connection shop.db --query-file days.rq
+    expect:
+      exit: 0
+      stdout: |
+        day
+        2026-10-01
+        2026-9-1
+
+  - id: empty-city
+    claim: >-
+      For the next claims, the city of Valley Bikes is an empty text.
+    run: sqlite3 shop.db "UPDATE Store SET City = '' WHERE StoreID = 1"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: empty-first
+    claim: >-
+      It then comes first.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file by-city.rq
+    expect:
+      exit: 0
+      stdout: |
+        city,name
+        ,Valley Bikes
+        Delft,corner Cycles
+        delft,Éclair
+        Zwolle,apple Bikes
+        ,Town Wheels
+
+  - id: empty-last
+    claim: >-
+      With the two filters, it is among the last.
+    fixtures:
+      empty-last.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?city ?name WHERE {
+          { ?store ex:name ?name ; ex:city ?city FILTER(?city != "") BIND(1 AS ?part) BIND(LCASE(?city) AS ?place) BIND(LCASE(?name) AS ?key) }
+          UNION
+          { ?store ex:name ?name FILTER NOT EXISTS { ?store ex:city ?none FILTER(?none != "") } BIND(2 AS ?part) BIND(LCASE(?name) AS ?key) }
+        } ORDER BY ?part ?place ?key
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file empty-last.rq
+    expect:
+      exit: 0
+      stdout: |
+        city,name
+        Delft,corner Cycles
+        delft,Éclair
+        Zwolle,apple Bikes
+        ,Town Wheels
+        ,Valley Bikes

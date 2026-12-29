@@ -1,0 +1,214 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: link-several-columns-with-one-meaning
+title: Linking Several Columns with One Meaning
+protocols: [ask, describe]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, r2rml, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, Phone1 TEXT, Phone2 TEXT);
+    INSERT OR IGNORE INTO Store VALUES
+      (1, 'Hill Bikes', '555-0101', '555-0102'), (2, 'Lake Cycles', NULL, '555-0103'),
+      (3, 'Town Wheels', '555-0104', '555-0104'), (4, 'Valley Bikes', NULL, NULL);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:phone a owl:DatatypeProperty ;
+        rdfs:comment "A number to call the store on." .
+
+    ex:shopPhone a owl:DatatypeProperty ;
+        rdfs:subPropertyOf ex:phone ;
+        rdfs:comment "The number of the shop itself." .
+
+    ex:mobilePhone a owl:DatatypeProperty ;
+        rdfs:subPropertyOf ex:phone ;
+        rdfs:comment "The number of whoever runs the store." .
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:shopPhone ; rr:objectMap [ rr:column "Phone1" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:mobilePhone ; rr:objectMap [ rr:column "Phone2" ] ] .
+  phones.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?phone WHERE { ?store ex:name ?name ; ex:phone ?phone } ORDER BY ?name ?phone
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The numbers of both columns are given. A store with two has two lines, one with the same number twice has one, and one without a number has none.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file phones.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,phone
+        Hill Bikes,555-0101
+        Hill Bikes,555-0102
+        Lake Cycles,555-0103
+        Town Wheels,555-0104
+
+  - id: narrow
+    claim: >-
+      The narrow property finds the numbers of its own column.
+    fixtures:
+      mobile.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?phone WHERE { ?store ex:mobilePhone ?phone } ORDER BY ?phone
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file mobile.rq
+    expect:
+      exit: 0
+      stdout: |
+        phone
+        555-0102
+        555-0103
+        555-0104
+
+  - id: which-kind
+    claim: >-
+      With UNION and BIND, each number has its kind.
+    fixtures:
+      kinds.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?kind ?phone WHERE {
+          ?store ex:name ?name
+          { ?store ex:shopPhone ?phone BIND("shop" AS ?kind) }
+          UNION
+          { ?store ex:mobilePhone ?phone BIND("mobile" AS ?kind) }
+        } ORDER BY ?name ?kind
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file kinds.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,kind,phone
+        Hill Bikes,mobile,555-0102
+        Hill Bikes,shop,555-0101
+        Lake Cycles,mobile,555-0103
+        Town Wheels,mobile,555-0104
+        Town Wheels,shop,555-0104
+
+  - id: whose
+    claim: >-
+      A number in either column finds its store.
+    fixtures:
+      whose.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?store ex:name ?name ; ex:phone "555-0103" }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file whose.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Lake Cycles
+
+  - id: count
+    claim: >-
+      COUNT(?phone) counts numbers, one that is in both columns once, and COUNT(DISTINCT ?store) counts stores.
+    fixtures:
+      count.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (COUNT(?phone) AS ?phones) (COUNT(DISTINCT ?store) AS ?stores) WHERE { ?store ex:phone ?phone }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file count.rq
+    expect:
+      exit: 0
+      stdout: |
+        phones,stores
+        4,3
+
+  - id: one-link
+    claim: >-
+      One property linked to two columns is refused, with exit code 1.
+    fixtures:
+      one-link.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:phone ; rr:objectMap [ rr:column "Phone1" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:phone ; rr:objectMap [ rr:column "Phone2" ] ] .
+    run: scowl ask --ontology one-link.ttl --database sqlite --connection shop.db --query-file phones.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "contradicts itself"
+
+  - id: two-links
+    claim: >-
+      So is one property in two links to the same table.
+    fixtures:
+      two-links.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:phone ; rr:objectMap [ rr:column "Phone1" ] ] .
+
+        ex:SecondLink
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:phone ; rr:objectMap [ rr:column "Phone2" ] ] .
+    run: scowl ask --ontology two-links.ttl --database sqlite --connection shop.db --query-file phones.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "contradicts itself"
+
+  - id: describe
+    claim: >-
+      scowl describe shows both columns of the wide property.
+    run: scowl describe phone --ontology ontology
+    expect:
+      exit: 0
+      stdout-matches: 'A number to call the store on[\s\S]*Store \(Phone1\), Store \(Phone2\)'
+
+  - id: empty-text
+    claim: >-
+      For the next claims, Valley Bikes has an empty text as its number, and the second number of Town Wheels gets a space after it.
+    run: sqlite3 shop.db "UPDATE Store SET Phone1 = '' WHERE StoreID = 4; UPDATE Store SET Phone2 = '555-0104 ' WHERE StoreID = 3"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: empty-counted
+    claim: >-
+      Both are counted: six numbers and four stores, where there were four and three.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file count.rq
+    expect:
+      exit: 0
+      stdout: |
+        phones,stores
+        6,4
+
+  - id: empty-left-out
+    claim: >-
+      With the filter, the empty text is left out.
+    fixtures:
+      count-real.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (COUNT(?phone) AS ?phones) (COUNT(DISTINCT ?store) AS ?stores) WHERE { ?store ex:phone ?phone FILTER(?phone != "") }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file count-real.rq
+    expect:
+      exit: 0
+      stdout: |
+        phones,stores
+        5,3

@@ -1,0 +1,52 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[compare-two-periods]]
+=== Comparing Two Periods
+
+==== Problem
+
+You want to see, for each store, what it bought in January and in February, side by side, and how much that changed.
+
+==== Solution
+
+Ask for each period in a part of its own, with another name for its totals, and add up each name:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `two-months.rq`, is in SPARQL, a language for questions; see <<sparql11>>.
+
+`?day` is when an order was placed. Each part takes the orders of one month, from its first day up to, and not including, the first day of the next. The first part calls the total `?january`, and the second `?february`.
+
+`UNION` puts the two lists under each other. `GROUP BY` makes one line for each store, and each `SUM` adds up its own name only.
+
+`?change` is what makes the third column. In the part of January it is the total with a minus, and in that of February the total itself. Their sum is the difference. A calculation around two sums, `SUM(?february) - SUM(?january)`, is refused, with exit code 1.
+
+A store with orders in one of the two months gets 0 for the other. A store with orders in neither is missing. To see those too, add a third part, `UNION { ?store a ex:Store }`, and they get 0 three times.
+
+Do not write this with two `OPTIONAL` parts and no `UNION`. Each order of January is then paired with each one of February, and both sums can be too high. Hill Bikes has 100 in January, and that question says 200. No message says so.
+
+A total that is missing is left out of the sums. A store that has only such orders is missing, unless you add that third part. That was tried by hand.
+
+For the stores that bought in January and not in February, ask for an order in the one, and use `FILTER NOT EXISTS` for an order in the other.
+
+The days here are texts with the year first, and the totals are numbers. In `tables.ttl`, `rr:datatype` tells `scowl` that a total is a number, and the minus needs that.
+
+Write `xsd:decimal` there, for whole numbers too. With `xsd:integer`, the fractions are cut off in `?change` and not in the two sums, and no message says so.
+
+SQLite keeps fractions as approximations, so a difference of 0 can show as a very small number. That was tried by hand.
+
+For all twelve months, this question becomes long. A view with a column for the month is shorter; see <<use-a-database-view-where-an-ontology-file-stops>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<add-up-by-meaning>> for one sum for each store, and stores without orders.
+* <<ask-about-dates>> for more on periods.
+* <<keep-a-running-total>> for how a sum grows.
