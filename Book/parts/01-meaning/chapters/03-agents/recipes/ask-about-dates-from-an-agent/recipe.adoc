@@ -33,6 +33,12 @@ A wrong period is worse, because it is no error. With `<=` and the last day of t
 
 The way the date is written matters as much. SQLite has no type for dates, and the ones here are texts. Written as `01/01/2026` and `02/01/2026`, the same month has no orders, and that is no error either.
 
+All this needs dates with the year first, and with the zeros. If yours start with the day, a period gives wrong answers, and so does `MAX`. For one month, `CONTAINS(?when, '/01/2026')` works.
+
+Leave `rr:datatype` out of the link. With `xsd:dateTime`, the same question finds no orders, and that is no error.
+
+`ask` gives at most 200 orders, and then a message that there are more. For the number of orders, let the agent ask for `COUNT`; see <<add-up-by-meaning-from-an-agent>>.
+
 If you cannot change the ontology, let the agent ask for `MIN` and `MAX` first. The answer shows how the dates are written, and also whether the data reaches as far as last month. No orders in a month can mean that nobody has loaded them yet.
 
 `--ontology`, `--database` and `--connection` are set when the server starts, and mean what they mean to `scowl ask`. No tool takes them.

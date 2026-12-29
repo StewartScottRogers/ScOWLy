@@ -21,21 +21,25 @@ include::.generated/solution.adoc[]
 
 To run it you need the .NET 10 software development kit (SDK) and `scowl-mcp` on your `PATH`, and `sqlite3` for the example database; see <<sqlite-cli>>. For the settings of a real agent, see <<ask-a-database-by-meaning-from-an-agent>>.
 
-The table has three columns, and `tables.ttl` names two: `CustomerID` and `Name`. The links are in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework. `CreditLimit` is in no file, so the `ask` tool cannot reach it.
+The table has three columns, and `tables.ttl` names two: `CustomerID` and `Name`. The links are in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework. `CreditLimit` is in no file, so the `ask` tool has no name for it.
 
 The program asks for the names and gets them. It asks for the credit limit and gets an error, which says that no table is linked to it. The questions are in the language SPARQL; see <<sparql11>>.
 
-There is no way round that in the question. ScOWL does not support a question for every property, whatever it is called, and it does not take the database{apos}s own language, SQL.
+No question that we tried gives the value. ScOWL does not support a question for every property, whatever it is called, and it does not take the database{apos}s own language, SQL.
+
+The order of the answers can tell something. If the database has an index on the column, a question without `ORDER BY` can list the customers from the lowest limit to the highest, without the limits. If that matters, give the server a copy of the table without the column.
 
 The `describe` tool shows what the files say. Nothing here says that customers have a credit limit, so the agent does not learn that from the tool.
 
 If a file describes the credit limit and does not link it, the agent learns that it exists, and what it means. It still does not get the value. That can be what you want: the agent can then say that it may not see the credit limit.
 
-Look at every file you give to the server. It reads the whole folder, and one more file that links the column is enough to show it. Keep a folder for the agent only. After each change, ask for the column yourself, as the program does.
+Keep a folder of ontology files for the agent only. The server reads all of it, with the folders inside, again for each question. One more file that links the column is enough to show it.
 
-This closes the server{apos}s door, and no other. An agent that can also run commands or read files on the same computer can open the database without `scowl-mcp`.
+After each change, search the files for the name of the column, `CreditLimit`. Asking for `creditLimit` is not enough: a file can link the column under another name, and that question is still refused. A view or another table can hold the same value too.
 
-For a second lock, give the server a database login that may not read the column, if your database has such logins. SQLite has none.
+This closes the server{apos}s door, and no other. An agent that can also run commands or read files on the same computer can open the database without `scowl-mcp`. One that can write files can add a link.
+
+For a second lock, give the server a database login that may not read the column, if your database has such logins. SQLite has none, so that was not tried here.
 
 `--ontology`, `--database` and `--connection` are set when the server starts, and mean what they mean to `scowl ask`. No tool takes them.
 

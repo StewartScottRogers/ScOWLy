@@ -15,7 +15,7 @@ references: [mcp, r2rml, sparql11, sqlite-cli]
 fixtures:
   shop.sql: |
     CREATE TABLE IF NOT EXISTS Customer (CustomerID INTEGER PRIMARY KEY, Name TEXT, CreditLimit INTEGER);
-    INSERT OR IGNORE INTO Customer VALUES (1, 'Ann Lee', 500), (2, 'Bob Ray', 9000);
+    INSERT OR IGNORE INTO Customer VALUES (1, 'Ann Lee', 500), (2, 'Bob Ray', 9000), (3, 'Cy Dunn', 100);
   ontology/meaning.ttl: |
     @prefix ex:   <http://example.com/shop/> .
     @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -53,6 +53,7 @@ cases:
         value
         Ann Lee
         Bob Ray
+        Cy Dunn
         creditLimit is refused:
         scowl ask: The ontology files link no table to creditLimit <http://example.com/shop/creditLimit>.
 
@@ -88,6 +89,28 @@ cases:
       exit: 0
       stdout-matches: "^isError: true[\\s\\S]*expected [*] or a variable"
 
+  - id: index
+    claim: >-
+      For the next claim, the database has an index on the credit limit.
+    run: sqlite3 shop.db "CREATE INDEX ByLimit ON Customer (CreditLimit)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: order-tells
+    claim: >-
+      A question without ORDER BY then lists the customers from the lowest limit to the highest.
+    program: call.cs
+    args: ["ask", "SELECT ?customer WHERE { ?customer a <http://example.com/shop/Customer> }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        customer
+        http://example.com/shop/customer/3
+        http://example.com/shop/customer/1
+        http://example.com/shop/customer/2
+
   - id: described
     claim: >-
       If a file describes the credit limit without linking it, the agent learns that there is one.
@@ -120,24 +143,34 @@ cases:
       exit: 0
       stdout-matches: "^isError: true[\\s\\S]*link no table to creditLimit"
 
-  - id: linked-elsewhere
+  - id: other-name
     claim: >-
-      One more file in the folder that links the column is enough to show it.
+      One more file, in a folder inside the folder, links the column under another name. The values are there.
     fixtures:
-      ontology/more.ttl: |
+      ontology/more/links.ttl: |
         @prefix ex: <http://example.com/shop/> .
         @prefix rr: <http://www.w3.org/ns/r2rml#> .
 
         ex:CreditTable
             rr:logicalTable [ rr:tableName "Customer" ] ;
             rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustomerID}" ] ;
-            rr:predicateObjectMap [ rr:predicate ex:creditLimit ; rr:objectMap [ rr:column "CreditLimit" ] ] .
+            rr:predicateObjectMap [ rr:predicate ex:mayOwe ; rr:objectMap [ rr:column "CreditLimit" ] ] .
     program: call.cs
-    args: ["ask", "SELECT ?limit WHERE { ?customer <http://example.com/shop/creditLimit> ?limit } ORDER BY ?limit"]
+    args: ["ask", "SELECT ?limit WHERE { ?customer <http://example.com/shop/mayOwe> ?limit } ORDER BY ?limit"]
     expect:
       exit: 0
       stdout: |
         isError: false
         limit
+        100
         500
         9000
+
+  - id: false-comfort
+    claim: >-
+      A question for creditLimit is still refused, so it does not show that the column is open.
+    program: call.cs
+    args: ["ask", "SELECT ?limit WHERE { ?customer <http://example.com/shop/creditLimit> ?limit }"]
+    expect:
+      exit: 0
+      stdout-matches: "^isError: true[\\s\\S]*link no table to creditLimit"

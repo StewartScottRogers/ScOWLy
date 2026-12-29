@@ -6,7 +6,7 @@ title: Finding the Top Three
 protocols: [ask]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
-exit-codes: [0]
+exit-codes: [0, 1]
 references: [sparql11, sqlite-cli]
 
 fixtures:
@@ -125,6 +125,43 @@ cases:
         part,Lock,60
         vehicle,Bicycle,900
 
+  - id: one-kind
+    claim: >-
+      With the kind on both products, the question gives the top three of that kind.
+    fixtures:
+      one-kind.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?price (COUNT(?other) AS ?above) WHERE {
+          ?product ex:kind "part" ; ex:name ?name ; ex:price ?price
+          OPTIONAL { ?other ex:kind "part" ; ex:price ?higher FILTER(?higher > ?price) }
+        } GROUP BY ?product ?name ?price HAVING (COUNT(?other) < 3) ORDER BY DESC(?price) ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file one-kind.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,price,above
+        Helmet,60,0
+        Lock,60,0
+        Lamp,25,2
+
+  - id: kind-on-one
+    claim: >-
+      With the kind on ?product only, products of other kinds are counted too, and the Lamp is missing.
+    fixtures:
+      kind-on-one.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?price (COUNT(?other) AS ?above) WHERE {
+          ?product ex:kind "part" ; ex:name ?name ; ex:price ?price
+          OPTIONAL { ?other ex:price ?higher FILTER(?higher > ?price) }
+        } GROUP BY ?product ?name ?price HAVING (COUNT(?other) < 3) ORDER BY DESC(?price) ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file kind-on-one.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,price,above
+        Helmet,60,2
+        Lock,60,2
+
   - id: tie-higher-up
     claim: >-
       For the next claim, a second product costs as much as the first.
@@ -137,6 +174,63 @@ cases:
     claim: >-
       After two products in the first place, the next one is third, and the list ends there.
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file top.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,price,above
+        Bicycle,900,0
+        Tandem,900,0
+        Trailer,300,2
+
+  - id: text-prices
+    claim: >-
+      For the next claim, there is a table whose prices are text.
+    run: sqlite3 shop.db "CREATE TABLE Offer (Name TEXT, Price TEXT); INSERT INTO Offer VALUES ('Trailer', '300'), ('Helmet', '60')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: text-sorted
+    claim: >-
+      As text, a price of 60 comes above one of 300.
+    fixtures:
+      offers.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:OfferTable
+            rr:logicalTable [ rr:tableName "Offer" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/offer/{Name}" ; rr:class ex:Offer ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "Price" ] ] .
+    run: scowl ask --ontology offers.ttl --database sqlite --connection shop.db --query-file top.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,price,above
+        Helmet,60,0
+        Trailer,300,1
+
+  - id: two-kinds-of-thing
+    claim: >-
+      If offers have a price too, the question ends with exit code 1.
+    run: scowl ask --ontology ontology --ontology offers.ttl --database sqlite --connection shop.db --query-file top.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "come from different kinds of columns"
+
+  - id: products-only
+    claim: >-
+      With a ex:Product on both, it is answered again.
+    fixtures:
+      products.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?price (COUNT(?other) AS ?above) WHERE {
+          ?product a ex:Product ; ex:name ?name ; ex:price ?price
+          OPTIONAL { ?other a ex:Product ; ex:price ?higher FILTER(?higher > ?price) }
+        } GROUP BY ?product ?name ?price HAVING (COUNT(?other) < 3) ORDER BY DESC(?price) ?name
+    run: scowl ask --ontology ontology --ontology offers.ttl --database sqlite --connection shop.db --query-file products.rq
     expect:
       exit: 0
       stdout: |

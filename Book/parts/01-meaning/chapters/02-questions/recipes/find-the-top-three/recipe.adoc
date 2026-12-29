@@ -31,9 +31,15 @@ A tie higher up takes places too. If two products are first, the next one is thi
 
 For the lowest prices, write `<` in place of `>`, and sort with `ORDER BY ?price`. A product without a price is in neither list.
 
-For the highest price of each kind, give both products the same `?kind`, and keep those with fewer than one above. Put `?kind` in `GROUP BY` too.
+For the highest price of each kind, give both products the same `?kind`, and keep those with fewer than one above. Put `?kind` in `SELECT` and in `GROUP BY` too.
 
-The database compares each product with every other. For a very long list, use `LIMIT`.
+For the top three of one kind only, write `ex:kind "part"` for `?product` and for `?other`. With it on `?product` alone, products of other kinds are counted too. The Lamp is then missing, and no message says so.
+
+If something else in your ontology has a price too, such as an offer, the question can end with exit code 1. Say what you want for both: `?product a ex:Product` and `?other a ex:Product`.
+
+The prices must be numbers in the database. As text, 60 comes above 300.
+
+The database compares each product with every other. Tried by hand, 1,000 products took about a second, and 5,000 took 13. For a longer list, use `LIMIT`, and look for ties yourself.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
 

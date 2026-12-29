@@ -6,7 +6,7 @@ case "$0" in *run.sh) cd "$(dirname "$0")" ;; esac
 mkdir -p ontology
 cat > shop.sql <<'EOF'
 CREATE TABLE IF NOT EXISTS Customer (CustomerID INTEGER PRIMARY KEY, Name TEXT, CreditLimit INTEGER);
-INSERT OR IGNORE INTO Customer VALUES (1, 'Ann Lee', 500), (2, 'Bob Ray', 9000);
+INSERT OR IGNORE INTO Customer VALUES (1, 'Ann Lee', 500), (2, 'Bob Ray', 9000), (3, 'Cy Dunn', 100);
 EOF
 cat > ontology/meaning.ttl <<'EOF'
 @prefix ex:   <http://example.com/shop/> .

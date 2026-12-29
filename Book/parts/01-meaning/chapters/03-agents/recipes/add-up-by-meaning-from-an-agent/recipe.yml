@@ -79,6 +79,15 @@ cases:
       exit: 0
       stdout-matches: "^isError: false[\\s\\S]*there are more answers[.] These are the first 200[.]"
 
+  - id: own-limit
+    claim: >-
+      With a LIMIT of its own, the question gets a part of the orders and no message at all.
+    program: call.cs
+    args: ["ask", "SELECT ?order WHERE { ?order <http://example.com/shop/total> ?total } ORDER BY ?total ?order LIMIT 2"]
+    expect:
+      exit: 0
+      stdout-matches: "^isError: false\\r?\\norder\\r?\\nhttp[^\\r\\n]*\\r?\\nhttp[^\\r\\n]*\\s*$"
+
   - id: everything
     claim: >-
       Without GROUP BY, the tool gives the count and the sum of everything.
@@ -113,6 +122,20 @@ cases:
         Hill Bikes,1000
         Lake Cycles,1500
 
+  - id: store-without-orders
+    claim: >-
+      For the store that has no orders, COUNT(*) gives 1, and the average is 0.
+    program: call.cs
+    args: ["ask", "SELECT ?name (COUNT(*) AS ?lines) (AVG(?total) AS ?average) WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total } } GROUP BY ?store ?name ORDER BY ?name"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        name,lines,average
+        Hill Bikes,100,10
+        Lake Cycles,150,10
+        Town Wheels,1,0
+
   - id: not-grouped
     claim: >-
       A question that forgets GROUP BY is an error, and the message says what is wrong.
@@ -121,3 +144,36 @@ cases:
     expect:
       exit: 0
       stdout-matches: "^isError: true[\\s\\S]*[?]name can be answered or sorted by only if it is in GROUP BY"
+
+  - id: stray-orders
+    claim: >-
+      For the next claims, there is an order without a store, and one without a total.
+    run: sqlite3 shop.db "INSERT INTO Orders VALUES (251, NULL, 10), (252, 1, NULL)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: stores-unchanged
+    claim: >-
+      The lines of the stores stay as they were.
+    program: totals.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        name,orders,sum
+        Hill Bikes,100,1000
+        Lake Cycles,150,1500
+        Town Wheels,0,0
+
+  - id: check-differs
+    claim: >-
+      The question for everything has the order without a store, and not the one without a total.
+    program: call.cs
+    args: ["ask", "SELECT (COUNT(?order) AS ?orders) (SUM(?total) AS ?sum) WHERE { ?order <http://example.com/shop/total> ?total }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        orders,sum
+        251,2510

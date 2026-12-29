@@ -27,13 +27,19 @@ An agent can also ask for the orders, and add them up itself. The tool gives it 
 
 The result of that question is not marked as an error. The only sign is a message after the last answer, which says that there are more. An agent that passes over it reports a wrong total, and nobody notices.
 
+If the agent puts a `LIMIT` of 200 or less in its question, there is not even a message.
+
 So put a rule in the agent{apos}s instructions: for a sum, a count or an average, use `SUM`, `COUNT` or `AVG` in the question, and never add up lines.
 
-The agent can check its answer. The same question without a store and without `GROUP BY` gives one line for everything: 250 orders and 2500. The lines of the stores must come to that. An order without a store would make a difference.
+For a store without orders, `COUNT(*)` gives 1 and `COUNT(?order)` gives 0, so tell the agent to use the second. The average of such a store is given as 0.
+
+The agent can check its answer. With only `{ ?order ex:total ?total }` in the braces, and no `?name`, `GROUP BY` or `ORDER BY`, it gets one line for everything: 250 orders and 2500. The lines of the stores must come to that.
+
+An order without a store makes a difference, so the agent notices it. An order without a total is in neither answer.
 
 The limit counts the lines of the answer, not the orders behind them. With more than 200 stores, this answer would be cut off too. To read a long list to its end, see <<get-answers-a-page-at-a-time-from-an-agent>>.
 
-`OPTIONAL` keeps the store that has no orders. Without it, Town Wheels is missing, and that is no error either. An agent should name it in the question whenever a person says "each" or "every".
+`OPTIONAL` keeps the store that has no orders. Without it, Town Wheels is missing, and that is no error either. An agent should use `OPTIONAL` whenever a person says "each" or "every".
 
 A forgotten `GROUP BY` does less harm: the result is an error, and the message names the variable. The agent can read it and ask again.
 

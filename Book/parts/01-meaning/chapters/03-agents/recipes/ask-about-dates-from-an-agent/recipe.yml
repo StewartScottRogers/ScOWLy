@@ -139,3 +139,80 @@ cases:
         isError: false
         first,last
         2025-12-31 16:20:00,2026-02-01 00:00:00
+
+  - id: typed
+    claim: >-
+      With rr:datatype xsd:dateTime in the link, the same period finds nothing, and the result is not marked as an error.
+    fixtures:
+      ontology/typed.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:TypedTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:typedAt ; rr:objectMap [ rr:column "PlacedAt" ; rr:datatype xsd:dateTime ] ] .
+    program: call.cs
+    args: ["ask", "SELECT ?order WHERE { ?order <http://example.com/shop/typedAt> ?when FILTER(?when >= '2026-01-01' && ?when < '2026-02-01') }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        order
+
+  - id: day-first-data
+    claim: >-
+      For the next claims, there is a table whose dates start with the day.
+    run: sqlite3 shop.db "CREATE TABLE Sale (SaleID INTEGER PRIMARY KEY, SoldAt TEXT); INSERT INTO Sale VALUES (1, '01/01/2026'), (2, '15/01/2026'), (3, '31/01/2026'), (4, '01/02/2026'), (5, '31/12/2025')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: day-first
+    claim: >-
+      There, a period finds one sale of January out of three, and the result is not marked as an error.
+    fixtures:
+      ontology/sales.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:SaleTable
+            rr:logicalTable [ rr:tableName "Sale" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/sale/{SaleID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:soldAt ; rr:objectMap [ rr:column "SoldAt" ] ] .
+    program: call.cs
+    args: ["ask", "SELECT ?when WHERE { ?sale <http://example.com/shop/soldAt> ?when FILTER(?when >= '01/01/2026' && ?when < '01/02/2026') }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        when
+        01/01/2026
+
+  - id: day-first-newest
+    claim: >-
+      MAX gives a day of 2025, although there are sales of 2026.
+    program: call.cs
+    args: ["ask", "SELECT (MAX(?when) AS ?last) WHERE { ?sale <http://example.com/shop/soldAt> ?when }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        last
+        31/12/2025
+
+  - id: day-first-contains
+    claim: >-
+      CONTAINS with the month and the year finds all three sales of January.
+    program: call.cs
+    args: ["ask", "SELECT ?when WHERE { ?sale <http://example.com/shop/soldAt> ?when FILTER(CONTAINS(?when, '/01/2026')) } ORDER BY ?when"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        when
+        01/01/2026
+        15/01/2026
+        31/01/2026
