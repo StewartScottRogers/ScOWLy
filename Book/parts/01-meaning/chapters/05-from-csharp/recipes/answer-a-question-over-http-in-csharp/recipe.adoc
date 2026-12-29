@@ -1,0 +1,52 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[answer-a-question-over-http-in-csharp]]
+=== Answering a Question over HTTP in C#
+
+==== Problem
+
+A web page, a phone or another program must get answers from your database, by meaning. None of them can run `scowl`, and none of them may see the database.
+
+==== Solution
+
+Put the question in a small web service. The caller gives one number, and gets the answers as JSON:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first lines name the web tools of .NET and the package `ScOWLy.ScOWL.Api`, and .NET gets them by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example database, see <<sqlite-cli>>. `dotnet run` runs the one file, without a project.
+
+With a path, the program asks itself once, prints the status and the answer, and ends. That is for trying it. Without one, it goes on until you press Ctrl+C, and answers at `http://localhost:8080/orders?above=100`. Both were tried by hand.
+
+.NET starts a web program in the folder of its file, whichever folder you are in. The database and the ontology files are found from there.
+
+`MapGet` ties the path to `AnswerOrdersAsync`. ASP.NET Core reads `above` as a number before the method runs, and refuses anything else with status 400; see <<minimal-api-binding>>.
+
+This keeps the question yours. The caller chooses a number and nothing more. Do not take a whole question from a caller unless they may see everything that the ontology files link.
+
+A word that the caller types must go through a function that puts backslashes in it first. <<find-text-that-contains-a-word-in-csharp>> has one.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs. Each request makes its own client, and 200 requests at once were answered rightly when that was tried by hand on SQLite.
+
+The answers go out as `scowl` wrote them, in the form for answers to SPARQL; see <<sparql-json>>. The media type `application/sparql-results+json` says so. For a form of your own, read them first, as in <<ask-a-database-by-meaning-in-csharp>>.
+
+`--most-answers 1000` keeps one request from sending the whole table. When there are more, the caller is not told. `scowl` says it on standard error, with exit code 0, so test `StandardError` too if the caller must know. For the rest of a long list, see <<get-answers-a-page-at-a-time-in-csharp>>.
+
+`requestAborted` is cancelled when the caller goes away. `scowl` looks at it before it asks the database, and then between two answers, so a long sum goes on. <<give-up-on-a-long-question-in-csharp>> says what to do about that.
+
+When `scowl` cannot answer, its message can name files, tables and columns. The program writes it to its own standard error, and tells the caller only that it failed.
+
+Anyone who can reach this service can read these orders. It listens on `localhost`, so that is only your own computer. Before you change that, add a login and encryption; this recipe has neither.
+
+The question is in SPARQL; see <<sparql11>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<get-answers-as-json>> for what the JSON looks like.
+* <<find-text-that-contains-a-word-in-csharp>> for a question with a typed word in it.
+* <<ask-a-database-by-meaning-from-an-agent>> for a caller that is an AI agent.

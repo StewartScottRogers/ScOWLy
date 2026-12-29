@@ -455,6 +455,26 @@ recipes:
     by meaning, without a password in the program.
   batch: part-1
   status: drafted
+- key: answer-a-question-over-http-in-csharp
+  title: Answering a Question over HTTP in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: A web page or another program must get answers from the database by meaning, and may not see the database.
+  batch: part-1
+  status: drafted
+- key: ask-two-databases-the-same-way-in-csharp
+  title: Joining Answers from Two Databases in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: Two databases know different things about the same stores, under different names, and you want one list.
+  batch: part-1
+  status: drafted
 - key: give-up-on-a-long-question-in-csharp
   title: Giving Up on a Question That Takes Too Long in C#
   part: 01-meaning

@@ -1,0 +1,5 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?store ?name (SUM(?total) AS ?bought) WHERE {
+  ?store a ex:Store ; ex:name ?name
+  OPTIONAL { ?order ex:placedBy ?store ; ex:total ?total }
+} GROUP BY ?store ?name ORDER BY ?name

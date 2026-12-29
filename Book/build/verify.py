@@ -309,7 +309,10 @@ def run_case(case, recipe, root, values, bins, built, program_env=None, home=Non
             built[path] = build_program(path, root, bins)
         if built[path]:
             return False, built[path], None
-        cmd = [bins["dotnet"], "run", "--no-build", str(path), "--"] + [substitute(a, values) for a in case.get("args", [])]
+        # .NET starts a web program in the folder of its file, and the fixtures are not there.
+        is_web = "#:sdk Microsoft.NET.Sdk.Web" in path.read_text(encoding="utf-8")
+        folder = [f"-p:RunWorkingDirectory={root}"] if is_web else []
+        cmd = [bins["dotnet"], "run", "--no-build", *folder, str(path), "--"] + [substitute(a, values) for a in case.get("args", [])]
         shell, timeout = False, case.get("timeout", 60)
     else:
         cmd = resolve(substitute(case["run"], values), bins)

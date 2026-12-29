@@ -1,0 +1,116 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: answer-a-question-over-http-in-csharp
+title: Answering a Question over HTTP in C#
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 1]
+references: [sparql11, sparql-json, sqlite-cli, minimal-api-binding]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
+    INSERT OR IGNORE INTO Orders VALUES (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The service answers a request for the orders above 100 with status 200 and the answers as JSON.
+    program: orders-service.cs
+    args: ["/orders?above=100"]
+    expect:
+      exit: 0
+      stdout: |
+        200 application/sparql-results+json
+        {"head":{"vars":["name","total"]},"results":{"bindings":[
+        {"name":{"type":"literal","value":"Hill Bikes"},"total":{"type":"literal","value":"250","datatype":"http://www.w3.org/2001/XMLSchema#integer"}}
+        ,{"name":{"type":"literal","value":"Lake Cycles"},"total":{"type":"literal","value":"120","datatype":"http://www.w3.org/2001/XMLSchema#integer"}}
+        ]}}
+
+  - id: fraction
+    claim: >-
+      A number with a fraction works, with a point.
+    program: orders-service.cs
+    args: ["/orders?above=249.5"]
+    expect:
+      exit: 0
+      stdout-matches: '^200 .*"Hill Bikes"(?!.*"Lake Cycles")'
+
+  - id: no-orders
+    claim: >-
+      When no order is that large, the status is 200 and the list is empty.
+    program: orders-service.cs
+    args: ["/orders?above=9000"]
+    expect:
+      exit: 0
+      stdout: |
+        200 application/sparql-results+json
+        {"head":{"vars":["name","total"]},"results":{"bindings":[
+        ]}}
+
+  - id: not-a-number
+    claim: >-
+      Text in place of the number is refused with status 400, before ScOWL is asked. It cannot become a part of the question.
+    program: orders-service.cs
+    args: ["/orders?above=0)%20||%20(1=1"]
+    expect:
+      exit: 1
+      stdout-matches: "^400 "
+
+  - id: left-out
+    claim: >-
+      Without the number, the status is 400 too.
+    program: orders-service.cs
+    args: ["/orders"]
+    expect:
+      exit: 1
+      stdout-matches: "^400 "
+
+  - id: broken
+    claim: >-
+      When ScOWL cannot answer, the caller gets status 500 and no detail. The message is on the standard error of the service.
+    fixtures:
+      ontology/tables.ttl: |
+        This is not Turtle.
+    program: orders-service.cs
+    args: ["/orders?above=100"]
+    expect:
+      exit: 1
+      stdout: |
+        500 application/problem+json
+        {"title":"The question could not be answered.","status":500}
+      stderr-contains: "scowl ask: "

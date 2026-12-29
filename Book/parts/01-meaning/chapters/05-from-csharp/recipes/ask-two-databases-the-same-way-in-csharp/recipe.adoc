@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-two-databases-the-same-way-in-csharp]]
+=== Joining Answers from Two Databases in C#
+
+==== Problem
+
+What a store bought is in one database, and its complaints are in another, under other names, and no SQL statement reaches both. You want one list.
+
+==== Solution
+
+Let both databases give a store the same address. Ask each one, and join the answers by that address:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+One database says `StoreID`, and the other `customer_no`. The two files `shop-tables.ttl` and `helpdesk-tables.ttl` both turn it into `http://example.com/shop/store/` and the number, with `rr:template`; see <<r2rml>>. From there on, it is the same store.
+
+That address is the agreement between the databases, so `meaning/shop.ttl` writes it down. If one file makes another address, nothing joins, and there is no error. The program prints the tickets that found no store for that reason: many of them mean that the addresses differ.
+
+The numbers must really be the same. If the help desk gives its customers numbers of its own, no template can repair that. You then need a table that has both.
+
+`scowl ask` opens one database at a time, so there are two questions. Each one gets the folder `meaning` and the file for its own tables. Do not give it the other file: `scowl` would then look for tables that this database does not have.
+
+Each question groups in its own database, so the program gets one row for a store and not one for each order. `ToDictionary` throws an exception if an address comes twice, which would be a mistake in the question.
+
+`OPTIONAL` keeps a store that bought nothing. Town Wheels has no orders, and its sum is 0. `GetValueOrDefault` does the same for a store without tickets.
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example databases; see <<sqlite-cli>>.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs. The program looks at both exit codes before it prints anything.
+
+The databases are not read at the same moment. An order that comes in between is in neither the first answer nor an error. For a list like this one, that does no harm.
+
+They can also be of different kinds: one on SQLite and one on PostgreSQL, each with its own `--database` and `--connection`. That was not tried here.
+
+The questions are in SPARQL, see <<sparql11>>, and the answers come as JSON; see <<sparql-json>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-several-tables-as-one>> for tables with the same meaning in one database.
+* <<add-up-by-meaning-in-csharp>> for sums and stores without orders.
+* <<connect-to-postgresql-in-csharp>> for a database on a server.

@@ -1,0 +1,117 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: ask-two-databases-the-same-way-in-csharp
+title: Joining Answers from Two Databases in C#
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 1]
+references: [sparql11, sparql-json, sqlite-cli, r2rml]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
+    INSERT OR IGNORE INTO Orders VALUES (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40);
+  helpdesk.sql: |
+    CREATE TABLE IF NOT EXISTS tickets (nr INTEGER PRIMARY KEY, customer_no INTEGER, state TEXT);
+    INSERT OR IGNORE INTO tickets VALUES (901, 2, 'open'), (902, 2, 'open'), (903, 1, 'closed'), (904, 3, 'open'), (905, 9, 'open');
+  meaning/shop.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again. Its address is http://example.com/shop/store/ and its number." .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+
+    ex:Ticket a owl:Class ;
+        rdfs:comment "A question or a complaint from a store." .
+  shop-tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  helpdesk-tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:TicketTable
+        rr:logicalTable [ rr:tableName "tickets" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/ticket/{nr}" ; rr:class ex:Ticket ] ;
+        rr:predicateObjectMap [ rr:predicate ex:sentBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{customer_no}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:state ; rr:objectMap [ rr:column "state" ] ] .
+  store-totals.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?store ?name (SUM(?total) AS ?bought) WHERE {
+      ?store a ex:Store ; ex:name ?name
+      OPTIONAL { ?order ex:placedBy ?store ; ex:total ?total }
+    } GROUP BY ?store ?name ORDER BY ?name
+  open-tickets.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?store (COUNT(?ticket) AS ?open) WHERE {
+      ?ticket ex:sentBy ?store ; ex:state ?state FILTER(?state = 'open')
+    } GROUP BY ?store
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+  - sqlite3 helpdesk.db ".read helpdesk.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The program prints each store with what it bought, from one database, and its open tickets, from the other. A ticket of a store that the first database does not have is printed too.
+    program: stores-with-tickets.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        Hill Bikes: bought 290, open tickets 0
+        Lake Cycles: bought 200, open tickets 2
+        Town Wheels: bought 0, open tickets 1
+        Not in the shop: http://example.com/shop/store/9, open tickets 1
+
+  - id: other-address
+    claim: >-
+      When the two files make different addresses for a store, nothing joins, and nothing is an error.
+    fixtures:
+      helpdesk-tables.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:TicketTable
+            rr:logicalTable [ rr:tableName "tickets" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/ticket/{nr}" ; rr:class ex:Ticket ] ;
+            rr:predicateObjectMap [ rr:predicate ex:sentBy ; rr:objectMap [ rr:template "http://example.com/shop/customer/{customer_no}" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:state ; rr:objectMap [ rr:column "state" ] ] .
+    program: stores-with-tickets.cs
+    args: []
+    expect:
+      exit: 0
+      stdout-matches: "^Hill Bikes: bought 290, open tickets 0\n.*Not in the shop: http://example.com/shop/customer/2, open tickets 2"
+
+  - id: one-fails
+    claim: >-
+      When one of the two cannot be asked, the program prints no half answer. The exit code is 1.
+    program: stores-with-tickets.cs
+    args: ["missing.db"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "scowl ask: unable to open database file"

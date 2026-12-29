@@ -1,0 +1,4 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?store (COUNT(?ticket) AS ?open) WHERE {
+  ?ticket ex:sentBy ?store ; ex:state ?state FILTER(?state = 'open')
+} GROUP BY ?store
