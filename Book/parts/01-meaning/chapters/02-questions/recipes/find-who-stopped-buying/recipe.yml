@@ -1,0 +1,152 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: find-who-stopped-buying
+title: Finding Who Stopped Buying
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, PlacedOn TEXT);
+    INSERT OR IGNORE INTO Store VALUES
+      (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels'), (4, 'Valley Bikes'), (5, 'Old Mill');
+    INSERT OR IGNORE INTO Orders VALUES
+      (10, 1, '2026-01-10'), (11, 1, '2026-06-20'), (12, 2, '2026-02-01'), (13, 2, '2026-03-15'),
+      (14, 3, '2025-11-30'), (15, 5, NULL);
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedOn ; rr:objectMap [ rr:column "PlacedOn" ] ] .
+  stopped.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name (MAX(?day) AS ?last) (COUNT(?order) AS ?orders) WHERE {
+      ?store ex:name ?name .
+      ?order ex:placedBy ?store ; ex:placedOn ?day
+    } GROUP BY ?store ?name HAVING (MAX(?day) < "2026-06-01") ORDER BY DESC(?last)
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Two stores ordered before June and not since. A store that never ordered is not given, and neither is one whose only order has no day.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file stopped.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,last,orders
+        Lake Cycles,2026-03-15,2
+        Town Wheels,2025-11-30,1
+
+  - id: plain-filter
+    claim: >-
+      A plain FILTER on the day also finds the store that has ordered since.
+    fixtures:
+      plain.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT DISTINCT ?name WHERE {
+          ?store ex:name ?name . ?order ex:placedBy ?store ; ex:placedOn ?day FILTER(?day < "2026-06-01")
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file plain.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+        Town Wheels
+
+  - id: not-exists
+    claim: >-
+      FILTER NOT EXISTS with an order since that day gives the same stores.
+    fixtures:
+      not-exists.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT DISTINCT ?name WHERE {
+          ?store ex:name ?name . ?order ex:placedBy ?store ; ex:placedOn ?day
+          FILTER NOT EXISTS { ?recent ex:placedBy ?store ; ex:placedOn ?since FILTER(?since >= "2026-06-01") }
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file not-exists.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Lake Cycles
+        Town Wheels
+
+  - id: as-date
+    claim: >-
+      If the link calls the day a date, the text is refused, with exit code 1.
+    fixtures:
+      dates.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+        ex:OrderTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+            rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:placedOn ; rr:objectMap [ rr:column "PlacedOn" ; rr:datatype xsd:date ] ] .
+    run: scowl ask --ontology dates.ttl --database sqlite --connection shop.db --query-file stopped.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "of another kind"
+
+  - id: date-literal
+    claim: >-
+      With a date in the question too, the answer is the same.
+    fixtures:
+      stopped-date.rq: |
+        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name (MAX(?day) AS ?last) (COUNT(?order) AS ?orders) WHERE {
+          ?store ex:name ?name .
+          ?order ex:placedBy ?store ; ex:placedOn ?day
+        } GROUP BY ?store ?name HAVING (MAX(?day) < "2026-06-01"^^xsd:date) ORDER BY DESC(?last)
+    run: scowl ask --ontology dates.ttl --database sqlite --connection shop.db --query-file stopped-date.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,last,orders
+        Lake Cycles,2026-03-15,2
+        Town Wheels,2025-11-30,1
+
+  - id: no-day
+    claim: >-
+      A store whose only order has no day is found by asking for that.
+    fixtures:
+      no-day.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store ex:name ?name . ?order ex:placedBy ?store FILTER NOT EXISTS { ?order ex:placedOn ?day }
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file no-day.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Old Mill

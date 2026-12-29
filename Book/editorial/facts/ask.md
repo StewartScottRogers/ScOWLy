@@ -51,6 +51,9 @@ The tool `ask`, with `query`, required. Always comma-separated values, and at mo
 - `ORDER BY` takes a variable only. `BIND(LCASE(?name) AS ?key)` and `ORDER BY ?key` work, without `?key` after `SELECT`. With `SELECT DISTINCT`, sort by a name that is after `SELECT`.
 - On SQLite, a missing value sorts before all others, capitals before small letters, and letters with an accent after Z.
 - `rr:datatype xsd:integer` does not change a text column: it is compared and sorted as text, with exit code 0. A calculation, `?code + 0`, makes a number of it on SQLite.
+- `COUNT(?store)` counts a store once for each match. `COUNT(DISTINCT ?store)` counts it once.
+- On SQLite, a calculation with a text takes the number at its start, and 0 if there is none.
+- With `rr:datatype xsd:date` in the link, a day in the question must be `"2026-06-01"^^xsd:date`; a plain text is refused.
 - `HAVING` compares with a fixed value only, a number or a text such as a day: `HAVING (MAX(?day) < "2026-06-01")`. A name made after `SELECT` works there: `(AVG(?price - ?each) AS ?above)` and `HAVING (?above > 0)`.
 - A `FILTER` must stand in a group that mentions its variable, so not in a part of a `UNION` when the variable is outside.
 - One property linked to two columns of a table is refused by every command, in one link or in two. Two properties with `rdfs:subPropertyOf` a third work, and a value that is in both columns is one answer.

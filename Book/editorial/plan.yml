@@ -786,3 +786,45 @@ recipes:
     to tell it beforehand what to write.
   batch: part-1
   status: drafted
+- key: find-who-stopped-buying
+  title: Finding Who Stopped Buying
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want the stores that used to order and have not done so lately, with the day of their last order.
+  batch: part-1
+  status: drafted
+- key: read-a-table-of-names-and-values
+  title: Reading a Table of Names and Values
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: 'Your table keeps its facts as rows, with a column for the name of the fact and one for its value: `colour`, `red`.
+    You want one line for each product, with its colour and its weight side by side.'
+  batch: part-1
+  status: drafted
+- key: write-a-data-dictionary-in-csharp
+  title: Writing a Data Dictionary in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - describe
+  task: New colleagues ask what the tables mean. You want one document that explains all of them, made from the ontology files,
+    so that it is never out of date.
+  batch: part-1
+  status: drafted
+- key: get-only-what-is-new-in-csharp
+  title: Getting Only What Is New in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: Every hour, your C# program must pass on the orders that came in since the last time, each one once.
+  batch: part-1
+  status: drafted

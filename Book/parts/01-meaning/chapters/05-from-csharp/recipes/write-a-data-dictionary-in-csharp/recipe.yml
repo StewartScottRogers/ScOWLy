@@ -1,0 +1,219 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: write-a-data-dictionary-in-csharp
+title: Writing a Data Dictionary in C#
+protocols: [describe]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 1]
+references: []
+
+fixtures:
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:total a owl:DatatypeProperty ;
+        rdfs:domain ex:Order ;
+        rdfs:comment "What the order came to, in dollars, with tax." .
+
+    ex:name a owl:DatatypeProperty ;
+        rdfs:domain ex:Store ;
+        rdfs:comment "The name over the door." .
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The document has a heading for each class, and under it what describe says.
+    program: write-dictionary.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        Written: dictionary.md. Classes: 2
+      files:
+        dictionary.md: |
+          # What the tables mean
+
+          ## Order
+
+          ```text
+          Order  <http://example.com/shop/Order>
+            What a store bought at one time.
+            In the database: Orders
+            - total  <http://example.com/shop/total>  What the order came to, in dollars, with tax.
+          ```
+
+          ## Store
+
+          ```text
+          Store  <http://example.com/shop/Store>
+            A shop that buys from us to sell again.
+            In the database: Store
+            - name  <http://example.com/shop/name>  The name over the door.
+          ```
+
+  - id: no-folder
+    claim: >-
+      If the ontology files cannot be read, no document is written, and the exit code is 1.
+    program: write-dictionary.cs
+    args: ["elsewhere"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "elsewhere"
+
+  - id: no-comment
+    claim: >-
+      For a class without a comment, the document says so. A property without rdfs:domain is not in it.
+    fixtures:
+      bare/tables.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+    program: write-dictionary.cs
+    args: ["bare"]
+    expect:
+      exit: 0
+      stdout: |
+        Written: dictionary.md. Classes: 1
+      files:
+        dictionary.md: |
+          # What the tables mean
+
+          ## Store
+
+          ```text
+          Store  <http://example.com/shop/Store>
+            The ontology files give no description of it.
+            In the database: Store
+          ```
+
+  - id: one-name
+    claim: >-
+      A property with the name of a class, in small letters, comes under the heading of the class too.
+    fixtures:
+      names/tables.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+        ex:OrderTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+            rr:predicateObjectMap [ rr:predicate ex:store ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] .
+    program: write-dictionary.cs
+    args: ["names"]
+    expect:
+      exit: 0
+      stdout: |
+        Written: dictionary.md. Classes: 2
+      files:
+        dictionary.md: |
+          # What the tables mean
+
+          ## Order
+
+          ```text
+          Order  <http://example.com/shop/Order>
+            The ontology files give no description of it.
+            In the database: Orders
+          ```
+
+          ## Store
+
+          ```text
+          Store  <http://example.com/shop/Store>
+            The ontology files give no description of it.
+            In the database: Store
+          store  <http://example.com/shop/store>
+            The ontology files give no description of it.
+            In the database: Orders (StoreID)
+          ```
+
+  - id: one-label
+    claim: >-
+      Two classes with one label get the same heading, and the same words, twice.
+    fixtures:
+      labels/tables.ttl: |
+        @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+        ex:Shop a owl:Class ; rdfs:label "Store" .
+        ex:Supplier a owl:Class ; rdfs:label "Store" .
+
+        ex:ShopTable
+            rr:logicalTable [ rr:tableName "Shop" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/shop/{ShopID}" ; rr:class ex:Shop ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+        ex:SupplierTable
+            rr:logicalTable [ rr:tableName "Supplier" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/supplier/{SupplierID}" ; rr:class ex:Supplier ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+    program: write-dictionary.cs
+    args: ["labels"]
+    expect:
+      exit: 0
+      stdout: |
+        Written: dictionary.md. Classes: 2
+      files:
+        dictionary.md: |
+          # What the tables mean
+
+          ## Store
+
+          ```text
+          Store  <http://example.com/shop/Shop>
+            The ontology files give no description of it.
+            In the database: Shop
+          Store  <http://example.com/shop/Supplier>
+            The ontology files give no description of it.
+            In the database: Supplier
+          ```
+
+          ## Store
+
+          ```text
+          Store  <http://example.com/shop/Shop>
+            The ontology files give no description of it.
+            In the database: Shop
+          Store  <http://example.com/shop/Supplier>
+            The ontology files give no description of it.
+            In the database: Supplier
+          ```

@@ -1,0 +1,6 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name ?colour ?weight WHERE {
+  ?product ex:name ?name
+  OPTIONAL { ?colourFact ex:about ?product ; ex:factName "colour" ; ex:factValue ?colour }
+  OPTIONAL { ?weightFact ex:about ?product ; ex:factName "weight" ; ex:factValue ?weight }
+} ORDER BY ?name

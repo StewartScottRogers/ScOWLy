@@ -1,0 +1,56 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[get-only-what-is-new-in-csharp]]
+=== Getting Only What Is New in C#
+
+==== Problem
+
+Every hour, your C# program must pass on the orders that came in since the last time, each one once.
+
+==== Solution
+
+Write down the number of the last order that you passed on, and ask for those above it:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example database; see <<sqlite-cli>>.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+`last-order.txt` holds one number. The first time there is no file, so the program starts from 0 and gives every order. The next time it gives only the orders with a higher number. If nothing is new, it gives none, and the file stays as it was.
+
+The question sorts by the number, so the last line has the highest one. The program writes that one down after it has passed the orders on. If it stops halfway, the same orders come again. Written down before, they would be lost.
+
+So an order can come twice, after a fault, and none can be missed that way. Whoever receives the orders should be able to get one twice.
+
+An order without a total is given too. Without `OPTIONAL` it would be left out, and lost as soon as a later one is passed on. Do the same for every other property that can be missing.
+
+This works when each new row gets a higher number than all before it, and appears at once. An order that got its number early and was stored late, after a higher one, is never passed on. Databases that many people write to can do that. That was not tried here.
+
+In SQLite, a table without `AUTOINCREMENT` gives the number of a removed last row to the next one, and that order is lost. That was tried by hand.
+
+An order that changes keeps its number, so the change is not seen. For changes, use a column with the time of the last change, if your table has one.
+
+A time has its own trap: two orders can have the same. With `>`, the second is lost when it came later, and with `>=`, the first comes again. The number is better.
+
+The link gives the number `rr:datatype xsd:integer`, and the column holds numbers. In a text column, 9 is above 10, and new orders are lost, with no message.
+
+If the question fails, the program prints the message and ends with exit code 1. The file is not changed, and the next run gives everything since then.
+
+To start again from the beginning, remove the file. If it is empty or damaged, the program ends in an exception. Write the number of the last order that you passed on into it.
+
+The program looks for `last-order.txt`, `ontology` and `shop.db` in the folder where it is started, so set that folder in whatever runs it every hour. Do not let two copies run at once: both give the same orders.
+
+The question is in SPARQL, see <<sparql11>>, and the answers come as JavaScript Object Notation (JSON); see <<sparql-json>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<get-answers-a-page-at-a-time-in-csharp>> for a first time with very many orders.
+* <<ask-about-dates-in-csharp>> for the orders of a period.
+* <<check-the-data-in-csharp>> for another program to run on a schedule.

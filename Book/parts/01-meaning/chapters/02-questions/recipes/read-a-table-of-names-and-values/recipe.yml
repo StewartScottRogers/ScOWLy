@@ -1,0 +1,228 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: read-a-table-of-names-and-values
+title: Reading a Table of Names and Values
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Product (ProductID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Fact (FactID INTEGER PRIMARY KEY, ProductID INTEGER, FactName TEXT, FactValue TEXT);
+    INSERT OR IGNORE INTO Product VALUES (1, 'Bicycle'), (2, 'Lamp'), (3, 'Trailer');
+    INSERT OR IGNORE INTO Fact VALUES
+      (1, 1, 'colour', 'red'), (2, 1, 'weight', '12'), (3, 2, 'colour', 'black'),
+      (4, 3, 'colour', 'blue'), (5, 3, 'weight', '9.5'), (6, 3, 'Colour', 'green');
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+    ex:ProductTable
+        rr:logicalTable [ rr:tableName "Product" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/product/{ProductID}" ; rr:class ex:Product ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:FactTable
+        rr:logicalTable [ rr:tableName "Fact" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/fact/{FactID}" ; rr:class ex:Fact ] ;
+        rr:predicateObjectMap [ rr:predicate ex:about ; rr:objectMap [ rr:template "http://example.com/shop/product/{ProductID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:factName ; rr:objectMap [ rr:column "FactName" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:factValue ; rr:objectMap [ rr:column "FactValue" ] ] .
+  products.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?colour ?weight WHERE {
+      ?product ex:name ?name
+      OPTIONAL { ?colourFact ex:about ?product ; ex:factName "colour" ; ex:factValue ?colour }
+      OPTIONAL { ?weightFact ex:about ?product ; ex:factName "weight" ; ex:factValue ?weight }
+    } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Each product has one line, with its colour and its weight. A fact that is not there is an empty place.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file products.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,colour,weight
+        Bicycle,red,12
+        Lamp,black,
+        Trailer,blue,9.5
+
+  - id: one-variable
+    claim: >-
+      With one variable for both facts, nothing is found.
+    fixtures:
+      one.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?colour ?weight WHERE {
+          ?product ex:name ?name .
+          ?fact ex:about ?product ; ex:factName "colour" ; ex:factValue ?colour .
+          ?fact ex:factName "weight" ; ex:factValue ?weight
+        }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file one.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,colour,weight
+
+  - id: without-optional
+    claim: >-
+      Without OPTIONAL around the weight, the product that has none is gone.
+    fixtures:
+      both.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?colour ?weight WHERE {
+          ?product ex:name ?name .
+          ?colourFact ex:about ?product ; ex:factName "colour" ; ex:factValue ?colour .
+          ?weightFact ex:about ?product ; ex:factName "weight" ; ex:factValue ?weight
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file both.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,colour,weight
+        Bicycle,red,12
+        Trailer,blue,9.5
+
+  - id: as-text
+    claim: >-
+      As a text, a weight of 12 is not above 9, and one of 9.5 is.
+    fixtures:
+      heavy-text.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?product ex:name ?name . ?fact ex:about ?product ; ex:factName "weight" ; ex:factValue ?weight FILTER(?weight > 9)
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file heavy-text.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Trailer
+
+  - id: as-number
+    claim: >-
+      With a link that calls the value a number, and a calculation, both are above 9.
+    fixtures:
+      numbers.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:NumberTable
+            rr:logicalTable [ rr:tableName "Fact" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/fact/{FactID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:numberValue ; rr:objectMap [ rr:column "FactValue" ; rr:datatype xsd:decimal ] ] .
+      heavy.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?product ex:name ?name . ?fact ex:about ?product ; ex:factName "weight" ; ex:numberValue ?weight
+          BIND(?weight + 0 AS ?kilos) FILTER(?kilos > 9)
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --ontology numbers.ttl --database sqlite --connection shop.db --query-file heavy.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Bicycle
+        Trailer
+
+  - id: which-names
+    claim: >-
+      Grouped by the name, the facts show that one is written in two ways.
+    fixtures:
+      names.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?fact (COUNT(?row) AS ?times) WHERE { ?row ex:factName ?fact } GROUP BY ?fact ORDER BY ?fact
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file names.rq
+    expect:
+      exit: 0
+      stdout: |
+        fact,times
+        Colour,1
+        colour,3
+        weight,2
+
+  - id: each-fact
+    claim: >-
+      Asked for the name of the fact and its value, there is one line for each fact.
+    fixtures:
+      facts.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?what ?value WHERE {
+          ?product ex:name ?name . ?fact ex:about ?product ; ex:factName ?what ; ex:factValue ?value
+        } ORDER BY ?name ?what
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file facts.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,what,value
+        Bicycle,colour,red
+        Bicycle,weight,12
+        Lamp,colour,black
+        Trailer,Colour,green
+        Trailer,colour,blue
+        Trailer,weight,9.5
+
+  - id: heavy
+    claim: >-
+      For the next claim, the weight of the Lamp is the word heavy.
+    run: sqlite3 shop.db "INSERT INTO Fact VALUES (9, 2, 'weight', 'heavy')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: heavy-is-light
+    claim: >-
+      SQLite counts that as 0, so the Lamp is below 9.
+    fixtures:
+      light.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?product ex:name ?name . ?fact ex:about ?product ; ex:factName "weight" ; ex:numberValue ?weight
+          BIND(?weight + 0 AS ?kilos) FILTER(?kilos < 9)
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --ontology numbers.ttl --database sqlite --connection shop.db --query-file light.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Lamp
+
+  - id: second-colour
+    claim: >-
+      For the next claim, the Bicycle has a second colour and a second weight.
+    run: sqlite3 shop.db "INSERT INTO Fact VALUES (7, 1, 'colour', 'white'), (8, 1, 'weight', '13')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: twice
+    claim: >-
+      It then has four lines, one for each colour with each weight.
+    fixtures:
+      bicycle.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?colour ?weight WHERE {
+          ?product ex:name "Bicycle"
+          OPTIONAL { ?colourFact ex:about ?product ; ex:factName "colour" ; ex:factValue ?colour }
+          OPTIONAL { ?weightFact ex:about ?product ; ex:factName "weight" ; ex:factValue ?weight }
+        } ORDER BY ?colour ?weight
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file bicycle.rq
+    expect:
+      exit: 0
+      stdout: |
+        colour,weight
+        red,12
+        red,13
+        white,12
+        white,13

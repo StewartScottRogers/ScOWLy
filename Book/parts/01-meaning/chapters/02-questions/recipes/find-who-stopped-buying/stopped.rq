@@ -1,0 +1,5 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name (MAX(?day) AS ?last) (COUNT(?order) AS ?orders) WHERE {
+  ?store ex:name ?name .
+  ?order ex:placedBy ?store ; ex:placedOn ?day
+} GROUP BY ?store ?name HAVING (MAX(?day) < "2026-06-01") ORDER BY DESC(?last)

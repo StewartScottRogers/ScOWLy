@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[read-a-table-of-names-and-values]]
+=== Reading a Table of Names and Values
+
+==== Problem
+
+Your table keeps its facts as rows, with a column for the name of the fact and one for its value: `colour`, `red`. You want one line for each product, with its colour and its weight side by side.
+
+==== Solution
+
+Look for each fact in a part of its own, in `OPTIONAL`, and give its value a name:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `products.rq`, is in SPARQL, a language for questions; see <<sparql11>>.
+
+The table `Fact` says which product a row is about, the name of the fact, and its value. Such a table takes new kinds of facts without a new column, and that is why people make it. Questions about it are longer.
+
+Each part has a row of its own, `?colourFact` and `?weightFact`. With one variable for both, the same row would need two names at once, and nothing is found.
+
+`OPTIONAL` keeps a product that lacks a fact. The Lamp has no weight, and an empty place shows it. Without `OPTIONAL` around the weight, the Lamp is gone.
+
+If a product has the same fact twice, it gets two lines. Two colours and two weights make four. To get one line for each fact instead, ask for `?fact ex:factName ?what ; ex:factValue ?value`.
+
+Every value in such a table is a text, also the weight. So `?weight > 9` compares texts, and 12 is not above 9. Say in the link that a value is a number, and calculate with it: `BIND(?weight + 0 AS ?kilos)`, and then `FILTER(?kilos > 9)`.
+
+That needs a link for the numbers alone. In `numbers.ttl`, below, the same column has a second property, `ex:numberValue`, with `rr:datatype xsd:decimal`. Ask for that one in place of `ex:factValue`, and add `--ontology numbers.ttl`.
+
+SQLite takes the number at the start of the text, and 0 if there is none. So a weight of `heavy` is below 9, and no message says so. This was not tried on other databases.
+
+The names are texts too, and nobody checks them. `Colour` and `colour` are two facts. To see which names there are, and how often, group by the name.
+
+If you ask such questions often, make a view with a column for each fact, and link to that. The questions are then as short as for any table; see <<use-a-database-view-where-an-ontology-file-stops>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<use-a-database-view-where-an-ontology-file-stops>> for giving the facts columns of their own.
+* <<link-several-columns-with-one-meaning>> for the reverse: many columns for one kind of value.
+* <<find-what-is-missing>> for the products that lack a fact.

@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-who-stopped-buying]]
+=== Finding Who Stopped Buying
+
+==== Problem
+
+You want the stores that used to order and have not done so lately, with the day of their last order.
+
+==== Solution
+
+Take the last day of each store, and keep the stores whose last day is before one that you choose:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `stopped.rq`, is in SPARQL, a language for questions; see <<sparql11>>.
+
+`GROUP BY` puts the orders of each store together, and `MAX(?day)` is the last day among them. `HAVING` looks at that day, and keeps the store when it is before June.
+
+Lake Cycles ordered in March, and not since. Town Wheels stopped before that. Hill Bikes has old orders too, but its last one is of June, so it is not here.
+
+The condition belongs in `HAVING`. A plain `FILTER(?day < "2026-06-01")` looks at one order at a time, and finds every store that ever ordered before June. Hill Bikes is then in the answer too, and no message says so.
+
+`FILTER NOT EXISTS` with an order since June, inside the braces, gives the same stores.
+
+Valley Bikes never ordered, so it is not in the answer: it has no last day. For those, see <<find-what-is-missing>>.
+
+An order without a day counts as neither old nor new. If a store has only such orders, it is missing here, and no message says so.
+
+The day is in the question, and `scowl` does not know what day it is. A program or an agent can work out "three months ago" and put it there; see <<ask-about-dates-in-csharp>>.
+
+The days here are texts with the year first. Written in another way, they compare wrongly, and `MAX` picks the wrong one; see <<ask-about-dates>>.
+
+If your link calls the day a date, with `rr:datatype xsd:date`, that text is refused, with exit code 1. Write `"2026-06-01"^^xsd:date`, and put `PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>` at the top.
+
+`COUNT(?order)` shows how good a customer was. Those with many orders are the ones to call first.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-the-newest-of-each>> for the last order itself, with its number and total.
+* <<compare-two-periods>> for stores that buy less than before.
+* <<find-what-is-missing>> for stores that never ordered.

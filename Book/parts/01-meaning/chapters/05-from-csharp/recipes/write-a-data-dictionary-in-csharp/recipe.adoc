@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[write-a-data-dictionary-in-csharp]]
+=== Writing a Data Dictionary in C#
+
+==== Problem
+
+New colleagues ask what the tables mean. You want one document that explains all of them, made from the ontology files, so that it is never out of date.
+
+==== Solution
+
+Let `describe` list the classes, ask it about each one, and write all of it to a file:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK). There is no database here: `describe` reads the files only.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+Without a name, `describe` gives one line for each class, with its tables after it. The program takes what is before the two spaces as the name, and asks for that.
+
+The document is in Markdown, a way to mark headings in a plain text. Each class has a heading, and under it the words of `describe`, unchanged, as a block of plain text. GitHub and many wikis show such a file as a page.
+
+This is the one place where the program reads the form of ScOWL{apos}s own text, and that form can change with a new version. If a name is not understood, the program says so and ends with exit code 1. It does not write half a document.
+
+A property is in the document only if the files say which class it belongs to, with `rdfs:domain`. `placedBy` is linked to a column, and `meaning.ttl` does not mention it, so it is missing. A link alone is not enough.
+
+For a class that nobody has explained, the document says "The ontology files give no description of it." Look for that sentence, and you know what is still to be written.
+
+Tables that no file links are not in it, and nothing says that they are missing. The document describes the ontology, and not the database. Whether the two fit is another question; see <<check-that-an-ontology-fits-a-database-in-csharp>>.
+
+`describe` explains everything that has the name, and capitals do not matter. A property `store`, or a table `Store` of another class, comes under the heading of the class `Store` too.
+
+Two classes with one label get the same heading and the same words twice, so give each a label of its own.
+
+Run the program after each change of the ontology files, in the same step that tests them, and the document follows by itself.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-what-a-table-means-in-csharp>> for one name at a time.
+* <<write-an-ontology-for-a-table>> for the files that it is made from.
+* <<test-an-ontology-in-csharp>> for testing them.
