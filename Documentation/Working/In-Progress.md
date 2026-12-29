@@ -11,6 +11,10 @@ Two recipes and ADR-0010 are written on the branch `verify-run/servers-in-csharp
 
 Three recipes, a web service, two databases and a file for a spreadsheet, are on the branch `verify-run/spreadsheet`, which starts from `verify-run/servers-in-csharp`. They wait for a review, a verify run and the author's accept.
 
+## Batch 3
+
+Three recipes, one thing by its address, a database view and testing an ontology, are on the branch `verify-run/batch-3`, which starts from `verify-run/spreadsheet`. They wait for a review, a verify run and the author's accept.
+
 ## Waiting for the author
 
 The open items in `../Planning/Decisions/README.md`.

@@ -1,0 +1,4 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name ?country ?bought ?size WHERE {
+  ?store ex:name ?name ; ex:country ?country ; ex:bought ?bought ; ex:size ?size
+} ORDER BY ?name

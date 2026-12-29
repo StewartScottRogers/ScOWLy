@@ -1,0 +1,164 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: test-an-ontology-in-csharp
+title: Testing an Ontology with Known Answers in C#
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 1, 2]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
+    INSERT OR IGNORE INTO Orders VALUES (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  known/big-orders.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?total WHERE {
+      ?order ex:placedBy ?store ; ex:total ?total .
+      ?store ex:name ?name
+      FILTER(?total > 100)
+    } ORDER BY DESC(?total)
+  known/big-orders.csv: |
+    name,total
+    Hill Bikes,250
+    Lake Cycles,120
+  known/stores.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name WHERE { ?store a ex:Store ; ex:name ?name } ORDER BY ?name
+  known/stores.csv: |
+    name
+    Hill Bikes
+    Lake Cycles
+    Town Wheels
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The program asks each question in the folder, and compares the answers with those in the file beside it.
+    program: test-ontology.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        right: big-orders
+        right: stores
+        2 of 2 questions have the known answers.
+
+  - id: no-known-answers
+    claim: >-
+      A question without known answers counts as wrong, so that nobody forgets them.
+    fixtures:
+      more/orders.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?total WHERE { ?order ex:total ?total } ORDER BY ?total
+    program: test-ontology.cs
+    args: ["more"]
+    expect:
+      exit: 1
+      stdout: |
+        WRONG: orders
+          There is no file orders.csv with the known answers.
+        0 of 1 questions have the known answers.
+
+  - id: empty-folder
+    claim: >-
+      A folder without questions ends with exit code 2, because a test that tests nothing must not pass.
+    fixtures:
+      empty/readme.txt: |
+        No questions yet.
+    program: test-ontology.cs
+    args: ["empty"]
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "There are no questions in empty."
+
+  - id: wrong-column
+    claim: >-
+      When the ontology file links the wrong column, the test finds it. scowl check would not, because the column exists.
+    fixtures:
+      ontology/tables.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+        ex:OrderTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+            rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "OrderID" ] ] .
+    program: test-ontology.cs
+    args: []
+    expect:
+      exit: 1
+      stdout: |
+        WRONG: big-orders
+          known, but not answered: Hill Bikes,250
+          known, but not answered: Lake Cycles,120
+        right: stores
+        1 of 2 questions have the known answers.
+
+  - id: check-is-content
+    claim: >-
+      scowl check is content with that same file.
+    run: scowl check --ontology ontology --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        4 of 4 linked columns are in the database.
+
+  - id: missing-column
+    claim: >-
+      When the column is not there, the question fails, and the program shows the message.
+    fixtures:
+      ontology/tables.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "StoreName" ] ] .
+    program: test-ontology.cs
+    args: []
+    expect:
+      exit: 1
+      stdout-matches: "WRONG: stores\n  scowl ask: .*StoreName.*\n0 of 2 questions"

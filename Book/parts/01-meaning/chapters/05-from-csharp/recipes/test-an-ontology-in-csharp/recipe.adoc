@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[test-an-ontology-in-csharp]]
+=== Testing an Ontology with Known Answers in C#
+
+==== Problem
+
+Somebody changes an ontology file, and the questions still work but the answers are wrong. You want to notice that before anybody uses them.
+
+==== Solution
+
+Keep a few questions with the answers that you know to be right, and let a program ask them after each change:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Each question is a file in the folder `known`, and the right answers are in a file of the same name that ends in `.csv`. To add a test, add two files. The program need not change.
+
+Work out the known answers from the data, by reading it or with SQL. Do not save what `scowl` says and call that right: the test would then only show that nothing has changed.
+
+`scowl check` is the first test to run, and it is quick; see <<check-that-an-ontology-fits-a-database>>. It tells you that every linked column exists. It cannot tell you that it is the right column. The claims below have a file that links `total` to the number of the order: `scowl check` finds nothing wrong, and this program does.
+
+Use a small database that is made for the test, as `shop.sql` does here. In a real one, the right answers change every day.
+
+Every question needs `ORDER BY`, and by something that no two answers share. Without it, the database may give the same lines in another order.
+
+The program compares line by line, so a line break inside a value shows as two lines. For a few known answers, that does no harm.
+
+It ends with exit code 0 when all is right, and 1 when something is not. A build server stops at an exit code that is not 0, so the program can be a step in it. That was not tried here.
+
+A question without known answers counts as wrong, and a folder without questions is an error. Otherwise, a mistake in a file name would look like success. A folder that does not exist ends in an exception.
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example database; see <<sqlite-cli>>.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs. The questions are in SPARQL; see <<sparql11>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<check-that-an-ontology-fits-a-database-in-csharp>> for testing the columns when a program starts.
+* <<write-an-ontology-for-a-table>> for the files that this tests.
+* <<ask-a-database-by-meaning>> for writing a question.

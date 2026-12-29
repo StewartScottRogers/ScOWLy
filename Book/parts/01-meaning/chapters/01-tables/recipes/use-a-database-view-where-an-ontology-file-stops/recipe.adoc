@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[use-a-database-view-where-an-ontology-file-stops]]
+=== Using a Database View Where an Ontology File Stops
+
+==== Problem
+
+You want to ask for something that no column holds: a value that is the same for all, a sum, or a name for a group, such as "large". An ontology file links columns, and `scowl` refuses SQL and fixed values in it.
+
+==== Solution
+
+Make a view in the database that has those columns, and link the view as if it were a table:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. A view is a `SELECT` with a name, kept in the database; see <<sqlite-view>>.
+
+`rr:tableName` takes the name of a view as well as that of a table. R2RML, the language of that file, also has `rr:sqlQuery` and `rr:constant` for this; see <<r2rml>>. `scowl` supports neither yet.
+
+The view here does three things. `'NL' AS Country` is a fixed value. `SUM` adds up the orders, and `LEFT JOIN` with `COALESCE` keeps a store without orders, with 0. `CASE` turns the sum into a word.
+
+The word has a meaning now that nobody can see in the database. `ontology/meaning.ttl` says it: large is more than 200. When you change the number in the view, change the sentence too, because nothing compares the two.
+
+The view gives a store the same address as a table of stores would, so other files can say more about the same store. Link `StoreID` with the same `rr:template` everywhere.
+
+A view keeps no copy. The database works it out for each question, so a new order counts at once. On large tables, that can make a question slow.
+
+Whoever makes the view must be allowed to change the database, and `scowl` never does that. The login that `scowl` uses needs the right to read the view. On PostgreSQL and SQL Server, that right is given for the view itself. That was not tried here.
+
+If you may not change the database, put the sum in the question instead; see <<add-up-by-meaning>>. That is also better for something that you ask only once.
+
+The question, `stores.rq`, is in SPARQL; see <<sparql11>>. `--query-file` names it, and `--ontology`, `--database` and `--connection` say which files and which database; see <<ask-a-database-by-meaning>>.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<write-an-ontology-for-a-table>> for the first ontology files.
+* <<add-up-by-meaning>> for a sum in the question.
+* <<calculate-with-prices-and-quantities>> for arithmetic in the question.

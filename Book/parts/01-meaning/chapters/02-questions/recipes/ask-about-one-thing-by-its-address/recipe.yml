@@ -1,0 +1,146 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: ask-about-one-thing-by-its-address
+title: Asking about One Thing by Its Address
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, r2rml, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
+    INSERT OR IGNORE INTO Orders VALUES (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40);
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  orders-of-store-1.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?order ?total WHERE {
+      <http://example.com/shop/store/1> ex:name ?name .
+      ?order ex:placedBy <http://example.com/shop/store/1> ; ex:total ?total
+    } ORDER BY ?order
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The question finds the name of one store and its orders.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file orders-of-store-1.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,order,total
+        Hill Bikes,http://example.com/shop/order/11,250
+        Hill Bikes,http://example.com/shop/order/13,40
+
+  - id: find-address
+    claim: >-
+      A question about all stores gives the address of each.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?store ?name WHERE { ?store <http://example.com/shop/name> ?name } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        store,name
+        http://example.com/shop/store/1,Hill Bikes
+        http://example.com/shop/store/2,Lake Cycles
+        http://example.com/shop/store/3,Town Wheels
+
+  - id: several
+    claim: >-
+      IN takes several addresses.
+    fixtures:
+      two-stores.rq: |
+        PREFIX store: <http://example.com/shop/store/>
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store ex:name ?name FILTER(?store IN (store:1, store:3))
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file two-stores.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Town Wheels
+
+  - id: unknown
+    claim: >-
+      An address of a store that is not there gives no answers, with exit code 0.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { <http://example.com/shop/store/99> <http://example.com/shop/name> ?name }"
+    expect:
+      exit: 0
+      stdout: |
+        name
+
+  - id: mistyped
+    claim: >-
+      A mistyped address does the same.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { <http://example.com/shop/stores/1> <http://example.com/shop/name> ?name }"
+    expect:
+      exit: 0
+      stdout: |
+        name
+
+  - id: quoted
+    claim: >-
+      In quotation marks, the address is a text, and finds nothing.
+    fixtures:
+      quoted.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?store ex:name ?name FILTER(?store = "http://example.com/shop/store/1") }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file quoted.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+
+  - id: slash
+    claim: >-
+      A short name cannot have a slash. The exit code is 1.
+    fixtures:
+      slash.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ex:store/1 ex:name ?name }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file slash.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "but found '/'"
+
+  - id: everything
+    claim: >-
+      A question for every property of the store is refused with exit code 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?property ?value WHERE { <http://example.com/shop/store/1> ?property ?value }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "ScOWL does not support a variable as the property yet."

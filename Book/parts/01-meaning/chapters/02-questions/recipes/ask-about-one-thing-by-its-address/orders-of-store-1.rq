@@ -1,0 +1,5 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name ?order ?total WHERE {
+  <http://example.com/shop/store/1> ex:name ?name .
+  ?order ex:placedBy <http://example.com/shop/store/1> ; ex:total ?total
+} ORDER BY ?order

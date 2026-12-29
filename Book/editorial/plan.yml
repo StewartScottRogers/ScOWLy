@@ -108,6 +108,17 @@ recipes:
     the first ones, so that you can ask about customers and names.
   batch: part-1
   status: accepted
+- key: use-a-database-view-where-an-ontology-file-stops
+  title: Using a Database View Where an Ontology File Stops
+  part: 01-meaning
+  chapter: 01-tables
+  surface: console
+  protocols:
+  - ask
+  - check
+  task: You want to ask for something that no column holds, such as a sum or a fixed value, and an ontology file cannot say it.
+  batch: part-1
+  status: drafted
 - key: link-a-table-that-joins-two-others
   title: Linking a Table That Joins Two Others
   part: 01-meaning
@@ -229,6 +240,16 @@ recipes:
     want both in one answer.
   batch: part-1
   status: accepted
+- key: ask-about-one-thing-by-its-address
+  title: Asking about One Thing by Its Address
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: An answer gave you the address of a store, and you want to know more about that one store.
+  batch: part-1
+  status: drafted
 - key: find-duplicates
   title: Finding Duplicates
   part: 01-meaning
@@ -484,6 +505,16 @@ recipes:
   - ask
   task: Somebody wants the answers in a spreadsheet, and Excel changes codes, letters and names that start with an equals
     sign.
+  batch: part-1
+  status: drafted
+- key: test-an-ontology-in-csharp
+  title: Testing an Ontology with Known Answers in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: Somebody changes an ontology file, the questions still work, and the answers are wrong. You want to notice that first.
   batch: part-1
   status: drafted
 - key: give-up-on-a-long-question-in-csharp

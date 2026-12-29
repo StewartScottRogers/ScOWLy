@@ -1,0 +1,143 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: use-a-database-view-where-an-ontology-file-stops
+title: Using a Database View Where an Ontology File Stops
+protocols: [ask, check]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [r2rml, sparql11, sqlite-cli, sqlite-view]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
+    INSERT OR IGNORE INTO Orders VALUES (10, 2, 120), (11, 1, 250), (12, 2, 80), (13, 1, 40);
+    CREATE VIEW IF NOT EXISTS StoreFacts AS
+      SELECT Store.StoreID, Name, 'NL' AS Country, COALESCE(SUM(Total), 0) AS Bought,
+             CASE WHEN SUM(Total) > 200 THEN 'large' ELSE 'small' END AS Size
+      FROM Store LEFT JOIN Orders ON Orders.StoreID = Store.StoreID
+      GROUP BY Store.StoreID, Name;
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Store a owl:Class ;
+        rdfs:comment "A shop that buys from us to sell again." .
+
+    ex:bought a owl:DatatypeProperty ;
+        rdfs:comment "What the store bought in all, 0 if nothing." .
+
+    ex:size a owl:DatatypeProperty ;
+        rdfs:comment "large for a store that bought for more than 200, and small for the others." .
+  ontology/facts.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreFactsView
+        rr:logicalTable [ rr:tableName "StoreFacts" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:country ; rr:objectMap [ rr:column "Country" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:bought ; rr:objectMap [ rr:column "Bought" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:size ; rr:objectMap [ rr:column "Size" ] ] .
+  stores.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?country ?bought ?size WHERE {
+      ?store ex:name ?name ; ex:country ?country ; ex:bought ?bought ; ex:size ?size
+    } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The answers have a fixed country, a sum and a size, which are in no table.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file stores.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,country,bought,size
+        Hill Bikes,NL,290,large
+        Lake Cycles,NL,200,small
+        Town Wheels,NL,0,small
+
+  - id: filter
+    claim: >-
+      A question can compare such a value.
+    fixtures:
+      large.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?store ex:name ?name ; ex:bought ?bought FILTER(?bought > 200) }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file large.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+
+  - id: check
+    claim: >-
+      scowl check finds the columns of a view as it finds those of a table.
+    run: scowl check --ontology ontology --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        5 of 5 linked columns are in the database.
+
+  - id: new-order
+    claim: >-
+      For the next claim, there is a new order.
+    run: sqlite3 shop.db "INSERT INTO Orders VALUES (14, 3, 500)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: up-to-date
+    claim: >-
+      The view is worked out for each question, so the new order counts at once.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file stores.rq
+    expect:
+      exit: 0
+      stdout-matches: "Town Wheels,NL,500,large"
+
+  - id: sql-in-the-file
+    claim: >-
+      SQL in the ontology file, with rr:sqlQuery, is refused with exit code 1.
+    fixtures:
+      with-sql.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:Bought
+            rr:logicalTable [ rr:sqlQuery "SELECT StoreID, SUM(Total) AS Bought FROM Orders GROUP BY StoreID" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:bought ; rr:objectMap [ rr:column "Bought" ] ] .
+    run: scowl ask --ontology with-sql.ttl --database sqlite --connection shop.db --query-file stores.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "ScOWL does not support rr:sqlQuery here yet."
+
+  - id: fixed-value-in-the-file
+    claim: >-
+      A fixed value in the ontology file, with rr:constant, is refused too.
+    fixtures:
+      with-constant.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:Country
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:country ; rr:objectMap [ rr:constant "NL" ] ] .
+    run: scowl ask --ontology with-constant.ttl --database sqlite --connection shop.db --query-file stores.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "ScOWL does not support rr:constant here yet."

@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-about-one-thing-by-its-address]]
+=== Asking about One Thing by Its Address
+
+==== Problem
+
+An answer gave you `http://example.com/shop/store/1`, and you want to know more about that one store.
+
+==== Solution
+
+Write the address between `<` and `>` in the place where a question has `?store`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `orders-of-store-1.rq`, is in SPARQL; see <<sparql11>>.
+
+An address is what `scowl` calls one thing in every answer. The ontology file makes it with `rr:template`: here, `http://example.com/shop/store/` and the number from the column `StoreID`; see <<r2rml>>. It need not open in a browser.
+
+It is better than the name. Two stores can have one name, and a name can change, but the number of a store stays.
+
+To find an address, ask for the thing itself: `?store` in `SELECT` gives it. Copy it as it is. In an address, some signs are written as a percent sign and a code: a part with the code `A/1 b` has `A%2F1%20b` at the end. That was tried by hand.
+
+A long address that comes back often can have a short form. `PREFIX store: <http://example.com/shop/store/>` lets you write `store:1`. A short name cannot have a slash, so `ex:store/1` is an error.
+
+For several things, use `FILTER` with `IN`, as the claim below does.
+
+Be careful with a mistake in an address. An address that nothing has is not an error: you get no answers and exit code 0, the same as for a store without orders. If an answer is empty, ask for the name of the thing first.
+
+An address in quotation marks is a text, and finds nothing either.
+
+The number is compared as a number. `store/01` found store 1 when that was tried by hand on SQLite, although no answer ever has that address.
+
+You must name each property that you want. `scowl` refuses a question for all of them. `scowl describe` lists what a class has; see <<ask-what-a-table-means>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database; see <<ask-a-database-by-meaning>>. `--query` takes a question on the command line in place of `--query-file`.
+
+This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-a-database-by-meaning>> for writing a question.
+* <<join-answers-from-two-databases-in-csharp>> for one address in two databases.
+* <<get-answers-as-json>> for telling an address from a text.

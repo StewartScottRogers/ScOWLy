@@ -1,0 +1,2 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name WHERE { ?store a ex:Store ; ex:name ?name } ORDER BY ?name
