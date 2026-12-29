@@ -443,7 +443,7 @@ recipes:
   task: Your C# program already has a connection string for PostgreSQL, and must ask that database by meaning, without a
     password in the program.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: connect-to-sql-server-in-csharp
   title: Connecting to SQL Server in C#
   part: 01-meaning
@@ -454,7 +454,7 @@ recipes:
   task: Your C# program already has a connection string for SQL Server, and `scowl` refuses it. You must ask that database
     by meaning, without a password in the program.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: answer-a-question-over-http-in-csharp
   title: Answering a Question over HTTP in C#
   part: 01-meaning
@@ -464,7 +464,7 @@ recipes:
   - ask
   task: A web page or another program must get answers from the database by meaning, and may not see the database.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: join-answers-from-two-databases-in-csharp
   title: Joining Answers from Two Databases in C#
   part: 01-meaning
@@ -474,7 +474,7 @@ recipes:
   - ask
   task: Two databases know different things about the same stores, under different names, and you want one list.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: save-answers-for-a-spreadsheet-in-csharp
   title: Saving Answers for a Spreadsheet in C#
   part: 01-meaning
@@ -485,7 +485,7 @@ recipes:
   task: Somebody wants the answers in a spreadsheet, and Excel changes codes, letters and names that start with an equals
     sign.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: give-up-on-a-long-question-in-csharp
   title: Giving Up on a Question That Takes Too Long in C#
   part: 01-meaning

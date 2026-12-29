@@ -78,6 +78,11 @@ ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOW
 | [Getting Answers as JSON in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/get-answers-as-json-in-csharp/recipe.adoc) | Accepted |
 | [Adding Up and Counting by Meaning in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/add-up-by-meaning-in-csharp/recipe.adoc) | Accepted |
 | [Giving Up on a Question That Takes Too Long in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/give-up-on-a-long-question-in-csharp/recipe.adoc) | Accepted |
+| [Connecting to PostgreSQL in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/connect-to-postgresql-in-csharp/recipe.adoc) | Accepted |
+| [Connecting to SQL Server in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/connect-to-sql-server-in-csharp/recipe.adoc) | Accepted |
+| [Answering a Question over HTTP in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/answer-a-question-over-http-in-csharp/recipe.adoc) | Accepted |
+| [Joining Answers from Two Databases in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/join-answers-from-two-databases-in-csharp/recipe.adoc) | Accepted |
+| [Saving Answers for a Spreadsheet in C#](Book/parts/01-meaning/chapters/05-from-csharp/recipes/save-answers-for-a-spreadsheet-in-csharp/recipe.adoc) | Accepted |
 
 ## Where the databases and ontologies come from
 
