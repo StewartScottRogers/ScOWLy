@@ -48,6 +48,16 @@ The tool `ask`, with `query`, required. Always comma-separated values, and at mo
 - Without `ORDER BY`, an index can decide the order: SQLite listed customers by an unlinked, indexed column, which tells who has the lowest and the highest.
 - With `rr:datatype xsd:dateTime`, a period written as texts finds nothing on SQLite, with exit code 0.
 - `COALESCE` and a `SELECT` inside a question are refused.
+- `ORDER BY` takes a variable only. `BIND(LCASE(?name) AS ?key)` and `ORDER BY ?key` work, without `?key` after `SELECT`. With `SELECT DISTINCT`, sort by a name that is after `SELECT`.
+- On SQLite, a missing value sorts before all others, capitals before small letters, and letters with an accent after Z.
+- `rr:datatype xsd:integer` does not change a text column: it is compared and sorted as text, with exit code 0. A calculation, `?code + 0`, makes a number of it on SQLite.
+- `HAVING` compares with a fixed value only, a number or a text such as a day: `HAVING (MAX(?day) < "2026-06-01")`. A name made after `SELECT` works there: `(AVG(?price - ?each) AS ?above)` and `HAVING (?above > 0)`.
+- A `FILTER` must stand in a group that mentions its variable, so not in a part of a `UNION` when the variable is outside.
+- One property linked to two columns of a table is refused by every command, in one link or in two. Two properties with `rdfs:subPropertyOf` a third work, and a value that is in both columns is one answer.
+- `FILTER NOT EXISTS` works inside `FILTER NOT EXISTS`.
+- One client of the library was asked 40 questions at a time, 400 in all, with no wrong answer. Nothing promises it.
+- Windows PowerShell 5.1 changes letters with an accent when `>` writes the answers to a file. PowerShell 7 and `cmd.exe` do not. Tried by hand.
+- `dotnet run <file>` in a folder with a C# project runs the project. `dotnet run --file <file>` does not. Tried by hand.
 
 ## Recipes
 ask-a-database-by-meaning, add-up-by-meaning, ask-a-database-by-meaning-from-an-agent, find-what-is-missing, find-text-that-contains-a-word, ask-for-one-thing-or-another, ask-about-dates, ask-several-tables-as-one, get-answers-a-page-at-a-time, get-answers-as-json

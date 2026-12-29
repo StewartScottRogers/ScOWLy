@@ -7,7 +7,7 @@ Work that is started and not finished. Update it when work stops or moves on, an
 
 The author asked on 2026-12-29 for as many batches in a row as possible. Each is on its own branch, `verify-run/batch-<number>`, which starts from the one before. None is accepted: accepting and publishing wait for the author.
 
-- Batch 6, `verify-run/batch-6`: `find-gaps-in-a-series-of-numbers`, `find-bookings-that-overlap`, `find-what-changed-between-two-tables` and `count-by-size`. Drafted; the review is under way.
+- Batch 6, `verify-run/batch-6`: `find-gaps-in-a-series-of-numbers`, `find-bookings-that-overlap`, `find-what-changed-between-two-tables` and `count-by-size`. The reviewer accepts all four. One sentence changed in the accepted recipe `use-a-database-view-where-an-ontology-file-stops`.
 
 To do for each batch: the review, then a verify run that passes on all three platforms, then the author's accept. After the accept, set the rows in `Book/editorial/plan.yml` to `accepted`, add them to the table in `README.md` and to `Book/editorial/log.md`, delete the line here, and push to `master`.
 

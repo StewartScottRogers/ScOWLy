@@ -31,6 +31,8 @@ The link gives the column `rr:datatype xsd:integer`. Without it, ScOWL does not 
 
 The column must hold numbers in the database too. If it holds texts, the answer can be wrong, and no message says so: here, 998 is given as the number after 1003. Make a view with `CAST(Number AS INTEGER)`, and link to that; see <<use-a-database-view-where-an-ontology-file-stops>>.
 
+That is for texts with digits only. For `INV-1001`, leave out the letters first: `CAST(substr(Number, 5) AS INTEGER)`. Otherwise every number is 0, and no gap is found.
+
 `a ex:Invoice` is there three times, because other things in your ontology may have a number too. Without it, the number of an order would count as a used invoice.
 
 If the table holds more than one series, put the series on all three invoices in the question. With it on the first alone, the numbers of the other series count as used. Here the gap after 1002 then ends too early, and no message says so.

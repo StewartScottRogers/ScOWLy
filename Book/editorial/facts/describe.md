@@ -19,6 +19,8 @@ The tool `describe`, with `name`, optional: a class, a table or a property. With
 - A class need not be declared. With only the file that maps the tables, the class it names is listed, with no description.
 - A property that is declared and not linked is explained as "not linked to a column".
 - A missing file's message holds an absolute path: do not match all of it.
+- A class lists a property, with its comment, only if the files give the property an `rdfs:domain`. A link alone is not enough.
+- One label and one comment are shown. If the files have several, the order of the files does not decide which: it seems to be the first by the alphabet. So a second file with a note of your own may not show.
 
 ## Recipes
 ask-what-a-table-means, ask-a-database-by-meaning-from-an-agent

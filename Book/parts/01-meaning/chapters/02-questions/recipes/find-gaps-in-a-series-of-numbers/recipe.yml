@@ -214,3 +214,50 @@ cases:
       stdout: |
         number,next
         1000,1003
+
+  - id: letters
+    claim: >-
+      For the next claims, the numbers start with INV-. One view keeps the letters, and another leaves them out.
+    run: sqlite3 shop.db "CREATE TABLE Bill (Number TEXT); INSERT INTO Bill VALUES ('INV-1001'), ('INV-1002'), ('INV-1004'); CREATE VIEW BillAll AS SELECT CAST(Number AS INTEGER) AS Number FROM Bill; CREATE VIEW BillNumber AS SELECT CAST(substr(Number, 5) AS INTEGER) AS Number FROM Bill"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: letters-kept
+    claim: >-
+      With the letters, every number is 0, and no gap is found.
+    fixtures:
+      letters-kept.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:InvoiceTable
+            rr:logicalTable [ rr:tableName "BillAll" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/invoice/{Number}" ; rr:class ex:Invoice ] ;
+            rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "Number" ; rr:datatype xsd:integer ] ] .
+    run: scowl ask --ontology letters-kept.ttl --database sqlite --connection shop.db --query-file gaps.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,next
+
+  - id: letters-left-out
+    claim: >-
+      Without them, the gap is found.
+    fixtures:
+      letters-left-out.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:InvoiceTable
+            rr:logicalTable [ rr:tableName "BillNumber" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/invoice/{Number}" ; rr:class ex:Invoice ] ;
+            rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "Number" ; rr:datatype xsd:integer ] ] .
+    run: scowl ask --ontology letters-left-out.ttl --database sqlite --connection shop.db --query-file gaps.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,next
+        1002,1004

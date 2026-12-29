@@ -27,9 +27,9 @@ An order of exactly 100 belongs to one size only: the first part has `<` and the
 
 So check the count: `SELECT (COUNT(?order) AS ?orders) WHERE { ?order a ex:Order }` gives all the orders. Here the sizes add up to six, and there are seven. The seventh has no total, and a missing total is not under 100, nor over it.
 
-The totals must be numbers in the database. As text, 20 and 1000 both end up in the second size, and no message says so.
-
 If you want such orders in the answer, add a part for them: `?order a ex:Order` with `FILTER NOT EXISTS { ?order ex:total ?none }`, and a name such as "unknown".
+
+The totals must be numbers in the database. As text, 20 and 1000 both end up in the second size, and no message says so.
 
 A size that no order has gets no line. It does not say 0.
 
