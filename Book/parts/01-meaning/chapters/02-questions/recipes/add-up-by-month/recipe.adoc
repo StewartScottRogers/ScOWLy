@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[add-up-by-month]]
+=== Adding Up by Month
+
+==== Problem
+
+You want the number of orders and their sum for each month, and your table holds the day of each order.
+
+==== Solution
+
+Make a view in the database that gives the month of each order, link it to the same orders, and group by it:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `months.rq`, is in SPARQL, a language for questions; see <<sparql11>>.
+
+`scowl` cannot take the month out of a day. `SUBSTR` and `MONTH` are refused, with exit code 1. So the database does it, in a view: a `SELECT` with a name, kept in the database; see <<sqlite-view>>.
+
+The view `OrderMonth` has two columns, the number of the order and its month. `substr(PlacedOn, 1, 7)` is the first seven characters of the day, such as `2026-01`.
+
+The link for the view makes the same address as the link for the table, `order/{OrderID}`. So `ex:month` is one more thing to know about each order, and it goes with all the others. Add `ex:placedBy` and the name of the store, and you have the months of each store.
+
+An order without a store is then in none of the lines, and no message says so. Compare the sums with those of `months.rq`.
+
+The total is in `OPTIONAL`. An order without one is then counted, and adds nothing. Without `OPTIONAL` it is not counted either.
+
+March had no orders, so it has no line. A list that must have every month needs a table of months, or a program that fills the gaps.
+
+An order without a day has no month, and is in none of the lines. So the lines can come to fewer orders than there are, and no message says so. For those orders, see <<find-what-is-missing>>. If the day is an empty text, the order is on a line with an empty month.
+
+The view depends on how the days are written. The year must be first, with two digits for the month. `2026-4-5` would give a month `2026-4-`, on a line of its own.
+
+For years, use the first four characters. Another database holds days as dates and has its own way to cut them, which was not tried here.
+
+For one month alone you need no view; see <<ask-about-dates>>. If you may not make one, ask for `?day`, and for `?total` in `OPTIONAL`, and add up in a program.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<compare-two-periods>> for two months side by side, without a view.
+* <<add-up-by-meaning>> for sums in general.
+* <<use-a-database-view-where-an-ontology-file-stops>> for more that a view can do.

@@ -1,0 +1,5 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?month (COUNT(?order) AS ?orders) (SUM(?total) AS ?sum) WHERE {
+  ?order ex:month ?month
+  OPTIONAL { ?order ex:total ?total }
+} GROUP BY ?month ORDER BY ?month

@@ -1,0 +1,54 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[keep-the-answers-for-a-while-in-csharp]]
+=== Keeping the Answers for a While in C#
+
+==== Problem
+
+Your program asks the same slow question many times a day, and an answer of ten minutes ago is good enough.
+
+==== Solution
+
+Keep the answers in a file, and ask the database only when the file is too old:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example database; see <<sqlite-cli>>.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+`answers.csv` holds the answers, and the time of the file says how old they are. Within ten minutes, the program reads the file and does not go near the database. A change in the database is not seen until then. That is the price, so choose the time with whoever reads the answers.
+
+The program also asks again when the question or an ontology file is newer than the answers. Without that, a changed question would get the answers of the old one. It does not notice a file that was taken away, or one put there with an older date. Delete `answers.csv` then.
+
+To see the file used, run only the last command again. The others write the question anew, and the program then asks again.
+
+The answers are first written to a new file, which then takes the place of the old one. Each copy of the program has a new file of its own, with the number of its process in the name, so two copies do not write in the same file. They can both ask. On Windows, one can still end with an exception, if both put their file in place at the same moment: 1 of 32 did, tried by hand.
+
+On Windows, the program ends with an exception if another program holds `answers.csv` open when the new answers are ready. Its new file then stays behind, and you can delete it. That was tried by hand.
+
+If the question fails, the old answers stay in their file, and the program ends with exit code 1. It does not show old answers as if they were new. If old ones are better than none for you, print them with their time.
+
+The file holds what the database holds. Whoever can read the folder can read the answers, without a password for the database. Keep it where only the program can read it, and out of your repository.
+
+One file is for one question on one database. For a second question, use a second file. If you put a word of a user in the question, each word needs its own file, and an answer meant for one person must not go to another.
+
+The first line on standard error says where the answers came from. Leave it out if you do not need it.
+
+An argument is another number of minutes, and 0 asks each time. If the time of the file is in the future, because a clock was changed, the program asks again. That was tried by hand.
+
+A program that runs all day can keep the answers in a variable in place of a file. That was not tried here.
+
+The question is in SPARQL; see <<sparql11>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<answer-a-question-over-http-in-csharp>> for a program that is asked all day.
+* <<give-up-on-a-long-question-in-csharp>> for a question that takes too long.
+* <<get-only-what-is-new-in-csharp>> for asking only for what was added.

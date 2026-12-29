@@ -828,3 +828,33 @@ recipes:
   task: Every hour, your C# program must pass on the orders that came in since the last time, each one once.
   batch: part-1
   status: drafted
+- key: add-up-by-month
+  title: Adding Up by Month
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want the number of orders and their sum for each month, and your table holds the day of each order.
+  batch: part-1
+  status: drafted
+- key: keep-the-answers-for-a-while-in-csharp
+  title: Keeping the Answers for a While in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: Your program asks the same slow question many times a day, and an answer of ten minutes ago is good enough.
+  batch: part-1
+  status: drafted
+- key: ask-the-same-question-of-several-databases-in-csharp
+  title: Asking the Same Question of Several Databases in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - ask
+  task: Each of your branches has a database of its own, all with the same tables. You want one answer about all of them.
+  batch: part-1
+  status: drafted

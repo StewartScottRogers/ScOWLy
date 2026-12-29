@@ -1,0 +1,2 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT (COUNT(?total) AS ?orders) (SUM(?total) AS ?sum) WHERE { ?order ex:total ?total }

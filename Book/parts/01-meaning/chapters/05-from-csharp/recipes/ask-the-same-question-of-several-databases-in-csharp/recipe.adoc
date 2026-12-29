@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[ask-the-same-question-of-several-databases-in-csharp]]
+=== Asking the Same Question of Several Databases in C#
+
+==== Problem
+
+Each of your branches has a database of its own, all with the same tables. You want one answer about all of them.
+
+==== Solution
+
+Ask each database in turn, with one ontology and one question, and add up the answers:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example database; see <<sqlite-cli>>.
+
+`ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+One ontology is enough, because the tables are the same. Only `--connection` changes. The program takes every file in `branches` whose name ends in `.db`, so a new branch needs no change.
+
+If one of the databases cannot be asked, the program says which one and goes on with the others. It then prints no total, and ends with exit code 1. A total without one of the branches looks like any other number, and nobody would see that it is too low.
+
+The program cannot know that a file is missing. The total is then too low, with exit code 0. A copy left in the folder is counted as one more branch. If your branches are always the same, put their names in the program in place of the search.
+
+South has two orders, and one of them has no total. `COUNT(?total)` counts only those with one, and the average is of those too.
+
+Ask for sums and counts, and work out the average from those. The average of the averages is wrong if one branch has more orders than another. Here it would be 150, and the average of all orders with a total is 120.
+
+The same address does not mean the same thing here. Each branch has an order 1, and both are `order/1`. If you ask for the orders themselves, keep the name of the branch beside each. For databases that share their numbers, see <<join-answers-from-two-databases-in-csharp>>.
+
+If a branch has other tables or columns, give it an ontology of its own that uses the same words. The question then stays the same, and the program must choose the folder for each branch. That was not tried here. For whether an ontology fits, see <<check-that-an-ontology-fits-a-database-in-csharp>>.
+
+The databases are asked one after the other. If that takes too long, ask them at the same time; see <<ask-several-questions-at-once-in-csharp>>.
+
+For PostgreSQL or SQL Server, put a list of connection strings in place of the files, and the passwords not in the program. That was not tried here.
+
+The question is in SPARQL, see <<sparql11>>, and the answers come as JavaScript Object Notation (JSON); see <<sparql-json>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<join-answers-from-two-databases-in-csharp>> for databases that hold different things.
+* <<ask-two-databases-from-an-agent>> for an agent that asks two.
+* <<ask-several-questions-at-once-in-csharp>> for asking them at the same time.

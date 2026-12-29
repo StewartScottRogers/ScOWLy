@@ -1,0 +1,199 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: add-up-by-month
+title: Adding Up by Month
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, sqlite-cli, sqlite-view]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, PlacedOn TEXT, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles');
+    INSERT OR IGNORE INTO Orders VALUES
+      (10, 1, '2026-01-10', 100), (11, 2, '2026-01-31', 250), (12, 1, '2026-02-03', 80),
+      (13, 1, '2026-02-20', NULL), (14, 2, '2026-04-01', 60), (15, 2, NULL, 500);
+    DROP VIEW IF EXISTS OrderMonth;
+    CREATE VIEW OrderMonth AS SELECT OrderID, substr(PlacedOn, 1, 7) AS Month FROM Orders;
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+    @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedOn ; rr:objectMap [ rr:column "PlacedOn" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ; rr:datatype xsd:integer ] ] .
+
+    ex:MonthView
+        rr:logicalTable [ rr:tableName "OrderMonth" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ] ;
+        rr:predicateObjectMap [ rr:predicate ex:month ; rr:objectMap [ rr:column "Month" ] ] .
+  months.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?month (COUNT(?order) AS ?orders) (SUM(?total) AS ?sum) WHERE {
+      ?order ex:month ?month
+      OPTIONAL { ?order ex:total ?total }
+    } GROUP BY ?month ORDER BY ?month
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Each month with orders has one line. An order without a total is counted. A month without orders and an order without a day are not there.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file months.rq
+    expect:
+      exit: 0
+      stdout: |
+        month,orders,sum
+        2026-01,2,350
+        2026-02,2,80
+        2026-04,1,60
+
+  - id: no-optional
+    claim: >-
+      Without OPTIONAL, the order without a total is not counted.
+    fixtures:
+      with-total.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?month (COUNT(?order) AS ?orders) WHERE { ?order ex:month ?month ; ex:total ?total } GROUP BY ?month ORDER BY ?month
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file with-total.rq
+    expect:
+      exit: 0
+      stdout: |
+        month,orders
+        2026-01,2
+        2026-02,1
+        2026-04,1
+
+  - id: by-store
+    claim: >-
+      With the store in the question, each store has its own months.
+    fixtures:
+      by-store.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?month (SUM(?total) AS ?sum) WHERE {
+          ?order ex:month ?month ; ex:placedBy ?store . ?store ex:name ?name
+          OPTIONAL { ?order ex:total ?total }
+        } GROUP BY ?store ?name ?month ORDER BY ?name ?month
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file by-store.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,month,sum
+        Hill Bikes,2026-01,100
+        Hill Bikes,2026-02,80
+        Lake Cycles,2026-01,250
+        Lake Cycles,2026-04,60
+
+  - id: substr
+    claim: >-
+      SUBSTR in the question is refused, with exit code 1.
+    fixtures:
+      substr.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?month WHERE { ?order ex:placedOn ?day BIND(SUBSTR(?day, 1, 7) AS ?month) }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file substr.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not support SUBSTR"
+
+  - id: month
+    claim: >-
+      So is MONTH.
+    fixtures:
+      month.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?month WHERE { ?order ex:placedOn ?day BIND(MONTH(?day) AS ?month) }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file month.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not support MONTH"
+
+  - id: no-day
+    claim: >-
+      The order without a day is found by asking for that.
+    fixtures:
+      no-day.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?total WHERE { ?order a ex:Order ; ex:total ?total FILTER NOT EXISTS { ?order ex:placedOn ?day } }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file no-day.rq
+    expect:
+      exit: 0
+      stdout: |
+        total
+        500
+
+  - id: without-zeros
+    claim: >-
+      For the next claim, one more order has a day without its zeros.
+    run: sqlite3 shop.db "INSERT INTO Orders VALUES (16, 1, '2026-4-5', 40)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: month-apart
+    claim: >-
+      It gets a month of its own, 2026-4-.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file months.rq
+    expect:
+      exit: 0
+      stdout: |
+        month,orders,sum
+        2026-01,2,350
+        2026-02,2,80
+        2026-04,1,60
+        2026-4-,1,40
+
+  - id: more-orders
+    claim: >-
+      For the next claims, there is an order of 500 in January without a store, and one of 7 whose day is an empty text.
+    run: sqlite3 shop.db "INSERT INTO Orders VALUES (17, NULL, '2026-01-05', 500), (18, 1, '', 7)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: all-orders
+    claim: >-
+      The months have both, the second one on a line with an empty month.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file months.rq
+    expect:
+      exit: 0
+      stdout: |
+        month,orders,sum
+        ,1,7
+        2026-01,3,850
+        2026-02,2,80
+        2026-04,1,60
+        2026-4-,1,40
+
+  - id: store-lost
+    claim: >-
+      The months of each store do not have the order without a store.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file by-store.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,month,sum
+        Hill Bikes,,7
+        Hill Bikes,2026-01,100
+        Hill Bikes,2026-02,80
+        Hill Bikes,2026-4-,40
+        Lake Cycles,2026-01,250
+        Lake Cycles,2026-04,60

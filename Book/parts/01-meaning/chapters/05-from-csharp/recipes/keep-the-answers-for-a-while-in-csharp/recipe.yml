@@ -1,0 +1,172 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: keep-the-answers-for-a-while-in-csharp
+title: Keeping the Answers for a While in C#
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLResult]
+exit-codes: [0, 1]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total NUMERIC);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles');
+    INSERT OR IGNORE INTO Orders VALUES (10, 1, 100), (11, 2, 250);
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+    @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ; rr:datatype xsd:decimal ] ] .
+  sums.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name (SUM(?total) AS ?sum) WHERE {
+      ?store ex:name ?name
+      OPTIONAL { ?order ex:placedBy ?store ; ex:total ?total }
+    } GROUP BY ?store ?name ORDER BY DESC(?sum) ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The first time, the answers come from the database.
+    program: ask-sometimes.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Lake Cycles,250
+        Hill Bikes,100
+      stderr-contains: "From the database"
+
+  - id: new-order
+    claim: >-
+      For the next claims, a new order comes in.
+    run: sqlite3 shop.db "INSERT INTO Orders VALUES (12, 1, 300)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: kept
+    claim: >-
+      Within ten minutes, the answers come from the file, and the new order is not in them.
+    program: ask-sometimes.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Lake Cycles,250
+        Hill Bikes,100
+      stderr-contains: "From the file"
+
+  - id: each-time
+    claim: >-
+      With 0 minutes, the database is asked, and the new order counts.
+    program: ask-sometimes.cs
+    args: ["0"]
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Hill Bikes,400
+        Lake Cycles,250
+      stderr-contains: "From the database"
+
+  - id: gone
+    claim: >-
+      For the next claims, the table of the orders has another name.
+    run: sqlite3 shop.db "ALTER TABLE Orders RENAME TO Moved"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: failed
+    claim: >-
+      If the question fails, the exit code is 1, and no answers are shown.
+    program: ask-sometimes.cs
+    args: ["0"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Orders"
+
+  - id: old-stay
+    claim: >-
+      The answers of before are still in their file.
+    program: ask-sometimes.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Hill Bikes,400
+        Lake Cycles,250
+      stderr-contains: "From the file"
+
+  - id: new-question
+    claim: >-
+      After a change of the question, the database is asked again, however young the answers are.
+    fixtures:
+      sums.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?store ex:name ?name } ORDER BY ?name
+    program: ask-sometimes.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+      stderr-contains: "From the database"
+
+  - id: once-more
+    claim: >-
+      The time after that, they come from the file again.
+    program: ask-sometimes.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+      stderr-contains: "From the file"
+
+  - id: subfolder
+    claim: >-
+      A new file in a folder below the ontology counts as a change too.
+    fixtures:
+      ontology/more/meaning.ttl: |
+        @prefix ex:   <http://example.com/shop/> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+        ex:Store rdfs:comment "A shop that buys from us to sell again." .
+    program: ask-sometimes.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+      stderr-contains: "From the database"
