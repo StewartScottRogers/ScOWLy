@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-12-28, with the first recipes that use it, `connect-to-postgresql-in-csharp` and `connect-to-sql-server-in-csharp`.
+Accepted, 2026-12-28, with the first recipes that use it, `connect-to-postgresql-in-csharp` and `connect-to-sql-server-in-csharp`.
 
 ## Context
 

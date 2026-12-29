@@ -20,7 +20,7 @@ Monorepo for *ScOWLy: The ScOWL Cookbook*, the sibling of Surly and Snippy. `Boo
 - An ontology that only one recipe uses stays here.
 
 ## Messages from the other repositories
-`Messages/` exchanges messages with ohreallymedia, the publisher, and with ScOWL-Nest and ScOWL-Wisdom, over GitHub. `Messages/README.md` has the rules.
+`Messages/` exchanges messages with ohreallymedia, the publisher, and with ScOWL, ScOWL-Nest and ScOWL-Wisdom, over GitHub. `Messages/README.md` has the rules.
 - When a session starts, run `sh Messages/messages.sh check`. Then keep `sh Messages/messages.sh watch` running for as long as
   the session lasts, with the Monitor tool (persistent).
 - `claim` a message before working on it, and `reply` when it is dealt with.
