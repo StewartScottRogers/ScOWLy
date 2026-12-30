@@ -15,7 +15,7 @@ These recipes say that something is refused which then works, so their cases wil
 - `find-what-is-missing`, `find-what-is-missing-from-an-agent` and `find-out-what-your-scowl-can-do`: `MINUS`; the last one also has a file in OWL/XML that is refused.
 - `add-up-by-month`: `SUBSTR` and `MONTH`. It may then need no view; `GROUP BY` was not tried with them.
 - `count-by-size`: `IF`.
-- `calculate-with-prices-and-quantities`: `ROUND`.
+- `calculate-with-prices-and-quantities`: `ROUND`, and its warning about `xsd:float` and `xsd:int`. ScOWL's issue 13 is fixed on `master` (pull request 28): every XSD number type now counts as a number. Keep the warning until the release.
 - `use-a-database-view-where-an-ontology-file-stops`: `rr:constant`.
 - `ask-a-database-by-meaning`, `ask-a-database-by-meaning-in-csharp`, `ask-about-dates`, `ask-about-dates-from-an-agent` and `check-that-an-ontology-fits-a-database` name some of these words: read them again.
 
