@@ -17,8 +17,8 @@ Every dataset that ScOWL-Wisdom has an ontology for has at least one tested and 
 
 | # | What | State |
 |---|---|---|
-| 1 | Appendix: the address and a description of every Docker image and NuGet package, the private SQL Server and Oracle images included and marked as private. From one data file, with the addresses that need no sign-in checked | started |
-| 2 | A "Real Databases" chapter: Northwind, Sakila and Contoso on SQLite, each asking a business question, downloading a fixed version of the database and the ontology in front of the reader | not started |
+| 1 | Appendix: the address and a description of every Docker image and NuGet package, the private SQL Server and Oracle images included and marked as private. From one data file, with the addresses that need no sign-in checked | built on `real-databases`; waits for "accept" |
+| 2 | A "Real Databases" chapter: Northwind, Sakila and Contoso on SQLite, each asking a business question, downloading a fixed version of the database and the ontology in front of the reader | started |
 | 3 | Start a loaded PostgreSQL from Nest's public image (needs Docker, so probably not testable on all three platforms) | not started |
 | 4 | Airline on PostgreSQL | not started |
 | 5 | AdventureWorks and WideWorldImporters on SQL Server | not started |
@@ -26,4 +26,5 @@ Every dataset that ScOWL-Wisdom has an ontology for has at least one tested and 
 
 ## Waiting for the author
 
-- "accept" for the three recipes on the branch `batch-12`, once their three-platform run (52833167066) is seen to have passed.
+- "accept" for the three recipes on the branch `batch-12`. They passed on all three platforms (run 52833167066).
+- "accept" for the appendix on the branch `real-databases`.
