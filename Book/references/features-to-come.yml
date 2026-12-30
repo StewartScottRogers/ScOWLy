@@ -81,6 +81,30 @@ candidates:
     status: candidate
     group: connect
     researched: 2026-12-27
+  - name: "DuckDB"
+    schemes: [duckdb]
+    kind: feature
+    for: both
+    standard: "DuckDB, open source"
+    what: "Would do the same for a DuckDB file."
+    today: "The kinds are sqlserver, postgresql and sqlite."
+    why: "It is built for analysis, runs with no server, and is a common way to query data files."
+    scores: {use: 6, need: 6, open: 9, ease: 6}
+    status: candidate
+    group: connect
+    researched: 2026-12-29
+  - name: "Firebird"
+    schemes: [firebird]
+    kind: feature
+    for: both
+    standard: "Firebird, open source"
+    what: "Would do the same for Firebird."
+    today: "The kinds are sqlserver, postgresql and sqlite."
+    why: "Some long-lived business programs keep their data in it, and have done for many years."
+    scores: {use: 3, need: 4, open: 9, ease: 5}
+    status: candidate
+    group: connect
+    researched: 2026-12-29
   - name: "Cloud data warehouses"
     schemes: [warehouses]
     kind: feature
