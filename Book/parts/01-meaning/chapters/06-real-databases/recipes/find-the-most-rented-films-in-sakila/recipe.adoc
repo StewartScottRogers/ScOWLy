@@ -1,0 +1,45 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-the-most-rented-films-in-sakila]]
+=== Finding the Most Rented Films in Sakila
+
+==== Problem
+
+You have the database of a DVD rental shop, and you want to know which films customers took home most often.
+
+==== Solution
+
+Go from the rental to the copy, and from the copy to the film:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The two `#:package` lines name the packages, and .NET gets them by itself. `ScOWLy.Nest.Sqlite` holds loaded SQLite test databases and copies them beside the built program. You need the .NET 10 software development kit (SDK) and `curl`, and no database server.
+
+The ontology files come from ScOWL-Wisdom, at one commit, so they do not change under you; see <<scowl-wisdom>>. They are written in the Web Ontology Language (OWL). The links to the tables are in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>.
+
+The question is in SPARQL, the query language for the Resource Description Framework (RDF); see <<sparql11>>.
+
+A rental is of a copy, one disc, and not of a film. The question goes through `sk:ofCopy` and `sk:copyOf` to reach the title.
+
+`GROUP BY ?film ?title` groups by the film, and not by its title alone.
+
+Third place is a tie: five films have 32 rentals. `?title` in `ORDER BY` puts them in order of name, and `LIMIT 3` prints only the first.
+
+Count the rentals, not the copies. Counting copies says what the shop owns, not what customers take.
+
+Titles are in capitals in this database, and are printed as they are.
+
+When `scowl` refuses a question, the program prints the message and ends with exit code 1.
+
+`ScOWLClients.CreateDefault()` makes a `ScOWLClient`, and `RunAsync` returns a `ScOWLResult` with the exit code and the output. For more about it and the JavaScript Object Notation (JSON) it returns here, see <<ask-a-database-by-meaning-in-csharp>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-the-top-three>> for the pattern on your own tables.
+* <<count-by-size>> for counting in groups.

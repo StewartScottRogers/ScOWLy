@@ -1,0 +1,88 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: find-stores-that-sold-less-in-contoso
+title: Finding Stores That Sold Less in Contoso
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
+exit-codes: [0, 1]
+references: [sparql11, r2rml, scowl-wisdom]
+
+fixtures:
+  find-stores-that-sold-less-in-contoso.rq: |
+    PREFIX ct: <http://example.com/contoso/>
+    SELECT ?store (SUM(?before) AS ?in2022) (SUM(?after) AS ?in2023) WHERE {
+      ?line ct:partOf ?order .
+      ?order ct:soldBy ?shop ; ct:orderedOn ?day .
+      ?shop ct:name ?store .
+      { ?line ct:quantity ?n ; ct:netPrice ?each . ?day ct:year 2022 BIND(?n * ?each AS ?before) }
+      UNION
+      { ?line ct:quantity ?n ; ct:netPrice ?each . ?day ct:year 2023 BIND(?n * ?each AS ?after) }
+    } GROUP BY ?shop ?store ORDER BY ?store
+
+setup:
+  - curl -sSfL --retry 3 --create-dirs -o ontology/company.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/8ee9fc8f97f43ba9a813e29f45ed740bf289b6df/Ontologies/contoso/ontology/company.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/sales.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/8ee9fc8f97f43ba9a813e29f45ed740bf289b6df/Ontologies/contoso/ontology/sales.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/tables.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/8ee9fc8f97f43ba9a813e29f45ed740bf289b6df/Ontologies/contoso/ontology/tables.ttl
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The program counts the stores that sold less in 2023 than in 2022, and prints the three that fell the most.
+    program: find-stores-that-sold-less-in-contoso.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        Stores that sold less: 57
+        Online store: 23280924 then 19339816
+        Contoso Store Oregon: 647530 then 312817
+        Contoso Store South Carolina: 632308 then 309728
+
+  - id: having-refused
+    claim: >-
+      HAVING cannot compare the two totals, so the program does it.
+    fixtures:
+      having.rq: |
+        PREFIX ct: <http://example.com/contoso/>
+        SELECT ?store (SUM(?before) AS ?in2022) (SUM(?after) AS ?in2023) WHERE {
+          ?line ct:partOf ?order .
+          ?order ct:soldBy ?shop ; ct:orderedOn ?day .
+          ?shop ct:name ?store .
+          { ?line ct:quantity ?n ; ct:netPrice ?each . ?day ct:year 2022 BIND(?n * ?each AS ?before) }
+          UNION
+          { ?line ct:quantity ?n ; ct:netPrice ?each . ?day ct:year 2023 BIND(?n * ?each AS ?after) }
+        } GROUP BY ?shop ?store HAVING (?in2023 < ?in2022) ORDER BY ?store
+    program: find-stores-that-sold-less-in-contoso.cs
+    args: ["having.rq"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "ScOWL supports only a value here"
+
+  - id: no-sales-in-a-year
+    claim: >-
+      A store with no sales in one of the years has 0 for that year. With 2030 as the later year, every store that sold in 2022 counts as selling less.
+    fixtures:
+      later.rq: |
+        PREFIX ct: <http://example.com/contoso/>
+        SELECT ?store (SUM(?before) AS ?in2022) (SUM(?after) AS ?in2023) WHERE {
+          ?line ct:partOf ?order .
+          ?order ct:soldBy ?shop ; ct:orderedOn ?day .
+          ?shop ct:name ?store .
+          { ?line ct:quantity ?n ; ct:netPrice ?each . ?day ct:year 2022 BIND(?n * ?each AS ?before) }
+          UNION
+          { ?line ct:quantity ?n ; ct:netPrice ?each . ?day ct:year 2030 BIND(?n * ?each AS ?after) }
+        } GROUP BY ?shop ?store ORDER BY ?store
+    program: find-stores-that-sold-less-in-contoso.cs
+    args: ["later.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        Stores that sold less: 58
+        Online store: 23280924 then 0
+        Contoso Store Oregon: 647530 then 0
+        Contoso Store South Carolina: 632308 then 0

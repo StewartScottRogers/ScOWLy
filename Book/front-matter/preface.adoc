@@ -6,6 +6,10 @@ A database stores rows. It does not say what they mean. An _ontology_ is a map o
 
 NOTE: This book is in the works. ScOWL is an early version, and only some of the recipes are written. A chapter with no recipe is planned.
 
+=== Credits
+
+Palantir showed many businesses what an ontology can do when it is the foundation of a software platform, and its work is an influence on this book; see <<palantir-ontology>>. ScOWL itself is built on open standards from the World Wide Web Consortium (W3C); see <<owl2>>, <<r2rml>> and <<sparql11>>. ScOWLy is not connected with or endorsed by Palantir.
+
 === How This Book Is Made
 
 ScOWL, this book and its website are created, maintained and extended in _dark factories_: unattended production lines operated by Claude agents, with Stewart Rogers setting the direction. Agents write the code and the recipes. Do not take their word for it: every recipe will be a test that runs, and the book will print the observed result beside each claim.

@@ -1,0 +1,319 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See ../LICENSE-CODE.txt.
+# The appendix of what can be downloaded. The images and their addresses are ScOWL-Nest's README on 2026-12-30;
+# an address changes when an image is rebuilt, and build/check_downloads.py then fails. A package without a
+# version here has the one pinned in build/packages.yml.
+packages:
+- name: ScOWLy.ScOWL
+  holds: The scowl command, a .NET tool.
+  get: dotnet tool install --global ScOWLy.ScOWL --version {version}
+- name: ScOWLy.ScOWL.Api
+  holds: The .NET library that runs the commands inside your own program.
+  get: dotnet add package ScOWLy.ScOWL.Api --version {version}
+- name: ScOWLy.ScOWL.Mcp
+  holds: scowl-mcp, the server that AI agents use through the Model Context Protocol (MCP).
+  get: dotnet tool install --global ScOWLy.ScOWL.Mcp --version {version}
+- name: ScOWLy.Nest.Sqlite
+  holds: Six loaded SQLite test databases, copied to nest-databases/ in your build output.
+  get: dotnet add package ScOWLy.Nest.Sqlite --prerelease
+  version: 0.1.0-preview.1
+- name: ScOWLy.Nest.DuckDb
+  holds: Six loaded DuckDB test databases, copied to nest-databases/ in your build output. ScOWL cannot read DuckDB.
+  get: dotnet add package ScOWLy.Nest.DuckDb --prerelease
+  version: 0.1.0-preview.1
+images:
+- engine: postgres
+  dataset: airline
+  server: PostgreSQL 18
+  holds: Flight bookings
+  tables: '9'
+  rows: 10,702,083
+  address: ghcr.io/stewartscottrogers/scowl-nest:postgres-airline-041c4f16d9b6
+  private: false
+- engine: postgres
+  dataset: chinook
+  server: PostgreSQL 18
+  holds: A music store
+  tables: '11'
+  rows: 15,607
+  address: ghcr.io/stewartscottrogers/scowl-nest:postgres-chinook-7948d9a64b4c
+  private: false
+- engine: postgres
+  dataset: contoso
+  server: PostgreSQL 18
+  holds: An electronics retailer
+  tables: '8'
+  rows: 685,435
+  address: ghcr.io/stewartscottrogers/scowl-nest:postgres-contoso-29110457efcc
+  private: false
+- engine: postgres
+  dataset: gaps
+  server: PostgreSQL 18
+  holds: 'Our own: missing values'
+  tables: '3'
+  rows: '9'
+  address: ghcr.io/stewartscottrogers/scowl-nest:postgres-gaps-2a624736ed00
+  private: false
+- engine: postgres
+  dataset: names
+  server: PostgreSQL 18
+  holds: 'Our own: names that are hard to quote'
+  tables: '3'
+  rows: '10'
+  address: ghcr.io/stewartscottrogers/scowl-nest:postgres-names-9abb6c396872
+  private: false
+- engine: postgres
+  dataset: northwind
+  server: PostgreSQL 18
+  holds: Microsoft's small trading company
+  tables: '13'
+  rows: 3,308
+  address: ghcr.io/stewartscottrogers/scowl-nest:postgres-northwind-26d430efbc35
+  private: false
+- engine: postgres
+  dataset: sakila
+  server: PostgreSQL 18
+  holds: A DVD rental shop
+  tables: '15'
+  rows: 46,273
+  address: ghcr.io/stewartscottrogers/scowl-nest:postgres-sakila-12157cee7a08
+  private: false
+- engine: mariadb
+  dataset: chinook
+  server: MariaDB 12.3
+  holds: A music store
+  tables: '11'
+  rows: 15,607
+  address: ghcr.io/stewartscottrogers/scowl-nest:mariadb-chinook-dcad1cccaebe
+  private: false
+- engine: mariadb
+  dataset: contoso
+  server: MariaDB 12.3
+  holds: An electronics retailer
+  tables: '8'
+  rows: 685,435
+  address: ghcr.io/stewartscottrogers/scowl-nest:mariadb-contoso-3a144bebdf30
+  private: false
+- engine: mariadb
+  dataset: gaps
+  server: MariaDB 12.3
+  holds: 'Our own: missing values'
+  tables: '3'
+  rows: '9'
+  address: ghcr.io/stewartscottrogers/scowl-nest:mariadb-gaps-936dd9189e8f
+  private: false
+- engine: mariadb
+  dataset: names
+  server: MariaDB 12.3
+  holds: 'Our own: names that are hard to quote'
+  tables: '3'
+  rows: '10'
+  address: ghcr.io/stewartscottrogers/scowl-nest:mariadb-names-50e2243b1d47
+  private: false
+- engine: mariadb
+  dataset: northwind
+  server: MariaDB 12.3
+  holds: Microsoft's small trading company
+  tables: '13'
+  rows: 3,308
+  address: ghcr.io/stewartscottrogers/scowl-nest:mariadb-northwind-08a51d57070c
+  private: false
+- engine: mariadb
+  dataset: sakila
+  server: MariaDB 12.3
+  holds: A DVD rental shop
+  tables: '15'
+  rows: 46,273
+  address: ghcr.io/stewartscottrogers/scowl-nest:mariadb-sakila-f1fd250388b8
+  private: false
+- engine: mysql
+  dataset: chinook
+  server: MySQL 8.4
+  holds: A music store
+  tables: '11'
+  rows: 15,607
+  address: ghcr.io/stewartscottrogers/scowl-nest:mysql-chinook-86388aaf4374
+  private: false
+- engine: mysql
+  dataset: contoso
+  server: MySQL 8.4
+  holds: An electronics retailer
+  tables: '8'
+  rows: 685,435
+  address: ghcr.io/stewartscottrogers/scowl-nest:mysql-contoso-10dee8bd3f67
+  private: false
+- engine: mysql
+  dataset: gaps
+  server: MySQL 8.4
+  holds: 'Our own: missing values'
+  tables: '3'
+  rows: '9'
+  address: ghcr.io/stewartscottrogers/scowl-nest:mysql-gaps-a0324a2d7d1b
+  private: false
+- engine: mysql
+  dataset: names
+  server: MySQL 8.4
+  holds: 'Our own: names that are hard to quote'
+  tables: '3'
+  rows: '10'
+  address: ghcr.io/stewartscottrogers/scowl-nest:mysql-names-a344c73ad76a
+  private: false
+- engine: mysql
+  dataset: northwind
+  server: MySQL 8.4
+  holds: Microsoft's small trading company
+  tables: '13'
+  rows: 3,308
+  address: ghcr.io/stewartscottrogers/scowl-nest:mysql-northwind-2dfbbad2679f
+  private: false
+- engine: mysql
+  dataset: sakila
+  server: MySQL 8.4
+  holds: A DVD rental shop
+  tables: '15'
+  rows: 46,273
+  address: ghcr.io/stewartscottrogers/scowl-nest:mysql-sakila-afbcd0fd2aa2
+  private: false
+- engine: firebird
+  dataset: chinook
+  server: Firebird 5
+  holds: A music store
+  tables: '11'
+  rows: 15,607
+  address: ghcr.io/stewartscottrogers/scowl-nest:firebird-chinook-055adff44ca7
+  private: false
+- engine: firebird
+  dataset: contoso
+  server: Firebird 5
+  holds: An electronics retailer
+  tables: '8'
+  rows: 685,435
+  address: ghcr.io/stewartscottrogers/scowl-nest:firebird-contoso-343b27c09111
+  private: false
+- engine: firebird
+  dataset: gaps
+  server: Firebird 5
+  holds: 'Our own: missing values'
+  tables: '3'
+  rows: '9'
+  address: ghcr.io/stewartscottrogers/scowl-nest:firebird-gaps-2f4c67604ffa
+  private: false
+- engine: firebird
+  dataset: names
+  server: Firebird 5
+  holds: 'Our own: names that are hard to quote'
+  tables: '3'
+  rows: '10'
+  address: ghcr.io/stewartscottrogers/scowl-nest:firebird-names-c61a9293281a
+  private: false
+- engine: firebird
+  dataset: northwind
+  server: Firebird 5
+  holds: Microsoft's small trading company
+  tables: '13'
+  rows: 3,308
+  address: ghcr.io/stewartscottrogers/scowl-nest:firebird-northwind-8d5cac989bee
+  private: false
+- engine: firebird
+  dataset: sakila
+  server: Firebird 5
+  holds: A DVD rental shop
+  tables: '15'
+  rows: 46,273
+  address: ghcr.io/stewartscottrogers/scowl-nest:firebird-sakila-843f0d94388d
+  private: false
+- engine: sqlserver
+  dataset: gaps
+  server: SQL Server 2022
+  holds: 'Our own: missing values'
+  tables: '3'
+  rows: '9'
+  address: ghcr.io/stewartscottrogers/scowl-nest-private:sqlserver-gaps-9679f7cb59ae
+  private: true
+- engine: sqlserver
+  dataset: names
+  server: SQL Server 2022
+  holds: 'Our own: names that are hard to quote'
+  tables: '3'
+  rows: '10'
+  address: ghcr.io/stewartscottrogers/scowl-nest-private:sqlserver-names-b94c16c0e8ae
+  private: true
+- engine: sqlserver
+  dataset: chinook
+  server: SQL Server 2022
+  holds: A music store
+  tables: '11'
+  rows: 15,607
+  address: ghcr.io/stewartscottrogers/scowl-nest-private:sqlserver-chinook-928255e67b40
+  private: true
+- engine: sqlserver
+  dataset: northwind
+  server: SQL Server 2022
+  holds: Microsoft's small trading company
+  tables: '13'
+  rows: 3,308
+  address: ghcr.io/stewartscottrogers/scowl-nest-private:sqlserver-northwind-3d599342b5c9
+  private: true
+- engine: sqlserver
+  dataset: sakila
+  server: SQL Server 2022
+  holds: A DVD rental shop
+  tables: '15'
+  rows: 46,273
+  address: ghcr.io/stewartscottrogers/scowl-nest-private:sqlserver-sakila-ae2991315078
+  private: true
+- engine: sqlserver
+  dataset: contoso
+  server: SQL Server 2022
+  holds: An electronics retailer
+  tables: '8'
+  rows: 685,435
+  address: ghcr.io/stewartscottrogers/scowl-nest-private:sqlserver-contoso-9acd83562ec0
+  private: true
+- engine: sqlserver
+  dataset: adventureworks
+  server: SQL Server 2022
+  holds: Microsoft's bicycle maker
+  tables: '71'
+  rows: 760,837
+  address: ghcr.io/stewartscottrogers/scowl-nest-private:sqlserver-adventureworks-38ae0140009d
+  private: true
+- engine: sqlserver
+  dataset: wideworldimporters
+  server: SQL Server 2022
+  holds: Microsoft's wholesaler
+  tables: '48'
+  rows: 4,713,833
+  address: ghcr.io/stewartscottrogers/scowl-nest-private:sqlserver-wideworldimporters-7b19b6322cc4
+  private: true
+- engine: oracle
+  dataset: chinook
+  server: Oracle Database Free 26ai
+  holds: A music store
+  tables: '11'
+  rows: 15,607
+  address: ghcr.io/stewartscottrogers/scowl-nest-private:oracle-chinook-f404f3c0acba
+  private: true
+- engine: oracle
+  dataset: northwind
+  server: Oracle Database Free 26ai
+  holds: Microsoft's small trading company
+  tables: '13'
+  rows: 3,308
+  address: ghcr.io/stewartscottrogers/scowl-nest-private:oracle-northwind-0445e56e641d
+  private: true
+- engine: oracle
+  dataset: sakila
+  server: Oracle Database Free 26ai
+  holds: A DVD rental shop
+  tables: '15'
+  rows: 46,273
+  address: ghcr.io/stewartscottrogers/scowl-nest-private:oracle-sakila-afd3c28aa835
+  private: true
+- engine: oracle
+  dataset: contoso
+  server: Oracle Database Free 26ai
+  holds: An electronics retailer
+  tables: '8'
+  rows: 685,435
+  address: ghcr.io/stewartscottrogers/scowl-nest-private:oracle-contoso-69d9e26a35f7
+  private: true

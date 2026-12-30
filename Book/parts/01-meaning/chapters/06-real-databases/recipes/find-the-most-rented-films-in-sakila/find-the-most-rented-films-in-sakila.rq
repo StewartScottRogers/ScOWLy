@@ -1,0 +1,4 @@
+PREFIX sk: <http://example.com/sakila/>
+SELECT ?title (COUNT(?rental) AS ?rentals) WHERE {
+  ?rental sk:ofCopy ?copy . ?copy sk:copyOf ?film . ?film sk:title ?title
+} GROUP BY ?film ?title ORDER BY DESC(?rentals) ?title LIMIT 3

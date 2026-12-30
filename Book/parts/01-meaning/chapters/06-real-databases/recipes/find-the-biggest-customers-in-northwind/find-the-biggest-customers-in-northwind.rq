@@ -1,0 +1,6 @@
+PREFIX nw: <http://example.com/northwind/>
+SELECT ?customer (SUM(?price * ?quantity * (1 - ?discount)) AS ?spent) WHERE {
+  ?line nw:partOf ?order ; nw:priceAsked ?price ; nw:quantity ?quantity ; nw:discount ?discount .
+  ?order nw:placedBy ?buyer .
+  ?buyer nw:name ?customer
+} GROUP BY ?buyer ?customer ORDER BY DESC(?spent) LIMIT 3

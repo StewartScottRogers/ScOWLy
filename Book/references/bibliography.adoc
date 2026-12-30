@@ -4,6 +4,7 @@
 
 Every off-site source the recipes lean on, under a stable key. A recipe cites the key; the address lives only here. Where the licence allows, a copy is kept in `archive/` beside this file.
 
+* [[[palantir-ontology]]] _Ontology: Overview_, Palantir Technologies, the documentation of Foundry. https://www.palantir.com/docs/foundry/ontology/overview/
 * [[[scowl-readme]]] ScOWL README. https://github.com/StewartScottRogers/ScOWL
 * [[[surly]]] _Surly: The Surl and Curl Cookbook_, Stewart Rogers, Oh Really Media. https://surly.ohreallymedia.com/
 * [[[snippy]]] _Snippy: The Snip Cookbook_, Stewart Rogers, Oh Really Media. https://snippy.ohreallymedia.com/

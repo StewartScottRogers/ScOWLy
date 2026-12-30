@@ -36,3 +36,6 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-29 | Features to Come: add DuckDB and Firebird; ask ScOWL to implement the five engines that ScOWL-Nest has and ScOWL cannot read | Go | "add them. make sure we implement them or use them fully" |
 
 | 2026-12-30 | Three recipes: `count-including-those-with-none`, `count-each-thing-once`, `add-your-own-words-to-a-shared-ontology` | Accept | "accept", after a separate review and after they passed on all three platforms |
+| 2026-12-30 | Three recipes on real databases: `find-the-biggest-customers-in-northwind`, `find-the-most-rented-films-in-sakila`, `find-stores-that-sold-less-in-contoso`; the appendix of Docker images and NuGet packages, the private images included | Accept | "accept", given while the review and tests were going; published only after both passed |
+| 2026-12-30 | A "Credits" passage in the preface that names Palantir, with the World Wide Web Consortium's standards, and says that the book is not endorsed by Palantir | Accept | "approved", of the proposed wording |
+| 2026-12-30 | Buttons for ScOWL-Nest and ScOWL-Wisdom on the front page, and the same links asked of the Oh Really Media catalog | Accept | "approved" |

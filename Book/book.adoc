@@ -32,4 +32,6 @@ include::generated/features-to-come.adoc[]
 
 include::generated/engines-to-come.adoc[]
 
+include::generated/downloads.adoc[]
+
 include::references/bibliography.adoc[]

@@ -888,3 +888,33 @@ recipes:
   task: You use ontology files that somebody else keeps, and you want to ask with a word of your own without editing them.
   batch: part-1
   status: accepted
+- key: find-the-biggest-customers-in-northwind
+  title: Finding the Biggest Customers in Northwind
+  part: 01-meaning
+  chapter: 06-real-databases
+  surface: csharp
+  protocols:
+  - ask
+  task: You have Northwind's orders, and you want to know which customers have spent the most with the company.
+  batch: part-1
+  status: accepted
+- key: find-the-most-rented-films-in-sakila
+  title: Finding the Most Rented Films in Sakila
+  part: 01-meaning
+  chapter: 06-real-databases
+  surface: csharp
+  protocols:
+  - ask
+  task: You have the database of a DVD rental shop, and you want to know which films customers took home most often.
+  batch: part-1
+  status: accepted
+- key: find-stores-that-sold-less-in-contoso
+  title: Finding Stores That Sold Less in Contoso
+  part: 01-meaning
+  chapter: 06-real-databases
+  surface: csharp
+  protocols:
+  - ask
+  task: You have a retailer's sales, and you want the stores that sold less in one year than in the year before.
+  batch: part-1
+  status: accepted
