@@ -1,0 +1,9 @@
+PREFIX ct: <http://example.com/contoso/>
+SELECT ?store (SUM(?before) AS ?in2022) (SUM(?after) AS ?in2023) WHERE {
+  ?line ct:partOf ?order .
+  ?order ct:soldBy ?shop ; ct:orderedOn ?day .
+  ?shop ct:name ?store .
+  { ?line ct:quantity ?n ; ct:netPrice ?each . ?day ct:year 2022 BIND(?n * ?each AS ?before) }
+  UNION
+  { ?line ct:quantity ?n ; ct:netPrice ?each . ?day ct:year 2023 BIND(?n * ?each AS ?after) }
+} GROUP BY ?shop ?store ORDER BY ?store

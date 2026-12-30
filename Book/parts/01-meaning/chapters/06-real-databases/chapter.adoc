@@ -1,0 +1,4 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0.
+== Real Databases
+
+Business questions about loaded databases, asked from C#. The data comes from ScOWL-Nest, and the ontology files from ScOWL-Wisdom.

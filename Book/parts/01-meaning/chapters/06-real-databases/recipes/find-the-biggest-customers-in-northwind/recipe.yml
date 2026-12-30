@@ -1,0 +1,72 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: find-the-biggest-customers-in-northwind
+title: Finding the Biggest Customers in Northwind
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
+exit-codes: [0, 1]
+references: [sparql11, scowl-wisdom]
+
+fixtures:
+  find-the-biggest-customers-in-northwind.rq: |
+    PREFIX nw: <http://example.com/northwind/>
+    SELECT ?customer (SUM(?price * ?quantity * (1 - ?discount)) AS ?spent) WHERE {
+      ?line nw:partOf ?order ; nw:priceAsked ?price ; nw:quantity ?quantity ; nw:discount ?discount .
+      ?order nw:placedBy ?buyer .
+      ?buyer nw:name ?customer
+    } GROUP BY ?buyer ?customer ORDER BY DESC(?spent) LIMIT 3
+
+setup:
+  - curl -sSfL --retry 3 --create-dirs -o ontology/company.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/8ee9fc8f97f43ba9a813e29f45ed740bf289b6df/Ontologies/northwind/ontology/company.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/orders.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/8ee9fc8f97f43ba9a813e29f45ed740bf289b6df/Ontologies/northwind/ontology/orders.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/tables.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/8ee9fc8f97f43ba9a813e29f45ed740bf289b6df/Ontologies/northwind/ontology/tables.ttl
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The program prints the three customers who have spent the most, in whole dollars.
+    program: find-the-biggest-customers-in-northwind.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        QUICK-Stop: 110277
+        Ernst Handel: 104875
+        Save-a-lot Markets: 104362
+
+  - id: without-discount
+    claim: >-
+      Without the discount in the calculation, the amounts are higher.
+    fixtures:
+      no-discount.rq: |
+        PREFIX nw: <http://example.com/northwind/>
+        SELECT ?customer (SUM(?price * ?quantity) AS ?spent) WHERE {
+          ?line nw:partOf ?order ; nw:priceAsked ?price ; nw:quantity ?quantity ; nw:discount ?discount .
+          ?order nw:placedBy ?buyer .
+          ?buyer nw:name ?customer
+        } GROUP BY ?buyer ?customer ORDER BY DESC(?spent) LIMIT 3
+    program: find-the-biggest-customers-in-northwind.cs
+    args: ["no-discount.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        QUICK-Stop: 117483
+        Save-a-lot Markets: 115673
+        Ernst Handel: 113237
+
+  - id: refused
+    claim: >-
+      A question that cannot be answered gives exit code 1.
+    fixtures:
+      wrong.rq: |
+        SELECT ?x WHERE { ?x a <http://example.com/northwind/Nothing> }
+    program: find-the-biggest-customers-in-northwind.cs
+    args: ["wrong.rq"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to Nothing"

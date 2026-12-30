@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: find-the-most-rented-films-in-sakila
+title: Finding the Most Rented Films in Sakila
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
+exit-codes: [0, 1]
+references: [sparql11, scowl-wisdom]
+
+fixtures:
+  find-the-most-rented-films-in-sakila.rq: |
+    PREFIX sk: <http://example.com/sakila/>
+    SELECT ?title (COUNT(?rental) AS ?rentals) WHERE {
+      ?rental sk:ofCopy ?copy . ?copy sk:copyOf ?film . ?film sk:title ?title
+    } GROUP BY ?film ?title ORDER BY DESC(?rentals) ?title LIMIT 3
+
+setup:
+  - curl -sSfL --retry 3 --create-dirs -o ontology/films.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/8ee9fc8f97f43ba9a813e29f45ed740bf289b6df/Ontologies/sakila/ontology/films.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/rentals.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/8ee9fc8f97f43ba9a813e29f45ed740bf289b6df/Ontologies/sakila/ontology/rentals.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/tables.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/8ee9fc8f97f43ba9a813e29f45ed740bf289b6df/Ontologies/sakila/ontology/tables.ttl
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The program prints the three films that were rented most.
+    program: find-the-most-rented-films-in-sakila.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        BUCKET BROTHERHOOD: 34
+        ROCKETEER MOTHER: 33
+        FORWARD TEMPLE: 32
+
+  - id: copies
+    claim: >-
+      Counting copies in place of rentals answers another question, and gives much smaller numbers.
+    fixtures:
+      copies.rq: |
+        PREFIX sk: <http://example.com/sakila/>
+        SELECT ?title (COUNT(?copy) AS ?rentals) WHERE {
+          ?copy sk:copyOf ?film . ?film sk:title ?title
+        } GROUP BY ?film ?title ORDER BY DESC(?rentals) ?title LIMIT 3
+    program: find-the-most-rented-films-in-sakila.cs
+    args: ["copies.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        ACADEMY DINOSAUR: 8
+        APACHE DIVINE: 8
+        BEVERLY OUTLAW: 8
+
+  - id: refused
+    claim: >-
+      A question that cannot be answered gives exit code 1.
+    fixtures:
+      wrong.rq: |
+        SELECT ?x WHERE { ?x a <http://example.com/sakila/Nothing> }
+    program: find-the-most-rented-films-in-sakila.cs
+    args: ["wrong.rq"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to Nothing"
