@@ -1,0 +1,162 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: add-your-own-words-to-a-shared-ontology
+title: Adding Your Own Words to a Shared Ontology
+protocols: [ask, check]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Person (PersonID INTEGER PRIMARY KEY, Name TEXT);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles');
+    INSERT OR IGNORE INTO Person VALUES (1, 'Ann Lee');
+  ontology/shop.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:PersonTable
+        rr:logicalTable [ rr:tableName "Person" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/person/{PersonID}" ; rr:class ex:Person ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+  mine.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix my:   <http://example.com/mine/> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Store rdfs:subClassOf my:Customer .
+    ex:Person rdfs:subClassOf my:Customer .
+  customers.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    PREFIX my: <http://example.com/mine/>
+    SELECT ?name WHERE {
+      ?customer a my:Customer ; ex:name ?name
+    } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      A class of your own, in a file of your own, finds the stores and the people.
+    run: scowl ask --ontology ontology --ontology mine.ttl --database sqlite --connection shop.db --query-file customers.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Ann Lee
+        Hill Bikes
+        Lake Cycles
+
+  - id: without-mine
+    claim: >-
+      Without your file, the word is refused, with exit code 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file customers.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-matches: 'link no table to Customer'
+
+  - id: shared-words
+    claim: >-
+      The shared words mean what they did before.
+    fixtures:
+      stores.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        PREFIX my: <http://example.com/mine/>
+        SELECT ?name WHERE {
+          ?customer a ex:Store ; ex:name ?name
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --ontology mine.ttl --database sqlite --connection shop.db --query-file stores.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+
+  - id: own-property
+    claim: >-
+      A property of your own works in the same way, with rdfs:subPropertyOf.
+    fixtures:
+      label.ttl: |
+        @prefix ex:   <http://example.com/shop/> .
+        @prefix my:   <http://example.com/mine/> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+        ex:name rdfs:subPropertyOf my:label .
+      label.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        PREFIX my: <http://example.com/mine/>
+        SELECT ?name WHERE {
+          ?customer a my:Customer ; my:label ?name
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --ontology mine.ttl --ontology label.ttl --database sqlite --connection shop.db --query-file label.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Ann Lee
+        Hill Bikes
+        Lake Cycles
+
+  - id: other-way-round
+    claim: >-
+      With the two words the other way round, your word is refused.
+    fixtures:
+      wrong.ttl: |
+        @prefix ex:   <http://example.com/shop/> .
+        @prefix my:   <http://example.com/mine/> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+        my:Customer rdfs:subClassOf ex:Store .
+        my:Customer rdfs:subClassOf ex:Person .
+    run: scowl ask --ontology ontology --ontology wrong.ttl --database sqlite --connection shop.db --query-file customers.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-matches: 'link no table to Customer'
+
+  - id: second-name
+    claim: >-
+      The same line gives a shared class a second name.
+    fixtures:
+      second.ttl: |
+        @prefix ex:   <http://example.com/shop/> .
+        @prefix my:   <http://example.com/mine/> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+        ex:Store rdfs:subClassOf my:Shop .
+      shops.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        PREFIX my: <http://example.com/mine/>
+        SELECT ?name WHERE {
+          ?shop a my:Shop ; ex:name ?name
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --ontology second.ttl --database sqlite --connection shop.db --query-file shops.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+
+  - id: check
+    claim: >-
+      check accepts both together.
+    run: scowl check --ontology ontology --ontology mine.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        4 of 4 linked columns are in the database.

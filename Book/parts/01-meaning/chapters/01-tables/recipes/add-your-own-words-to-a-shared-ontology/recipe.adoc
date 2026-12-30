@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[add-your-own-words-to-a-shared-ontology]]
+=== Adding Your Own Words to a Shared Ontology
+
+==== Problem
+
+You use ontology files that somebody else keeps, and you want to ask with a word of your own without editing them.
+
+==== Solution
+
+Put your word in a file of your own, and give `--ontology` twice:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `customers.rq`, is in SPARQL, the query language of the Resource Description Framework (RDF); see <<sparql11>>.
+
+The folder `ontology` stands for the shared files. `mine.ttl` is yours. It says that every store and every person is a customer, and it links no table.
+
+`scowl` reads both, so a new copy of the shared files does not undo your work. Without `mine.ttl`, `my:Customer` is refused, with exit code 1.
+
+The direction matters. `ex:Store rdfs:subClassOf my:Customer` says that a store is a customer. Written the other way round, it gives `my:Customer` no table.
+
+A property of your own is made with `rdfs:subPropertyOf`: the shared property first, and yours after it.
+
+`ex:Store` still means what it did. `check` takes both `--ontology` options too.
+
+To give a shared class a second name, the same kind of line works: every store is then also a `my:Shop`.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-several-tables-as-one>> for classes and narrower classes.
+* <<write-an-ontology-for-a-table>> for files of your own from the start.
+* <<check-that-an-ontology-fits-a-database>> to test the files together.

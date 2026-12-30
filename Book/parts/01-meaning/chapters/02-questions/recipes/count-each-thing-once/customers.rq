@@ -1,0 +1,4 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?product (COUNT(?purchase) AS ?purchases) (COUNT(DISTINCT ?customer) AS ?customers) WHERE {
+  ?purchase ex:product ?product ; ex:madeBy ?customer
+} GROUP BY ?product ORDER BY ?product
