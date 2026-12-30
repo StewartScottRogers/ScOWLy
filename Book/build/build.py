@@ -542,6 +542,48 @@ def to_come_appendix(kind):
             + "\n:sectnums:\n")
 
 
+# What can be downloaded: references/downloads.yml. build.py's appendix and site.py's contents both read it from here.
+DOWNLOADS_TITLE = "Docker Images and NuGet Packages"
+DOWNLOADS_ENGINES = [("postgres", "PostgreSQL", True), ("sqlserver", "SQL Server", True), ("mariadb", "MariaDB", False),
+                     ("mysql", "MySQL", False), ("firebird", "Firebird", False), ("oracle", "Oracle Database Free", False)]
+NEST = "https://github.com/StewartScottRogers/ScOWL-Nest"
+SIGN_IN = "gh auth token | docker login ghcr.io -u StewartScottRogers --password-stdin"
+
+
+def downloads():
+    """The packages, each with its version and command, and the images grouped by engine."""
+    data = yaml.safe_load((BOOK / "references" / "downloads.yml").read_text(encoding="utf-8"))
+    pinned = yaml.safe_load((BOOK / "build" / "packages.yml").read_text(encoding="utf-8"))
+    packages = []
+    for p in data["packages"]:
+        version = p.get("version") or pinned[p["name"]]
+        packages.append({**p, "version": version, "get": p["get"].format(version=version),
+                         "url": f"https://www.nuget.org/packages/{p['name']}/{version}"})
+    engines = [(name, reads, [i for i in data["images"] if i["engine"] == key]) for key, name, reads in DOWNLOADS_ENGINES]
+    return packages, engines
+
+
+def downloads_appendix():
+    packages, engines = downloads()
+    text = ("[appendix]\n[[_downloads]]\n== " + DOWNLOADS_TITLE + "\n\n"
+            f"Test databases come from {NEST}[ScOWL-Nest], and each image holds one dataset, loaded. "
+            "Each entry says whether ScOWL can read the engine.\n\n"
+            "[IMPORTANT]\n====\nThe SQL Server and Oracle images are private: only the owner of ScOWL-Nest can pull them. "
+            f"Everybody else builds their own, with {NEST}/blob/master/Docs/BuildYourOwn.md[ScOWL-Nest's instructions].\n====\n\n"
+            ":sectnums!:\n\n=== NuGet Packages\n\n")
+    for p in packages:
+        text += f"{p['url']}[{p['name']}] {p['version']}:: {p['holds']}\n+\n----\n{p['get']}\n----\n\n"
+    text += ("=== Docker Images\n\nGet an image with `docker pull` and its address. "
+             f"The owner signs in first for a private one:\n\n----\n{SIGN_IN}\n----\n")
+    for name, reads, images in engines:
+        private = all(i["private"] for i in images)
+        text += (f"\n==== {name}\n\n{'ScOWL reads this engine.' if reads else 'ScOWL cannot read this engine yet.'}"
+                 f"{' These images are private.' if private else ''}\n\n")
+        for i in images:
+            text += f"{i['holds']} ({i['dataset']}): {i['server']}, {i['tables']} tables, {i['rows']} rows::\n+\n----\n{i['address']}\n----\n\n"
+    return text + ":sectnums:\n"
+
+
 def protocol_rows(by_proto):
     """references/protocols.yml, numbered, each with its anchor id and the recipes of all its schemes,
     in book order. build.py's appendix and site.py's contents both read it from here."""
@@ -640,6 +682,7 @@ def main():
     (GEN / "candidate-protocols.adoc").write_text("// Generated. Do not edit.\n" + to_come_appendix("command"), encoding="utf-8")
     (GEN / "features-to-come.adoc").write_text("// Generated. Do not edit.\n" + to_come_appendix("feature"), encoding="utf-8")
     (GEN / "engines-to-come.adoc").write_text("// Generated. Do not edit.\n" + to_come_appendix("engine"), encoding="utf-8")
+    (GEN / "downloads.adoc").write_text("// Generated. Do not edit.\n" + downloads_appendix(), encoding="utf-8")
     run(["asciidoctor", "-o", str(OUT / "scowly.html"), str(BOOK / "book.adoc")])
     print(f"{len(index)} recipe(s); book at {OUT / 'scowly.html'}; index at {GEN / 'index.json'}")
 

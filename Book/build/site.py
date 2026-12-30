@@ -367,6 +367,7 @@ def write_book_pages(values, index, titles):
     body += to_come_fold("feature", "features-to-come", "What the commands that ScOWL has could learn, in the order ScOWL does its work.")
     body += to_come_fold("engine", "engines-to-come", "Database engines that ScOWL-Nest, the throwaway test databases, may add. ScOWL itself reads "
                          "SQL Server, PostgreSQL and SQLite only. None of these is built, chosen or scheduled.")
+    body += downloads_fold()
     (OUT / "contents.html").write_text(
         page(values, "Contents", "Every recipe in the book, by part and chapter, with a search.",
              '<div class="contents">' + "\n".join(body) + "</div>", current="contents", path="contents.html"),
@@ -531,6 +532,36 @@ def to_come_fold(kind, anchor, about):
     return lines
 
 
+def downloads_fold():
+    """What can be downloaded, as a fold of the contents page, as in the book's appendix."""
+    from build import DOWNLOADS_TITLE, NEST, SIGN_IN, downloads
+    packages, engines = downloads()
+    count = sum(len(images) for _, _, images in engines)
+    lines = [f'<details class="fold part" id="downloads"><summary><h2>{html.escape(DOWNLOADS_TITLE)}</h2>'
+             f'<span class="count">{len(packages)} packages, {count} images</span></summary>'
+             f'<p>Test databases come from <a href="{NEST}">ScOWL-Nest</a>. The SQL Server and Oracle images are private: only '
+             f'the owner can pull them, and everybody else <a href="{NEST}/blob/master/Docs/BuildYourOwn.md">builds their own</a>.</p>',
+             '<details class="fold chapter" id="downloads-packages"><summary><h3>NuGet Packages</h3>'
+             f'<span class="count">{len(packages)}</span></summary><ul>']
+    for p in packages:
+        lines.append(f'<li><strong><a href="{p["url"]}">{html.escape(p["name"])}</a> {html.escape(p["version"])}.</strong> '
+                     f'{html.escape(p["holds"])}<br><code>{html.escape(p["get"])}</code></li>')
+    lines.append("</ul></details>")
+    for name, reads, images in engines:
+        private = all(i["private"] for i in images)
+        note = "ScOWL reads this engine." if reads else "ScOWL cannot read this engine yet."
+        if private:
+            note += f" These images are private. The owner signs in first: <code>{html.escape(SIGN_IN)}</code>"
+        lines.append(f'<details class="fold chapter" id="downloads-{images[0]["engine"]}"><summary><h3>{html.escape(name)} images'
+                     f'{" (private)" if private else ""}</h3><span class="count">{len(images)}</span></summary><p>{note}</p><ul>')
+        for i in images:
+            lines.append(f'<li><strong>{html.escape(i["holds"])}</strong> ({i["dataset"]}): {html.escape(i["server"])}, '
+                         f'{i["tables"]} tables, {i["rows"]} rows.<br><code>docker pull {i["address"]}</code></li>')
+        lines.append("</ul></details>")
+    lines.append("</details>")
+    return lines
+
+
 def appendix_entries(index):
     """The appendices after the parts on the front page, so a reader finds them without opening
     the contents: The Commands, and the lists of what might come (ADR-0004, ADR-0005, ADR-0007). Each opens its folded
@@ -548,6 +579,8 @@ def appendix_entries(index):
          "What the commands ScOWL has could learn, with what each does today: more databases, formats and kinds of question."),
         ("engines-to-come", "Database Engines to Come", f"{engines} candidates",
          "Engines that ScOWL-Nest, the throwaway test databases, may add. It is not a list of what ScOWL can read."),
+        ("downloads", "Docker Images and NuGet Packages", "where to get them",
+         "Every ScOWL package and ScOWL-Nest test database, with its address and what it holds."),
     ]
     items = [f'<li><a class="part" href="contents.html#{anchor}">Appendix. {html.escape(title)}</a>'
              f'<div class="meta">{html.escape(meta)}</div><p>{html.escape(about)}</p></li>'

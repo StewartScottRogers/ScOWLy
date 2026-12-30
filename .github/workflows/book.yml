@@ -32,6 +32,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 Book/build/verify_results.py --into-tree
+      - run: python3 Book/build/check_downloads.py
       - run: python3 Book/build/build.py
       - name: Render the film of the source growing (build/film.py)
         # The film tracks ScOWL and ScOWLy, so it is drawn again on every publish. If it fails,
