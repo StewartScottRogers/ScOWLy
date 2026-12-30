@@ -778,7 +778,7 @@ def main():
               # The search-result snippet: under 160 characters, so it is not cut.
               "pitch_one_line": f"{tagline} Executable recipes for scowl, which puts an ontology "
                                 "on a database you already have.", "date": today,
-              "repo": REPO, "scowl": SCOWL, "surly": SURLY, "snippy": SNIPPY,
+              "repo": REPO, "scowl": SCOWL, "nest": SCOWL + "-Nest", "wisdom": SCOWL + "-Wisdom", "surly": SURLY, "snippy": SNIPPY,
               "stage_label": stage_label, "stage_banner": stage_banner(stage),
               "stage_in_title": f" ({stage['label'].lower()})" if is_warning(stage) else "",
               "stage_note": f"{stage['label']}, {stage['short'].lower()}. {stage['banner']}" if is_warning(stage) else "",
