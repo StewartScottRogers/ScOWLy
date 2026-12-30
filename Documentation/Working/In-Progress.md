@@ -17,6 +17,7 @@ These recipes say that something is refused which then works, so their cases wil
 - `count-by-size`: `IF`.
 - `calculate-with-prices-and-quantities`: `ROUND`, and its warning about `xsd:float` and `xsd:int`. ScOWL's issue 13 is fixed on `master` (pull request 28): every XSD number type now counts as a number. Keep the warning until the release.
 - `use-a-database-view-where-an-ontology-file-stops`: `rr:constant`.
+- Times with an offset (ScOWL's issue 14, pull request 29): read `connect-to-postgresql-in-csharp`, whose `TIMESTAMPTZ` warning changes because the answer will end in `Z`, and `ask-about-dates-in-csharp`. Look for other warnings about times too. `ORDER BY`, `MIN` and `MAX` still compare the stored texts on SQLite.
 - `ask-a-database-by-meaning`, `ask-a-database-by-meaning-in-csharp`, `ask-about-dates`, `ask-about-dates-from-an-agent` and `check-that-an-ontology-fits-a-database` name some of these words: read them again.
 
 Also `Book/editorial/facts/`, and `Book/references/features-to-come.yml` against the table in ScOWL's README. The list was made by searching for the words, so run every recipe with the new version as well.
