@@ -1,0 +1,6 @@
+@prefix ex:   <http://example.com/shop/> .
+@prefix my:   <http://example.com/mine/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:Store rdfs:subClassOf my:Customer .
+ex:Person rdfs:subClassOf my:Customer .

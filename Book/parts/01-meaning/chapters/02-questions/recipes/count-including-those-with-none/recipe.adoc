@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[count-including-those-with-none]]
+=== Counting, Including Those with None
+
+==== Problem
+
+You want every store with its number of orders, and a store with no orders has to be there with a 0.
+
+==== Solution
+
+Ask for the orders inside `OPTIONAL`, and count the order:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `orders.rq`, is in SPARQL, the query language of the Resource Description Framework (RDF); see <<sparql11>>.
+
+`OPTIONAL` keeps a store that has no orders. Without it, Town Wheels is not in the answer, and no message says that a store is missing.
+
+Count `?order`, not `*`. `COUNT(*)` counts lines, and `OPTIONAL` keeps one line for Town Wheels, which then seems to have 1 order.
+
+To count only the orders from 2026 on, put `FILTER(?day >= "2026-01-01")` inside the braces of `OPTIONAL`, after `ex:placedOn ?day`. Every store stays, with 0 if it has none.
+
+After the braces, the same `FILTER` removes whole lines. Lake Cycles, whose order is older, and Town Wheels, which has no day, are then gone.
+
+`HAVING (COUNT(?order) = 0)` gives only the stores without orders. If you want those and no counts, see <<find-what-is-missing>>.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<add-up-by-meaning>> for totals as well as counts.
+* <<find-who-stopped-buying>> for stores that used to order.
+* <<count-each-thing-once>> for counting different things.

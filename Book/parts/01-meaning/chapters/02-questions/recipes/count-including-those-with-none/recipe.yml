@@ -1,0 +1,146 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: count-including-those-with-none
+title: Counting, Including Those with None
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, PlacedOn TEXT);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
+    INSERT OR IGNORE INTO Orders VALUES (10, 1, '2025-11-30'), (11, 1, '2026-01-10'), (12, 2, '2025-12-05');
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedOn ; rr:objectMap [ rr:column "PlacedOn" ] ] .
+  orders.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name (COUNT(?order) AS ?orders) WHERE {
+      ?store a ex:Store ; ex:name ?name .
+      OPTIONAL { ?order ex:placedBy ?store }
+    } GROUP BY ?store ?name ORDER BY DESC(?orders) ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Every store is listed with its number of orders, and the store without orders has 0.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file orders.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,orders
+        Hill Bikes,2
+        Lake Cycles,1
+        Town Wheels,0
+
+  - id: without-optional
+    claim: >-
+      Without OPTIONAL, the store without orders is not in the answer.
+    fixtures:
+      plain.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name (COUNT(?order) AS ?orders) WHERE {
+          ?store a ex:Store ; ex:name ?name .
+          ?order ex:placedBy ?store
+        } GROUP BY ?store ?name ORDER BY DESC(?orders) ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file plain.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,orders
+        Hill Bikes,2
+        Lake Cycles,1
+      stderr-matches: '^$'
+
+  - id: count-star
+    claim: >-
+      COUNT(*) counts the line that OPTIONAL keeps, so the store without orders has 1.
+    fixtures:
+      star.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name (COUNT(*) AS ?orders) WHERE {
+          ?store a ex:Store ; ex:name ?name .
+          OPTIONAL { ?order ex:placedBy ?store }
+        } GROUP BY ?store ?name ORDER BY DESC(?orders) ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file star.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,orders
+        Hill Bikes,2
+        Lake Cycles,1
+        Town Wheels,1
+
+  - id: filter-inside
+    claim: >-
+      A FILTER inside OPTIONAL counts the orders of one year and keeps every store.
+    fixtures:
+      inside.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name (COUNT(?order) AS ?orders) WHERE {
+          ?store a ex:Store ; ex:name ?name .
+          OPTIONAL { ?order ex:placedBy ?store ; ex:placedOn ?day FILTER(?day >= "2026-01-01") }
+        } GROUP BY ?store ?name ORDER BY DESC(?orders) ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file inside.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,orders
+        Hill Bikes,1
+        Lake Cycles,0
+        Town Wheels,0
+
+  - id: filter-outside
+    claim: >-
+      The same FILTER after OPTIONAL removes the stores that have no such order.
+    fixtures:
+      outside.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name (COUNT(?order) AS ?orders) WHERE {
+          ?store a ex:Store ; ex:name ?name .
+          OPTIONAL { ?order ex:placedBy ?store ; ex:placedOn ?day }
+          FILTER(?day >= "2026-01-01")
+        } GROUP BY ?store ?name ORDER BY DESC(?orders) ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file outside.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,orders
+        Hill Bikes,1
+
+  - id: only-none
+    claim: >-
+      HAVING (COUNT(?order) = 0) gives only the stores without orders.
+    fixtures:
+      none.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name (COUNT(?order) AS ?orders) WHERE {
+          ?store a ex:Store ; ex:name ?name .
+          OPTIONAL { ?order ex:placedBy ?store }
+        } GROUP BY ?store ?name HAVING (COUNT(?order) = 0)
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file none.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,orders
+        Town Wheels,0

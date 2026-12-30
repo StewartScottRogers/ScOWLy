@@ -1,0 +1,122 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: count-each-thing-once
+title: Counting Each Thing Once
+protocols: [ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Customer (CustomerID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Purchase (PurchaseID INTEGER PRIMARY KEY, CustomerID INTEGER, Product TEXT);
+    INSERT OR IGNORE INTO Customer VALUES (1, 'Ann Lee'), (2, 'Ann Lee'), (3, 'Bo Berg');
+    INSERT OR IGNORE INTO Purchase VALUES
+      (10, 1, 'Bell'), (11, 1, 'Bell'), (12, 1, 'Bell'), (13, 2, 'Bell'), (14, 3, 'Lock'), (15, 1, 'Lock'), (16, NULL, 'Lock');
+  ontology/tables.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+    ex:CustomerTable
+        rr:logicalTable [ rr:tableName "Customer" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustomerID}" ; rr:class ex:Customer ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:PurchaseTable
+        rr:logicalTable [ rr:tableName "Purchase" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/purchase/{PurchaseID}" ; rr:class ex:Purchase ] ;
+        rr:predicateObjectMap [ rr:predicate ex:madeBy ; rr:objectMap [ rr:template "http://example.com/shop/customer/{CustomerID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:column "Product" ] ] .
+  customers.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?product (COUNT(?purchase) AS ?purchases) (COUNT(DISTINCT ?customer) AS ?customers) WHERE {
+      ?purchase ex:product ?product ; ex:madeBy ?customer
+    } GROUP BY ?product ORDER BY ?product
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Each product is listed with its purchases and with the number of different customers.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file customers.rq
+    expect:
+      exit: 0
+      stdout: |
+        product,purchases,customers
+        Bell,4,2
+        Lock,2,2
+
+  - id: by-name
+    claim: >-
+      Counting different names merges two customers who have the same name.
+    fixtures:
+      names.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?product (COUNT(DISTINCT ?name) AS ?customers) WHERE {
+          ?purchase ex:product ?product ; ex:madeBy ?customer . ?customer ex:name ?name
+        } GROUP BY ?product ORDER BY ?product
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file names.rq
+    expect:
+      exit: 0
+      stdout: |
+        product,customers
+        Bell,1
+        Lock,2
+
+  - id: all-products
+    claim: >-
+      Without GROUP BY, the customers who bought anything are counted once each.
+    fixtures:
+      all.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (COUNT(DISTINCT ?customer) AS ?customers) WHERE {
+          ?purchase ex:madeBy ?customer
+        }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file all.rq
+    expect:
+      exit: 0
+      stdout: |
+        customers
+        3
+
+  - id: without-a-customer
+    claim: >-
+      A purchase without a customer is counted when the question does not ask for the customer.
+    fixtures:
+      plain.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?product (COUNT(?purchase) AS ?purchases) WHERE {
+          ?purchase ex:product ?product
+        } GROUP BY ?product ORDER BY ?product
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file plain.rq
+    expect:
+      exit: 0
+      stdout: |
+        product,purchases
+        Bell,4
+        Lock,3
+
+  - id: list-them
+    claim: >-
+      SELECT DISTINCT lists who bought each product, one line for each product and customer.
+    fixtures:
+      who.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT DISTINCT ?product ?customer WHERE {
+          ?purchase ex:product ?product ; ex:madeBy ?customer
+        } ORDER BY ?product ?customer
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file who.rq
+    expect:
+      exit: 0
+      stdout: |
+        product,customer
+        Bell,http://example.com/shop/customer/1
+        Bell,http://example.com/shop/customer/2
+        Lock,http://example.com/shop/customer/1
+        Lock,http://example.com/shop/customer/3

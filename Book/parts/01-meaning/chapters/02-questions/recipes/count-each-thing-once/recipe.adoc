@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[count-each-thing-once]]
+=== Counting Each Thing Once
+
+==== Problem
+
+You want to know how many different customers bought each product, not how many purchases there were.
+
+==== Solution
+
+Count the customer with `DISTINCT`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `customers.rq`, is in SPARQL, the query language of the Resource Description Framework (RDF); see <<sparql11>>.
+
+`COUNT(?purchase)` counts the purchases. `COUNT(DISTINCT ?customer)` counts each customer once, however often that customer bought the product.
+
+Count the customer, not the name. There are two customers called Ann Lee, and `COUNT(DISTINCT ?name)` makes one of them.
+
+Without `GROUP BY`, the same count is for all products together. It is not the sum of the lines: a customer who bought two products is counted once.
+
+A purchase without a customer is in neither column here, because the question asks for the customer. To count every purchase, leave out `ex:madeBy` and the count of customers.
+
+`SELECT DISTINCT ?product ?customer` lists the customers in place of counting them.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<count-including-those-with-none>> for a count that can be 0.
+* <<find-duplicates>> for rows that are there twice.
+* <<find-what-is-bought-together>> for products that share customers.

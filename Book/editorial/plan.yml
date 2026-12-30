@@ -858,3 +858,33 @@ recipes:
   task: Each of your branches has a database of its own, all with the same tables. You want one answer about all of them.
   batch: part-1
   status: accepted
+- key: count-including-those-with-none
+  title: Counting, Including Those with None
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want every store with its number of orders, and a store with no orders has to be there with a 0.
+  batch: part-1
+  status: drafted
+- key: count-each-thing-once
+  title: Counting Each Thing Once
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - ask
+  task: You want to know how many different customers bought each product, not how many order lines it has.
+  batch: part-1
+  status: drafted
+- key: add-your-own-words-to-a-shared-ontology
+  title: Adding Your Own Words to a Shared Ontology
+  part: 01-meaning
+  chapter: 01-tables
+  surface: console
+  protocols:
+  - ask
+  task: You use ontology files that somebody else keeps, and you want to ask with a word of your own without editing them.
+  batch: part-1
+  status: drafted
