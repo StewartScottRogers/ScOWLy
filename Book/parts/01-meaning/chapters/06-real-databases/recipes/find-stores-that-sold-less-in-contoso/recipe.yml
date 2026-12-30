@@ -8,7 +8,7 @@ tier: meaning
 surface: csharp
 api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
 exit-codes: [0, 1]
-references: [sparql11, scowl-wisdom]
+references: [sparql11, r2rml, scowl-wisdom]
 
 fixtures:
   find-stores-that-sold-less-in-contoso.rq: |
@@ -62,3 +62,27 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "ScOWL supports only a value here"
+
+  - id: no-sales-in-a-year
+    claim: >-
+      A store with no sales in one of the years has 0 for that year. With 2030 as the later year, every store that sold in 2022 counts as selling less.
+    fixtures:
+      later.rq: |
+        PREFIX ct: <http://example.com/contoso/>
+        SELECT ?store (SUM(?before) AS ?in2022) (SUM(?after) AS ?in2023) WHERE {
+          ?line ct:partOf ?order .
+          ?order ct:soldBy ?shop ; ct:orderedOn ?day .
+          ?shop ct:name ?store .
+          { ?line ct:quantity ?n ; ct:netPrice ?each . ?day ct:year 2022 BIND(?n * ?each AS ?before) }
+          UNION
+          { ?line ct:quantity ?n ; ct:netPrice ?each . ?day ct:year 2030 BIND(?n * ?each AS ?after) }
+        } GROUP BY ?shop ?store ORDER BY ?store
+    program: find-stores-that-sold-less-in-contoso.cs
+    args: ["later.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        Stores that sold less: 58
+        Online store: 23280924 then 0
+        Contoso Store Oregon: 647530 then 0
+        Contoso Store South Carolina: 632308 then 0

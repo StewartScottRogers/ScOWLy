@@ -8,7 +8,7 @@ tier: meaning
 surface: csharp
 api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
 exit-codes: [0, 1]
-references: [sparql11, scowl-wisdom]
+references: [sparql11, r2rml, scowl-wisdom]
 
 fixtures:
   find-the-biggest-customers-in-northwind.rq: |
@@ -70,3 +70,24 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "link no table to Nothing"
+
+  - id: list-price
+    claim: >-
+      With the list price in place of the price asked, the amounts are different.
+    fixtures:
+      list-price.rq: |
+        PREFIX nw: <http://example.com/northwind/>
+        SELECT ?customer (SUM(?price * ?quantity * (1 - ?discount)) AS ?spent) WHERE {
+          ?line nw:partOf ?order ; nw:product ?item ; nw:quantity ?quantity ; nw:discount ?discount .
+          ?item nw:listPrice ?price .
+          ?order nw:placedBy ?buyer .
+          ?buyer nw:name ?customer
+        } GROUP BY ?buyer ?customer ORDER BY DESC(?spent) LIMIT 3
+    program: find-the-biggest-customers-in-northwind.cs
+    args: ["list-price.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        QUICK-Stop: 114694
+        Ernst Handel: 111362
+        Save-a-lot Markets: 108703

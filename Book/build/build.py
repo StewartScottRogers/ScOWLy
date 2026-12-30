@@ -567,7 +567,7 @@ def downloads_appendix():
     packages, engines = downloads()
     text = ("[appendix]\n[[_downloads]]\n== " + DOWNLOADS_TITLE + "\n\n"
             f"Test databases come from {NEST}[ScOWL-Nest], and each image holds one dataset, loaded. "
-            "Each entry says whether ScOWL can read the engine.\n\n"
+            "The heading of each engine says whether ScOWL can read it.\n\n"
             "[IMPORTANT]\n====\nThe SQL Server and Oracle images are private: only the owner of ScOWL-Nest can pull them. "
             f"Everybody else builds their own, with {NEST}/blob/master/Docs/BuildYourOwn.md[ScOWL-Nest's instructions].\n====\n\n"
             ":sectnums!:\n\n=== NuGet Packages\n\n")

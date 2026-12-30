@@ -17,15 +17,17 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-The first line of each package names it, and .NET gets it by itself. `ScOWLy.Nest.Sqlite` holds loaded SQLite test databases and copies them beside the built program. You need the .NET 10 software development kit (SDK) and `curl`, and no database server.
+The two `#:package` lines name the packages, and .NET gets them by itself. `ScOWLy.Nest.Sqlite` holds loaded SQLite test databases and copies them beside the built program. You need the .NET 10 software development kit (SDK) and `curl`, and no database server.
 
-The ontology files come from ScOWL-Wisdom, at one commit, so they do not change under you; see <<scowl-wisdom>>. They are written in the Web Ontology Language (OWL) and R2RML, a language that links tables to meaning.
+The ontology files come from ScOWL-Wisdom, at one commit, so they do not change under you; see <<scowl-wisdom>>. They are written in the Web Ontology Language (OWL). The links to the tables are in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>.
 
 The question is in SPARQL, the query language for the Resource Description Framework (RDF); see <<sparql11>>.
 
 Each branch of the `UNION` takes the lines of one year, and names the amount for that year. Each `SUM` then adds only its own.
 
-`HAVING` cannot compare two totals yet: it is refused, with exit code 1. So the question returns every store, and the program keeps those that sold less. It prints how many there are, and the three that fell the most.
+`HAVING` cannot compare two totals: `scowl` refuses it, with exit code 1. So the question returns every store that sold in either year, and the program keeps those that sold less. It prints how many there are, and the three that fell the most.
+
+A store with no sales in one of the years has 0 for that year.
 
 The prices are in US dollars. The program rounds to whole dollars.
 
