@@ -25,3 +25,7 @@ Also `Book/editorial/facts/`, and `Book/references/features-to-come.yml` against
 ## Waiting for the author
 
 The open items in `../Planning/Decisions/README.md`.
+
+## ScOWL-Nest and ScOWL-Wisdom in the book
+
+See `Plan-Real-Databases.md`. Work is on the branch `real-databases`; the plan file itself is kept on `master`.
