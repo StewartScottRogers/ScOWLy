@@ -32,6 +32,12 @@ SITE_URL = "https://scowly.ohreallymedia.com/"     # canonical URLs, social prev
 # What the book is, for search engines: every page's keywords meta tag and its structured data.
 SEO_KEYWORDS = ["executable documentation", "an ontology cookbook", "a conformance/test corpus",
                 "a reference for humans", "structured knowledge for AI agents"]
+# The front page also credits an influence. A search result shows the description alone, so it says there too that
+# the book is not endorsed, and it stays under meta_description's 160 characters.
+FRONT_DESCRIPTION = ("Recipes for scowl, which puts an ontology on your database. Influenced by Palantir's ontology work; "
+                     "not endorsed by Palantir.")
+FRONT_KEYWORDS = [*SEO_KEYWORDS, "ontology", "Palantir ontology influence"]
+PALANTIR_ONTOLOGY = "https://www.palantir.com/docs/foundry/ontology/overview/"
 # Recipes whose published key changed, old key: new key (ADR-0019). The old page forwards to the new.
 RENAMED_RECIPES = {}
 # The program the recipes run: one console, scowl, that puts an ontology on top of a database.
@@ -779,20 +785,21 @@ def main():
     status_html, parts_html = status_and_parts(index, titles)
     values = {**ident, "pitch": pitch, "tagline": tagline, "headline": headline, "recipe_total": f"{total:,}",
               # The search-result snippet: under 160 characters, so it is not cut.
-              "pitch_one_line": f"{tagline} Executable recipes for scowl, which puts an ontology "
-                                "on a database you already have.", "date": today,
+              "pitch_one_line": FRONT_DESCRIPTION, "date": today,
               "repo": REPO, "scowl": SCOWL, "nest": SCOWL + "-Nest", "wisdom": SCOWL + "-Wisdom", "surly": SURLY, "snippy": SNIPPY,
               "stage_label": stage_label, "stage_banner": stage_banner(stage),
               "stage_in_title": f" ({stage['label'].lower()})" if is_warning(stage) else "",
               "stage_note": f"{stage['label']}, {stage['short'].lower()}. {stage['banner']}" if is_warning(stage) else "",
               "first_recipe": f'recipes/{index[0]["key"]}.html' if index else "contents.html",
               "status_html": status_html, "parts_html": parts_html, "site_url": SITE_URL,
-              "keywords": html.escape(", ".join(SEO_KEYWORDS))}
+              "keywords": html.escape(", ".join(FRONT_KEYWORDS))}
     values["cover_jsonld"] = json_ld({
         "@context": "https://schema.org", "@type": "Book", "name": f'{ident["title"]}: {ident["subtitle"]}',
         "url": SITE_URL, "author": {"@type": "Person", "name": ident["author"]}, "inLanguage": "en",
         "description": meta_description(values["pitch_one_line"]), "image": SITE_URL + "cover.png",
-        "genre": "Databases", "keywords": ", ".join(SEO_KEYWORDS), "isAccessibleForFree": True,
+        "genre": "Databases", "keywords": ", ".join(FRONT_KEYWORDS), "isAccessibleForFree": True,
+        "citation": {"@type": "CreativeWork", "name": "Ontology: Overview", "url": PALANTIR_ONTOLOGY,
+                     "publisher": {"@type": "Organization", "name": "Palantir Technologies"}},
         "license": "https://creativecommons.org/licenses/by-nd/4.0/"})
     shutil.copy(SITE / "scowly.css", OUT / "scowly.css")
     shutil.copy(SITE / "scowly.js", OUT / "scowly.js")
