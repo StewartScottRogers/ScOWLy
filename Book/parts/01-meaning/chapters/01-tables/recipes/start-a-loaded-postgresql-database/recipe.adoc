@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[start-a-loaded-postgresql-database]]
+=== Starting a Loaded PostgreSQL Database
+
+==== Problem
+
+You want to try `scowl` against a PostgreSQL that already has data in it, without installing a server or making any tables.
+
+==== Solution
+
+Start one of ScOWL-Nest's images with Docker, and ask it a question:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+You need Docker running Linux containers, and `curl`. The image holds PostgreSQL 18 with Northwind, a small made-up trading company, already loaded. It is public, so no sign-in is needed. The appendix of Docker images lists the others.
+
+`-p 127.0.0.1:...:5432` lets only your own computer reach the server. Keep it that way: the password, `Nest-Read-1`, is public.
+
+`pg_isready` waits until the server answers. The ontology files come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>. The question is in SPARQL, a language for questions; see <<sparql11>>.
+
+The login `reader` cannot change Northwind's tables or add one. Its sessions start read-only, and it has no right to write even with that turned off. It can still make temporary tables, so do not treat it as locked down.
+
+The server does not encrypt, so do not add `SslMode=require`; on your own computer the connection does not leave it; see <<postgresql-connection>>.
+
+The image is for trying things. Nothing you change is meant to be kept, and `docker rm -f -v scowly-northwind` removes it. The `-v` removes the data too, which would otherwise stay on your disk.
+
+`--ontology`, `--database`, `--connection` and `--query-file` say which files, which database and which question; see <<ask-a-database-by-meaning>>. For your own server, see <<connect-to-postgresql>>. This recipe needs Linux containers, and was not run with Windows containers.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<connect-to-postgresql>> for a server of your own.
+* <<find-the-biggest-customers-in-northwind>> for the same data with no server at all.

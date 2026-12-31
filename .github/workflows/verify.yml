@@ -130,6 +130,12 @@ jobs:
           sqlcmd -C -b -S 127.0.0.1,1433 -U sa -Q "SELECT @@VERSION"
           echo "$HOME/tools/bin" >> "$GITHUB_PATH"
           printf 'SCOWLY_SQLSERVER=127.0.0.1,1433\nSQLCMDPASSWORD=%s\n' "$SQLCMDPASSWORD" >> "$GITHUB_ENV"
+      # A recipe that starts a database of ScOWL-Nest (ADR-0010). Linux has Docker, and macOS has it after the SQL Server step.
+      # The image is fetched first, because a line of a recipe has two minutes.
+      - name: Fetch ScOWL-Nest's image
+        if: runner.os != 'Windows'
+        continue-on-error: true
+        run: docker pull -q ghcr.io/stewartscottrogers/scowl-nest:postgres-northwind-26d430efbc35
       - name: Verify every recipe
         id: verify
         shell: bash

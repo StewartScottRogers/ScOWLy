@@ -918,3 +918,14 @@ recipes:
   task: You have a retailer's sales, and you want the stores that sold less in one year than in the year before.
   batch: part-1
   status: accepted
+- key: start-a-loaded-postgresql-database
+  title: Starting a Loaded PostgreSQL Database
+  part: 01-meaning
+  chapter: 01-tables
+  surface: console
+  protocols:
+  - check
+  - ask
+  task: You want to try scowl against a PostgreSQL that already has data in it, without installing a server or making any tables.
+  batch: part-1
+  status: drafted
