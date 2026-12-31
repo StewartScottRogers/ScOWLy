@@ -444,9 +444,11 @@ def missing_server(spec):
     """Why this recipe cannot run on this computer, or None. A recipe that needs a server runs only where
     the variables say where a throwaway one is, and the client that its setup uses is on PATH."""
     for need in spec.get("needs") or []:
-        if need == "docker":
+        if need in ("docker", "docker-large"):
             if not runs_linux_containers():
                 return "needs Docker that runs Linux containers"
+            if need == "docker-large" and os.environ.get("SCOWLY_NO_LARGE_IMAGES"):
+                return "needs a large image, and SCOWLY_NO_LARGE_IMAGES is set"
             continue
         name, variables, client = SERVERS[need]
         unset = [v for v in variables if not os.environ.get(v)]

@@ -9,7 +9,7 @@ surface: csharp
 api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
 exit-codes: [0, 1]
 references: [sparql11, r2rml, scowl-wisdom, postgresql-connection]
-needs: [docker]
+needs: [docker-large]
 
 fixtures:
   find-what-one-flight-earned.rq: |
