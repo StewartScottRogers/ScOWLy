@@ -8,6 +8,7 @@ Monorepo for *ScOWLy: The ScOWL Cookbook*, the sibling of Surly and Snippy. `Boo
 - Running or working as the factory: `Factory/README.md` and `Factory/Policy/`.
 - Decisions and their reasons, and what waits for the author: `Documentation/Planning/Decisions/README.md`. Surly's decisions are inherited in `Decisions/Surly/` (ADR-0001).
 - Names: "ScOWL" for the software, `scowl` for its command; "ScOWLy" for the book, the site and the planned package prefix.
+- Helper agents: writer and separate reviewer agents are allowed for this book's batches, without asking each time (Stewart, 2026-12-31).
 - Portability: a fresh clone on another computer must be enough to carry on. Keep rules, decisions, handoffs and tooling in this repository. Never commit secrets.
 - Setting up a new computer, or retiring one: `Documentation/New-Computer.md`; `sh check-computer.sh` lists what is missing.
 - Deleting: never `rm` with a wildcard, a variable or a whole folder. List the items first, then remove exactly those, each by its full literal path. This holds for subagents and factory lanes too.

@@ -442,7 +442,8 @@ TO_COME = {
         "intro": "Database engines that ScOWL-Nest may add. https://github.com/StewartScottRogers/ScOWL-Nest[ScOWL-Nest] starts loaded, "
                  "throwaway databases to test with. Today it has SQL Server, PostgreSQL, MariaDB, MySQL, Firebird, Oracle Database Free, SQLite and DuckDB. "
                  "These are candidates: none is built, chosen or scheduled, and none was run for this list.\n\n"
-                 "This list is not about what ScOWL can read. ScOWL reads all eight engines that ScOWL-Nest has, "
+                 "This list is not about what ScOWL can read. By its own account ScOWL reads all eight engines that ScOWL-Nest has "
+                 "(no recipe in this book runs it on Oracle), "
                  "and the databases that it might read later are in <<_features_to_come>>.",
         "order": "those that can wait",
         "standard": "License", "rank": "The rank says what to build first.",
@@ -563,6 +564,9 @@ def downloads():
     return packages, engines
 
 
+# No recipe runs Oracle: its image in ScOWL-Nest is private (CLAUDE.md: never write that something works until a recipe shows it).
+ORACLE_NOTE = "ScOWL's own documentation says that it reads this engine. No recipe in this book runs it."
+
 def downloads_appendix():
     packages, engines = downloads()
     text = ("[appendix]\n[[_downloads]]\n== " + DOWNLOADS_TITLE + "\n\n"
@@ -577,7 +581,10 @@ def downloads_appendix():
              f"The owner signs in first for a private one:\n\n----\n{SIGN_IN}\n----\n")
     for name, reads, images in engines:
         private = all(i["private"] for i in images)
-        text += (f"\n==== {name}\n\n{'ScOWL reads this engine.' if reads else 'ScOWL cannot read this engine yet.'}"
+        note = "ScOWL reads this engine." if reads else "ScOWL cannot read this engine yet."
+        if reads and images[0]["engine"] == "oracle":
+            note = ORACLE_NOTE
+        text += (f"\n==== {name}\n\n{note}"
                  f"{' These images are private.' if private else ''}\n\n")
         for i in images:
             text += f"{i['holds']} ({i['dataset']}): {i['server']}, {i['tables']} tables, {i['rows']} rows::\n+\n----\n{i['address']}\n----\n\n"

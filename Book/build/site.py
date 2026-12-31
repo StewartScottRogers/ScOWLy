@@ -366,7 +366,8 @@ def write_book_pages(values, index, titles):
     body += to_come_fold("command", "protocols-to-come", "Commands ScOWL does not have yet, in the order a reader needs them.")
     body += to_come_fold("feature", "features-to-come", "What the commands that ScOWL has could learn, in the order ScOWL does its work.")
     body += to_come_fold("engine", "engines-to-come", "Database engines that ScOWL-Nest, the throwaway test databases, may add. ScOWL itself reads "
-                         "SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite. None of these is built, chosen or scheduled.")
+                         "SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite; for Oracle that is its own account, "
+                         "and no recipe here runs it. None of these is built, chosen or scheduled.")
     body += downloads_fold()
     (OUT / "contents.html").write_text(
         page(values, "Contents", "Every recipe in the book, by part and chapter, with a search.",
@@ -550,6 +551,8 @@ def downloads_fold():
     for name, reads, images in engines:
         private = all(i["private"] for i in images)
         note = "ScOWL reads this engine." if reads else "ScOWL cannot read this engine yet."
+        if reads and images[0]["engine"] == "oracle":
+            note = "ScOWL’s own documentation says that it reads this engine. No recipe in this book runs it."
         if private:
             note += f" These images are private. The owner signs in first: <code>{html.escape(SIGN_IN)}</code>"
         lines.append(f'<details class="fold chapter" id="downloads-{images[0]["engine"]}"><summary><h3>{html.escape(name)} images'
@@ -838,7 +841,7 @@ The same recipe is documentation, a test and an AI's source.
 
 ## What it is
 
-[ScOWL]({SCOWL}) is a C# program that puts an ontology, a map of what the data means, on top of a database you already have. It reads ontology files in Turtle, RDF/XML and OWL/XML, and answers questions from SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite. It only reads: it never changes a database. Each recipe will show one task done with `scowl`, as a command, as a C# program, or as an AI agent driving the `scowl-mcp` host. ScOWLy is the sibling of [Surly]({SURLY}) and [Snippy]({SNIPPY}): the same method, for what a database means.
+[ScOWL]({SCOWL}) is a C# program that puts an ontology, a map of what the data means, on top of a database you already have. It reads ontology files in Turtle, RDF/XML and OWL/XML, and answers questions from SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite. No recipe in this book runs it on Oracle: that it reads Oracle is ScOWL’s own account. It only reads: it never changes a database. Each recipe will show one task done with `scowl`, as a command, as a C# program, or as an AI agent driving the `scowl-mcp` host. ScOWLy is the sibling of [Surly]({SURLY}) and [Snippy]({SNIPPY}): the same method, for what a database means.
 
 - **Recipes that run.** A recipe is an executable specification. Every claim the text makes is a test case run against a pinned build, and the book prints the result beside the claim.
 - **In the works.** ScOWL is an early version, and only some of the recipes are written.
