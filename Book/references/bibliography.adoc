@@ -36,6 +36,7 @@ Every off-site source the recipes lean on, under a stable key. A recipe cites th
 * [[[sqlclient-connection]]] _SqlConnection.ConnectionString Property_, Microsoft. https://learn.microsoft.com/dotnet/api/microsoft.data.sqlclient.sqlconnection.connectionstring
 * [[[dotnet-configuration]]] _Configuration in ASP.NET Core_, Microsoft. https://learn.microsoft.com/aspnet/core/fundamentals/configuration/
 * [[[adventureworks]]] _AdventureWorks sample databases_, Microsoft. https://learn.microsoft.com/sql/samples/adventureworks-install-configure
+* [[[wide-world-importers]]] _Wide World Importers sample databases_, Microsoft. https://learn.microsoft.com/sql/samples/wide-world-importers-what-is
 * [[[dotnet-tool]]] _How to manage .NET tools_, Microsoft. https://learn.microsoft.com/dotnet/core/tools/global-tools
 * [[[scowl-nuget]]] _ScOWLy.ScOWL_, NuGet Gallery. https://www.nuget.org/packages/ScOWLy.ScOWL
 * [[[powershell-redirection]]] _about_Redirection_, Microsoft. https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_redirection

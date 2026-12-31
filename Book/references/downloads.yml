@@ -22,6 +22,14 @@ packages:
   version: 0.1.0-preview.1
 images:
 - engine: postgres
+  dataset: adventureworks
+  server: PostgreSQL 18
+  holds: Microsoft's bicycle maker
+  tables: '71'
+  rows: 760,837
+  address: ghcr.io/stewartscottrogers/scowl-nest:postgres-adventureworks-b35df9852bc7
+  private: false
+- engine: postgres
   dataset: airline
   server: PostgreSQL 18
   holds: Flight bookings
@@ -76,6 +84,14 @@ images:
   tables: '15'
   rows: 46,273
   address: ghcr.io/stewartscottrogers/scowl-nest:postgres-sakila-12157cee7a08
+  private: false
+- engine: postgres
+  dataset: wideworldimporters
+  server: PostgreSQL 18
+  holds: Microsoft's wholesaler
+  tables: '48'
+  rows: 4,713,833
+  address: ghcr.io/stewartscottrogers/scowl-nest:postgres-wideworldimporters-84c5365e1879
   private: false
 - engine: mariadb
   dataset: chinook

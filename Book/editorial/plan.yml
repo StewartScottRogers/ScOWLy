@@ -929,6 +929,26 @@ recipes:
     how much, in each fare class.
   batch: part-1
   status: accepted
+- key: find-the-best-salespeople-in-adventureworks
+  title: Finding the Best Salespeople in AdventureWorks
+  part: 01-meaning
+  chapter: 06-real-databases
+  surface: csharp
+  protocols:
+  - ask
+  task: You have a company's sales orders in PostgreSQL, and you want the salespeople who sold most in one year.
+  batch: part-1
+  status: drafted
+- key: find-profit-by-customer-category
+  title: Finding Profit by Customer Category
+  part: 01-meaning
+  chapter: 06-real-databases
+  surface: csharp
+  protocols:
+  - ask
+  task: You have a wholesaler's invoices in PostgreSQL, and you want to know how much profit each kind of customer brought in one year.
+  batch: part-1
+  status: drafted
 - key: start-a-loaded-postgresql-database
   title: Starting a Loaded PostgreSQL Database
   part: 01-meaning
