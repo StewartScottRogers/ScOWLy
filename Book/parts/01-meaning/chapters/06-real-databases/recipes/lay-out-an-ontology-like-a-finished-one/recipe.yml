@@ -1,0 +1,158 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: lay-out-an-ontology-like-a-finished-one
+title: Laying Out an Ontology Like a Finished One
+protocols: [test, describe, check, coverage, draft, ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
+exit-codes: [0, 1]
+references: [owl2, turtle, r2rml, sparql11, scowl-wisdom]
+
+setup:
+  - curl -sSfL --retry 3 --create-dirs -o ontology/films.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/9e36cfbcdbe4fed55d87e9f441d3ab78c7d7ae5b/Ontologies/sakila/ontology/films.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/rentals.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/9e36cfbcdbe4fed55d87e9f441d3ab78c7d7ae5b/Ontologies/sakila/ontology/rentals.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/tables.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/9e36cfbcdbe4fed55d87e9f441d3ab78c7d7ae5b/Ontologies/sakila/ontology/tables.ttl
+  - curl -sSfL --retry 3 --create-dirs -o questions/most-rented-films.rq https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/9e36cfbcdbe4fed55d87e9f441d3ab78c7d7ae5b/Ontologies/sakila/questions/most-rented-films.rq
+  - curl -sSfL --retry 3 --create-dirs -o questions/most-rented-films.csv https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/9e36cfbcdbe4fed55d87e9f441d3ab78c7d7ae5b/Ontologies/sakila/questions/most-rented-films.csv
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The saved question, asked with the three ontology files, gives the answer saved beside it.
+    program: lay-out-an-ontology-like-a-finished-one.cs
+    args: []
+    expect:
+      exit: 0
+      stdout-matches: '\Aright  questions[\\/]most-rented-films\.rq\s+1 of 1 questions have the expected answer\.\s*\Z'
+
+  - id: words
+    claim: >-
+      describe lists the kinds of thing that the files name, and the tables where each one is. Person is in three.
+    program: lay-out-an-ontology-like-a-finished-one.cs
+    args: ["describe", "--ontology", "ontology"]
+    expect:
+      exit: 0
+      stdout: |
+        Actor  (actor)
+        Address  (address)
+        Category  (category)
+        City  (city)
+        Copy  (inventory)
+        Country  (country)
+        Customer  (customer)
+        Film  (film)
+        Language  (language)
+        Payment  (payment)
+        Person  (actor, customer, staff)
+        Rental  (rental)
+        Staff Member  (staff)
+        Store  (store)
+
+  - id: meaning-alone
+    claim: >-
+      A meaning file read on its own describes its words, and links them to no table.
+    program: lay-out-an-ontology-like-a-finished-one.cs
+    args: ["describe", "Copy", "--ontology", "ontology/rentals.ttl"]
+    expect:
+      exit: 0
+      stdout-matches: 'One disc with a film, which belongs to one store\. This is what a customer rents\.\s+In the database: not linked to a table'
+
+  - id: no-tables-no-answer
+    claim: >-
+      Without tables.ttl the saved question cannot be answered, and the exit code is 1.
+    program: lay-out-an-ontology-like-a-finished-one.cs
+    args: ["ask", "--ontology", "ontology/films.ttl", "--ontology", "ontology/rentals.ttl", "--query-file", "questions/most-rented-films.rq"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to of copy"
+
+  - id: meaning-names-no-columns
+    claim: >-
+      check finds no linked column in the two meaning files.
+    program: lay-out-an-ontology-like-a-finished-one.cs
+    args: ["check", "--ontology", "ontology/films.ttl", "--ontology", "ontology/rentals.ttl"]
+    expect:
+      exit: 0
+      stdout: |
+        0 of 0 linked columns are in the database.
+
+  - id: links-fit
+    claim: >-
+      With tables.ttl, every column that is linked is in the database.
+    program: lay-out-an-ontology-like-a-finished-one.cs
+    args: ["check", "--ontology", "ontology"]
+    expect:
+      exit: 0
+      stdout: |
+        55 of 55 linked columns are in the database.
+
+  - id: two-tables-one-thing
+    claim: >-
+      The category of a film is in the table film_category, and a question reaches it as a property of the film.
+    fixtures:
+      category.rq: |
+        PREFIX sk: <http://example.com/sakila/>
+        SELECT ?category WHERE { ?film sk:title "ACADEMY DINOSAUR" ; sk:inCategory ?c . ?c sk:name ?category }
+    program: lay-out-an-ontology-like-a-finished-one.cs
+    args: ["ask", "--ontology", "ontology", "--query-file", "category.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        category
+        Documentary
+
+  - id: wider-word
+    claim: >-
+      A question about a Person finds actors, customers and staff, 801 in all.
+    fixtures:
+      people.rq: |
+        PREFIX sk: <http://example.com/sakila/>
+        SELECT (COUNT(?person) AS ?people) WHERE { ?person a sk:Person }
+    program: lay-out-an-ontology-like-a-finished-one.cs
+    args: ["ask", "--ontology", "ontology", "--query-file", "people.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        people
+        801
+
+  - id: left-out
+    claim: >-
+      coverage lists what has no link, such as the user names and passwords of the staff.
+    program: lay-out-an-ontology-like-a-finished-one.cs
+    args: ["coverage", "--ontology", "ontology"]
+    expect:
+      exit: 0
+      stdout-matches: 'Not linked in staff: email, active, username, password, last_update\s.*55 of 85 columns linked, in 15 of 15 tables\.'
+
+  - id: wrong-answer
+    claim: >-
+      A saved answer that differs in one number is marked wrong, with exit code 1.
+    fixtures:
+      mine/most-rented-films.rq: |
+        PREFIX sk: <http://example.com/sakila/>
+        SELECT ?title (COUNT(?rental) AS ?rentals) WHERE {
+          ?rental sk:ofCopy ?copy . ?copy sk:copyOf ?film . ?film sk:title ?title
+        } GROUP BY ?title HAVING (COUNT(?rental) > 32) ORDER BY DESC(?rentals) ?title
+      mine/most-rented-films.csv: |
+        title,rentals
+        BUCKET BROTHERHOOD,34
+        ROCKETEER MOTHER,32
+    program: lay-out-an-ontology-like-a-finished-one.cs
+    args: ["test", "--ontology", "ontology", "--questions", "mine"]
+    expect:
+      exit: 1
+      stdout-matches: 'WRONG  mine[\\/]most-rented-films\.rq.*0 of 1 questions'
+
+  - id: draft-is-not-finished
+    claim: >-
+      A draft of the same database makes a class of the table film_actor, with no rdfs:comment, and links the password of the staff.
+    program: lay-out-an-ontology-like-a-finished-one.cs
+    args: ["draft"]
+    expect:
+      exit: 0
+      stdout-matches: 'db:film_actor a owl:Class ;\s+rdfs:label "film_actor" \..*\[ rr:column "password" \]'

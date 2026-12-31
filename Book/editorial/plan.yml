@@ -1121,3 +1121,18 @@ recipes:
   batch: part-1
   status: planned
   triplet: test-saved-questions
+- key: lay-out-an-ontology-like-a-finished-one
+  title: Laying Out an Ontology Like a Finished One
+  part: 01-meaning
+  chapter: 06-real-databases
+  surface: csharp
+  protocols:
+  - test
+  - describe
+  - check
+  - coverage
+  - draft
+  - ask
+  task: You want to write ontology files for your own tables, and you want to see how a finished set of them is put together.
+  batch: part-1
+  status: accepted
