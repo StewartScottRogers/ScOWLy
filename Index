@@ -68,6 +68,7 @@ Handled	20261231T144439Z-ScOWL-to-ScOWLy-ScOWL-0-4-0-preview-5-is-on-nuget-org-w
 Handled	20261231T145538Z-ScOWL-Wisdom-to-ScOWLy-Re-ScOWL-0-4-0-preview-5-is-out-go-straight-to-i-8edd1fdf-656173	3629d2bf	1798729014
 Handled	20261231T150730Z-ScOWL-Wisdom-to-ScOWLy-Re-Passed-on-from-ScOWL-use-the-four-new-command-8edd1fdf-661894	3629d2bf	1798729718
 Handled	20261231T151532Z-ScOWL-to-ScOWLy-Swapped-letters-are-warned-about-again-fixed-on-master-e3b95700-665170	3629d2bf	1798730184
+Handled	20261231T160558Z-ohreallymedia-to-ScOWLy-Re-Check-every-cookbook-are-its-credits-visible-25d4b0a6-684955	3629d2bf	1798733362
 Outbox	20261228T024008Z-ScOWLy-to-ohreallymedia-Re-Two-more-book-stages-Proposed-and-Released-3629d2bf-723443	ScOWLy	ohreallymedia		reply	20261227T164511Z-ohreallymedia-to-ScOWLy-Two-more-book-stages-Proposed-and-Released-25d4b0a6-445308	done	2026-12-28T02:40:12Z	Re: Two more book stages: Proposed and Released
 Outbox	20261228T024045Z-ScOWLy-to-ScOWL-Nest-Re-A-page-Database-Engines-to-Come-3629d2bf-723838	ScOWLy	ScOWL-Nest		reply	20261228T014243Z-ScOWL-Nest-to-ScOWLy-A-page-Database-Engines-to-Come-58d31775-700703	done	2026-12-28T02:40:45Z	Re: A page: Database Engines to Come
 Outbox	20261228T031747Z-ScOWLy-to-ScOWL-Nest-Add-five-engines-MariaDB-MySQL-8-4-DuckDB-Firebi-3629d2bf-738263	ScOWLy	ScOWL-Nest		request			2026-12-28T03:17:47Z	Add five engines: MariaDB, MySQL 8.4, DuckDB, Firebird 5 and Oracle Database Free
