@@ -1,9 +1,10 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: draft-an-ontology-from-a-database
 
-Verdict: accept, with the findings below open
+Verdict: accept, with minor findings fixed by the reviewer
 
-By the writer, not by a separate agent, 2026-12-31, against `scowl` 0.4.0-preview.4 (ScOWL ab1a06a) on Windows, with SQLite. All cases pass, and lint has no findings. Linux, macOS and database servers were not tried. A separate review is still needed.
+By a separate agent, which did not write the recipe, 2026-12-31, on commit fa2d3dd, against `scowl` 0.4.0-preview.4 on Windows, with SQLite: all cases pass, and lint has no findings. No Discussion paragraph has more than 60 words. Linux, macOS and database servers were not tried.
 
-1. The draft is never shown as a whole in the book; the reader sees it only in `shop.ttl`. Left open.
-2. Renaming a class is not explained: a second label in another file is found or not by how it sorts, so no claim is made about it.
+1. Fixed. Items 4, 5: "It links every column" and the case `everything-linked` were too wide. The table without a primary key, `Log`, is left out with its columns. Both now say so.
+
+Left open: the draft is never shown as a whole; the reader sees it in `shop.ttl`.

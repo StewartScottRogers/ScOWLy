@@ -1,6 +1,16 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: keep-a-column-from-an-agent
 
+## Third review
+
+Verdict: accept, with a minor finding fixed by the reviewer.
+
+By a separate agent, 2026-12-31, on commit fa2d3dd, against `scowl-mcp` 0.4.0-preview.4 on Windows, with SQLite: all cases pass, and lint has no findings.
+
+6. Fixed. Items 4, 5: "`coverage` names every column that no file links" and "`draft` writes links to every column of the database" were wrong both ways. `coverage` only counts the columns of a table with no link. `draft` leaves out a table without a primary key, and does write the columns of tables that no file mentions. Three cases added, and the Discussion now says this.
+
+Read in the source at ScOWL ab1a06a: `scowl-mcp` has no option to turn a tool off.
+
 ## Second review
 
 Verdict: send back, for one minor finding. With that sentence changed, accept. The writer has since changed it, in the words that finding 5 proposes, and the case `other-name` too; all cases pass.

@@ -27,7 +27,7 @@ Read each warning as a question to you. After the repair, `?order` is still warn
 
 The warning for a variable mentioned once does not find a name that is misspelled the same way twice. In this recipe{apos}s `twice.rq`, only the warning about `MINUS` is left to show it.
 
-`FILTER NOT EXISTS` with the same slip answers nothing. It gets the warning for `?stroe`, but none about the whole block, as `MINUS` does.
+`FILTER NOT EXISTS` with the same slip answers nothing. It gets the warning for `?stroe`, but not the second warning, about the whole block, that `MINUS` gets.
 
 A wrong value is not warned about: `"hill bikes"` for `Hill Bikes` passes. Values stand below the SQL, each in the place of a `?`, so you can check them.
 

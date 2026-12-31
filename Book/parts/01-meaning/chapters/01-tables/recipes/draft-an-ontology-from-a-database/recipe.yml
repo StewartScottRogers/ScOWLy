@@ -68,7 +68,7 @@ cases:
           - StoreID  <http://example.com/Customer.StoreID>: integer
 
   - id: everything-linked
-    claim: Every column is linked, the telephone numbers too, so a question can ask for them.
+    claim: Every column of a table with a primary key is linked, the telephone numbers too, so a question can ask for them.
     run: scowl draft --database sqlite --connection shop.db > b.ttl && scowl ask --ontology b.ttl --database sqlite --connection shop.db --query-file phones.rq
     expect:
       exit: 0

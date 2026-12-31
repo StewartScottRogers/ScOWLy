@@ -27,7 +27,7 @@ A table without a primary key is left out, because nothing says which row is whi
 
 **The draft has to be corrected.** It knows names, not meanings: nothing is described, and a column of dates gets no datatype. Say what things mean.
 
-It links every column, telephone numbers too. Take out what nobody should ask about before you give the file to a person or an agent.
+It links every column of those tables, telephone numbers too. Take out what nobody should ask about before you give the file to a person or an agent.
 
 It knows only the links that the database declares. `Visit.CustomerID` has no foreign key, so it is a number. A question that follows it finds nothing and exits 0.
 
