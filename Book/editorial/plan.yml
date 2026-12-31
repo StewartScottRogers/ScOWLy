@@ -918,6 +918,16 @@ recipes:
   task: You have a retailer's sales, and you want the stores that sold less in one year than in the year before.
   batch: part-1
   status: accepted
+- key: find-what-one-flight-earned
+  title: Finding What One Flight Earned
+  part: 01-meaning
+  chapter: 06-real-databases
+  surface: csharp
+  protocols:
+  - ask
+  task: You have an airline's bookings in PostgreSQL, and you want to know how many seats were sold on one flight, and for how much, in each fare class.
+  batch: part-1
+  status: drafted
 - key: start-a-loaded-postgresql-database
   title: Starting a Loaded PostgreSQL Database
   part: 01-meaning

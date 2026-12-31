@@ -140,6 +140,7 @@ jobs:
           docker pull -q ghcr.io/stewartscottrogers/scowl-nest:mysql-sakila-afbcd0fd2aa2
           docker pull -q ghcr.io/stewartscottrogers/scowl-nest:mariadb-northwind-08a51d57070c
           docker pull -q ghcr.io/stewartscottrogers/scowl-nest:firebird-chinook-055adff44ca7
+          docker pull -q ghcr.io/stewartscottrogers/scowl-nest:postgres-airline-041c4f16d9b6
       - name: Verify every recipe
         id: verify
         shell: bash

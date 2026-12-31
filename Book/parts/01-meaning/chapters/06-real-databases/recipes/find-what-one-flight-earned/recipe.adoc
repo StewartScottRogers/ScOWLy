@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-what-one-flight-earned]]
+=== Finding What One Flight Earned
+
+==== Problem
+
+You have an airline's bookings in PostgreSQL, and you want to know how many seats were sold on one flight, and for how much, in each fare class.
+
+==== Solution
+
+Start a database that is already loaded, and ask about one route on one day:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+You need Docker running Linux containers, the .NET 10 software development kit (SDK) and `curl`. The image holds PostgreSQL 18 with three months of made-up flights and bookings.
+
+It is large: about 0.8 GB to download and 4 GB on disk. Fetch it before you need it. Once it was downloaded, the server took from 2 to 20 seconds to answer on the computer where this was measured.
+
+`-p 127.0.0.1:...:5432` lets only your own computer reach the server. Keep it that way, because the password, `Nest-Read-1`, is public. The database is called `demo`, not `airline`.
+
+The ontology files come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>. They link each word to a table or a view with the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. The question is in SPARQL, a language for questions; see <<sparql11>>.
+
+A route number is not a flight: `PG0218` has 23. The `FILTER` keeps the one scheduled on 1 October 2025, in Coordinated Universal Time (UTC). Leave it out and the sums are for every flight of the route.
+
+A trip is one ticket on one flight, so counting trips counts seats sold. This flight also has 257 boarding passes, as many as its trips. The notes in ScOWL-Wisdom say that the data names no currency for the prices; see <<scowl-wisdom>>.
+
+`ScOWLClients.CreateDefault()` makes a `ScOWLClient`, and `RunAsync` returns a `ScOWLResult` with the exit code and the output, here comma-separated values (CSV).
+
+When `scowl` refuses a question, the program prints the message and ends with exit code 1.
+
+`docker rm -f -v scowly-airline` removes the server and its data. For a server of your own, this image is not what you need; see <<connect-to-postgresql-in-csharp>> and <<postgresql-connection>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<start-a-loaded-postgresql-database>> for a smaller database and the console.
+* <<connect-to-postgresql-in-csharp>> for your own server.
