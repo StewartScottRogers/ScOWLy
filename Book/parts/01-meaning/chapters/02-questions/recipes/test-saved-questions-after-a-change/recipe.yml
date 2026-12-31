@@ -207,11 +207,12 @@ cases:
 
   - id: no-folder
     claim: >-
-      A folder that is not there is listed as one wrong question, with exit code 1.
+      A folder that is not there is an error that names it, with exit code 1, and no question is asked.
     run: scowl test --ontology ontology --database sqlite --connection shop.db --questions qestions
     expect:
       exit: 1
-      stdout-matches: 'WRONG  qestions.*0 of 1 questions'
+      stdout: ""
+      stderr-contains: "There is no file or folder called qestions."
 
   - id: no-option
     claim: >-

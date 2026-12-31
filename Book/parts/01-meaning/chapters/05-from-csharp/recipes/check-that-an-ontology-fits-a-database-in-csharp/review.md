@@ -57,3 +57,7 @@ No run gave text in both outputs, so the way the program tells the two meanings 
 Checked and right: an empty table passes; a link with a wrong template is what the linked recipe is about, and it says that `check` does not find it; `SCOWL_CONNECTION` works, also when the program sets it itself, and `--connection` wins over it.
 
 Not tried: Linux, macOS, a PostgreSQL or SQL Server that answers, a database that is locked.
+
+## Move to ScOWL 0.4.0-preview.5
+
+2026-12-31, by the writer, not reviewed separately. An ontology folder that is not there now gives "There is no file or folder called nowhere." The case `no-files` expects it; the prose did not quote the old message. All cases pass on Windows with SQLite.

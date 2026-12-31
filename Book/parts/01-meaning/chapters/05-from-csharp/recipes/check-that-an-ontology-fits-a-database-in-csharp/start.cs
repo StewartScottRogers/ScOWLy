@@ -2,7 +2,7 @@
 // Checks at the start that the database still has the columns that the ontology names.
 // Run it with: dotnet run start.cs
 // A first argument is another database file, and a second one another ontology folder.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.4
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.5
 
 using ScOWL.Api;
 

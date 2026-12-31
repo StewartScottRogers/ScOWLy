@@ -6,7 +6,7 @@ Approved by the author on 2026-12-30 ("accept, approved"), after this understand
 ## Rules
 
 - Every status report to the author says what waits for him and how far this plan has got.
-- Each batch is reviewed by a separate agent, run on Windows, Linux and macOS on a side branch, and published only after his "accept".
+- Each batch is reviewed by a separate agent, run on a side branch on every platform of Windows, Linux and macOS that can run it, with the gaps written down (changed 2026-12-31), and published only after his "accept".
 - The plan changes as we learn what is possible. A question that cannot be done is recorded here with why, and Nest, Wisdom or ScOWL is asked by message for what is missing.
 
 ## Done means
@@ -21,7 +21,7 @@ Every dataset that ScOWL-Wisdom has an ontology for has at least one tested and 
 | 2 | A "Real Databases" chapter: Northwind, Sakila and Contoso on SQLite, each asking a business question, downloading a fixed version of the database and the ontology in front of the reader | done, published 2026-12-30 |
 | 3 | Start a loaded PostgreSQL from Nest's public image (needs Docker, so probably not testable on all three platforms) | done, published 2026-12-30 |
 | 4 | Airline on PostgreSQL | done, published 2026-12-31 |
-| 5 | AdventureWorks and WideWorldImporters | waiting: SQL Server images are private, and Nest's public PostgreSQL images are not out yet (2026-12-31) |
+| 5 | AdventureWorks and WideWorldImporters on PostgreSQL (was SQL Server, whose images are private; changed 2026-12-31) | waiting: Nest's public PostgreSQL images are not out yet (2026-12-31) |
 | 6 | How a finished Wisdom ontology is put together, to copy for your own tables | done, published 2026-12-31 |
 
 ## Waiting for the author

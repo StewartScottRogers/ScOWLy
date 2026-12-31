@@ -2,7 +2,7 @@
 // Writes dictionary.md, which explains every class of the ontology files.
 // Run it with: dotnet run write-dictionary.cs
 // An argument is another folder with ontology files.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.4
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.5
 
 using System.Text;
 using ScOWL.Api;

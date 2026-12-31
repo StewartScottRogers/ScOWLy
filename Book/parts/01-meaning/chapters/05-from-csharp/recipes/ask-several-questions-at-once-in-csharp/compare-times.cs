@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 // Asks four slow questions one after another, and then side by side, three times each, and compares the shortest times.
 // Run it with: dotnet run compare-times.cs
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.4
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.5
 
 using System.Diagnostics;
 using ScOWL.Api;

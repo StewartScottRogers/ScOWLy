@@ -1,6 +1,6 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # test facts
-Checked against: scowl 0.4.0-preview.4 (ScOWL ab1a06a), 2026-12-31, Windows, SQLite.
+Checked against: scowl 0.4.0-preview.5 (ScOWL 59150ab), 2026-12-31, Windows, SQLite.
 
 ## Options
 `--ontology`, `--database`, `--connection`, `--questions <folder>`.
@@ -14,7 +14,7 @@ No tool.
 ## Gotchas
 - With more than one differing row, only the count and the first are shown.
 - Folders below are searched. Values and column names compare as texts.
-- A folder that does not exist is listed as one WRONG question (a fault).
+- A folder that does not exist: `There is no file or folder called X.`, exit code 1.
 
 ## Recipes
 test-saved-questions-after-a-change

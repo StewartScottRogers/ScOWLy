@@ -177,9 +177,9 @@ cases:
 
   - id: wrong-question
     claim: >-
-      A misspelled variable, ?stroe for ?store, is not an error, and the answer is wrong: every store is listed, not only the one with an order for more than 200.
+      A misspelled variable, ?stor for ?store, is not an error, and the answer is wrong: every store is listed, not only the one with an order for more than 200.
     program: call.cs
-    args: [ask, "SELECT ?name WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?stroe <http://example.com/shop/name> ?name FILTER(?total > 200) } ORDER BY ?name"]
+    args: [ask, "SELECT ?name WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?stor <http://example.com/shop/name> ?name FILTER(?total > 200) } ORDER BY ?name"]
     expect:
       exit: 0
       stdout: |
@@ -191,12 +191,12 @@ cases:
 
   - id: explain-warns
     claim: >-
-      The explain tool, given the same question, gives the SQL and then a warning for ?store and one for ?stroe, and is not marked as an error.
+      The explain tool, given the same question, gives the SQL and then a warning for ?store and one for ?stor, which look alike, and is not marked as an error.
     program: call.cs
-    args: [explain, "SELECT ?name WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?stroe <http://example.com/shop/name> ?name FILTER(?total > 200) } ORDER BY ?name"]
+    args: [explain, "SELECT ?name WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?stor <http://example.com/shop/name> ?name FILTER(?total > 200) } ORDER BY ?name"]
     expect:
       exit: 0
-      stdout-matches: '^isError: false\nSELECT .*\?store is mentioned only once.*\?stroe is mentioned only once'
+      stdout-matches: '^isError: false\nSELECT .*\?store is mentioned only once, and there is also \?stor\..*\?stor is mentioned only once, and there is also \?store\.'
 
   - id: wrong-database-describe
     claim: With the path of a database that does not exist, the server starts, and describe still works.

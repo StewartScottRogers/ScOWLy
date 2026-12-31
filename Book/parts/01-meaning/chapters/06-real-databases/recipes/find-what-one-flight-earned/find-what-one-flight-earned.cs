@@ -2,7 +2,7 @@
 // Prints the trips sold on one flight, and what they cost together, in each fare class.
 // Run it with: dotnet run find-what-one-flight-earned.cs -- <port of the server>
 // A second argument is another question file.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.4
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.5
 
 using ScOWL.Api;
 

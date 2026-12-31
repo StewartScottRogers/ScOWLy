@@ -32,6 +32,12 @@ SITE_URL = "https://scowly.ohreallymedia.com/"     # canonical URLs, social prev
 # What the book is, for search engines: every page's keywords meta tag and its structured data.
 SEO_KEYWORDS = ["executable documentation", "an ontology cookbook", "a conformance/test corpus",
                 "a reference for humans", "structured knowledge for AI agents"]
+# The front page also credits an influence. A search result shows the description alone, so it says there too that
+# the book is not endorsed, and it stays under meta_description's 160 characters.
+FRONT_DESCRIPTION = ("Recipes for scowl, which puts an ontology on your database. Influenced by Palantir's ontology work; "
+                     "not endorsed by Palantir.")
+FRONT_KEYWORDS = [*SEO_KEYWORDS, "ontology", "Palantir ontology influence"]
+PALANTIR_ONTOLOGY = "https://www.palantir.com/docs/foundry/ontology/overview/"
 # Recipes whose published key changed, old key: new key (ADR-0019). The old page forwards to the new.
 RENAMED_RECIPES = {}
 # The program the recipes run: one console, scowl, that puts an ontology on top of a database.
@@ -366,7 +372,8 @@ def write_book_pages(values, index, titles):
     body += to_come_fold("command", "protocols-to-come", "Commands ScOWL does not have yet, in the order a reader needs them.")
     body += to_come_fold("feature", "features-to-come", "What the commands that ScOWL has could learn, in the order ScOWL does its work.")
     body += to_come_fold("engine", "engines-to-come", "Database engines that ScOWL-Nest, the throwaway test databases, may add. ScOWL itself reads "
-                         "SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite. None of these is built, chosen or scheduled.")
+                         "SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite; for Oracle that is its own account, "
+                         "and no recipe here runs it. None of these is built, chosen or scheduled.")
     body += downloads_fold()
     (OUT / "contents.html").write_text(
         page(values, "Contents", "Every recipe in the book, by part and chapter, with a search.",
@@ -550,6 +557,8 @@ def downloads_fold():
     for name, reads, images in engines:
         private = all(i["private"] for i in images)
         note = "ScOWL reads this engine." if reads else "ScOWL cannot read this engine yet."
+        if reads and images[0]["engine"] == "oracle":
+            note = "ScOWL’s own documentation says that it reads this engine. No recipe in this book runs it."
         if private:
             note += f" These images are private. The owner signs in first: <code>{html.escape(SIGN_IN)}</code>"
         lines.append(f'<details class="fold chapter" id="downloads-{images[0]["engine"]}"><summary><h3>{html.escape(name)} images'
@@ -776,20 +785,21 @@ def main():
     status_html, parts_html = status_and_parts(index, titles)
     values = {**ident, "pitch": pitch, "tagline": tagline, "headline": headline, "recipe_total": f"{total:,}",
               # The search-result snippet: under 160 characters, so it is not cut.
-              "pitch_one_line": f"{tagline} Executable recipes for scowl, which puts an ontology "
-                                "on a database you already have.", "date": today,
+              "pitch_one_line": FRONT_DESCRIPTION, "date": today,
               "repo": REPO, "scowl": SCOWL, "nest": SCOWL + "-Nest", "wisdom": SCOWL + "-Wisdom", "surly": SURLY, "snippy": SNIPPY,
               "stage_label": stage_label, "stage_banner": stage_banner(stage),
               "stage_in_title": f" ({stage['label'].lower()})" if is_warning(stage) else "",
               "stage_note": f"{stage['label']}, {stage['short'].lower()}. {stage['banner']}" if is_warning(stage) else "",
               "first_recipe": f'recipes/{index[0]["key"]}.html' if index else "contents.html",
               "status_html": status_html, "parts_html": parts_html, "site_url": SITE_URL,
-              "keywords": html.escape(", ".join(SEO_KEYWORDS))}
+              "keywords": html.escape(", ".join(FRONT_KEYWORDS))}
     values["cover_jsonld"] = json_ld({
         "@context": "https://schema.org", "@type": "Book", "name": f'{ident["title"]}: {ident["subtitle"]}',
         "url": SITE_URL, "author": {"@type": "Person", "name": ident["author"]}, "inLanguage": "en",
         "description": meta_description(values["pitch_one_line"]), "image": SITE_URL + "cover.png",
-        "genre": "Databases", "keywords": ", ".join(SEO_KEYWORDS), "isAccessibleForFree": True,
+        "genre": "Databases", "keywords": ", ".join(FRONT_KEYWORDS), "isAccessibleForFree": True,
+        "citation": {"@type": "CreativeWork", "name": "Ontology: Overview", "url": PALANTIR_ONTOLOGY,
+                     "publisher": {"@type": "Organization", "name": "Palantir Technologies"}},
         "license": "https://creativecommons.org/licenses/by-nd/4.0/"})
     shutil.copy(SITE / "scowly.css", OUT / "scowly.css")
     shutil.copy(SITE / "scowly.js", OUT / "scowly.js")
@@ -838,7 +848,7 @@ The same recipe is documentation, a test and an AI's source.
 
 ## What it is
 
-[ScOWL]({SCOWL}) is a C# program that puts an ontology, a map of what the data means, on top of a database you already have. It reads ontology files in Turtle, RDF/XML and OWL/XML, and answers questions from SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite. It only reads: it never changes a database. Each recipe will show one task done with `scowl`, as a command, as a C# program, or as an AI agent driving the `scowl-mcp` host. ScOWLy is the sibling of [Surly]({SURLY}) and [Snippy]({SNIPPY}): the same method, for what a database means.
+[ScOWL]({SCOWL}) is a C# program that puts an ontology, a map of what the data means, on top of a database you already have. It reads ontology files in Turtle, RDF/XML and OWL/XML, and answers questions from SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite. No recipe in this book runs it on Oracle: that it reads Oracle is ScOWL’s own account. It only reads: it never changes a database. Each recipe will show one task done with `scowl`, as a command, as a C# program, or as an AI agent driving the `scowl-mcp` host. ScOWLy is the sibling of [Surly]({SURLY}) and [Snippy]({SNIPPY}): the same method, for what a database means.
 
 - **Recipes that run.** A recipe is an executable specification. Every claim the text makes is a test case run against a pinned build, and the book prints the result beside the claim.
 - **In the works.** ScOWL is an early version, and only some of the recipes are written.
