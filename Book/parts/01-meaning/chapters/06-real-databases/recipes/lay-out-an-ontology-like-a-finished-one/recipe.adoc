@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[lay-out-an-ontology-like-a-finished-one]]
+=== Laying Out an Ontology Like a Finished One
+
+==== Problem
+
+You want to write ontology files for your own tables, and you want to see how a finished set of them is put together.
+
+==== Solution
+
+Take the files for Sakila, a DVD rental shop, with one saved question, and test them on its database:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+You need the .NET 10 software development kit (SDK) and `curl`. `ScOWLy.Nest.Sqlite` holds the database. The files come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>. The program uses `ScOWLClients`, `ScOWLClient` and `ScOWLResult`, and runs any `scowl` command that you give it, on that database.
+
+The layout is two folders. `ontology/` says what things are and where they are. `questions/` holds each question as a `.rq` file in SPARQL, the query language for the Resource Description Framework (RDF), with its answer as a `.csv` file of comma-separated values; see <<sparql11>>.
+
+`films.ttl` and `rentals.ttl` say what things mean, in the Web Ontology Language (OWL), written as Turtle; see <<owl2>> and <<turtle>>. One is about what the shop rents out, the other about the renting. Each class has a label and a comment.
+
+`tables.ttl` alone names tables and columns, with the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database. Without it, `describe` still reads the meaning, `check` counts no column, and a question is refused.
+
+So write what your things are in one file, and where they are in another. The question names no table.
+
+A table is not always a class. `film_category` only gives a film its category, so its link adds a property to the film and makes no class of its own.
+
+A wider word needs no table. `rentals.ttl` and `films.ttl` call a customer, a staff member and an actor each a kind of `sk:Person`, and one question finds all three.
+
+Leave out what nobody should ask about. `coverage` lists what you left out, so you can see that each column was left out on purpose.
+
+`test` asks every question and compares. ScOWL-Wisdom takes each answer from plain SQL, not from `scowl`, so that the two can disagree; see <<scowl-wisdom>>. SQL is the Structured Query Language.
+
+For your own tables, do not start from an empty file. `draft` writes one, but here it makes a class of `film_actor` too, and links the password of the staff. Cut it down, and name things as people do.
+
+This recipe was run on SQLite only. `describe` reads no database. When `scowl` refuses, the program prints why and ends with the same exit code.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<draft-an-ontology-from-a-database>> for the first file of your own.
+* <<test-saved-questions-after-a-change>> for what `test` reports.
+* <<write-an-ontology-for-a-table>> for one table, written by hand.
