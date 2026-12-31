@@ -29,7 +29,7 @@ Each recipe will solve one small problem, run for real, and show what happened b
 | 🧩 | **C#** | A single-file .NET program |
 | 🤖 | **AI agent** | The same task through the MCP host, `scowl-mcp` |
 
-ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOWL) as a preview, with [downloads](https://github.com/StewartScottRogers/ScOWL/releases) for Windows, Linux and macOS. It reads ontology files in Turtle and RDF/XML, and answers questions from SQL Server, PostgreSQL and SQLite. It only reads: it never changes a database. It has four commands: `describe` says what a table, class or property means, `check` compares an ontology with a database, `ask` answers a question, and `status` says how far along ScOWL is.
+ScOWL is an early version, [on NuGet](https://www.nuget.org/packages/ScOWLy.ScOWL) as a preview, with [downloads](https://github.com/StewartScottRogers/ScOWL/releases) for Windows, Linux and macOS. It reads ontology files in Turtle, RDF/XML and OWL/XML, and answers questions from SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite. It only reads: it never changes a database. It has four commands: `describe` says what a table, class or property means, `check` compares an ontology with a database, `ask` answers a question, and `status` says how far along ScOWL is.
 
 ## Watch it being built
 

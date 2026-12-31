@@ -11,8 +11,6 @@ INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles');
 INSERT OR IGNORE INTO Orders VALUES
   (10, 1, '2026-01-10', 100), (11, 2, '2026-01-31', 250), (12, 1, '2026-02-03', 80),
   (13, 1, '2026-02-20', NULL), (14, 2, '2026-04-01', 60), (15, 2, NULL, 500);
-DROP VIEW IF EXISTS OrderMonth;
-CREATE VIEW OrderMonth AS SELECT OrderID, substr(PlacedOn, 1, 7) AS Month FROM Orders;
 EOF
 cat > ontology/tables.ttl <<'EOF'
 @prefix ex:  <http://example.com/shop/> .
@@ -30,17 +28,13 @@ ex:OrderTable
     rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:placedOn ; rr:objectMap [ rr:column "PlacedOn" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ; rr:datatype xsd:integer ] ] .
-
-ex:MonthView
-    rr:logicalTable [ rr:tableName "OrderMonth" ] ;
-    rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ] ;
-    rr:predicateObjectMap [ rr:predicate ex:month ; rr:objectMap [ rr:column "Month" ] ] .
 EOF
 cat > months.rq <<'EOF'
 PREFIX ex: <http://example.com/shop/>
 SELECT ?month (COUNT(?order) AS ?orders) (SUM(?total) AS ?sum) WHERE {
-  ?order ex:month ?month
+  ?order ex:placedOn ?day
   OPTIONAL { ?order ex:total ?total }
+  BIND(SUBSTR(?day, 1, 7) AS ?month)
 } GROUP BY ?month ORDER BY ?month
 EOF
 sqlite3 shop.db ".read shop.sql"

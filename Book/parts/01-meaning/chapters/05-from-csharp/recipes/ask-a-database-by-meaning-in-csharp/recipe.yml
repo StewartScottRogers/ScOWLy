@@ -96,19 +96,19 @@ cases:
     claim: >-
       A question that ScOWL does not support throws nothing. The exit code is 1, and the message is on standard error.
     fixtures:
-      minus.rq: |
+      exists.rq: |
         PREFIX ex: <http://example.com/shop/>
         SELECT ?name ?total WHERE {
           ?order ex:placedBy ?store ; ex:total ?total .
           ?store ex:name ?name
-          MINUS { ?order ex:total 120 }
+          FILTER EXISTS { ?order ex:total 120 }
         }
     program: big-orders.cs
-    args: ["minus.rq"]
+    args: ["exists.rq"]
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "scowl ask: The question, line 5, column 9: ScOWL does not support MINUS yet."
+      stderr-contains: "scowl ask: The question, line 5, column 17: ScOWL does not support EXISTS yet."
 
   - id: no-database
     claim: >-

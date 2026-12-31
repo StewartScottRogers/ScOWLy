@@ -29,7 +29,9 @@ For several values of one property, `IN` is shorter: `FILTER(?colour IN ('red', 
 
 `UNION` is for two different sets of statements, not two conditions on one. It lists a product that is in both sets twice. `SELECT DISTINCT` lists it once, and does the same to two products with one name.
 
-Write `||`, not the word `OR`, which ends with exit code 1. `VALUES`, another way to give a list, is refused as well. For what `scowl` supports, see <<scowl-readme>>.
+`VALUES ?colour { 'red' 'blue' }` is another way to give a list. Use it when the colour is required. With the colour in `OPTIONAL`, it also keeps the bell, which has none, and gives it both colours.
+
+Write `||`, not the word `OR`, which ends with exit code 1. For what `scowl` supports, see <<scowl-readme>>.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
 

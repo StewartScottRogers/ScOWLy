@@ -39,11 +39,11 @@ ex:OrderTable
     rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
 EOF
-cat > minus.rq <<'EOF'
+cat > exists.rq <<'EOF'
 PREFIX ex: <http://example.com/shop/>
 SELECT ?name WHERE {
   ?store a ex:Store ; ex:name ?name
-  MINUS { ?order ex:placedBy ?store }
+  FILTER(!EXISTS { ?order ex:placedBy ?store })
 }
 EOF
 cat > not-exists.rq <<'EOF'

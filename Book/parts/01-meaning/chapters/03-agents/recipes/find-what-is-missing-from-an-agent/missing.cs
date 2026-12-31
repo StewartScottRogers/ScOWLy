@@ -14,7 +14,7 @@ var server = new StdioClientTransportOptions
 };
 await using McpClient scowl = await McpClient.CreateAsync(new StdioClientTransport(server));
 
-foreach (string file in new[] { "minus.rq", "not-exists.rq" })
+foreach (string file in new[] { "exists.rq", "not-exists.rq" })
 {
     var question = new Dictionary<string, object?> { ["query"] = await File.ReadAllTextAsync(file) };
     CallToolResult answer = await scowl.CallToolAsync("ask", question);

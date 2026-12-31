@@ -43,7 +43,7 @@ A program without a string of its own needs less. The library reads the variable
 
 `ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs. A wrong password throws nothing: the code is 1, and the message is on standard error. It has the name of the login and not the password.
 
-A column of the type `TIMESTAMPTZ` comes out in Universal Time (UTC), and the answer does not say so. Do not read it as a local time. In C#, `DateTimeOffset.Parse` with `DateTimeStyles.AssumeUniversal` reads it rightly; that was tried by hand.
+A column of the type `TIMESTAMPTZ` keeps no offset. It comes out in Universal Time (UTC), with a `Z` at the end: 23:30 at `+02:00` is answered as `21:30:00Z`. In C#, `DateTimeOffset.Parse` reads the `Z`.
 
 The question, `big-orders.rq`, is in SPARQL; see <<sparql11>>. The program prints the answers as they come. <<ask-a-database-by-meaning-in-csharp>> reads them into types of its own.
 

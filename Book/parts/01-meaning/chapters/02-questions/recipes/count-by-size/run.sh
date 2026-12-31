@@ -21,11 +21,8 @@ EOF
 cat > sizes.rq <<'EOF'
 PREFIX ex: <http://example.com/shop/>
 SELECT ?size (COUNT(?order) AS ?orders) (SUM(?total) AS ?sold) WHERE {
-  { ?order ex:total ?total FILTER(?total < 100) BIND("1 under 100" AS ?size) }
-  UNION
-  { ?order ex:total ?total FILTER(?total >= 100 && ?total < 500) BIND("2 from 100" AS ?size) }
-  UNION
-  { ?order ex:total ?total FILTER(?total >= 500) BIND("3 from 500" AS ?size) }
+  ?order ex:total ?total
+  BIND(IF(?total < 100, "1 under 100", IF(?total < 500, "2 from 100", "3 from 500")) AS ?size)
 } GROUP BY ?size ORDER BY ?size
 EOF
 sqlite3 shop.db ".read shop.sql"

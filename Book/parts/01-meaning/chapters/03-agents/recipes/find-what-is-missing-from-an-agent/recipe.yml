@@ -45,11 +45,11 @@ fixtures:
         rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
         rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
         rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
-  minus.rq: |
+  exists.rq: |
     PREFIX ex: <http://example.com/shop/>
     SELECT ?name WHERE {
       ?store a ex:Store ; ex:name ?name
-      MINUS { ?order ex:placedBy ?store }
+      FILTER(!EXISTS { ?order ex:placedBy ?store })
     }
   not-exists.rq: |
     PREFIX ex: <http://example.com/shop/>
@@ -65,14 +65,14 @@ cases:
   - id: solution
     role: solution
     claim: >-
-      The question with MINUS is refused, with a message that names the word. The one with FILTER NOT EXISTS is answered.
+      The question with !EXISTS is refused, with a message that names EXISTS. The one with FILTER NOT EXISTS is answered.
     program: missing.cs
     args: []
     expect:
       exit: 0
       stdout: |
-        minus.rq is refused:
-        scowl ask: The question, line 4, column 9: ScOWL does not support MINUS yet.
+        exists.rq is refused:
+        scowl ask: The question, line 4, column 18: ScOWL does not support EXISTS yet.
         not-exists.rq is answered:
         name
         Town Wheels

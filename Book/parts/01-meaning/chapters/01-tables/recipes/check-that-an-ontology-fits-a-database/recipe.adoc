@@ -29,11 +29,11 @@ Read the count as well as the exit code. Files that link no table give `0 of 0` 
 
 A good count is not proof that the meaning is right. A link to a class that no file declares passes. Files that link the same thing in different ways do not: they end with exit code 1 and a message, and no count. To see what the files say about a table, use <<ask-what-a-table-means>>.
 
-A link to a query in the Structured Query Language (SQL), as in `query.ttl`, ends the same way. R2RML allows one, and `scowl` does not support it yet.
+A link to a query in the Structured Query Language (SQL), as in `query.ttl`, ends the same way. R2RML allows one, and `scowl` refuses it, so that no SQL from a file reaches the database. Make a view with that query, and name the view; see <<use-a-database-view-where-an-ontology-file-stops>>.
 
-`--ontology` takes a file or a folder, and can be given more than once. `--database` is the kind, `sqlite`, `sqlserver` or `postgresql`, in small letters; anything else ends with exit code 2. `--connection` says which database: for SQLite, the path of the file. A path that does not exist ends with exit code 1.
+`--ontology` takes a file or a folder, and can be given more than once. `--database` is the kind, in small letters: `sqlite`, `sqlserver`, `postgresql`, `mysql`, `mariadb`, `oracle`, `firebird` or `duckdb`. Anything else ends with exit code 2. `--connection` says which database: for SQLite, the path of the file. A path that does not exist ends with exit code 1.
 
-For SQL Server, `--connection` takes a connection string, which can hold a password. The message you get without the option names the way to keep one off the command line: the variable `SCOWL_CONNECTION`. This recipe was run on SQLite only. For SQL Server, see <<connect-to-sql-server>>, and for PostgreSQL, <<connect-to-postgresql>>.
+For a database server, `--connection` takes a connection string, which can hold a password. The message you get without the option names the way to keep one off the command line: the variable `SCOWL_CONNECTION`. This recipe was run on SQLite only. For SQL Server, see <<connect-to-sql-server>>, for PostgreSQL, <<connect-to-postgresql>>, and for what the others need, <<scowl-readme>>.
 
 include::.generated/claims.adoc[]
 

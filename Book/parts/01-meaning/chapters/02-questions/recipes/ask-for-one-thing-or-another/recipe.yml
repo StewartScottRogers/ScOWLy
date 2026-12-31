@@ -176,9 +176,30 @@ cases:
 
   - id: values
     claim: >-
-      VALUES, another way to give a list, is refused with exit code 1.
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name ; <http://example.com/shop/colour> ?colour VALUES ?colour { 'red' } }"
+      VALUES gives the same list as IN.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?colour WHERE { ?product <http://example.com/shop/name> ?name ; <http://example.com/shop/colour> ?colour VALUES ?colour { 'red' 'blue' } } ORDER BY ?name"
     expect:
-      exit: 1
-      stdout: ""
-      stderr-contains: "does not support VALUES yet"
+      exit: 0
+      stdout: |
+        name,colour
+        Bicycle,red
+        Helmet,red
+        Pump,blue
+        Ribbon,red
+        Sticker,red
+
+  - id: values-optional
+    claim: >-
+      With the colour in OPTIONAL, VALUES keeps the product that has no colour as well, and gives it each colour of the list.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?colour WHERE { ?product <http://example.com/shop/name> ?name OPTIONAL { ?product <http://example.com/shop/colour> ?colour } VALUES ?colour { 'red' 'blue' } } ORDER BY ?name ?colour"
+    expect:
+      exit: 0
+      stdout: |
+        name,colour
+        Bell,blue
+        Bell,red
+        Bicycle,red
+        Helmet,red
+        Pump,blue
+        Ribbon,red
+        Sticker,red

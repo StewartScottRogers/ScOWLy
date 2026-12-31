@@ -3,7 +3,7 @@
 // An AI program starts it with: dotnet run server.cs
 // To try it by hand:            dotnet run server.cs -- "Hill Bikes"
 #:package ModelContextProtocol.Core@2.4.0
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.1
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.2
 
 using System.ComponentModel;
 using ModelContextProtocol.Protocol;

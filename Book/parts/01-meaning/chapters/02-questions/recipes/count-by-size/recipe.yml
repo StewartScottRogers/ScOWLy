@@ -25,11 +25,8 @@ fixtures:
   sizes.rq: |
     PREFIX ex: <http://example.com/shop/>
     SELECT ?size (COUNT(?order) AS ?orders) (SUM(?total) AS ?sold) WHERE {
-      { ?order ex:total ?total FILTER(?total < 100) BIND("1 under 100" AS ?size) }
-      UNION
-      { ?order ex:total ?total FILTER(?total >= 100 && ?total < 500) BIND("2 from 100" AS ?size) }
-      UNION
-      { ?order ex:total ?total FILTER(?total >= 500) BIND("3 from 500" AS ?size) }
+      ?order ex:total ?total
+      BIND(IF(?total < 100, "1 under 100", IF(?total < 500, "2 from 100", "3 from 500")) AS ?size)
     } GROUP BY ?size ORDER BY ?size
 
 setup:
@@ -56,11 +53,8 @@ cases:
       one-by-one.rq: |
         PREFIX ex: <http://example.com/shop/>
         SELECT ?order ?total ?size WHERE {
-          { ?order ex:total ?total FILTER(?total < 100) BIND("1 under 100" AS ?size) }
-          UNION
-          { ?order ex:total ?total FILTER(?total >= 100 && ?total < 500) BIND("2 from 100" AS ?size) }
-          UNION
-          { ?order ex:total ?total FILTER(?total >= 500) BIND("3 from 500" AS ?size) }
+          ?order ex:total ?total
+          BIND(IF(?total < 100, "1 under 100", IF(?total < 500, "2 from 100", "3 from 500")) AS ?size)
         } ORDER BY ?total
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file one-by-one.rq
     expect:
@@ -74,24 +68,24 @@ cases:
         http://example.com/shop/order/5,400,2 from 100
         http://example.com/shop/order/6,1000,3 from 500
 
-  - id: both-ends
+  - id: first-wins
     claim: >-
-      With <= 100 in the first size and >= 100 in the second, the order of 100 is counted twice, and no message says so.
+      With <= 100 in the first condition, the order of 100 moves to the first size, and is counted once.
     fixtures:
-      both-ends.rq: |
+      up-to.rq: |
         PREFIX ex: <http://example.com/shop/>
         SELECT ?size (COUNT(?order) AS ?orders) WHERE {
-          { ?order ex:total ?total FILTER(?total <= 100) BIND("1 up to 100" AS ?size) }
-          UNION
-          { ?order ex:total ?total FILTER(?total >= 100) BIND("2 from 100" AS ?size) }
+          ?order ex:total ?total
+          BIND(IF(?total <= 100, "1 up to 100", IF(?total < 500, "2 over 100", "3 from 500")) AS ?size)
         } GROUP BY ?size ORDER BY ?size
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file both-ends.rq
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file up-to.rq
     expect:
       exit: 0
       stdout: |
         size,orders
         1 up to 100,3
-        2 from 100,4
+        2 over 100,2
+        3 from 500,1
 
   - id: check-the-count
     claim: >-
@@ -109,24 +103,45 @@ cases:
         orders,with_total
         7,6
 
+  - id: no-name
+    claim: >-
+      With the total in OPTIONAL, the order without one gets an empty name.
+    fixtures:
+      no-name.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?size (COUNT(?order) AS ?orders) WHERE {
+          ?order a ex:Order OPTIONAL { ?order ex:total ?total }
+          BIND(IF(?total < 100, "1 under 100", IF(?total < 500, "2 from 100", "3 from 500")) AS ?size)
+        } GROUP BY ?size ORDER BY ?size
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file no-name.rq
+    expect:
+      exit: 0
+      stdout: |
+        size,orders
+        ,1
+        1 under 100,2
+        2 from 100,3
+        3 from 500,1
+
   - id: unknown-size
     claim: >-
-      One more part with FILTER NOT EXISTS counts the orders without a total.
+      COALESCE gives that order a name of its own.
     fixtures:
       unknown.rq: |
         PREFIX ex: <http://example.com/shop/>
         SELECT ?size (COUNT(?order) AS ?orders) WHERE {
-          { ?order ex:total ?total BIND("known" AS ?size) }
-          UNION
-          { ?order a ex:Order FILTER NOT EXISTS { ?order ex:total ?none } BIND("unknown" AS ?size) }
+          ?order a ex:Order OPTIONAL { ?order ex:total ?total }
+          BIND(COALESCE(IF(?total < 100, "1 under 100", IF(?total < 500, "2 from 100", "3 from 500")), "4 unknown") AS ?size)
         } GROUP BY ?size ORDER BY ?size
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file unknown.rq
     expect:
       exit: 0
       stdout: |
         size,orders
-        known,6
-        unknown,1
+        1 under 100,2
+        2 from 100,3
+        3 from 500,1
+        4 unknown,1
 
   - id: empty-size
     claim: >-
@@ -135,9 +150,8 @@ cases:
       empty.rq: |
         PREFIX ex: <http://example.com/shop/>
         SELECT ?size (COUNT(?order) AS ?orders) WHERE {
-          { ?order ex:total ?total FILTER(?total < 5000) BIND("1 under 5000" AS ?size) }
-          UNION
-          { ?order ex:total ?total FILTER(?total >= 5000) BIND("2 from 5000" AS ?size) }
+          ?order ex:total ?total
+          BIND(IF(?total < 5000, "1 under 5000", "2 from 5000") AS ?size)
         } GROUP BY ?size ORDER BY ?size
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file empty.rq
     expect:
@@ -145,19 +159,6 @@ cases:
       stdout: |
         size,orders
         1 under 5000,6
-
-  - id: if-refused
-    claim: >-
-      IF, which would do this in one part, is refused with exit code 1.
-    fixtures:
-      if.rq: |
-        PREFIX ex: <http://example.com/shop/>
-        SELECT ?order ?size WHERE { ?order ex:total ?total BIND(IF(?total < 100, "small", "large") AS ?size) }
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file if.rq
-    expect:
-      exit: 1
-      stdout: ""
-      stderr-contains: "IF"
 
   - id: text-totals
     claim: >-

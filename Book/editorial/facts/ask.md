@@ -64,3 +64,5 @@ The tool `ask`, with `query`, required. Always comma-separated values, and at mo
 
 ## Recipes
 ask-a-database-by-meaning, add-up-by-meaning, ask-a-database-by-meaning-from-an-agent, find-what-is-missing, find-text-that-contains-a-word, ask-for-one-thing-or-another, ask-about-dates, ask-several-tables-as-one, get-answers-a-page-at-a-time, get-answers-as-json
+
+Since 0.4.0-preview.2 (2026-12-30): eight databases, OWL/XML, `MINUS`, `VALUES`, `IF`, `COALESCE`, date parts and every XSD number type. Lines above that say otherwise are about an older version; try them again before claiming them.

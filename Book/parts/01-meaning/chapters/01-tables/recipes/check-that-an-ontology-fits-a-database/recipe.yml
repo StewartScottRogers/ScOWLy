@@ -7,7 +7,7 @@ protocols: [check]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection"]
 exit-codes: [0, 1, 2]
-references: [r2rml, sqlite-cli]
+references: [r2rml, sqlite-cli, scowl-readme]
 
 fixtures:
   shop.sql: |
@@ -122,12 +122,12 @@ cases:
       stderr-contains: "contradicts itself"
 
   - id: sql-query
-    claim: A link to a SQL query, which R2RML allows and scowl does not support yet, ends with exit code 1 and a message, and nothing is counted.
+    claim: A link to a SQL query, which R2RML allows and scowl refuses, ends with exit code 1 and a message that says to make a view, and nothing is counted.
     run: scowl check --ontology query.ttl --database sqlite --connection shop.db
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "does not support rr:sqlQuery here yet"
+      stderr-contains: "does not accept rr:sqlQuery, so that no SQL from a file can reach the database. Create a view"
 
   - id: no-links
     claim: Files that link no table give 0 of 0 and exit code 0.
@@ -153,11 +153,11 @@ cases:
       stderr-contains: "unable to open database file"
 
   - id: kinds
-    claim: The kinds of database are sqlserver, sqlite and postgresql. Any other ends with exit code 2.
-    run: scowl check --ontology ontology --database oracle --connection shop.db
+    claim: The kinds of database are sqlserver, sqlite, postgresql, mysql, mariadb, oracle, firebird and duckdb. Any other ends with exit code 2.
+    run: scowl check --ontology ontology --database db2 --connection shop.db
     expect:
       exit: 2
-      stderr-contains: "unknown database 'oracle'. Supported: sqlserver, sqlite, postgresql."
+      stderr-contains: "unknown database 'db2'. Supported: sqlserver, sqlite, postgresql, mysql, mariadb, oracle, firebird, duckdb."
 
   - id: kind-capitals
     claim: Capitals do matter in the kind of database.

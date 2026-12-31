@@ -98,12 +98,12 @@ cases:
 
   - id: month
     claim: >-
-      So is one with MONTH.
+      So is one with MONTH, because the ontology does not call these values dates.
     program: call.cs
     args: ["ask", "SELECT ?order WHERE { ?order <http://example.com/shop/placedAt> ?when FILTER(MONTH(?when) = 1) }"]
     expect:
       exit: 0
-      stdout-matches: "^isError: true[\\s\\S]*does not support MONTH yet"
+      stdout-matches: "^isError: true[\\s\\S]*only with values that the ontology files call dates"
 
   - id: last-day
     claim: >-
@@ -160,6 +160,19 @@ cases:
       stdout: |
         isError: false
         order
+
+  - id: typed-month
+    claim: >-
+      With that datatype, MONTH finds the orders of January.
+    program: call.cs
+    args: ["ask", "SELECT ?order WHERE { ?order <http://example.com/shop/typedAt> ?when FILTER(YEAR(?when) = 2026 && MONTH(?when) = 1) } ORDER BY ?order"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        order
+        http://example.com/shop/order/11
+        http://example.com/shop/order/12
 
   - id: day-first-data
     claim: >-

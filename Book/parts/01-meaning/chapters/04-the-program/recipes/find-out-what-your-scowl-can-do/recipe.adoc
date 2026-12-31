@@ -17,17 +17,19 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-The copy that this recipe was checked with reads three kinds of database, SQL Server, PostgreSQL and SQLite, and two ontology formats, Turtle and RDF/XML. The answer comes from the program that you have, so it is right for your copy when this book, or a page on the web, is about another.
+The answer comes from the program that you have, so it is right for your copy when this book, or a page on the web, is about another. It is not complete. The copy that this recipe was checked with names SQL Server, PostgreSQL and SQLite, and reads five more: MySQL, MariaDB, Oracle, Firebird and DuckDB.
 
-RDF is the Resource Description Framework, and XML the Extensible Markup Language. A file whose name ends in `.owl` can also be in another format, OWL/XML, which `scowl status` does not name and that copy refuses. Save it as one of the two.
+For the whole list, give `scowl check` a kind that does not exist, such as `none`, with any ontology file that it can read. The message names every kind. Some need a library on your computer; see <<scowl-readme>>. This book has not run all of them.
+
+`status` names the ontology formats: Turtle, RDF/XML and OWL/XML. RDF is the Resource Description Framework, XML the Extensible Markup Language, and OWL the Web Ontology Language. The ending of the name says which: `.ttl`, `.rdf` or `.owl`, and `.owx` for OWL/XML.
 
 SPARQL is the language of the questions; <<ask-a-database-by-meaning>> has one.
 
 A small part of SPARQL is as much as `scowl status` says. For the list, see <<scowl-readme>>. That page describes the newest ScOWL, which may do more than your copy.
 
-`scowl ask` refuses a part that is missing with a message and exit code 1, so trying your question is a test too. For `MINUS`, it does so before it opens an ontology or a database.
+`scowl ask` refuses a part that is missing with a message and exit code 1, so trying your question is a test too. For `ASK`, it does so before it opens an ontology or a database.
 
-`--version` prints a number to give when you report a fault. The copy that this recipe was checked with says 0.4.0-preview.1, and came from NuGet; see <<install-scowl>>.
+`--version` prints a number to give when you report a fault. The copy that this recipe was checked with says 0.4.0-preview.2, and came from NuGet; see <<install-scowl>>.
 
 If you built yours from source, note the commit as well. The number need not change with every change to the source.
 

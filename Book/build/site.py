@@ -366,7 +366,7 @@ def write_book_pages(values, index, titles):
     body += to_come_fold("command", "protocols-to-come", "Commands ScOWL does not have yet, in the order a reader needs them.")
     body += to_come_fold("feature", "features-to-come", "What the commands that ScOWL has could learn, in the order ScOWL does its work.")
     body += to_come_fold("engine", "engines-to-come", "Database engines that ScOWL-Nest, the throwaway test databases, may add. ScOWL itself reads "
-                         "SQL Server, PostgreSQL and SQLite only. None of these is built, chosen or scheduled.")
+                         "SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite. None of these is built, chosen or scheduled.")
     body += downloads_fold()
     (OUT / "contents.html").write_text(
         page(values, "Contents", "Every recipe in the book, by part and chapter, with a search.",
@@ -838,7 +838,7 @@ The same recipe is documentation, a test and an AI's source.
 
 ## What it is
 
-[ScOWL]({SCOWL}) is a C# program that puts an ontology, a map of what the data means, on top of a database you already have. It reads ontology files in Turtle and RDF/XML, and answers questions from SQL Server, PostgreSQL and SQLite. It only reads: it never changes a database. Each recipe will show one task done with `scowl`, as a command, as a C# program, or as an AI agent driving the `scowl-mcp` host. ScOWLy is the sibling of [Surly]({SURLY}) and [Snippy]({SNIPPY}): the same method, for what a database means.
+[ScOWL]({SCOWL}) is a C# program that puts an ontology, a map of what the data means, on top of a database you already have. It reads ontology files in Turtle, RDF/XML and OWL/XML, and answers questions from SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite. It only reads: it never changes a database. Each recipe will show one task done with `scowl`, as a command, as a C# program, or as an AI agent driving the `scowl-mcp` host. ScOWLy is the sibling of [Surly]({SURLY}) and [Snippy]({SNIPPY}): the same method, for what a database means.
 
 - **Recipes that run.** A recipe is an executable specification. Every claim the text makes is a test case run against a pinned build, and the book prints the result beside the claim.
 - **In the works.** ScOWL is an early version, and only some of the recipes are written.

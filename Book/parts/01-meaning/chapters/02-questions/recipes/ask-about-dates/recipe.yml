@@ -132,12 +132,43 @@ cases:
 
   - id: year
     claim: >-
-      The function YEAR is refused with exit code 1.
+      YEAR is refused with exit code 1 on a property that the ontology files do not call a date.
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?order WHERE { ?order <http://example.com/shop/placedAt> ?when FILTER(YEAR(?when) = 2026) }"
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "does not support YEAR yet"
+      stderr-contains: "only with values that the ontology files call dates"
+
+  - id: year-and-month
+    claim: >-
+      On a property that is linked as an xsd:dateTime, YEAR and MONTH find the orders of January.
+    fixtures:
+      dates.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:DateTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:placedMoment ; rr:objectMap [ rr:column "PlacedAt" ; rr:datatype xsd:dateTime ] ] .
+    run: scowl ask --ontology ontology --ontology dates.ttl --database sqlite --connection shop.db --query "SELECT ?order WHERE { ?order <http://example.com/shop/placedMoment> ?when FILTER(YEAR(?when) = 2026 && MONTH(?when) = 1) } ORDER BY ?order"
+    expect:
+      exit: 0
+      stdout: |
+        order
+        http://example.com/shop/order/11
+        http://example.com/shop/order/12
+
+  - id: typed-text
+    claim: >-
+      On that property, the same comparison with two plain days finds nothing, and no message says so.
+    run: scowl ask --ontology ontology --ontology dates.ttl --database sqlite --connection shop.db --query "SELECT ?order WHERE { ?order <http://example.com/shop/placedMoment> ?when FILTER(?when >= '2026-01-01' && ?when < '2026-02-01') }"
+    expect:
+      exit: 0
+      stdout: |
+        order
+      stderr-matches: "^$"
 
   - id: now
     claim: >-

@@ -1,5 +1,5 @@
 PREFIX ex: <http://example.com/shop/>
 SELECT ?name WHERE {
   ?store a ex:Store ; ex:name ?name
-  MINUS { ?order ex:placedBy ?store }
+  FILTER(!EXISTS { ?order ex:placedBy ?store })
 }

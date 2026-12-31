@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 // Prints the orders of one month.
 // Run it with: dotnet run orders-of-month.cs -- 2026-01
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.1
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.2
 
 using System.Globalization;
 using System.Text.Json;
@@ -37,8 +37,8 @@ if (answer.ExitCode != 0)
     return answer.ExitCode;
 }
 
-DateTime[] moments = ReadMoments(answer.StandardOutput);
-foreach (DateTime moment in moments)
+DateTimeOffset[] moments = ReadMoments(answer.StandardOutput);
+foreach (DateTimeOffset moment in moments)
 {
     Console.WriteLine(moment.ToString("d MMMM yyyy, HH:mm", CultureInfo.InvariantCulture));
 }
@@ -49,7 +49,7 @@ return 0;
 // Without the invariant culture, a computer set to another calendar writes another year.
 static string ToQuestionDate(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-static DateTime[] ReadMoments(string json)
+static DateTimeOffset[] ReadMoments(string json)
 {
     using JsonDocument document = JsonDocument.Parse(json);
     return document.RootElement
@@ -57,6 +57,6 @@ static DateTime[] ReadMoments(string json)
         .GetProperty("bindings")
         .EnumerateArray()
         .Select(binding => binding.GetProperty("when").GetProperty("value").GetString()!)
-        .Select(text => DateTime.Parse(text, CultureInfo.InvariantCulture))
+        .Select(text => DateTimeOffset.Parse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal))
         .ToArray();
 }

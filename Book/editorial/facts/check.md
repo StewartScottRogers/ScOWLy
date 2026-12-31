@@ -32,3 +32,5 @@ No tool: `scowl-mcp` has `describe` and `ask` only.
 
 ## Recipes
 check-that-an-ontology-fits-a-database, connect-to-sql-server, connect-to-postgresql
+
+Since 0.4.0-preview.2 (2026-12-30): eight databases, OWL/XML, `MINUS`, `VALUES`, `IF`, `COALESCE`, date parts and every XSD number type. Lines above that say otherwise are about an older version; try them again before claiming them.

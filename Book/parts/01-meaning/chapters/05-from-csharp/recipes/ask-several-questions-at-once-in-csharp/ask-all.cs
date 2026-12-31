@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 // Asks every question in the folder questions at the same time, and prints the answers in the order of the files.
 // Run it with: dotnet run ask-all.cs
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.1
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.2
 
 using ScOWL.Api;
 

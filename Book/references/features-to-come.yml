@@ -3,7 +3,7 @@
 # candidate-protocols.yml. The form is the same, with one more field, today: what ScOWL does now, tried with
 # ScOWL f518cf9 on 2026-12-27, or read in its README. What 0.2.0 changed was tried again on 2026-12-28, when three
 # entries left the list: a single file to download, text matching, and either-or.
-# 0.4.0-preview.1 took two more off the same day: the package and arithmetic. schemes holds a short key, for the entry's address only.
+# 0.4.0-preview.1 took two more off the same day: the package and arithmetic. 0.4.0-preview.2, on 2026-12-30, took eight off, and SQL queries in links were rejected. schemes holds a short key, for the entry's address only.
 groups:
   - id: install
     title: "Getting ScOWL"
@@ -45,18 +45,6 @@ candidates:
     status: candidate
     group: install
     researched: 2026-12-27
-  - name: "MySQL and MariaDB"
-    schemes: [mysql]
-    kind: feature
-    for: both
-    standard: "MySQL and MariaDB, open source"
-    what: "Would do the same for MySQL and MariaDB."
-    today: "The kinds are sqlserver, postgresql and sqlite."
-    why: "A great many websites and older systems keep their data in one of them."
-    scores: {use: 8, need: 8, open: 9, ease: 6}
-    status: candidate
-    group: connect
-    researched: 2026-12-27
   - name: "CSV and Parquet files"
     schemes: [files]
     kind: feature
@@ -69,49 +57,13 @@ candidates:
     status: candidate
     group: connect
     researched: 2026-12-27
-  - name: "Oracle Database"
-    schemes: [oracle]
-    kind: feature
-    for: both
-    standard: "Oracle Database, a commercial product"
-    what: "Would do the same for Oracle."
-    today: "The kinds are sqlserver, postgresql and sqlite."
-    why: "Large, old databases with unclear names need an ontology most, and many of them are Oracle."
-    scores: {use: 6, need: 7, open: 3, ease: 5}
-    status: candidate
-    group: connect
-    researched: 2026-12-27
-  - name: "DuckDB"
-    schemes: [duckdb]
-    kind: feature
-    for: both
-    standard: "DuckDB, open source"
-    what: "Would do the same for a DuckDB file."
-    today: "The kinds are sqlserver, postgresql and sqlite."
-    why: "It is built for analysis, runs with no server, and is a common way to query data files."
-    scores: {use: 6, need: 6, open: 9, ease: 6}
-    status: candidate
-    group: connect
-    researched: 2026-12-29
-  - name: "Firebird"
-    schemes: [firebird]
-    kind: feature
-    for: both
-    standard: "Firebird, open source"
-    what: "Would do the same for Firebird."
-    today: "The kinds are sqlserver, postgresql and sqlite."
-    why: "Some long-lived business programs keep their data in it, and have done for many years."
-    scores: {use: 3, need: 4, open: 9, ease: 5}
-    status: candidate
-    group: connect
-    researched: 2026-12-29
   - name: "Cloud data warehouses"
     schemes: [warehouses]
     kind: feature
     for: both
     standard: "None shared: each product has its own SQL"
     what: "Would do the same for services such as Snowflake, BigQuery and Databricks."
-    today: "The kinds are sqlserver, postgresql and sqlite."
+    today: "The kinds are sqlserver, postgresql, mysql, mariadb, oracle, firebird, duckdb and sqlite."
     why: "Company reports often come from one. Each is work of its own, and tests cost money."
     scores: {use: 6, need: 6, open: 3, ease: 3}
     status: candidate
@@ -153,41 +105,16 @@ candidates:
     status: candidate
     group: read
     researched: 2026-12-27
-  - name: "OWL/XML files"
-    schemes: [owlxml]
-    kind: feature
-    for: both
-    standard: "OWL 2 XML Serialization (W3C)"
-    what: "Would read the XML format made for OWL."
-    today: "Not supported, by ScOWL's own list."
-    why: "Some ontology editors save it. Most can also save a format that ScOWL reads."
-    scores: {use: 4, need: 4, open: 10, ease: 5}
-    status: candidate
-    group: read
-    researched: 2026-12-27
   - name: "Links to a query"
     schemes: [query]
     kind: feature
     for: both
     standard: "R2RML (W3C)"
     what: "Would link a class to the result of a SQL query, not only to a table."
-    today: "Refused: rr:sqlQuery is not supported."
-    why: "It is how you link a table that mixes two kinds of thing, or needs a join first. The check recipe shows the refusal."
+    today: "Refused on purpose: rr:sqlQuery could let SQL from a file reach the database. A view does the same job."
+    why: "ScOWL has decided against it: everything it sends to a database is SQL that it wrote itself."
     scores: {use: 7, need: 9, open: 10, ease: 5}
-    status: candidate
-    group: tables
-    researched: 2026-12-27
-  - name: "Fixed values"
-    schemes: [constant]
-    kind: feature
-    for: both
-    standard: "R2RML (W3C)"
-    what: "Would give every row of a table the same value, such as a country."
-    today: "Not supported, by ScOWL's own list."
-    why: "A database for one country does not say which. The ontology should."
-    scores: {use: 5, need: 6, open: 10, ease: 8}
-    status: candidate
-    group: tables
+    status: rejected
     researched: 2026-12-27
   - name: "Links to some of the rows"
     schemes: [where]
@@ -273,18 +200,6 @@ candidates:
     status: candidate
     group: infer
     researched: 2026-12-27
-  - name: "Parts of a date"
-    schemes: [dates]
-    kind: feature
-    for: both
-    standard: "SPARQL 1.1 (W3C)"
-    what: "Would take the year, month or day from a date, to compare or to group by."
-    today: "Refused: there are functions for texts, and none for dates."
-    why: "Most reports are by month or by year."
-    scores: {use: 8, need: 8, open: 10, ease: 6}
-    status: candidate
-    group: ask
-    researched: 2026-12-27
   - name: "Paths through several properties"
     schemes: [path]
     kind: feature
@@ -309,13 +224,13 @@ candidates:
     status: candidate
     group: ask
     researched: 2026-12-27
-  - name: "Only where something exists, and all but"
+  - name: "Only where something exists"
     schemes: [exists]
     kind: feature
     for: both
     standard: "SPARQL 1.1 (W3C)"
-    what: "Would keep things that have a match, with FILTER EXISTS, or remove those that do, with MINUS."
-    today: "Both are refused. FILTER NOT EXISTS works, and does much of what MINUS does."
+    what: "Would keep things that have a match, with FILTER EXISTS."
+    today: "FILTER EXISTS is refused. FILTER NOT EXISTS and MINUS work."
     why: "It completes a set that is half there."
     scores: {use: 5, need: 5, open: 10, ease: 8}
     status: candidate
@@ -330,18 +245,6 @@ candidates:
     today: "An error: a SELECT inside braces is not read."
     why: "Comparing with an average or a top ten needs it."
     scores: {use: 5, need: 7, open: 10, ease: 4}
-    status: candidate
-    group: ask
-    researched: 2026-12-27
-  - name: "A list of values to start from"
-    schemes: [values]
-    kind: feature
-    for: both
-    standard: "SPARQL 1.1 (W3C)"
-    what: "Would take a list of values in the question, such as twenty order numbers."
-    today: "VALUES is refused."
-    why: "Programs and agents often have a list from somewhere else."
-    scores: {use: 5, need: 6, open: 10, ease: 8}
     status: candidate
     group: ask
     researched: 2026-12-27

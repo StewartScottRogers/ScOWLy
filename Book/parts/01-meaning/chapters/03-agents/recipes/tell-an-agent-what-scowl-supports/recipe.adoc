@@ -21,6 +21,8 @@ include::.generated/solution.adoc[]
 
 ScOWL supports a part of SPARQL. An AI model has learned all of it, and does not know which part. Each refused question costs a call, and the agent may give up before it finds a form that works.
 
+`MINUS`, `VALUES`, `IF` and `COALESCE` are answered now. If your list from an earlier ScOWL forbids them, take those rules out.
+
 `agent-rules.md` says what to write in place of each. Copy its lines to where your agent keeps its instructions. Many read a file such as `CLAUDE.md` or `AGENTS.md` in the folder where they work.
 
 The first three rules are about other things that go wrong: words that the ontology does not have, errors that nobody looked at, and a list that ended at 200.

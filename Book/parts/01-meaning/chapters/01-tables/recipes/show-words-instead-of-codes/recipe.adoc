@@ -37,7 +37,7 @@ Say in the ontology what the words mean. `scowl describe` then explains `state` 
 
 Some databases keep the codes of many kinds in one table, with a column for the kind. A link cannot choose rows, so code 2 for a state and code 2 for a colour would become one thing. Make a view for each kind; see <<use-a-database-view-where-an-ontology-file-stops>>.
 
-If no table explains the codes, write the words in the question, with one part for each code; see <<count-by-size>>. If several questions need them, a small table or a view in the database is better.
+If no table explains the codes, write the words in the question with `IF`; see <<count-by-size>>. If several questions need them, a small table or a view in the database is better.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
 

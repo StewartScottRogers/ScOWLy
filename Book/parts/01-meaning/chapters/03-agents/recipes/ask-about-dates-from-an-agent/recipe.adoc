@@ -27,7 +27,7 @@ The period goes from the first day of last month up to, and not including, the f
 
 An AI model does not always know what day it is. Give it the date in its instructions, or a tool that tells it.
 
-It may also try `NOW` or `MONTH` in the question. ScOWL supports neither: the result is an error, and the message names the word.
+It may also try `NOW` or `MONTH` in the question. ScOWL has no `NOW`. It has `MONTH`, but only for values that the ontology calls dates, and these are texts. In both cases the result is an error, and the message says why.
 
 A wrong period is worse, because it is no error. With `<=` and the last day of the month, the order of 14:30 on that day is missing. An agent then reports one order too few.
 
@@ -35,7 +35,7 @@ The way the date is written matters as much. SQLite has no type for dates, and t
 
 All this needs dates with the year first, and with the zeros. If yours start with the day, a period gives wrong answers, and so does `MAX`. For one month, `CONTAINS(?when, '/01/2026')` works.
 
-Leave `rr:datatype` out of the link. With `xsd:dateTime`, the same question finds no orders, and that is no error.
+Leave `rr:datatype` out of this link. With `xsd:dateTime`, `YEAR` and `MONTH` work, but the program{apos}s question finds no orders, and that is no error.
 
 `ask` gives at most 200 orders, and then a message that there are more. For the number of orders, let the agent ask for `COUNT`; see <<add-up-by-meaning-from-an-agent>>.
 

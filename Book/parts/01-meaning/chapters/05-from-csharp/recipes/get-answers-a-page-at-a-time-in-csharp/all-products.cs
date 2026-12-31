@@ -2,7 +2,7 @@
 // Lists the products, and asks for them a page at a time.
 // Run it with: dotnet run all-products.cs
 // A first argument is the size of a page, and a second one the number of products to stop at.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.1
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.2
 
 using System.Text.Json;
 using ScOWL.Api;

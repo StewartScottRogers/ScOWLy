@@ -154,7 +154,7 @@ cases:
 
   - id: times
     claim: >-
-      A time from a TIMESTAMPTZ column comes in Universal Time, without a zone: 23:30 at +02:00 is 21:30.
+      A time from a TIMESTAMPTZ column comes in Universal Time, with a Z: 23:30 at +02:00 is 21:30.
     fixtures:
       when.rq: |
         PREFIX ex: <http://example.com/shop/>
@@ -167,4 +167,4 @@ cases:
       exit: 0
       stdout: |
         placedAt
-        2026-01-31T21:30:00
+        2026-01-31T21:30:00Z
