@@ -2,7 +2,7 @@
 // Asks a question, and gives up when the answer takes too long.
 // Run it with: dotnet run ask-with-a-limit.cs -- every-order.rq 2
 // The arguments are the question file and the limit in seconds.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.5
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.6
 
 using ScOWL.Api;
 

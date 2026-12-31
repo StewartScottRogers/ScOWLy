@@ -3,7 +3,7 @@
     "scowl": {
       "command": "dnx",
       "args": [
-        "ScOWLy.ScOWL.Mcp@0.4.0-preview.5",
+        "ScOWLy.ScOWL.Mcp@0.4.0-preview.6",
         "--yes",
         "--",
         "--ontology",

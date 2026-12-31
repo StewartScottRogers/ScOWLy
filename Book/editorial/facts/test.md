@@ -1,6 +1,6 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # test facts
-Checked against: scowl 0.4.0-preview.5 (ScOWL 59150ab), 2026-12-31, Windows, SQLite.
+Checked against: scowl 0.4.0-preview.6 (ScOWL d625d29), 2026-12-31, Windows, SQLite.
 
 ## Options
 `--ontology`, `--database`, `--connection`, `--questions <folder>`.

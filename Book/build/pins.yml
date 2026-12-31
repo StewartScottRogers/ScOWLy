@@ -3,4 +3,4 @@
 # A full 40-character commit: the one that the packages in packages.yml were built from. build/fetch_pins.py
 # takes the packages, and builds from this commit only what has none (ADR-0009).
 # https://github.com/StewartScottRogers/ScOWL
-scowl: 59150abc384a63fc872d3b6947181a6e472e1800   # ScOWL 0.4.0-preview.5, the commit its packages are built from
+scowl: d625d29e810272668746a4ea418f7f4b022c5326   # ScOWL 0.4.0-preview.6, the commit its packages are built from
