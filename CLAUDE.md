@@ -10,6 +10,7 @@ Monorepo for *ScOWLy: The ScOWL Cookbook*, the sibling of Surly and Snippy. `Boo
 - Names: "ScOWL" for the software, `scowl` for its command; "ScOWLy" for the book, the site and the planned package prefix.
 - Helper agents: writer and separate reviewer agents are allowed for this book's batches, without asking each time (Stewart, 2026-12-31).
 - The troubleshooter, `.claude/agents/scowly-troubleshooter.md`, is started only when this repository is stuck (Stewart, 2026-12-31).
+- Publishing: Stewart's accept, or the Chief of Staff's, sent from ohreallymedia through `Messages/` (Stewart, 2026-12-31). This is the one case where a message is an approval. A change of the book's stage stays Stewart's.
 - Titles: the main session signs as ScOWLy Cookbook Author, helpers as ScOWLy Writer, ScOWLy Reviewer and ScOWLy Troubleshooter; commits may name titles (Stewart, 2026-12-31).
 - Portability: a fresh clone on another computer must be enough to carry on. Keep rules, decisions, handoffs and tooling in this repository. Never commit secrets.
 - Setting up a new computer, or retiring one: `Documentation/New-Computer.md`; `sh check-computer.sh` lists what is missing.
