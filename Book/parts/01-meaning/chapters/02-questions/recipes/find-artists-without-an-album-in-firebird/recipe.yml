@@ -1,0 +1,179 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 4
+key: find-artists-without-an-album-in-firebird
+title: Finding Artists without an Album in Firebird
+protocols: [check, ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, scowl-wisdom, firebird-language]
+needs: [docker]
+
+fixtures:
+  without.rq: |
+    PREFIX ch: <http://example.com/chinook/>
+    SELECT (COUNT(?artist) AS ?artists) WHERE {
+      ?artist a ch:Artist
+      FILTER NOT EXISTS { ?album ch:madeBy ?artist }
+    }
+
+setup:
+  - docker rm -f -v scowly-chinook-firebird
+  - docker run -d --name scowly-chinook-firebird -p 127.0.0.1:{{port}}:3050 ghcr.io/stewartscottrogers/scowl-nest:firebird-chinook-055adff44ca7
+  - docker exec scowly-chinook-firebird bash -c "until (echo > /dev/tcp/127.0.0.1/3050) 2>/dev/null; do sleep 1; done"
+  - curl -sSfL --retry 3 --create-dirs -o ontology/music.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/chinook/ontology/music.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/sales.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/chinook/ontology/sales.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/tables.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/chinook/ontology/tables.ttl
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      71 artists have no album.
+    run: scowl ask --ontology ontology --database firebird --connection "Host=localhost;Port={{port}};Database=/nest-data/chinook.fdb;Username=reader;Password=Nest-Read-1" --query-file without.rq
+    expect:
+      exit: 0
+      stdout: |
+        artists
+        71
+
+  - id: who
+    claim: >-
+      The same condition lists the artists by name.
+    fixtures:
+      who.rq: |
+        PREFIX ch: <http://example.com/chinook/>
+        SELECT ?name WHERE {
+          ?artist a ch:Artist ; ch:name ?name
+          FILTER NOT EXISTS { ?album ch:madeBy ?artist }
+        } ORDER BY ?name LIMIT 3
+    run: scowl ask --ontology ontology --database firebird --connection "Host=localhost;Port={{port}};Database=/nest-data/chinook.fdb;Username=reader;Password=Nest-Read-1" --query-file who.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        A Cor Do Som
+        "Academy of St. Martin in the Fields, Sir Neville Marriner & William Bennett"
+        Aerosmith & Sierra Leone's Refugee Allstars
+
+  - id: capitals
+    claim: >-
+      A name typed with other capitals finds nobody.
+    fixtures:
+      small.rq: |
+        PREFIX ch: <http://example.com/chinook/>
+        SELECT ?name WHERE {
+          ?artist a ch:Artist ; ch:name ?name
+          FILTER(?name = "queen")
+        }
+    run: scowl ask --ontology ontology --database firebird --connection "Host=localhost;Port={{port}};Database=/nest-data/chinook.fdb;Username=reader;Password=Nest-Read-1" --query-file small.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+
+  - id: lower
+    claim: >-
+      With LCASE, the name is found.
+    fixtures:
+      lower.rq: |
+        PREFIX ch: <http://example.com/chinook/>
+        SELECT ?name WHERE {
+          ?artist a ch:Artist ; ch:name ?name
+          FILTER(LCASE(?name) = "queen")
+        }
+    run: scowl ask --ontology ontology --database firebird --connection "Host=localhost;Port={{port}};Database=/nest-data/chinook.fdb;Username=reader;Password=Nest-Read-1" --query-file lower.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Queen
+
+  - id: trailing-space
+    claim: >-
+      A space at the end of the typed name makes no difference.
+    fixtures:
+      space.rq: |
+        PREFIX ch: <http://example.com/chinook/>
+        SELECT ?name WHERE {
+          ?artist a ch:Artist ; ch:name ?name
+          FILTER(?name = "Queen ")
+        }
+    run: scowl ask --ontology ontology --database firebird --connection "Host=localhost;Port={{port}};Database=/nest-data/chinook.fdb;Username=reader;Password=Nest-Read-1" --query-file space.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Queen
+
+  - id: check
+    claim: >-
+      Every column that the ontology names is in the database.
+    run: scowl check --ontology ontology --database firebird --connection "Host=localhost;Port={{port}};Database=/nest-data/chinook.fdb;Username=reader;Password=Nest-Read-1"
+    expect:
+      exit: 0
+      stdout: |
+        35 of 35 linked columns are in the database.
+
+  - id: path-not-name
+    claim: >-
+      The database is named by its path on the server, and a bare name is not found.
+    run: scowl ask --ontology ontology --database firebird --connection "Host=localhost;Port={{port}};Database=chinook;Username=reader;Password=Nest-Read-1" --query-file without.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "cannot open the file of the database"
+
+  - id: wrong-password
+    claim: >-
+      A wrong password gives exit code 1.
+    run: scowl ask --ontology ontology --database firebird --connection "Host=localhost;Port={{port}};Database=/nest-data/chinook.fdb;Username=reader;Password=wrong" --query-file without.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "password is not right"
+
+  - id: no-encryption
+    claim: >-
+      This server refuses a connection without encryption.
+    run: scowl ask --ontology ontology --database firebird --connection "Host=localhost;Port={{port}};Database=/nest-data/chinook.fdb;Username=reader;Password=Nest-Read-1;SslMode=disable" --query-file without.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Firebird's error 335545064"
+
+  - id: unquoted-name
+    claim: >-
+      In Firebird's own SQL, the table is not found without double quotes around its name.
+    run: docker exec scowly-chinook-firebird bash -c "echo 'SELECT COUNT(*) FROM Artist;' | /opt/firebird/bin/isql -bail -q -user reader -password Nest-Read-1 inet://localhost//nest-data/chinook.fdb"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Table unknown"
+
+  - id: reader-cannot-create
+    claim: >-
+      With the login that the recipe uses, a table cannot be made.
+    run: docker exec scowly-chinook-firebird bash -c "echo 'CREATE TABLE mine (id int);' | /opt/firebird/bin/isql -bail -q -user reader -password Nest-Read-1 inet://localhost//nest-data/chinook.fdb"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "No permission for CREATE TABLE"
+
+  - id: own-computer-only
+    claim: >-
+      The port is open on your own computer's loopback address only.
+    run: docker port scowly-chinook-firebird
+    expect:
+      exit: 0
+      stdout-matches: "^3050/tcp -> 127[.]0[.]0[.]1:[0-9]+"
+
+  - id: remove
+    claim: >-
+      When you have finished, this stops the database and removes it.
+    run: docker rm -f -v scowly-chinook-firebird
+    expect:
+      exit: 0
+      stdout: |
+        scowly-chinook-firebird

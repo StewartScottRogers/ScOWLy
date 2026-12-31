@@ -40,3 +40,7 @@ Every off-site source the recipes lean on, under a stable key. A recipe cites th
 * [[[scowl-nuget]]] _ScOWLy.ScOWL_, NuGet Gallery. https://www.nuget.org/packages/ScOWLy.ScOWL
 * [[[powershell-redirection]]] _about_Redirection_, Microsoft. https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_redirection
 * [[[dotnet-api]]] _.NET API browser_, Microsoft. https://learn.microsoft.com/dotnet/api/
+* [[[mysql-collation]]] _Collation Naming Conventions_, MySQL 8.4 Reference Manual, Oracle. https://dev.mysql.com/doc/refman/8.4/en/charset-collation-names.html
+* [[[mariadb-collation]]] _Character Sets and Collations_, MariaDB. https://mariadb.com/kb/en/character-sets-and-collations/
+* [[[firebird-language]]] _Firebird 5.0 Language Reference_, Firebird. https://firebirdsql.org/file/documentation/html/en/refdocs/fblangref50/firebird-50-language-reference.html
+* [[[duckdb-install]]] _DuckDB Installation_, DuckDB. https://duckdb.org/install

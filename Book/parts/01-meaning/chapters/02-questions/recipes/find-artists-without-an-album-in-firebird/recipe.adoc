@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-artists-without-an-album-in-firebird]]
+=== Finding Artists without an Album in Firebird
+
+==== Problem
+
+A music store lists artists from whom it has nothing to sell, and you want to know how many there are. The data is in Firebird.
+
+==== Solution
+
+Ask for the artists for which no album exists:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+You need Docker running Linux containers, and `curl`. The image is ScOWL-Nest{apos}s Firebird 5 with Chinook, a made-up music store. The words come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>.
+
+The question is in SPARQL, a language for questions; see <<sparql11>>. `FILTER NOT EXISTS` keeps the artists for which its pattern matches nothing. Ask for `?name` in place of the count to see who they are.
+
+`--ontology`, `--database`, `--connection` and `--query-file` say which files, which kind of database, which server and which question. The `Database` setting is the path of the file on the server, not the name of the dataset.
+
+Firebird keeps the capitals in text, so `"queen"` does not find `Queen`. Put `LCASE` around the column. A space at the end makes no difference to `=`; see <<firebird-language>>.
+
+The tables have names with capitals. ScOWL finds them from the ontology as written, but in Firebird{apos}s own Structured Query Language (SQL) you must put such a name in double quotes.
+
+The connection is encrypted, and `SslMode=disable` is refused. `reader` cannot make a table. Keep `-p 127.0.0.1:...`, because the password is public. In Git Bash on Windows, set `MSYS_NO_PATHCONV=1` first.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-what-is-missing>> for more ways to ask for what is not there.
+* <<find-late-orders-in-mariadb>> for another question of a loaded server.

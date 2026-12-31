@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[add-up-units-by-category-in-duckdb]]
+=== Adding Up Units by Category in DuckDB
+
+==== Problem
+
+You have a retailer{apos}s sales in a DuckDB file, and you want to know which categories of product sold the most units.
+
+==== Solution
+
+Add up the quantity of the order lines, grouped by the category of the product:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+You need the .NET 10 software development kit (SDK) and `curl`, and no database server. `ScOWLy.Nest.DuckDb` holds loaded DuckDB files, and copies them beside the built program. Contoso is a made-up electronics retailer.
+
+ScOWL does not carry DuckDB{apos}s own library. It looks for it beside the program, and then on the `PATH` on Windows or in `/usr/local/lib` elsewhere; see <<duckdb-install>>. The `DuckDB.NET.Bindings.Full` package brings the library, and `UseCurrentRuntimeIdentifier` puts it beside the program.
+
+Without the package, and with no DuckDB installed, the answer is this message and exit code 1. This second program shows it:
+
+[source,csharp]
+----
+include::add-up-units-by-category-in-duckdb-without-library.cs[]
+----
+
+The ontology files come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>. They are written in the Web Ontology Language (OWL), and link to the tables in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. The question is in SPARQL; see <<sparql11>>.
+
+One category is `"Cameras and camcorders "`, with a space at the end, and DuckDB counts the space. It tells capitals from small letters too, so use `LCASE` for a name that a person typed.
+
+`ScOWLClients.CreateDefault()` makes a `ScOWLClient`, and `RunAsync` returns a `ScOWLResult` with the exit code and the output. A refused question ends the program with exit code 1.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-stores-that-sold-less-in-contoso>> for the same retailer in SQLite.
+* <<add-up-by-meaning-in-csharp>> for totals of your own tables.

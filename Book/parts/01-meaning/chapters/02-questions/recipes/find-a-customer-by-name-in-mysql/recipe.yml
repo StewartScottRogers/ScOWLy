@@ -1,0 +1,168 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 4
+key: find-a-customer-by-name-in-mysql
+title: Finding a Customer by Name in MySQL
+protocols: [check, ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, scowl-wisdom, mysql-collation]
+needs: [docker]
+
+fixtures:
+  irby.rq: |
+    PREFIX sk: <http://example.com/sakila/>
+    SELECT ?first ?last ?city WHERE {
+      ?customer a sk:Customer ; sk:firstName ?first ; sk:lastName ?last ; sk:hasAddress ?address .
+      ?address sk:inCity ?town .
+      ?town sk:name ?city
+      FILTER(?last = "irby")
+    } ORDER BY ?last ?first
+
+setup:
+  - docker rm -f -v scowly-sakila
+  - docker run -d --name scowly-sakila -p 127.0.0.1:{{port}}:3306 ghcr.io/stewartscottrogers/scowl-nest:mysql-sakila-afbcd0fd2aa2 mysqld --datadir=/nest-data
+  - docker exec scowly-sakila bash -c "until mysqladmin ping -h127.0.0.1 --silent; do sleep 1; done"
+  - curl -sSfL --retry 3 --create-dirs -o ontology/films.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/sakila/ontology/films.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/rentals.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/sakila/ontology/rentals.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/tables.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/sakila/ontology/tables.ttl
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      A name typed in small letters finds the customer, whose name is stored in capitals.
+    run: scowl ask --ontology ontology --database mysql --connection "Server=localhost;Port={{port}};Database=sakila;User ID=reader;Password=Nest-Read-1" --query-file irby.rq
+    expect:
+      exit: 0
+      stdout: |
+        first,last,city
+        CURTIS,IRBY,Richmond Hill
+
+  - id: accent
+    claim: >-
+      An accent in the typed name makes no difference.
+    fixtures:
+      accent.rq: |
+        PREFIX sk: <http://example.com/sakila/>
+        SELECT ?first ?last ?city WHERE {
+          ?customer a sk:Customer ; sk:firstName ?first ; sk:lastName ?last ; sk:hasAddress ?address .
+          ?address sk:inCity ?town .
+          ?town sk:name ?city
+          FILTER(?last = "írby")
+        } ORDER BY ?last ?first
+    run: scowl ask --ontology ontology --database mysql --connection "Server=localhost;Port={{port}};Database=sakila;User ID=reader;Password=Nest-Read-1" --query-file accent.rq
+    expect:
+      exit: 0
+      stdout: |
+        first,last,city
+        CURTIS,IRBY,Richmond Hill
+
+  - id: trailing-space
+    claim: >-
+      A space at the end of the typed name makes a difference.
+    fixtures:
+      space.rq: |
+        PREFIX sk: <http://example.com/sakila/>
+        SELECT ?first ?last ?city WHERE {
+          ?customer a sk:Customer ; sk:firstName ?first ; sk:lastName ?last ; sk:hasAddress ?address .
+          ?address sk:inCity ?town .
+          ?town sk:name ?city
+          FILTER(?last = "irby ")
+        } ORDER BY ?last ?first
+    run: scowl ask --ontology ontology --database mysql --connection "Server=localhost;Port={{port}};Database=sakila;User ID=reader;Password=Nest-Read-1" --query-file space.rq
+    expect:
+      exit: 0
+      stdout: |
+        first,last,city
+
+  - id: part-of-a-name
+    claim: >-
+      CONTAINS tells capitals from small letters, so a part typed in small letters finds nobody.
+    fixtures:
+      part.rq: |
+        PREFIX sk: <http://example.com/sakila/>
+        SELECT ?first ?last ?city WHERE {
+          ?customer a sk:Customer ; sk:firstName ?first ; sk:lastName ?last ; sk:hasAddress ?address .
+          ?address sk:inCity ?town .
+          ?town sk:name ?city
+          FILTER(CONTAINS(?last, "irb"))
+        } ORDER BY ?last ?first
+    run: scowl ask --ontology ontology --database mysql --connection "Server=localhost;Port={{port}};Database=sakila;User ID=reader;Password=Nest-Read-1" --query-file part.rq
+    expect:
+      exit: 0
+      stdout: |
+        first,last,city
+
+  - id: part-of-a-name-lower
+    claim: >-
+      With LCASE, the part finds the customer.
+    fixtures:
+      lower.rq: |
+        PREFIX sk: <http://example.com/sakila/>
+        SELECT ?first ?last ?city WHERE {
+          ?customer a sk:Customer ; sk:firstName ?first ; sk:lastName ?last ; sk:hasAddress ?address .
+          ?address sk:inCity ?town .
+          ?town sk:name ?city
+          FILTER(CONTAINS(LCASE(?last), "irb"))
+        } ORDER BY ?last ?first
+    run: scowl ask --ontology ontology --database mysql --connection "Server=localhost;Port={{port}};Database=sakila;User ID=reader;Password=Nest-Read-1" --query-file lower.rq
+    expect:
+      exit: 0
+      stdout: |
+        first,last,city
+        CURTIS,IRBY,Richmond Hill
+
+  - id: check
+    claim: >-
+      Every column that the ontology names is in the database.
+    run: scowl check --ontology ontology --database mysql --connection "Server=localhost;Port={{port}};Database=sakila;User ID=reader;Password=Nest-Read-1"
+    expect:
+      exit: 0
+      stdout: |
+        55 of 55 linked columns are in the database.
+
+  - id: wrong-password
+    claim: >-
+      A wrong password gives exit code 1.
+    run: scowl ask --ontology ontology --database mysql --connection "Server=localhost;Port={{port}};Database=sakila;User ID=reader;Password=wrong" --query-file irby.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Access denied for user"
+
+  - id: verify-full
+    claim: >-
+      The server's certificate is its own, so a connection that checks it is refused.
+    run: scowl ask --ontology ontology --database mysql --connection "Server=localhost;Port={{port}};Database=sakila;User ID=reader;Password=Nest-Read-1;SslMode=verify-full" --query-file irby.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "certificate is not valid"
+
+  - id: reader-cannot-delete
+    claim: >-
+      With the login that the recipe uses, rows cannot be deleted.
+    run: docker exec -e MYSQL_PWD=Nest-Read-1 scowly-sakila mysql -h127.0.0.1 --protocol=TCP -ureader sakila -e "DELETE FROM actor"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "DELETE command denied"
+
+  - id: own-computer-only
+    claim: >-
+      The port is open on your own computer's loopback address only.
+    run: docker port scowly-sakila
+    expect:
+      exit: 0
+      stdout-matches: "^3306/tcp -> 127[.]0[.]0[.]1:[0-9]+"
+
+  - id: remove
+    claim: >-
+      When you have finished, this stops the database and removes it.
+    run: docker rm -f -v scowly-sakila
+    expect:
+      exit: 0
+      stdout: |
+        scowly-sakila

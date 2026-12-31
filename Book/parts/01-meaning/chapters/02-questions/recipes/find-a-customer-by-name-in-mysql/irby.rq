@@ -1,0 +1,7 @@
+PREFIX sk: <http://example.com/sakila/>
+SELECT ?first ?last ?city WHERE {
+  ?customer a sk:Customer ; sk:firstName ?first ; sk:lastName ?last ; sk:hasAddress ?address .
+  ?address sk:inCity ?town .
+  ?town sk:name ?city
+  FILTER(?last = "irby")
+} ORDER BY ?last ?first

@@ -1,0 +1,171 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 4
+key: find-late-orders-in-mariadb
+title: Finding Late Orders in MariaDB
+protocols: [check, ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, scowl-wisdom, mariadb-collation]
+needs: [docker]
+
+fixtures:
+  late.rq: |
+    PREFIX nw: <http://example.com/northwind/>
+    SELECT ?name (COUNT(?order) AS ?orders) WHERE {
+      ?order nw:shippedWith ?shipper ; nw:shippedDate ?shipped ; nw:requiredDate ?required .
+      ?shipper nw:name ?name
+      FILTER(?shipped > ?required)
+    } GROUP BY ?name ORDER BY DESC(?orders) ?name
+
+setup:
+  - docker rm -f -v scowly-northwind-mariadb
+  - docker run -d --name scowly-northwind-mariadb -p 127.0.0.1:{{port}}:3306 ghcr.io/stewartscottrogers/scowl-nest:mariadb-northwind-08a51d57070c mariadbd --datadir=/nest-data
+  - docker exec scowly-northwind-mariadb bash -c "until mariadb-admin ping -h127.0.0.1 --silent; do sleep 1; done"
+  - curl -sSfL --retry 3 --create-dirs -o ontology/company.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/northwind/ontology/company.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/orders.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/northwind/ontology/orders.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/tables.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/northwind/ontology/tables.ttl
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The question counts, for each shipper, the orders that left after the day the customer wanted them.
+    run: scowl ask --ontology ontology --database mariadb --connection "Server=localhost;Port={{port}};Database=northwind;User ID=reader;Password=Nest-Read-1" --query-file late.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,orders
+        United Package,16
+        Speedy Express,12
+        Federal Shipping,9
+
+  - id: on-the-day
+    claim: >-
+      With >= in place of >, an order that left on the wanted day counts as late.
+    fixtures:
+      day.rq: |
+        PREFIX nw: <http://example.com/northwind/>
+        SELECT ?name (COUNT(?order) AS ?orders) WHERE {
+          ?order nw:shippedWith ?shipper ; nw:shippedDate ?shipped ; nw:requiredDate ?required .
+          ?shipper nw:name ?name
+          FILTER(?shipped >= ?required)
+        } GROUP BY ?name ORDER BY DESC(?orders) ?name
+    run: scowl ask --ontology ontology --database mariadb --connection "Server=localhost;Port={{port}};Database=northwind;User ID=reader;Password=Nest-Read-1" --query-file day.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,orders
+        United Package,19
+        Speedy Express,12
+        Federal Shipping,9
+
+  - id: all-shipped
+    claim: >-
+      Without the FILTER, the question counts every order that has left.
+    fixtures:
+      all.rq: |
+        PREFIX nw: <http://example.com/northwind/>
+        SELECT ?name (COUNT(?order) AS ?orders) WHERE {
+          ?order nw:shippedWith ?shipper ; nw:shippedDate ?shipped ; nw:requiredDate ?required .
+          ?shipper nw:name ?name
+        } GROUP BY ?name ORDER BY DESC(?orders) ?name
+    run: scowl ask --ontology ontology --database mariadb --connection "Server=localhost;Port={{port}};Database=northwind;User ID=reader;Password=Nest-Read-1" --query-file all.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,orders
+        United Package,315
+        Federal Shipping,249
+        Speedy Express,245
+
+  - id: not-shipped
+    claim: >-
+      21 orders have no shipped date, so the question cannot count them as late.
+    fixtures:
+      waiting.rq: |
+        PREFIX nw: <http://example.com/northwind/>
+        SELECT (COUNT(?order) AS ?orders) WHERE {
+          ?order a nw:Order
+          FILTER NOT EXISTS { ?order nw:shippedDate ?shipped }
+        }
+    run: scowl ask --ontology ontology --database mariadb --connection "Server=localhost;Port={{port}};Database=northwind;User ID=reader;Password=Nest-Read-1" --query-file waiting.rq
+    expect:
+      exit: 0
+      stdout: |
+        orders
+        21
+
+  - id: name-as-typed
+    claim: >-
+      A shipper's name is found with other capitals, and with spaces at the end.
+    fixtures:
+      name.rq: |
+        PREFIX nw: <http://example.com/northwind/>
+        SELECT ?name WHERE {
+          ?shipper a nw:Shipper ; nw:name ?name
+          FILTER(?name = "speedy express  ")
+        }
+    run: scowl ask --ontology ontology --database mariadb --connection "Server=localhost;Port={{port}};Database=northwind;User ID=reader;Password=Nest-Read-1" --query-file name.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Speedy Express
+
+  - id: check
+    claim: >-
+      Every column that the ontology names is in the database.
+    run: scowl check --ontology ontology --database mariadb --connection "Server=localhost;Port={{port}};Database=northwind;User ID=reader;Password=Nest-Read-1"
+    expect:
+      exit: 0
+      stdout: |
+        42 of 42 linked columns are in the database.
+
+  - id: encrypted
+    claim: >-
+      A connection that requires encryption is accepted.
+    run: scowl ask --ontology ontology --database mariadb --connection "Server=localhost;Port={{port}};Database=northwind;User ID=reader;Password=Nest-Read-1;SslMode=require" --query-file late.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,orders
+        United Package,16
+        Speedy Express,12
+        Federal Shipping,9
+
+  - id: wrong-password
+    claim: >-
+      A wrong password gives exit code 1.
+    run: scowl ask --ontology ontology --database mariadb --connection "Server=localhost;Port={{port}};Database=northwind;User ID=reader;Password=wrong" --query-file late.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Access denied for user"
+
+  - id: reader-cannot-delete
+    claim: >-
+      With the login that the recipe uses, rows cannot be deleted.
+    run: docker exec -e MYSQL_PWD=Nest-Read-1 scowly-northwind-mariadb mariadb -h127.0.0.1 --protocol=TCP -ureader northwind -e "DELETE FROM Customers"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "DELETE command denied"
+
+  - id: own-computer-only
+    claim: >-
+      The port is open on your own computer's loopback address only.
+    run: docker port scowly-northwind-mariadb
+    expect:
+      exit: 0
+      stdout-matches: "^3306/tcp -> 127[.]0[.]0[.]1:[0-9]+"
+
+  - id: remove
+    claim: >-
+      When you have finished, this stops the database and removes it.
+    run: docker rm -f -v scowly-northwind-mariadb
+    expect:
+      exit: 0
+      stdout: |
+        scowly-northwind-mariadb
