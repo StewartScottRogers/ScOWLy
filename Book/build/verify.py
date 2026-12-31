@@ -436,7 +436,7 @@ def runs_linux_containers():
     """Whether Docker is there and runs Linux containers, which a Windows computer need not."""
     if not shutil.which("docker"):
         return False
-    info = subprocess.run(["docker", "info", "--format", "{{.OSType}}"], capture_output=True, text=True)
+    info = subprocess.run(["docker", "info", "--format", "{{.OSType}}"], capture_output=True, text=True, timeout=120)
     return info.returncode == 0 and info.stdout.strip() == "linux"
 
 

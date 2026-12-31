@@ -18,7 +18,7 @@ fixtures:
     } GROUP BY ?country ORDER BY DESC(?customers) ?country LIMIT 3
 
 setup:
-  - docker rm -f scowly-northwind
+  - docker rm -f -v scowly-northwind
   - docker run -d --name scowly-northwind -p 127.0.0.1:{{port}}:5432 ghcr.io/stewartscottrogers/scowl-nest:postgres-northwind-26d430efbc35
   - docker exec scowly-northwind bash -c "until pg_isready -q -h 127.0.0.1; do sleep 1; done"
   - curl -sSfL --retry 3 --create-dirs -o ontology/company.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/8ee9fc8f97f43ba9a813e29f45ed740bf289b6df/Ontologies/northwind/ontology/company.ttl
@@ -64,6 +64,15 @@ cases:
     expect:
       exit: 1
       stdout: ""
+      stderr-contains: "does not encrypt"
+
+  - id: own-computer-only
+    claim: >-
+      The port is open on your own computer's loopback address only.
+    run: docker port scowly-northwind
+    expect:
+      exit: 0
+      stdout-matches: "^5432/tcp -> 127[.]0[.]0[.]1:[0-9]+"
 
   - id: reader-cannot-write
     claim: >-
@@ -74,10 +83,39 @@ cases:
       stdout: ""
       stderr-contains: "read-only transaction"
 
+  - id: read-only-lifted
+    claim: >-
+      With the read-only default turned off, the login still has no right to make a table.
+    run: docker exec -e PGPASSWORD=Nest-Read-1 scowly-northwind psql -h 127.0.0.1 -U reader -d northwind -c "SET default_transaction_read_only = off" -c "CREATE TABLE mine (id int)"
+    expect:
+      exit: 1
+      stdout: |
+        SET
+      stderr-contains: "permission denied for schema public"
+
+  - id: no-table-to-change
+    claim: >-
+      There is no Northwind table whose rows the login has the right to change.
+    run: docker exec -e PGPASSWORD=Nest-Read-1 scowly-northwind psql -h 127.0.0.1 -U reader -d northwind -tA -c "SELECT count(*) FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace AND has_table_privilege(oid, 'INSERT,UPDATE,DELETE,TRUNCATE')"
+    expect:
+      exit: 0
+      stdout: |
+        0
+
+  - id: temporary-table
+    claim: >-
+      With the read-only default turned off, the login can make a temporary table.
+    run: docker exec -e PGPASSWORD=Nest-Read-1 scowly-northwind psql -h 127.0.0.1 -U reader -d northwind -c "SET default_transaction_read_only = off" -c "CREATE TEMPORARY TABLE mine (id int)"
+    expect:
+      exit: 0
+      stdout: |
+        SET
+        CREATE TABLE
+
   - id: remove
     claim: >-
       When you have finished, this stops the database and removes it.
-    run: docker rm -f scowly-northwind
+    run: docker rm -f -v scowly-northwind
     expect:
       exit: 0
       stdout: |

@@ -6,13 +6,13 @@ Proposed, 2026-12-30, with the first recipe that uses it, `start-a-loaded-postgr
 
 ## Context
 
-ScOWL-Nest publishes PostgreSQL images with a dataset loaded. A recipe that shows one has to start it. Of the three platforms that verify runs on, only Linux runs Linux containers on GitHub.
+ScOWL-Nest publishes PostgreSQL images with a dataset loaded. A recipe that shows one has to start it. On GitHub, Linux runs Linux containers, macOS runs them in the virtual machine that the workflow starts for SQL Server, and Windows does not.
 
 ## Decision
 
 1. **`needs: [docker]`** says so. Without Docker that runs Linux containers, verify says `not run` and writes no result, as in ADR-0006.
 2. **The recipe starts and removes its own container**, under a name of its own, on the loopback address only.
-3. **The rule of three platforms does not change**, so such a recipe is shown as partial: run on Linux, not on macOS or Windows.
+3. **The rule of three platforms does not change**, so such a recipe is shown as partial: it is not run on Windows.
 
 ## Consequences
 

@@ -9,7 +9,7 @@ SELECT ?country (COUNT(?customer) AS ?customers) WHERE {
   ?customer a nw:Customer ; nw:country ?country
 } GROUP BY ?country ORDER BY DESC(?customers) ?country LIMIT 3
 EOF
-docker rm -f scowly-northwind
+docker rm -f -v scowly-northwind
 docker run -d --name scowly-northwind -p 127.0.0.1:8080:5432 ghcr.io/stewartscottrogers/scowl-nest:postgres-northwind-26d430efbc35
 docker exec scowly-northwind bash -c "until pg_isready -q -h 127.0.0.1; do sleep 1; done"
 curl -sSfL --retry 3 --create-dirs -o ontology/company.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/8ee9fc8f97f43ba9a813e29f45ed740bf289b6df/Ontologies/northwind/ontology/company.ttl

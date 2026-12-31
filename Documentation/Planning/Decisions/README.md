@@ -13,7 +13,7 @@ Architecture decision records for the ScOWLy repository. One file per decision, 
 - [ADR-0007](ADR-0007-database-engines-to-come.md) - Database Engines to Come is a third list, for what ScOWL-Nest may add.
 - [ADR-0008](ADR-0008-recipes-that-download.md) - A recipe may download a public database or a shared ontology, at a fixed version.
 - [ADR-0009](ADR-0009-recipes-that-install.md) - The book follows ScOWL's NuGet packages, and a recipe that installs gets a home folder of its own.
-- [ADR-0010](ADR-0010-recipes-that-need-docker.md) - A recipe may start a container; it runs on Linux only.
+- [ADR-0010](ADR-0010-recipes-that-need-docker.md) - A recipe may start a container; it is not run on Windows.
 - [ADR-0010](ADR-0010-variables-in-a-solution.md) - A solution that needs environment variables shows the lines that set them.
 
 ## Inherited

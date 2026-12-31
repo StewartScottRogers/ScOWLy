@@ -40,12 +40,6 @@ jobs:
         run: python Book/build/fetch_pins.py --out programs/pins --scowl-src programs/ScOWL --mcp --github-env
       # A throwaway PostgreSQL for the recipes that need one (ADR-0006), of another version on each platform: the
       # Linux and Windows computers have one, and macOS downloads it. If this fails, those recipes are not run.
-      # A recipe that starts a database of ScOWL-Nest (ADR-0010). Only Linux runs Linux containers here.
-      # The image is fetched first, because a line of a recipe has two minutes.
-      - name: Fetch ScOWL-Nest's image
-        if: runner.os == 'Linux'
-        continue-on-error: true
-        run: docker pull -q ghcr.io/stewartscottrogers/scowl-nest:postgres-northwind-26d430efbc35
       - name: Start a PostgreSQL
         continue-on-error: true
         shell: bash
@@ -136,6 +130,12 @@ jobs:
           sqlcmd -C -b -S 127.0.0.1,1433 -U sa -Q "SELECT @@VERSION"
           echo "$HOME/tools/bin" >> "$GITHUB_PATH"
           printf 'SCOWLY_SQLSERVER=127.0.0.1,1433\nSQLCMDPASSWORD=%s\n' "$SQLCMDPASSWORD" >> "$GITHUB_ENV"
+      # A recipe that starts a database of ScOWL-Nest (ADR-0010). Linux has Docker, and macOS has it after the SQL Server step.
+      # The image is fetched first, because a line of a recipe has two minutes.
+      - name: Fetch ScOWL-Nest's image
+        if: runner.os != 'Windows'
+        continue-on-error: true
+        run: docker pull -q ghcr.io/stewartscottrogers/scowl-nest:postgres-northwind-26d430efbc35
       - name: Verify every recipe
         id: verify
         shell: bash
