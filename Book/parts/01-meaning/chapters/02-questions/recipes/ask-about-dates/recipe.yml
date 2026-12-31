@@ -170,6 +170,48 @@ cases:
         order
       stderr-matches: "^$"
 
+  - id: typed-moment
+    claim: >-
+      On that property, a typed date and time compares wrongly. Asked for orders after 2 January and before 31 January begins, the answer is the order of 14:30 on 31 January.
+    run: >-
+      scowl ask --ontology ontology --ontology dates.ttl --database sqlite --connection shop.db --query "PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> SELECT ?order WHERE { ?order <http://example.com/shop/placedMoment> ?when FILTER(?when > '2026-01-02T00:00:00'^^xsd:dateTime && ?when < '2026-01-31T00:00:00'^^xsd:dateTime) }"
+    expect:
+      exit: 0
+      stdout: |
+        order
+        http://example.com/shop/order/12
+
+  - id: day
+    claim: >-
+      DAY takes the day of the month in the same way.
+    run: scowl ask --ontology ontology --ontology dates.ttl --database sqlite --connection shop.db --query "SELECT ?order WHERE { ?order <http://example.com/shop/placedMoment> ?when FILTER(DAY(?when) = 31) } ORDER BY ?order"
+    expect:
+      exit: 0
+      stdout: |
+        order
+        http://example.com/shop/order/10
+        http://example.com/shop/order/12
+
+  - id: datetime-table
+    claim: >-
+      For the next claim, a second database has a DATETIME column, with an order at 01:00 on 1 February, two hours ahead of Universal Time.
+    fixtures:
+      moments.sql: |
+        CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, PlacedAt DATETIME);
+        INSERT OR IGNORE INTO Orders VALUES (17, '2026-02-01 01:00:00+02:00');
+    run: sqlite3 moments.db ".read moments.sql"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: datetime-moment
+    claim: >-
+      There the question compares moments, so the order is found in January.
+    run: scowl ask --ontology ontology --database sqlite --connection moments.db --query-file january.rq
+    expect:
+      exit: 0
+      stdout-matches: "shop/order/17"
+
   - id: now
     claim: >-
       So is NOW, the moment of the question.

@@ -39,7 +39,7 @@ Write `xsd:decimal` there, for whole numbers too. With `xsd:integer`, the fracti
 
 SQLite keeps fractions as approximations, so a difference of 0 can show as a very small number. That was tried by hand.
 
-For all twelve months, this question becomes long. A view with a column for the month is shorter; see <<use-a-database-view-where-an-ontology-file-stops>>.
+For all twelve months, this question becomes long. Group by the month instead, with one line for each; see <<add-up-by-month>>.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
 

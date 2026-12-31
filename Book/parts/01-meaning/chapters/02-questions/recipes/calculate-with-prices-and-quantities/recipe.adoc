@@ -27,7 +27,7 @@ You can say it with the meaning instead: `ex:price a owl:DatatypeProperty ; rdfs
 
 Choose the datatype with care. With `xsd:integer` for a price of 8.50, SQLite leaves out the 50 cents. Three bells come to 24, and no message says so. Use `xsd:decimal` for money.
 
-Other number types of XML Schema work too: with `xsd:float` for the price and `xsd:int` for the quantity, the totals are the same.
+Narrower number types work too: with `xsd:float` for the price and `xsd:int` for the quantity, the totals are the same.
 
 `+`, `-`, `*` and `/` work, with multiplying and dividing first, and parentheses to change that. They can stand in `BIND`, after `SELECT`, in a `FILTER`, and inside `SUM` and `AVG`; see <<add-up-by-meaning>>.
 

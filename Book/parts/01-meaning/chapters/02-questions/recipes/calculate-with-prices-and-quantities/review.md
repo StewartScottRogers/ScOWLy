@@ -34,3 +34,5 @@ By a separate agent, which did not write the recipe, 2026-12-28, against ScOWL 0
 Also tried, with right answers: negative numbers, `?a-1` and `?a -1` without spaces, `-?a`, division from left to right, `HAVING` with a calculation, sorting by the name of a result, 0.1 + 0.2 as `xsd:decimal`, and 4,000,000,000 doubled. Above about 9 quintillion, a whole number becomes a rounded one.
 
 Not tried: Linux, macOS, PostgreSQL, SQL Server and `run.ps1`.
+
+2026-12-30, review of the move to 0.4.0-preview.2 (separate reviewer): "Other number types of XML Schema work too" claimed more than the case shows; now "Narrower number types", as tried.

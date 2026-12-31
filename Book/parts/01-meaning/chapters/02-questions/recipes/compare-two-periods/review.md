@@ -40,3 +40,5 @@ Checked and right:
 Things to know, and no findings: with `rr:datatype xsd:date` on `PlacedOn`, the question finds nothing, with exit code 0. The recipe says that the days are texts. A date such as `2026-2-3` is in neither month, and the linked recipe on dates explains that.
 
 Not tried: Linux, macOS, PostgreSQL and SQL Server.
+
+2026-12-30, review of the move to 0.4.0-preview.2 (separate reviewer): the twelve-months paragraph still sent the reader to a view; it now points to grouping by month with `SUBSTR` (add-up-by-month).
