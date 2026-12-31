@@ -1135,4 +1135,4 @@ recipes:
   - ask
   task: You want to write ontology files for your own tables, and you want to see how a finished set of them is put together.
   batch: part-1
-  status: drafted
+  status: accepted
