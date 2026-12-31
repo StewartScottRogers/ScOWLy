@@ -19,7 +19,7 @@ include::.generated/solution.adoc[]
 
 You need the .NET 10 software development kit (SDK) and `curl`, and no database server. `ScOWLy.Nest.DuckDb` holds loaded DuckDB files, and copies them beside the built program. Contoso is a made-up electronics retailer.
 
-ScOWL does not carry DuckDB{apos}s own library. It looks for it beside the program, and then on the `PATH` on Windows or in `/usr/local/lib` elsewhere; see <<duckdb-install>>. The `DuckDB.NET.Bindings.Full` package brings the library, and `UseCurrentRuntimeIdentifier` puts it beside the program.
+ScOWL does not carry DuckDB{apos}s own library. It looks for the library beside the program first, and then where an installed one may be; to install DuckDB yourself, see <<duckdb-install>>. The `DuckDB.NET.Bindings.Full` package brings the library, and `UseCurrentRuntimeIdentifier` puts it beside the program.
 
 Without the package, and with no DuckDB installed, the answer is this message and exit code 1. This second program shows it:
 
@@ -29,6 +29,8 @@ include::add-up-units-by-category-in-duckdb-without-library.cs[]
 ----
 
 The ontology files come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>. They are written in the Web Ontology Language (OWL), and link to the tables in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. The question is in SPARQL; see <<sparql11>>.
+
+`--ontology`, `--database`, `--connection` and `--query-file` name the ontology folder, the kind of database, the DuckDB file and the question.
 
 One category is `"Cameras and camcorders "`, with a space at the end, and DuckDB counts the space. It tells capitals from small letters too, so use `LCASE` for a name that a person typed.
 

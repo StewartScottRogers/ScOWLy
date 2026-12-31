@@ -7,7 +7,7 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-A customer gives a name at the counter, and you want the record, however the name is typed. The data is in MySQL.
+A customer gives a name at the counter, and you want the record, whatever capitals the name is typed with. The data is in MySQL.
 
 ==== Solution
 
@@ -21,13 +21,13 @@ You need Docker running Linux containers, and `curl`. The image is ScOWL-Nest{ap
 
 The question is in SPARQL, a language for questions; see <<sparql11>>. ScOWL lets the database compare values by its own rules. This MySQL database ignores capitals and accents, so `irby` finds `IRBY`; see <<mysql-collation>>. It does not ignore a space at the end.
 
-`CONTAINS` is different: it always tells capitals from small letters. To search for a part of a name, put `LCASE` around the column and type the part in small letters. Do not expect other databases to treat `=` as MySQL does; see <<find-text-that-contains-a-word>>.
+`CONTAINS` is different: it always tells capitals from small letters. To search for a part of a name, put `LCASE` around the column and type the part in small letters. Other databases have other rules: Firebird, for one, keeps capitals apart with `=`; see <<find-artists-without-an-album-in-firebird>>.
 
 `--ontology`, `--database`, `--connection` and `--query-file` say which files, which kind of database, which server and which question. The kind is `mysql`, and the login is in `User ID` and `Password`.
 
 The server is started with `mysqld --datadir=/nest-data`, where the image keeps its data. In Git Bash on Windows, set `MSYS_NO_PATHCONV=1` first, or the path is rewritten. `-p 127.0.0.1:...` keeps the server to your own computer, which matters, because the password is public.
 
-The login `reader` cannot delete rows. `SslMode=verify-full`, which checks the server{apos}s certificate, is refused here, because this test server made its own.
+The login `reader` cannot delete rows. `SslMode=verify-full`, which checks the server{apos}s certificate, is refused here, because this test server made its own. Leave `SslMode` out, as the solution does, to connect to it.
 
 include::.generated/claims.adoc[]
 

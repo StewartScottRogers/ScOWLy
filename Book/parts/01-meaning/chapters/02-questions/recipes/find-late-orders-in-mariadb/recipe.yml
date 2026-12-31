@@ -97,6 +97,15 @@ cases:
         orders
         21
 
+  - id: midnight
+    claim: >-
+      No shipped date and no wanted date in this data has a time of day other than midnight.
+    run: docker exec -e MYSQL_PWD=Nest-Read-1 scowly-northwind-mariadb mariadb -h127.0.0.1 --protocol=TCP -ureader northwind -N -e "SELECT COUNT(*) FROM Orders WHERE TIME(ShippedDate) <> 0 OR TIME(RequiredDate) <> 0"
+    expect:
+      exit: 0
+      stdout: |
+        0
+
   - id: name-as-typed
     claim: >-
       A shipper's name is found with other capitals, and with spaces at the end.

@@ -152,6 +152,14 @@ cases:
       stdout: ""
       stderr-contains: "Table unknown"
 
+  - id: quoted-name
+    claim: >-
+      With double quotes around its name, Firebird's own SQL finds the table.
+    run: docker exec scowly-chinook-firebird bash -c "echo 'SELECT COUNT(*) FROM \"Artist\";' | /opt/firebird/bin/isql -bail -q -user reader -password Nest-Read-1 inet://localhost//nest-data/chinook.fdb"
+    expect:
+      exit: 0
+      stdout-matches: "275"
+
   - id: reader-cannot-create
     claim: >-
       With the login that the recipe uses, a table cannot be made.

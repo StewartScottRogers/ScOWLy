@@ -19,11 +19,13 @@ include::.generated/solution.adoc[]
 
 You need Docker running Linux containers, and `curl`. The image is ScOWL-Nest{apos}s MariaDB 12.3 with Northwind, a small made-up trading company. The words come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>. The question is in SPARQL, a language for questions; see <<sparql11>>.
 
-Late means after the wanted day. Write `>=` and an order that left on the day counts too. Leave the `FILTER` out and you count every order that left.
+Late means after the wanted day. Write `>=` and an order that left on the day counts too. Leave the `FILTER` out and you count every order that left. The solution gives counts, not each shipper{apos}s share of its orders.
 
 An order that has not left has no shipped date, so it is not in any count, however overdue. Find those with `FILTER NOT EXISTS`; see <<find-what-is-missing>>.
 
-This database compares text without regard to capitals or to spaces at the end; see <<mariadb-collation>>.
+Both columns hold a date and a time, and every time here is midnight, so `>` compares days. Look at your own before you trust that.
+
+In this database, `=` ignores capitals and spaces at the end of a text; see <<mariadb-collation>>.
 
 `--ontology`, `--database`, `--connection` and `--query-file` say which files, which kind of database, which server and which question. The kind is `mariadb`.
 

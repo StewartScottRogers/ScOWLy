@@ -19,15 +19,15 @@ include::.generated/solution.adoc[]
 
 You need Docker running Linux containers, and `curl`. The image is ScOWL-Nest{apos}s Firebird 5 with Chinook, a made-up music store. The words come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>.
 
-The question is in SPARQL, a language for questions; see <<sparql11>>. `FILTER NOT EXISTS` keeps the artists for which its pattern matches nothing. Ask for `?name` in place of the count to see who they are.
+The question is in SPARQL, a language for questions; see <<sparql11>>. `FILTER NOT EXISTS` keeps the artists for which its pattern matches nothing. To see who they are, ask for their `ch:name` and select `?name` in place of the count.
 
 `--ontology`, `--database`, `--connection` and `--query-file` say which files, which kind of database, which server and which question. The `Database` setting is the path of the file on the server, not the name of the dataset.
 
-Firebird keeps the capitals in text, so `"queen"` does not find `Queen`. Put `LCASE` around the column. A space at the end makes no difference to `=`; see <<firebird-language>>.
+Firebird keeps the capitals in text, so `"queen"` does not find `Queen`. Put `LCASE` around the column and type the name in small letters. A space at the end makes no difference to `=`; see <<firebird-language>>.
 
 The tables have names with capitals. ScOWL finds them from the ontology as written, but in Firebird{apos}s own Structured Query Language (SQL) you must put such a name in double quotes.
 
-The connection is encrypted, and `SslMode=disable` is refused. `reader` cannot make a table. Keep `-p 127.0.0.1:...`, because the password is public. In Git Bash on Windows, set `MSYS_NO_PATHCONV=1` first.
+This server insists on an encrypted connection, so `SslMode=disable` is refused; leave `SslMode` out. `reader` cannot make a table. Keep `-p 127.0.0.1:...`, because the password is public.
 
 include::.generated/claims.adoc[]
 
