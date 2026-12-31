@@ -181,9 +181,22 @@ cases:
 
   - id: minus
     claim: >-
-      MINUS, another way to say it in SPARQL, is refused with exit code 1.
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store <http://example.com/shop/name> ?name MINUS { ?order <http://example.com/shop/placedBy> ?store } }"
+      MINUS, another way to say it in SPARQL, gives the same store.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store a <http://example.com/shop/Store> ; <http://example.com/shop/name> ?name MINUS { ?order <http://example.com/shop/placedBy> ?store } }"
     expect:
-      exit: 1
-      stdout: ""
-      stderr-contains: "does not support MINUS yet"
+      exit: 0
+      stdout: |
+        name
+        Town Wheels
+
+  - id: minus-other-variable
+    claim: >-
+      With no variable shared with the rest of the question, MINUS takes nothing away, and every store is listed.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store a <http://example.com/shop/Store> ; <http://example.com/shop/name> ?name MINUS { ?order <http://example.com/shop/placedBy> ?shop } } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+        Town Wheels

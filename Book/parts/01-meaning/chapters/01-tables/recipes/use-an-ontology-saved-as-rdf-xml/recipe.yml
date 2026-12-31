@@ -178,7 +178,7 @@ cases:
 
   - id: owl-xml
     claim: >-
-      A .owl file in another format, OWL/XML, ends with exit code 1, and the message says what to do.
+      A .owl file in another format, OWL/XML, ends with exit code 1, and the message says to give it the ending .owx.
     fixtures:
       other.owl: |
         <?xml version="1.0"?>
@@ -189,7 +189,34 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "save it as RDF/XML or Turtle"
+      stderr-contains: "give its name the ending .owx"
+
+  - id: owx
+    claim: >-
+      The same text in a file that ends in .owx is read, and works with the links in Turtle.
+    fixtures:
+      renamed/other.owx: |
+        <?xml version="1.0"?>
+        <Ontology xmlns="http://www.w3.org/2002/07/owl#" ontologyIRI="http://example.com/shop">
+          <Declaration><Class IRI="http://example.com/shop/Store"/></Declaration>
+          <Declaration><Class IRI="http://example.com/shop/Company"/></Declaration>
+          <SubClassOf><Class IRI="http://example.com/shop/Store"/><Class IRI="http://example.com/shop/Company"/></SubClassOf>
+        </Ontology>
+      renamed/tables.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+    run: scowl ask --ontology renamed --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?company a <http://example.com/shop/Company> ; <http://example.com/shop/name> ?name } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
 
   - id: not-linked
     claim: >-

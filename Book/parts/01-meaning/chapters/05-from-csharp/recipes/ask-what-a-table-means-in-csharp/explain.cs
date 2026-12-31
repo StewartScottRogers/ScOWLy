@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 // Says what a class, a table or a property means. Without a name, it lists every class.
 // Run it with: dotnet run explain.cs -- Orders
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.1
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.2
 
 using ScOWL.Api;
 

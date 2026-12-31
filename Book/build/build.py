@@ -442,7 +442,7 @@ TO_COME = {
         "intro": "Database engines that ScOWL-Nest may add. https://github.com/StewartScottRogers/ScOWL-Nest[ScOWL-Nest] starts loaded, "
                  "throwaway databases to test with. Today it has SQL Server, PostgreSQL, MariaDB, MySQL, Firebird, Oracle Database Free, SQLite and DuckDB. "
                  "These are candidates: none is built, chosen or scheduled, and none was run for this list.\n\n"
-                 "This list is not about what ScOWL can read. ScOWL reads SQL Server, PostgreSQL and SQLite only, "
+                 "This list is not about what ScOWL can read. ScOWL reads all eight engines that ScOWL-Nest has, "
                  "and the databases that it might read later are in <<_features_to_come>>.",
         "order": "those that can wait",
         "standard": "License", "rank": "The rank says what to build first.",
@@ -544,8 +544,8 @@ def to_come_appendix(kind):
 
 # What can be downloaded: references/downloads.yml. build.py's appendix and site.py's contents both read it from here.
 DOWNLOADS_TITLE = "Docker Images and NuGet Packages"
-DOWNLOADS_ENGINES = [("postgres", "PostgreSQL", True), ("sqlserver", "SQL Server", True), ("mariadb", "MariaDB", False),
-                     ("mysql", "MySQL", False), ("firebird", "Firebird", False), ("oracle", "Oracle Database Free", False)]
+DOWNLOADS_ENGINES = [("postgres", "PostgreSQL", True), ("sqlserver", "SQL Server", True), ("mariadb", "MariaDB", True),
+                     ("mysql", "MySQL", True), ("firebird", "Firebird", True), ("oracle", "Oracle Database Free", True)]
 NEST = "https://github.com/StewartScottRogers/ScOWL-Nest"
 SIGN_IN = "gh auth token | docker login ghcr.io -u StewartScottRogers --password-stdin"
 

@@ -216,7 +216,7 @@ cases:
 
   - id: other-datatype
     claim: >-
-      With xsd:float in rr:datatype, every total is empty, and no message says so.
+      The narrower number types, such as xsd:float for the price and xsd:int for the quantity, give the same totals.
     fixtures:
       float.ttl: |
         @prefix ex: <http://example.com/shop/> .
@@ -229,28 +229,28 @@ cases:
             rr:predicateObjectMap [ rr:predicate ex:order ; rr:objectMap [ rr:column "OrderID" ] ] ;
             rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:column "Product" ] ] ;
             rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "UnitPrice" ; rr:datatype xsd:float ] ] ;
-            rr:predicateObjectMap [ rr:predicate ex:quantity ; rr:objectMap [ rr:column "Quantity" ; rr:datatype xsd:integer ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:quantity ; rr:objectMap [ rr:column "Quantity" ; rr:datatype xsd:int ] ] ;
             rr:predicateObjectMap [ rr:predicate ex:discount ; rr:objectMap [ rr:column "Discount" ; rr:datatype xsd:decimal ] ] .
     run: scowl ask --ontology ontology/meaning.ttl --ontology float.ttl --database sqlite --connection shop.db --query-file line-totals.rq
     expect:
       exit: 0
       stdout: |
         product,total
-        Bell,
-        Helmet,
-        Lamp,
-        Road Bicycle,
+        Bell,25.5
+        Helmet,280
+        Lamp,0
+        Road Bicycle,500
       stderr-matches: "^$"
 
   - id: other-datatype-sum
     claim: >-
-      SUM of the calculation then gives 0.
+      SUM of the calculation is right with them too.
     run: scowl ask --ontology ontology/meaning.ttl --ontology float.ttl --database sqlite --connection shop.db --query "SELECT (SUM(?price * ?quantity) AS ?total) WHERE { ?line <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity }"
     expect:
       exit: 0
       stdout: |
         total
-        0
+        805.5
       stderr-matches: "^$"
 
   - id: missing
@@ -277,14 +277,14 @@ cases:
         755
       stderr-matches: "^$"
 
-  - id: missing-union
+  - id: missing-zero
     claim: >-
-      With UNION, the lines without a discount get a calculation of their own, and the sum is complete.
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (SUM(?total) AS ?sum) WHERE { { ?line <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity ; <http://example.com/shop/discount> ?discount BIND(?price * ?quantity - ?discount AS ?total) } UNION { ?line <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity FILTER NOT EXISTS { ?line <http://example.com/shop/discount> ?discount } BIND(?price * ?quantity AS ?total) } }"
+      COALESCE subtracts 0 where there is no discount, and the sum is complete.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (SUM(?price * ?quantity - COALESCE(?discount, 0)) AS ?total) WHERE { ?line <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity OPTIONAL { ?line <http://example.com/shop/discount> ?discount } }"
     expect:
       exit: 0
       stdout: |
-        sum
+        total
         780.5
 
   - id: divide
@@ -335,12 +335,25 @@ cases:
 
   - id: round
     claim: >-
-      ROUND is refused with exit code 1.
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?product ?whole WHERE { ?line <http://example.com/shop/product> ?product ; <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity BIND(ROUND(?price) AS ?whole) }"
+      ROUND gives the nearest whole number. The bells come to 25.5, which becomes 26.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?product (ROUND(?price * ?quantity) AS ?whole) WHERE { ?line <http://example.com/shop/product> ?product ; <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity } ORDER BY ?product"
+    expect:
+      exit: 0
+      stdout: |
+        product,whole
+        Bell,26
+        Helmet,280
+        Lamp,0
+        Road Bicycle,500
+
+  - id: round-total
+    claim: >-
+      A total inside ROUND is refused with exit code 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (ROUND(SUM(?price * ?quantity)) AS ?whole) WHERE { ?line <http://example.com/shop/price> ?price ; <http://example.com/shop/quantity> ?quantity }"
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "does not support ROUND yet"
+      stderr-contains: "does not support SUM"
 
   - id: sort
     claim: >-

@@ -91,3 +91,41 @@ cases:
       exit: 2
       stdout: |
         Give a month, such as 2026-01.
+
+  - id: offset
+    claim: >-
+      For this claim, one order has a time with an offset. The program prints it as it is stored.
+    run: sqlite3 shop.db "INSERT INTO Orders VALUES (17, '2026-06-30 23:30:00+02:00')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: offset-printed
+    claim: >-
+      The order is in June, with the time 23:30, on a computer in any time zone.
+    program: orders-of-month.cs
+    args: ["2026-06"]
+    expect:
+      exit: 0
+      stdout: |
+        30 June 2026, 23:30
+        Orders: 1
+
+  - id: timestamp-column
+    claim: >-
+      For the next claim, the column is a TIMESTAMP, and an order is placed at 01:00 on 1 July, two hours ahead of Universal Time.
+    run: sqlite3 shop.db "DROP TABLE Orders; CREATE TABLE Orders (OrderID INTEGER PRIMARY KEY, PlacedAt TIMESTAMP); INSERT INTO Orders VALUES (18, '2026-07-01 01:00:00+02:00')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: moments
+    claim: >-
+      There the question compares moments, so the order is listed for June.
+    program: orders-of-month.cs
+    args: ["2026-06"]
+    expect:
+      exit: 0
+      stdout: |
+        1 July 2026, 01:00
+        Orders: 1

@@ -28,3 +28,5 @@ By a separate agent, which did not write the recipe, 2026-12-28, against ScOWL a
 Not tried: Linux, macOS and SQL Server.
 
 After the verdict, the writer made the changes that the open findings ask for. Nothing else changed.
+
+2026-12-30, review of the move to 0.4.0-preview.2 (separate reviewer): added a warning that a typed `xsd:dateTime` literal compares wrongly on the SQLite text column; added cases for it, for `DAY`, and for the `DATETIME` column sentence.

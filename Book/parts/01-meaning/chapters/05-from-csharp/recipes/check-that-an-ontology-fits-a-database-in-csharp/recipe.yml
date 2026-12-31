@@ -83,7 +83,7 @@ cases:
     expect:
       exit: 2
       stdout: |
-        Not started. The check could not be made: scowl check: nowhere: no reader for '' files. Supported formats: Turtle (.ttl), RDF/XML (.rdf .owl).
+        Not started. The check could not be made: scowl check: nowhere: no reader for '' files. Supported formats: Turtle (.ttl), RDF/XML (.rdf .owl), OWL/XML (.owx).
 
   - id: no-links
     claim: >-

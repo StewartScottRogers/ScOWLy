@@ -15,12 +15,12 @@ cases:
   - id: solution
     role: solution
     claim: >-
-      scowl status says which ontology formats and databases this copy can read, and that it only reads.
+      scowl status says which ontology formats this copy reads and that it only reads, and names three databases.
     run: scowl status
     expect:
       exit: 0
       stdout: |
-        ScOWL is an early version. It reads Turtle and RDF/XML files and answers a small part of SPARQL from SQL Server, PostgreSQL and SQLite, read-only.
+        ScOWL is an early version. It reads Turtle, RDF/XML and OWL/XML files and answers a small part of SPARQL from SQL Server, PostgreSQL and SQLite, read-only.
 
   - id: version
     claim: The --version option prints the version.
@@ -28,7 +28,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        scowl 0.4.0-preview.1
+        scowl 0.4.0-preview.2
 
   - id: help
     claim: The --help option lists the four commands.
@@ -77,27 +77,39 @@ cases:
     expect:
       exit: 0
       stdout: |
-        ScOWL is an early version. It reads Turtle and RDF/XML files and answers a small part of SPARQL from SQL Server, PostgreSQL and SQLite, read-only.
+        ScOWL is an early version. It reads Turtle, RDF/XML and OWL/XML files and answers a small part of SPARQL from SQL Server, PostgreSQL and SQLite, read-only.
+
+  - id: databases
+    claim: >-
+      Asked for a kind of database that it does not have, scowl lists all that it has, eight of them, with exit code 2.
+    fixtures:
+      meaning.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+        ex:Store a owl:Class .
+    run: scowl check --ontology meaning.ttl --database none --connection none
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Supported: sqlserver, sqlite, postgresql, mysql, mariadb, oracle, firebird, duckdb."
+
+  - id: formats
+    claim: A file with an ending that scowl cannot read is refused with exit code 1, and the message lists the endings that it can.
+    fixtures:
+      meaning.xml: |
+        <?xml version="1.0"?>
+    run: scowl describe --ontology meaning.xml
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Supported formats: Turtle (.ttl), RDF/XML (.rdf .owl), OWL/XML (.owx)."
 
   - id: missing-part
     claim: >-
-      A question with MINUS, a part of SPARQL that this copy does not have, ends with exit code 1 and a message that names it, before an ontology or a database is opened.
-    run: scowl ask --ontology none.ttl --database sqlite --connection none.db --query "SELECT ?t WHERE { ?o <http://example.com/total> ?t MINUS { ?o <http://example.com/total> 1 } }"
+      A question with ASK, a part of SPARQL that this copy does not have, ends with exit code 1 and a message that names it, before an ontology or a database is opened.
+    run: scowl ask --ontology none.ttl --database sqlite --connection none.db --query "ASK { ?o <http://example.com/total> ?t }"
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "does not support MINUS yet"
-
-  - id: owl-xml
-    claim: A .owl file in the format OWL/XML, which status does not name, is refused with exit code 1.
-    fixtures:
-      meaning.owl: |
-        <?xml version="1.0"?>
-        <Ontology xmlns="http://www.w3.org/2002/07/owl#" ontologyIRI="http://example.com/shop">
-          <Declaration><Class IRI="http://example.com/shop/Store"/></Declaration>
-        </Ontology>
-    run: scowl describe --ontology meaning.owl
-    expect:
-      exit: 1
-      stdout: ""
-      stderr-contains: "If this file is OWL/XML, save it as RDF/XML or Turtle"
+      stderr-contains: "does not support ASK yet"

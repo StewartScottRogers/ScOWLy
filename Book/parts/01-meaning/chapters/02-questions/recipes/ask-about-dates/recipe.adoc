@@ -23,7 +23,7 @@ For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its 
 
 The tempting question ends with `?when <= '2026-01-31'`. The orders here have a time as well as a date, and an order placed at 14:30 that day is later than the day alone. It is left out, and no message says so.
 
-SQLite has no type for dates. The dates here are text, and `scowl` compares them letter by letter. That is right as long as every date is written in one way, with the year first and with its zeros.
+SQLite has no type for dates. The column here is `TEXT`, and `scowl` compares the dates letter by letter. That is right as long as every date is written in one way, with the year first and with its zeros. A column declared `TIMESTAMP` or `DATETIME` is compared as a moment; see <<scowl-readme>>.
 
 If your column holds numbers, such as the seconds since 1970, the solution finds nothing. That was tried by hand.
 
@@ -35,7 +35,13 @@ For one month, `STRSTARTS(STR(?when), '2026-01')` is shorter. It looks at the st
 
 An order without a date is in no period, so the orders of all months can come to fewer than the orders. `FILTER NOT EXISTS` finds the ones that are left; see <<find-what-is-missing>>.
 
-`scowl` has no functions for dates. `YEAR` and `NOW` are refused with exit code 1. For "today" or "last week", work out the date first and write it in the question. For what `scowl` supports, see <<scowl-readme>>.
+`YEAR`, `MONTH` and `DAY` work on a property that the ontology files call an `xsd:date` or an `xsd:dateTime`. On another one, the exit code is 1. Here `dates.ttl` links the column a second time, with `rr:datatype xsd:dateTime`, and `YEAR` and `MONTH` then find January.
+
+Give the datatype to a property of its own. On that one, the comparison of the Solution, with two plain days, finds nothing, and no message says so.
+
+A date with a time in the question, typed as `xsd:dateTime`, is no cure on this column. The texts have a space where that form has a `T`, and the order of 14:30 on 31 January counts as before midnight that day.
+
+`scowl` has no `NOW`: it is refused with exit code 1. For "today" or "last week", work out the date first and write it in the question.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
 

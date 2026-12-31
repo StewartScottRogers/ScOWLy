@@ -20,12 +20,9 @@ fixtures:
     - Look at isError in every result. If it is true, read the message and ask in another way.
     - ask gives at most 200 answers. For a number or a sum, use COUNT and SUM in the question.
     - Do not write a SELECT inside a question. Ask two questions.
-    - Do not write MINUS. For things that lack something, write FILTER NOT EXISTS.
     - Do not write FILTER EXISTS. Write what must exist as a part of the question, with SELECT DISTINCT, and ask for the thing itself as well as its name. To count, write COUNT(DISTINCT ...) with the thing.
-    - Do not write VALUES. For a few things that are named, write FILTER with IN.
     - Do not write ASK. For whether there is any, write SELECT with COUNT.
-    - Do not write IF. To give each thing a word, such as large or small, write one part for each word, with its own FILTER and BIND, and put UNION between the parts. No two parts may fit the same thing.
-    - Do not write COALESCE. Write OPTIONAL, and read an empty place as missing.
+    - Do not write IF around COUNT or SUM. Ask for the number, and choose the word yourself.
     - Do not write a path with a slash. Write one step at a time, with a variable between them.
     - Do not write a function or a calculation in ORDER BY. Give it a name, with AS after SELECT or with BIND, and sort by the name.
   shop.sql: |
@@ -69,12 +66,9 @@ cases:
     expect:
       exit: 0
       stdout: |
-        MINUS: refused, instead: answered
         FILTER EXISTS: refused, instead: answered
-        VALUES: refused, instead: answered
         ASK: refused, instead: answered
-        IF: refused, instead: answered
-        COALESCE: refused, instead: answered
+        IF around a sum: refused, instead: answered
         a path: refused, instead: answered
         a function in ORDER BY: refused, instead: answered
         a count in ORDER BY: refused, instead: answered
@@ -83,10 +77,10 @@ cases:
     claim: >-
       The message for a refused form names it, and says where it is.
     program: call.cs
-    args: ["ask", "SELECT ?s WHERE { ?s <http://example.com/shop/name> ?n MINUS { ?o <http://example.com/shop/placedBy> ?s } }"]
+    args: ["ask", "SELECT ?s WHERE { ?s <http://example.com/shop/name> ?n FILTER EXISTS { ?o <http://example.com/shop/placedBy> ?s } }"]
     expect:
       exit: 0
-      stdout-matches: "^isError: true[\\s\\S]*column [0-9]+[\\s\\S]*MINUS"
+      stdout-matches: "^isError: true[\\s\\S]*column [0-9]+[\\s\\S]*EXISTS"
 
   - id: describe
     claim: >-
@@ -114,3 +108,12 @@ cases:
     expect:
       exit: 0
       stdout-matches: "^isError: true"
+
+  - id: now-answered
+    claim: >-
+      MINUS, VALUES, IF and COALESCE are answered, so no rule forbids them.
+    program: call.cs
+    args: ["ask", "SELECT ?n (IF(COALESCE(?n, 'x') = 'x', 'no', 'yes') AS ?named) WHERE { VALUES ?n { 'Hill Bikes' 'Town Wheels' } ?s <http://example.com/shop/name> ?n MINUS { ?o <http://example.com/shop/placedBy> ?s } }"]
+    expect:
+      exit: 0
+      stdout-matches: "^isError: false[\\s\\S]*Town Wheels,yes"

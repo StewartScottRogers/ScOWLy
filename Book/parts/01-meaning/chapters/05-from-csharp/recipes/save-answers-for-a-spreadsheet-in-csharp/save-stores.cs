@@ -2,7 +2,7 @@
 // Saves the answers to a question as a file that a spreadsheet program opens without changing the texts.
 // Run it with: dotnet run save-stores.cs
 // An argument is another question file.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.1
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.2
 
 using System.Globalization;
 using System.Text;

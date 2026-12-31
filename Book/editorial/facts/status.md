@@ -20,3 +20,5 @@ No tool.
 
 ## Recipes
 find-out-what-your-scowl-can-do, install-scowl
+
+Since 0.4.0-preview.2 (2026-12-30): eight databases, OWL/XML, `MINUS`, `VALUES`, `IF`, `COALESCE`, date parts and every XSD number type. Lines above that say otherwise are about an older version; try them again before claiming them.

@@ -23,7 +23,7 @@ The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself.
 
 The question is in SPARQL; see <<sparql11>>. It asks from the first day, up to and not including the first day of the next month. So an order of the last afternoon is found. For why `<=` and the last day do not work, see <<ask-about-dates>>.
 
-`scowl` has no functions for dates. C# has them, so the program does that part. `AddMonths(1)` knows how long each month is, and goes from December to January of the next year.
+`scowl` can take the year or the month out of a date, see <<ask-about-dates>>, but cannot add a month to one. C# can, so the program does that part. `AddMonths(1)` knows how long each month is, and goes from December to January of the next year.
 
 For last month, start from today: `DateOnly.FromDateTime(DateTime.Today).AddMonths(-1)`, and take day 1 of it. That was not tried here, because the answer changes with the day.
 
@@ -31,13 +31,15 @@ For last month, start from today: `DateOnly.FromDateTime(DateTime.Today).AddMont
 
 `TryParseExact` takes a year and a month with all their digits, and nothing else. What a person typed never reaches the question. Only a date that the program wrote does, so it needs no backslashes; compare <<find-text-that-contains-a-word-in-csharp>>.
 
-`--format json` asks for JavaScript Object Notation (JSON), in the form for answers to SPARQL; see <<sparql-json>>. A date arrives as a text, and `DateTime.Parse` makes a `DateTime` of it. It has no time zone here, because the table has none.
+`--format json` asks for JavaScript Object Notation (JSON), in the form for answers to SPARQL; see <<sparql-json>>. A date arrives as a text. `DateTimeOffset.Parse` reads it, with its offset if it has one, such as `+02:00`. The program prints the time as it is stored.
 
-If your dates have a time zone, this program is not right for them. The question compares them as they are written, and `DateTime.Parse` changes them to this computer{apos}s time. That was tried by hand.
+`AssumeUniversal` gives a time without an offset the offset of Universal Time (UTC), so the digits stay the same on every computer. `DateTime.Parse` would change a time with an offset to the computer{apos}s own time.
+
+In the `TEXT` column here, the question compares the dates as they are written. In a `TIMESTAMP` column, SQLite compares moments, and takes a time without an offset for UTC. An order at 01:00 on 1 July, at `+02:00`, is then listed for June.
 
 For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its word for `placedAt`. The dates in the table must all be written with the year first and with their zeros, because SQLite compares them as text; see <<ask-about-dates>>. An order without a date is in no month; see <<find-what-is-missing-in-csharp>>.
 
-This recipe was run on SQLite only, where the dates are text. A column declared as `TIMESTAMP` and the other calendars were tried by hand.
+This recipe was run on SQLite only, where the dates are text. The other calendars were tried by hand.
 
 include::.generated/claims.adoc[]
 

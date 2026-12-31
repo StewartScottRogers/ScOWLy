@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 // Prints the orders that came in since the last run, and writes down the number of the last one.
 // Run it with: dotnet run new-orders.cs
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.1
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.2
 
 using System.Globalization;
 using System.Text.Json;

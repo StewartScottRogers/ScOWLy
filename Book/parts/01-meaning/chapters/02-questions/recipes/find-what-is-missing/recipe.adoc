@@ -37,7 +37,7 @@ An order can lack its store in two ways. One order has nothing in that column. A
 
 Without the names, `COUNT(?store)` tells you how many there are; see <<add-up-by-meaning>>.
 
-SPARQL has another word for this, `MINUS`. `scowl` refuses it with a message and exit code 1. For what it supports, see <<scowl-readme>>.
+SPARQL has another word for this, `MINUS`, and here it gives the same store. The two differ when you mistype the variable. With `?shop` inside `MINUS`, nothing is shared with the rest of the question, nothing is taken away, and every store is listed. For what `scowl` supports, see <<scowl-readme>>.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
 

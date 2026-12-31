@@ -7,7 +7,7 @@ protocols: [ask]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
 exit-codes: [0, 1]
-references: [sparql11, sqlite-cli, sqlite-view]
+references: [sparql11, sqlite-cli]
 
 fixtures:
   shop.sql: |
@@ -17,8 +17,6 @@ fixtures:
     INSERT OR IGNORE INTO Orders VALUES
       (10, 1, '2026-01-10', 100), (11, 2, '2026-01-31', 250), (12, 1, '2026-02-03', 80),
       (13, 1, '2026-02-20', NULL), (14, 2, '2026-04-01', 60), (15, 2, NULL, 500);
-    DROP VIEW IF EXISTS OrderMonth;
-    CREATE VIEW OrderMonth AS SELECT OrderID, substr(PlacedOn, 1, 7) AS Month FROM Orders;
   ontology/tables.ttl: |
     @prefix ex:  <http://example.com/shop/> .
     @prefix rr:  <http://www.w3.org/ns/r2rml#> .
@@ -35,16 +33,12 @@ fixtures:
         rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
         rr:predicateObjectMap [ rr:predicate ex:placedOn ; rr:objectMap [ rr:column "PlacedOn" ] ] ;
         rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ; rr:datatype xsd:integer ] ] .
-
-    ex:MonthView
-        rr:logicalTable [ rr:tableName "OrderMonth" ] ;
-        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ] ;
-        rr:predicateObjectMap [ rr:predicate ex:month ; rr:objectMap [ rr:column "Month" ] ] .
   months.rq: |
     PREFIX ex: <http://example.com/shop/>
     SELECT ?month (COUNT(?order) AS ?orders) (SUM(?total) AS ?sum) WHERE {
-      ?order ex:month ?month
+      ?order ex:placedOn ?day
       OPTIONAL { ?order ex:total ?total }
+      BIND(SUBSTR(?day, 1, 7) AS ?month)
     } GROUP BY ?month ORDER BY ?month
 
 setup:
@@ -70,7 +64,7 @@ cases:
     fixtures:
       with-total.rq: |
         PREFIX ex: <http://example.com/shop/>
-        SELECT ?month (COUNT(?order) AS ?orders) WHERE { ?order ex:month ?month ; ex:total ?total } GROUP BY ?month ORDER BY ?month
+        SELECT ?month (COUNT(?order) AS ?orders) WHERE { ?order ex:placedOn ?day ; ex:total ?total BIND(SUBSTR(?day, 1, 7) AS ?month) } GROUP BY ?month ORDER BY ?month
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file with-total.rq
     expect:
       exit: 0
@@ -87,8 +81,9 @@ cases:
       by-store.rq: |
         PREFIX ex: <http://example.com/shop/>
         SELECT ?name ?month (SUM(?total) AS ?sum) WHERE {
-          ?order ex:month ?month ; ex:placedBy ?store . ?store ex:name ?name
+          ?order ex:placedOn ?day ; ex:placedBy ?store . ?store ex:name ?name
           OPTIONAL { ?order ex:total ?total }
+          BIND(SUBSTR(?day, 1, 7) AS ?month)
         } GROUP BY ?store ?name ?month ORDER BY ?name ?month
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file by-store.rq
     expect:
@@ -100,22 +95,37 @@ cases:
         Lake Cycles,2026-01,250
         Lake Cycles,2026-04,60
 
-  - id: substr
+  - id: year-and-month
     claim: >-
-      SUBSTR in the question is refused, with exit code 1.
+      With a property that is linked as an xsd:date, YEAR and MONTH give the two numbers, and can be grouped by.
     fixtures:
-      substr.rq: |
-        PREFIX ex: <http://example.com/shop/>
-        SELECT ?month WHERE { ?order ex:placedOn ?day BIND(SUBSTR(?day, 1, 7) AS ?month) }
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file substr.rq
-    expect:
-      exit: 1
-      stdout: ""
-      stderr-contains: "does not support SUBSTR"
+      dates.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-  - id: month
+        ex:DateTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:placedDate ; rr:objectMap [ rr:column "PlacedOn" ; rr:datatype xsd:date ] ] .
+      year-month.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?year ?month (COUNT(?order) AS ?orders) WHERE {
+          ?order ex:placedDate ?day
+          BIND(YEAR(?day) AS ?year) BIND(MONTH(?day) AS ?month)
+        } GROUP BY ?year ?month ORDER BY ?year ?month
+    run: scowl ask --ontology ontology --ontology dates.ttl --database sqlite --connection shop.db --query-file year-month.rq
+    expect:
+      exit: 0
+      stdout: |
+        year,month,orders
+        2026,1,2
+        2026,2,2
+        2026,4,1
+
+  - id: month-untyped
     claim: >-
-      So is MONTH.
+      Without that datatype, MONTH is refused with exit code 1.
     fixtures:
       month.rq: |
         PREFIX ex: <http://example.com/shop/>
@@ -124,7 +134,7 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "does not support MONTH"
+      stderr-contains: "only with values that the ontology files call dates"
 
   - id: no-day
     claim: >-

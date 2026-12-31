@@ -7,7 +7,7 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-You ask your AI agent which stores never ordered. Its first question uses a word that ScOWL does not support, and you want it to recover instead of giving up.
+You ask your AI agent which stores never ordered. Its first question uses a form that ScOWL does not support, and you want it to recover instead of giving up.
 
 ==== Solution
 
@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 To run it you need the .NET 10 software development kit (SDK) and `scowl-mcp` on your `PATH`, and `sqlite3` for the example database; see <<sqlite-cli>>. For the settings of a real agent, see <<ask-a-database-by-meaning-from-an-agent>>.
 
-The program sends two questions to the `ask` tool. `minus.rq` and `not-exists.rq` ask the same thing in the language SPARQL; see <<sparql11>>. Many people would write the first, and so may an AI model. `scowl-mcp` does not support `MINUS`, and says so: the result is marked as an error, and the message names the word and its place.
+The program sends two questions to the `ask` tool. `exists.rq` and `not-exists.rq` ask the same thing in the language SPARQL; see <<sparql11>>. SPARQL allows both, and an AI model may write either. `scowl-mcp` does not support the first, `!EXISTS`, and says so: the result is marked as an error, and the message names the word and its place.
 
 So look at the mark on every result before you use its text. The program tries the next question only when it sees an error. An error can have another cause, such as a wrong path, so an agent must read the message.
 

@@ -115,8 +115,8 @@ recipes:
   protocols:
   - ask
   - check
-  task: You want to ask for something that no column holds, such as a sum or a fixed value, and an ontology file cannot say
-    it.
+  task: You want to ask for something that no column holds, such as a sum, or a word for a group of sums, and an ontology
+    file cannot say it.
   batch: part-1
   status: accepted
 - key: link-a-table-that-joins-two-others

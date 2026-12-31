@@ -7,7 +7,7 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-You want to ask for something that no column holds: a value that is the same for all, a sum, or a name for a group, such as "large". An ontology file links columns, and `scowl` refuses SQL and fixed values in it.
+You want to ask for something that no column holds, such as a sum, or a name for a group of sums, such as "large". You want every question to find it, and `scowl` refuses SQL in an ontology file.
 
 ==== Solution
 
@@ -19,7 +19,7 @@ include::.generated/solution.adoc[]
 
 The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. A view is a `SELECT` with a name, kept in the database; see <<sqlite-view>>.
 
-`rr:tableName` takes the name of a view as well as that of a table. The language of that file, the RDB to RDF Mapping Language (R2RML), also has `rr:sqlQuery` and `rr:constant` for this; see <<r2rml>>. `scowl` supports neither yet.
+`rr:tableName` takes the name of a view as well as that of a table. The language of that file, the RDB to RDF Mapping Language (R2RML), can also hold a query, with `rr:sqlQuery`; see <<r2rml>>. `scowl` refuses that, so that no SQL from a file reaches the database. A view is the way to have the query.
 
 The view here does three things. `'NL' AS Country` is a fixed value. `SUM` adds up the orders, and `LEFT JOIN` with `COALESCE` keeps a store without orders, with 0. `CASE` turns the sum into a word.
 
@@ -33,9 +33,11 @@ A view keeps no copy. The database works it out for each question, so a new orde
 
 Whoever makes the view must be allowed to change the database, and `scowl` never does that. The login that `scowl` uses needs the right to read the view. On PostgreSQL and SQL Server, that right is given for the view itself. That was not tried here.
 
-If you may not change the database, put the sum in the question instead; see <<add-up-by-meaning>>. A fixed value can be there too: `("NL" AS ?country)`. That is also better for something that you ask only once.
+A fixed value alone needs no view. The ontology file can hold it, with `rr:constant`, or the question can: `("NL" AS ?country)`. Here it is in the view to keep the facts about a store together.
 
-A word for each order can be there as well; see <<count-by-size>>. A word that depends on a sum, as here, needs the view.
+A word for one order needs none either: the question can make it with `IF`; see <<count-by-size>>. A word that depends on a sum is different. `scowl` refuses `IF` around `SUM`, so here the view makes the word.
+
+If you may not change the database, ask for the sum in the question, and choose the word yourself; see <<add-up-by-meaning>>.
 
 The question, `stores.rq`, is in SPARQL; see <<sparql11>>. `--query-file` names it, and `--ontology`, `--database` and `--connection` say which files and which database; see <<ask-a-database-by-meaning>>.
 

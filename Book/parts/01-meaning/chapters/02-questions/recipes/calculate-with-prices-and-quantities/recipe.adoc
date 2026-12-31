@@ -27,19 +27,19 @@ You can say it with the meaning instead: `ex:price a owl:DatatypeProperty ; rdfs
 
 Choose the datatype with care. With `xsd:integer` for a price of 8.50, SQLite leaves out the 50 cents. Three bells come to 24, and no message says so. Use `xsd:decimal` for money.
 
-In `rr:datatype`, use only `xsd:decimal`, `xsd:integer` or `xsd:double`. With another number type, such as `xsd:float` or `xsd:int`, every result is empty, and `SUM` of a calculation gives 0. The exit code is 0, and no message says so.
+Narrower number types work too: with `xsd:float` for the price and `xsd:int` for the quantity, the totals are the same.
 
 `+`, `-`, `*` and `/` work, with multiplying and dividing first, and parentheses to change that. They can stand in `BIND`, after `SELECT`, in a `FILTER`, and inside `SUM` and `AVG`; see <<add-up-by-meaning>>.
 
 A total cannot be part of a calculation. Put the factor inside: `SUM(?price * ?quantity * 1.2)`.
 
-`ORDER BY` takes the name of a result, and not a calculation. `ROUND` is refused, so round the answers yourself.
+`ORDER BY` takes the name of a result, and not a calculation. `ROUND` gives the nearest whole number, so 25.5 becomes 26. It cannot go around a total: `ROUND(SUM(...))` ends with exit code 1.
 
 A line without a price is not in the answer of `line-totals.rq` at all. To see it, with an empty total, put the price in `OPTIONAL`, before `BIND`. That was tried by hand.
 
 Two lines here have no discount. With the discount in `OPTIONAL`, their results are empty, and `SUM` leaves both out: 755 in place of 780.5, with no message.
 
-To count them, use `UNION`: one part for the lines with a discount, and one with `FILTER NOT EXISTS` for the others, which subtracts nothing. The names are the same in both; see <<ask-for-one-thing-or-another>>.
+To count them, write `COALESCE(?discount, 0)` in place of `?discount`. It is the discount where there is one, and 0 where there is none. The sum is then 780.5.
 
 Dividing by zero gives no result, and no error. The lamp has a quantity of 0, so its place is empty. Two whole numbers can give a fraction: 3 divided by 2 is 1.5.
 
@@ -47,7 +47,7 @@ Each database keeps its own number of digits. With `xsd:decimal`, SQLite gives a
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
 
-This recipe was run on SQLite only. `xsd:int` and `xsd:double` were tried by hand.
+This recipe was run on SQLite only.
 
 include::.generated/claims.adoc[]
 

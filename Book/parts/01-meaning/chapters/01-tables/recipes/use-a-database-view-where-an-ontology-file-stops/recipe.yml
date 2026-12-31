@@ -134,18 +134,36 @@ cases:
         Hill Bikes,large,40
         Hill Bikes,large,250
 
-  - id: no-if
+  - id: if-in-the-question
     claim: >-
-      scowl refuses IF, so a word for a group cannot be made in the question. The exit code is 1.
+      A word that depends on one value of one row can be made in the question, with IF.
     fixtures:
       if.rq: |
         PREFIX ex: <http://example.com/shop/>
-        SELECT ?name (IF(?bought > 200, "large", "small") AS ?word) WHERE { ?store ex:name ?name ; ex:bought ?bought }
+        SELECT ?name (IF(?bought > 200, "large", "small") AS ?word) WHERE { ?store ex:name ?name ; ex:bought ?bought } ORDER BY ?name
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file if.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,word
+        Hill Bikes,large
+        Lake Cycles,small
+        Town Wheels,small
+
+  - id: no-if-around-a-sum
+    claim: >-
+      scowl refuses IF around SUM, so a word for a sum cannot be made in the same question as the sum. The exit code is 1.
+    fixtures:
+      if-sum.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name (IF(SUM(?total) > 200, "large", "small") AS ?word) WHERE {
+          ?store ex:name ?name . ?order ex:placedBy ?store ; ex:total ?total
+        } GROUP BY ?store ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file if-sum.rq
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "ScOWL does not support IF yet."
+      stderr-contains: "ScOWL does not support SUM yet."
 
   - id: new-order
     claim: >-
@@ -179,11 +197,11 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "ScOWL does not support rr:sqlQuery here yet."
+      stderr-contains: "ScOWL does not accept rr:sqlQuery, so that no SQL from a file can reach the database."
 
   - id: fixed-value-in-the-file
     claim: >-
-      A fixed value in the ontology file, with rr:constant, is refused too.
+      A fixed value can be in the ontology file, with rr:constant, and needs no view.
     fixtures:
       with-constant.ttl: |
         @prefix ex: <http://example.com/shop/> .
@@ -192,9 +210,16 @@ cases:
         ex:Country
             rr:logicalTable [ rr:tableName "Store" ] ;
             rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
             rr:predicateObjectMap [ rr:predicate ex:country ; rr:objectMap [ rr:constant "NL" ] ] .
-    run: scowl ask --ontology with-constant.ttl --database sqlite --connection shop.db --query-file stores.rq
+      countries.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?country WHERE { ?store ex:name ?name ; ex:country ?country } ORDER BY ?name
+    run: scowl ask --ontology with-constant.ttl --database sqlite --connection shop.db --query-file countries.rq
     expect:
-      exit: 1
-      stdout: ""
-      stderr-contains: "ScOWL does not support rr:constant here yet."
+      exit: 0
+      stdout: |
+        name,country
+        Hill Bikes,NL
+        Lake Cycles,NL
+        Town Wheels,NL

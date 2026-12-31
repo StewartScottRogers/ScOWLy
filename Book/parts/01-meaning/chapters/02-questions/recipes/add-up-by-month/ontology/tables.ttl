@@ -13,8 +13,3 @@ ex:OrderTable
     rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:placedOn ; rr:objectMap [ rr:column "PlacedOn" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ; rr:datatype xsd:integer ] ] .
-
-ex:MonthView
-    rr:logicalTable [ rr:tableName "OrderMonth" ] ;
-    rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ] ;
-    rr:predicateObjectMap [ rr:predicate ex:month ; rr:objectMap [ rr:column "Month" ] ] .
