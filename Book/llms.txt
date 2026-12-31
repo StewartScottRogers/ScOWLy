@@ -1,6 +1,6 @@
 # ScOWLy - The ScOWL Cookbook
 
-> Recipes for scowl, a C# program that puts an ontology, a map of what the data means, on top of a database. In the works: only a few recipes are written. Do not read the whole book: read the index, then one recipe.
+> Recipes for scowl, a C# program that puts an ontology, a map of what the data means, on top of a database. In the works: more recipes are to come. Do not read the whole book: read the index, then one recipe.
 
 - How this book is written and maintained: AI.md
 - Every recipe, written or planned: editorial/plan.yml

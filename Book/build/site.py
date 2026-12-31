@@ -490,7 +490,7 @@ def status_and_parts(index, titles):
     wire, features = protocols_and_features(entries)
     surfaces = {s: sum(1 for r in index if r["surface"] == s) for s in ("console", "csharp", "mcp")}
     tiles = [(total, "recipes"), (claims, "checked claims"), (len(wire), "commands covered or planned"),
-             (len(book_parts()), "parts"), (surfaces["console"], "on the console"), (surfaces["csharp"], "in C#"),
+             (len(book_parts()), "part" if len(book_parts()) == 1 else "parts"), (surfaces["console"], "on the console"), (surfaces["csharp"], "in C#"),
              (surfaces["mcp"], "from an agent (MCP)")]
     status = '<div class="stats">' + "".join(f'<div class="stat"><b>{n}</b><span>{label}</span></div>'
                                              for n, label in tiles) + "</div>"
@@ -851,7 +851,7 @@ The same recipe is documentation, a test and an AI's source.
 [ScOWL]({SCOWL}) is a C# program that puts an ontology, a map of what the data means, on top of a database you already have. It reads ontology files in Turtle, RDF/XML and OWL/XML, and answers questions from SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite. No recipe in this book runs it on Oracle: that it reads Oracle is ScOWL’s own account. It only reads: it never changes a database. Each recipe will show one task done with `scowl`, as a command, as a C# program, or as an AI agent driving the `scowl-mcp` host. ScOWLy is the sibling of [Surly]({SURLY}) and [Snippy]({SNIPPY}): the same method, for what a database means.
 
 - **Recipes that run.** A recipe is an executable specification. Every claim the text makes is a test case run against a pinned build, and the book prints the result beside the claim.
-- **In the works.** ScOWL is an early version, and only some of the recipes are written.
+- **In the works.** ScOWL is an early version, and more recipes are to come.
 
 ## How it is made
 
