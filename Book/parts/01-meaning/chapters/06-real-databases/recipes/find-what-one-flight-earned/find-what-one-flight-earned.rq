@@ -1,0 +1,7 @@
+PREFIX air: <http://example.com/airline/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?class (COUNT(?trip) AS ?trips) (SUM(?price) AS ?income) WHERE {
+  ?trip air:onFlight ?flight ; air:fareClass ?class ; air:price ?price .
+  ?flight air:routeNumber "PG0218" ; air:scheduledDeparture ?departure
+  FILTER(?departure >= "2025-10-01T00:00:00Z"^^xsd:dateTime && ?departure < "2025-10-02T00:00:00Z"^^xsd:dateTime)
+} GROUP BY ?class ORDER BY DESC(?income)

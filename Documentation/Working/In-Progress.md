@@ -5,7 +5,8 @@ Work that is started and not finished. Update it when work stops or moves on, an
 
 ## After the move to ScOWL
 
-- ScOWL takes on four commands the cookbook recommended: `explain`, `draft`, `test` and `coverage`. None is released; do not describe them as available.
+- `explain`, `draft`, `test` and `coverage` have a console recipe each. Their C# and agent recipes are planned in `Book/editorial/plan.yml`.
+- ScOWL has fixed three faults that are not released. At the next release, the warning text of `scowl explain` changes: update `find-a-misspelled-variable-in-a-question`.
 - MySQL, MariaDB, Firebird and DuckDB have a recipe each. Oracle has none: ScOWL-Nest's Oracle images are private.
 
 ## Waiting for the author

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 // Shows that a token alone does not end a count that the database has begun.
 // Run it with: dotnet run token-only.cs
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.3
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.4
 
 using System.Diagnostics;
 using ScOWL.Api;

@@ -28,17 +28,6 @@ groups:
     title: "Beyond One Database"
     about: "Last, because it is the hardest, and rests on everything before it."
 candidates:
-  - name: "draft (a first ontology, from a database)"
-    schemes: [draft]
-    kind: command
-    for: both
-    standard: "A Direct Mapping of Relational Data to RDF, and R2RML (W3C)"
-    what: "Would read a database's tables, columns and keys, and write a first ontology and the links to its tables, for a person to correct."
-    why: "Somebody must write the ontology files before any other command is useful. This would remove the largest barrier to starting."
-    scores: {use: 10, need: 10, open: 9, ease: 5}
-    status: candidate
-    group: get
-    researched: 2026-12-27
   - name: "import (descriptions you already have)"
     schemes: [import]
     kind: command
@@ -61,17 +50,6 @@ candidates:
     status: candidate
     group: get
     researched: 2026-12-27
-  - name: "coverage (what the ontology leaves out)"
-    schemes: [coverage]
-    kind: command
-    for: both
-    standard: "R2RML (W3C)"
-    what: "Would list the tables and columns that no ontology file names."
-    why: "The check command goes one way, from the files to the database. This is the other way."
-    scores: {use: 8, need: 9, open: 8, ease: 8}
-    status: candidate
-    group: trust
-    researched: 2026-12-27
   - name: "lint (mistakes in the files themselves)"
     schemes: [lint]
     kind: command
@@ -80,17 +58,6 @@ candidates:
     what: "Would find classes and properties that are used and never declared, names that look misspelled, and missing descriptions, with no database."
     why: "A link to a class that no file declares passes the check command today."
     scores: {use: 9, need: 8, open: 9, ease: 6}
-    status: candidate
-    group: trust
-    researched: 2026-12-27
-  - name: "test (saved questions with known answers)"
-    schemes: [test]
-    kind: command
-    for: scowl
-    standard: "SPARQL 1.1, and its CSV results format (W3C)"
-    what: "Would ask a folder of saved questions and compare each answer with the one that was expected."
-    why: "It would make an ontology safe to change. ScOWL-Wisdom has a script of its own that does this for its ontologies."
-    scores: {use: 8, need: 9, open: 8, ease: 7}
     status: candidate
     group: trust
     researched: 2026-12-27
@@ -170,17 +137,6 @@ candidates:
     scores: {use: 6, need: 5, open: 5, ease: 7}
     status: candidate
     group: look
-    researched: 2026-12-27
-  - name: "explain (a question, without running it)"
-    schemes: [explain]
-    kind: command
-    for: both
-    standard: "None: ScOWL's own idea"
-    what: "Would show the SQL that a question becomes, and warn of a variable that is tied to nothing."
-    why: "A misspelled variable can give a wrong answer with exit code 0. The recipe for the ask command shows one."
-    scores: {use: 9, need: 10, open: 5, ease: 8}
-    status: candidate
-    group: ask
     researched: 2026-12-27
   - name: "trace (where an answer came from)"
     schemes: [trace]

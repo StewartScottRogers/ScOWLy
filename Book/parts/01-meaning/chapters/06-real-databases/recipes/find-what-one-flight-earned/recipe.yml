@@ -1,0 +1,167 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 4
+key: find-what-one-flight-earned
+title: Finding What One Flight Earned
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
+exit-codes: [0, 1]
+references: [sparql11, r2rml, scowl-wisdom, postgresql-connection]
+needs: [docker-large]
+
+fixtures:
+  find-what-one-flight-earned.rq: |
+    PREFIX air: <http://example.com/airline/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    SELECT ?class (COUNT(?trip) AS ?trips) (SUM(?price) AS ?income) WHERE {
+      ?trip air:onFlight ?flight ; air:fareClass ?class ; air:price ?price .
+      ?flight air:routeNumber "PG0218" ; air:scheduledDeparture ?departure
+      FILTER(?departure >= "2025-10-01T00:00:00Z"^^xsd:dateTime && ?departure < "2025-10-02T00:00:00Z"^^xsd:dateTime)
+    } GROUP BY ?class ORDER BY DESC(?income)
+
+setup:
+  - docker rm -f -v scowly-airline
+  - docker run -d --name scowly-airline -p 127.0.0.1:{{port}}:5432 ghcr.io/stewartscottrogers/scowl-nest:postgres-airline-041c4f16d9b6
+  - docker exec scowly-airline bash -c "until pg_isready -q -h 127.0.0.1; do sleep 1; done"
+  - curl -sSfL --retry 3 --create-dirs -o ontology/bookings.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/airline/ontology/bookings.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/flights.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/airline/ontology/flights.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/tables.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/airline/ontology/tables.ttl
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The program prints the trips sold on the flight and their income, in each fare class.
+    program: find-what-one-flight-earned.cs
+    args: ["{{port}}"]
+    expect:
+      exit: 0
+      stdout: |
+        class,trips,income
+        Economy,188,1645000
+        Business,48,840000
+        Comfort,21,238875
+
+  - id: one-flight
+    claim: >-
+      The route number and the day pick out one flight.
+    fixtures:
+      one.rq: |
+        PREFIX air: <http://example.com/airline/>
+        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+        SELECT (COUNT(?flight) AS ?flights) WHERE {
+          ?flight air:routeNumber "PG0218" ; air:scheduledDeparture ?departure
+          FILTER(?departure >= "2025-10-01T00:00:00Z"^^xsd:dateTime && ?departure < "2025-10-02T00:00:00Z"^^xsd:dateTime)
+        }
+    program: find-what-one-flight-earned.cs
+    args: ["{{port}}", "one.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        flights
+        1
+
+  - id: many-flights
+    claim: >-
+      The route number alone picks out many flights.
+    fixtures:
+      route.rq: |
+        PREFIX air: <http://example.com/airline/>
+        SELECT (COUNT(?flight) AS ?flights) WHERE { ?flight air:routeNumber "PG0218" }
+    program: find-what-one-flight-earned.cs
+    args: ["{{port}}", "route.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        flights
+        23
+
+  - id: without-the-day
+    claim: >-
+      Without the day, the sums are those of every flight of the route.
+    fixtures:
+      every-day.rq: |
+        PREFIX air: <http://example.com/airline/>
+        SELECT ?class (COUNT(?trip) AS ?trips) (SUM(?price) AS ?income) WHERE {
+          ?trip air:onFlight ?flight ; air:fareClass ?class ; air:price ?price .
+          ?flight air:routeNumber "PG0218"
+        } GROUP BY ?class ORDER BY DESC(?income)
+    program: find-what-one-flight-earned.cs
+    args: ["{{port}}", "every-day.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        class,trips,income
+        Economy,3901,34133750
+        Business,997,17447500
+        Comfort,433,4925375
+
+  - id: boarding-passes
+    claim: >-
+      The flight has 257 boarding passes, as many as the trips sold.
+    fixtures:
+      passes.rq: |
+        PREFIX air: <http://example.com/airline/>
+        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+        SELECT (COUNT(?pass) AS ?passes) WHERE {
+          ?pass a air:BoardingPass ; air:onFlight ?flight .
+          ?flight air:routeNumber "PG0218" ; air:scheduledDeparture ?departure
+          FILTER(?departure >= "2025-10-01T00:00:00Z"^^xsd:dateTime && ?departure < "2025-10-02T00:00:00Z"^^xsd:dateTime)
+        }
+    program: find-what-one-flight-earned.cs
+    args: ["{{port}}", "passes.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        passes
+        257
+
+  - id: refused
+    claim: >-
+      A question that cannot be answered gives exit code 1.
+    fixtures:
+      wrong.rq: |
+        SELECT ?x WHERE { ?x a <http://example.com/airline/Nothing> }
+    program: find-what-one-flight-earned.cs
+    args: ["{{port}}", "wrong.rq"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to Nothing"
+
+  - id: database-name
+    claim: >-
+      The server has no database called airline.
+    run: docker exec -e PGPASSWORD=Nest-Read-1 scowly-airline psql -h 127.0.0.1 -U reader -d airline -c "SELECT 1"
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "does not exist"
+
+  - id: no-payments
+    claim: >-
+      The database has no table of payments or refunds; these are all its tables.
+    run: docker exec -e PGPASSWORD=Nest-Read-1 scowly-airline psql -h 127.0.0.1 -U reader -d demo -tAc "SELECT string_agg(table_name, ' ' ORDER BY table_name) FROM information_schema.tables WHERE table_schema = 'bookings' AND table_type = 'BASE TABLE'"
+    expect:
+      exit: 0
+      stdout: |
+        airplanes_data airports_data boarding_passes bookings flights routes seats segments tickets
+
+  - id: own-computer-only
+    claim: >-
+      The port is open on your own computer's loopback address only.
+    run: docker port scowly-airline
+    expect:
+      exit: 0
+      stdout-matches: "^5432/tcp -> 127[.]0[.]0[.]1:[0-9]+"
+
+  - id: remove
+    claim: >-
+      When you have finished, this stops the database and removes it.
+    run: docker rm -f -v scowly-airline
+    expect:
+      exit: 0
+      stdout: |
+        scowly-airline

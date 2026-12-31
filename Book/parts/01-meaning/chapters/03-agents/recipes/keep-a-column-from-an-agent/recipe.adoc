@@ -29,7 +29,13 @@ No question that we tried gives the value. ScOWL does not support a question for
 
 The order of the answers can tell something. If the database has an index on the column, a question without `ORDER BY` can list the customers from the lowest limit to the highest, without the limits. If that matters, give the server a copy of the table without the column.
 
-The `describe` tool shows what the files say. Nothing here says that customers have a credit limit, so the agent does not learn that from the tool.
+The `describe` tool shows what the files say. Nothing here says that customers have a credit limit, so the agent does not learn that from that tool.
+
+Two other tools do tell it. `coverage` names the columns that no file links, in the tables that are linked. A table with no link gets its name and a number of columns.
+
+`draft` writes links to every column of every table with a primary key, tables that your files never mention too. It changes no file, so `ask` still has only yours.
+
+Neither tool gives values, and `scowl-mcp` has no option to turn them off. If the name of a column is itself a secret, this recipe does not keep it.
 
 If a file describes the credit limit and does not link it, the agent learns that it exists, and what it means. It still does not get the value. That can be what you want: the agent can then say that it may not see the credit limit.
 

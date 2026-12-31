@@ -918,6 +918,17 @@ recipes:
   task: You have a retailer's sales, and you want the stores that sold less in one year than in the year before.
   batch: part-1
   status: accepted
+- key: find-what-one-flight-earned
+  title: Finding What One Flight Earned
+  part: 01-meaning
+  chapter: 06-real-databases
+  surface: csharp
+  protocols:
+  - ask
+  task: You have an airline's bookings in PostgreSQL, and you want to know how many seats were sold on one flight, and for
+    how much, in each fare class.
+  batch: part-1
+  status: accepted
 - key: start-a-loaded-postgresql-database
   title: Starting a Loaded PostgreSQL Database
   part: 01-meaning
@@ -926,7 +937,8 @@ recipes:
   protocols:
   - check
   - ask
-  task: You want to try scowl against a PostgreSQL that already has data in it, without installing a server or making any tables.
+  task: You want to try scowl against a PostgreSQL that already has data in it, without installing a server or making any
+    tables.
   batch: part-1
   status: accepted
 - key: find-a-customer-by-name-in-mysql
@@ -974,3 +986,138 @@ recipes:
   task: You have a retailer's sales in a DuckDB file, and you want to know which categories of product sold the most units.
   batch: part-1
   status: accepted
+- key: find-a-misspelled-variable-in-a-question
+  title: Finding a Misspelled Variable in a Question
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - explain
+  task: 'A question ran without an error, and the answer is wrong: it lists stores that it should not. You want to know what
+    is wrong with the question.'
+  batch: part-1
+  status: accepted
+  triplet: find-a-misspelled-variable
+- key: draft-an-ontology-from-a-database
+  title: Drafting an Ontology from a Database
+  part: 01-meaning
+  chapter: 01-tables
+  surface: console
+  protocols:
+  - draft
+  - check
+  - describe
+  - ask
+  task: You have a database and no ontology files. You do not want to write the links for every table and column by hand.
+  batch: part-1
+  status: accepted
+  triplet: draft-an-ontology
+- key: find-what-an-ontology-leaves-out
+  title: Finding What an Ontology Leaves Out
+  part: 01-meaning
+  chapter: 01-tables
+  surface: console
+  protocols:
+  - coverage
+  - check
+  task: Somebody asks for something that your ontology has no word for. You want a list of the tables and columns that no
+    question can reach.
+  batch: part-1
+  status: accepted
+  triplet: find-what-is-left-out
+- key: test-saved-questions-after-a-change
+  title: Testing Saved Questions after a Change
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - test
+  task: You are about to change your ontology files, or to move to a newer ScOWL. You want to know that the questions you
+    rely on still give the same answers.
+  batch: part-1
+  status: accepted
+  triplet: test-saved-questions
+- key: find-a-misspelled-variable-in-a-question-in-csharp
+  title: Finding a Misspelled Variable in a Question in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - explain
+  task: 'The same task, from a C# program: A question ran without an error, and the answer is wrong: it lists stores that
+    it should not. You want to know what is wrong with the question.'
+  batch: part-1
+  status: planned
+  triplet: find-a-misspelled-variable
+- key: find-a-misspelled-variable-in-a-question-from-an-agent
+  title: Finding a Misspelled Variable in a Question from an Agent
+  part: 01-meaning
+  chapter: 03-agents
+  surface: mcp
+  protocols:
+  - explain
+  task: 'The same task, for an AI agent: A question ran without an error, and the answer is wrong: it lists stores that it
+    should not. You want to know what is wrong with the question.'
+  batch: part-1
+  status: planned
+  triplet: find-a-misspelled-variable
+- key: draft-an-ontology-from-a-database-in-csharp
+  title: Drafting an Ontology from a Database in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - draft
+  task: 'The same task, from a C# program: You have a database and no ontology files. You do not want to write the links for
+    every table and column by hand.'
+  batch: part-1
+  status: planned
+  triplet: draft-an-ontology
+- key: draft-an-ontology-from-a-database-from-an-agent
+  title: Drafting an Ontology from a Database from an Agent
+  part: 01-meaning
+  chapter: 03-agents
+  surface: mcp
+  protocols:
+  - draft
+  task: 'The same task, for an AI agent: You have a database and no ontology files. You do not want to write the links for
+    every table and column by hand.'
+  batch: part-1
+  status: planned
+  triplet: draft-an-ontology
+- key: find-what-an-ontology-leaves-out-in-csharp
+  title: Finding What an Ontology Leaves Out in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - coverage
+  task: 'The same task, from a C# program: Somebody asks for something that your ontology has no word for. You want a list
+    of the tables and columns that no question can reach.'
+  batch: part-1
+  status: planned
+  triplet: find-what-is-left-out
+- key: find-what-an-ontology-leaves-out-from-an-agent
+  title: Finding What an Ontology Leaves Out from an Agent
+  part: 01-meaning
+  chapter: 03-agents
+  surface: mcp
+  protocols:
+  - coverage
+  task: 'The same task, for an AI agent: Somebody asks for something that your ontology has no word for. You want a list of
+    the tables and columns that no question can reach.'
+  batch: part-1
+  status: planned
+  triplet: find-what-is-left-out
+- key: test-saved-questions-after-a-change-in-csharp
+  title: Testing Saved Questions after a Change in C#
+  part: 01-meaning
+  chapter: 05-from-csharp
+  surface: csharp
+  protocols:
+  - test
+  task: 'The same task, from a C# program: You are about to change your ontology files, or to move to a newer ScOWL. You want
+    to know that the questions you rely on still give the same answers.'
+  batch: part-1
+  status: planned
+  triplet: test-saved-questions

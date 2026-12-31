@@ -27,12 +27,12 @@ if (args.Length == 0)
     return;
 }
 
-// Each tool takes one text: describe calls it name, and ask calls it query.
+// Each tool used here takes one text: describe calls it name, ask and explain call it query.
 string toolName = args[0];
 var toolArguments = new Dictionary<string, object?>();
 if (args.Length > 1)
 {
-    toolArguments[toolName == "ask" ? "query" : "name"] = args[1];
+    toolArguments[toolName == "describe" ? "name" : "query"] = args[1];
 }
 
 CallToolResult result = await scowl.CallToolAsync(toolName, toolArguments);

@@ -1,0 +1,2 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT DISTINCT ?store WHERE { ?order ex:store ?store }

@@ -374,7 +374,7 @@ candidates:
     for: mcp
     standard: "Model Context Protocol"
     what: "Would let an agent test the links before it asks."
-    today: "scowl-mcp has the tools describe and ask."
+    today: "scowl-mcp has the tools describe, ask, explain, draft and coverage."
     why: "An agent that writes ontology files needs to test them. The command exists, so it is little work."
     scores: {use: 7, need: 8, open: 8, ease: 9}
     status: candidate

@@ -45,4 +45,4 @@ include::.generated/claims.adoc[]
 
 * <<get-answers-a-page-at-a-time>> for the same on the command line, with more on the order.
 * <<add-up-by-meaning>> for `COUNT` and `SUM`.
-* <<ask-a-database-by-meaning-from-an-agent>> for the two tools, and how to set up an agent.
+* <<ask-a-database-by-meaning-from-an-agent>> for the tools, and how to set up an agent.

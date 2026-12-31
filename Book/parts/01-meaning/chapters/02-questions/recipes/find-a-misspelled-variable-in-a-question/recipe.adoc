@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-a-misspelled-variable-in-a-question]]
+=== Finding a Misspelled Variable in a Question
+
+==== Problem
+
+A question ran without an error, and the answer is wrong: it lists stores that it should not. You want to know what is wrong with the question.
+
+==== Solution
+
+Give `scowl explain` what you gave `scowl ask`, the ontology, the database and the question, and read the warnings:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, in the language SPARQL, asks for the stores that have no order; see <<sparql11>>. It should name one store.
+
+`?stroe` should be `?store`. SPARQL takes it for another variable, so `MINUS` has nothing in common with the stores and takes nothing away. `scowl ask` lists all three, exits 0 and says nothing.
+
+`scowl explain` prints the Structured Query Language (SQL) that the question becomes, and no answers; see <<scowl-readme>>. The warnings go to standard error, and the exit code is 0. A script cannot tell from the exit code that there was one.
+
+Read each warning as a question to you. After the repair, `?order` is still warned about, rightly mentioned once: the question only says that there is an order. Even a question with one pattern is warned about, for its `?store`.
+
+The warning for a variable mentioned once does not find a name that is misspelled the same way twice. In this recipe{apos}s `twice.rq`, only the warning about `MINUS` is left to show it.
+
+`FILTER NOT EXISTS` with the same slip answers nothing. It gets the warning for `?stroe`, but not the second warning, about the whole block, that `MINUS` gets.
+
+A wrong value is not warned about: `"hill bikes"` for `Hill Bikes` passes. Values stand below the SQL, each in the place of a `?`, so you can check them.
+
+Some mistakes stop the command, with exit code 1: a property that no table is linked to, and a variable after `SELECT` that no statement mentions. Where the ontology shows that nothing can match, you get a comment in place of the SQL, with exit code 0.
+
+`--query-file` reads the question from a file, and `--query` takes it on the command line. `--ontology`, `--database` and `--connection` are as for `scowl ask`. There is no `--format`. The database has to be there, because the names and types of its columns are read.
+
+This is the wrong recipe for a question that you want to keep right: save it with its answer, and use <<test-saved-questions-after-a-change>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-what-is-missing>> for the question that this one is meant to be.
+* <<test-saved-questions-after-a-change>> for noticing when an answer changes.
+* <<ask-a-database-by-meaning>> for asking a first question.

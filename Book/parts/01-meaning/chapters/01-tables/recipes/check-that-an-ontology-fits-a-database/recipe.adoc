@@ -23,7 +23,7 @@ The first commands make a small SQLite database to try this on, with SQLite's ow
 
 Databases change, and ontology files do not follow by themselves. `old-tables.ttl` names a column that is now called something else, and a table that is gone. Each missing column gets a line, those of a missing table too, and the exit code is 1, so a script can stop there. A difference in capitals is not a fault.
 
-The check goes one way, from the files to the database. The database has a column `Phone` that no file names, and the command does not mention it. It cannot tell you what your ontology leaves out.
+The check goes one way, from the files to the database. The database has a column `Phone` that no file names, and the command does not mention it. For what your ontology leaves out, see <<find-what-an-ontology-leaves-out>>.
 
 Read the count as well as the exit code. Files that link no table give `0 of 0` and exit code 0: nothing is missing, because nothing was looked for. If you see that, either you left out the file with the links, or nobody has written one.
 

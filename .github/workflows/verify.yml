@@ -140,6 +140,8 @@ jobs:
           docker pull -q ghcr.io/stewartscottrogers/scowl-nest:mysql-sakila-afbcd0fd2aa2
           docker pull -q ghcr.io/stewartscottrogers/scowl-nest:mariadb-northwind-08a51d57070c
           docker pull -q ghcr.io/stewartscottrogers/scowl-nest:firebird-chinook-055adff44ca7
+          # The airline image is too large for the macOS machine: with it the job passed its 45 minutes.
+          if [ "${{ runner.os }}" = Linux ]; then docker pull -q ghcr.io/stewartscottrogers/scowl-nest:postgres-airline-041c4f16d9b6; else echo SCOWLY_NO_LARGE_IMAGES=1 >> "$GITHUB_ENV"; fi
       - name: Verify every recipe
         id: verify
         shell: bash

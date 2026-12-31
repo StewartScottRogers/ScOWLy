@@ -12,7 +12,7 @@ Every recipe was run again with 0.4.0-preview.1, from nuget.org, 2026-12-28, Win
 Standard output: a `Missing: <table>, column <column>` line for each missing column, then `N of M linked columns are in the database.` Errors go to standard error as `scowl check: ...`. 0: none missing. 1: some missing, or a file or database cannot be opened. 2: the command line is wrong.
 
 ## MCP
-No tool: `scowl-mcp` has `describe` and `ask` only.
+No tool: `scowl-mcp` has `describe`, `ask`, `explain`, `draft` and `coverage`.
 
 ## Gotchas
 - It reads the links only. Files with none give `0 of 0` and exit code 0.

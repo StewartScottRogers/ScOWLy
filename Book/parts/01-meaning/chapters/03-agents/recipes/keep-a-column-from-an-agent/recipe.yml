@@ -4,10 +4,10 @@
 schema: 4
 key: keep-a-column-from-an-agent
 title: Keeping a Column from an Agent
-protocols: [ask, describe]
+protocols: [ask, describe, coverage, draft]
 tier: meaning
 surface: mcp
-mcp-tools: [describe, ask]
+mcp-tools: [describe, ask, coverage, draft]
 mcp-args: ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"]
 exit-codes: [0]
 references: [mcp, r2rml, sparql11, sqlite-cli]
@@ -70,6 +70,27 @@ cases:
           A person who buys from us.
           In the database: Customer
           - name  <http://example.com/shop/name>  First name and last name.
+
+  - id: coverage-names-it
+    claim: >-
+      The coverage tool names the column, as one that no file links.
+    program: call.cs
+    args: ["coverage"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        Not linked in Customer: CreditLimit
+        2 of 3 columns linked, in 1 of 1 table.
+
+  - id: draft-names-it
+    claim: >-
+      The draft tool writes links to the columns of the table, the credit limit too. The draft has the names of the columns, and no values.
+    program: call.cs
+    args: ["draft"]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: false.*rr:column "CreditLimit"(?!.*9000)'
 
   - id: any-property
     claim: >-
@@ -174,3 +195,29 @@ cases:
     expect:
       exit: 0
       stdout-matches: "^isError: true[\\s\\S]*link no table to creditLimit"
+
+  - id: other-tables
+    claim: >-
+      For the next two claims, the database gets two tables that no file mentions, one with a primary key and one without.
+    run: sqlite3 shop.db "CREATE TABLE Payroll (PayrollID INTEGER PRIMARY KEY, Salary INTEGER); CREATE TABLE Notes (Secret TEXT)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: coverage-counts-tables
+    claim: >-
+      The coverage tool names a table that no file links, and counts its columns without naming them.
+    program: call.cs
+    args: ["coverage"]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: false(?!.*Salary)(?!.*Secret).*Table not linked: Notes \(1 column\).*Table not linked: Payroll \(2 columns\)'
+
+  - id: draft-other-tables
+    claim: >-
+      The draft tool writes the columns of the table with a primary key. The other table is named in a warning, and its column is not.
+    program: call.cs
+    args: ["draft"]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: false(?!.*Secret).*rr:column "Salary".*Notes has no primary key'

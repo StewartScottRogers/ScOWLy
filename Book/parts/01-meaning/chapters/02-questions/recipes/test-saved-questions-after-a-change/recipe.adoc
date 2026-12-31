@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[test-saved-questions-after-a-change]]
+=== Testing Saved Questions after a Change
+
+==== Problem
+
+You are about to change your ontology files, or to move to a newer ScOWL. You want to know that the questions you rely on still give the same answers.
+
+==== Solution
+
+Keep each question in a `.rq` file, its expected answer beside it in a file of comma-separated values (CSV), with the same name and the ending `.csv`, and give `scowl test` the folder:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The questions are in SPARQL; see <<sparql11>>.
+
+To save an answer, run `scowl ask` with `--query-file` and redirect it to the `.csv` file, as the case `record` below does. Read it before you keep it: `scowl test` takes it for the truth. A question with a misspelled variable, saved with its answer, passes.
+
+Run it after a change. A file that links `total` to the wrong column passes `scowl check`, because the column exists. `scowl test` marks the question `WRONG`, counts the rows that differ and shows the first, goes on to the next, and exits 1.
+
+Without `ORDER BY`, the order of the rows does not count. With it, it does.
+
+Values and the names in the first line are compared as texts: `122.50` is not `122.5`.
+
+It does not tell you which change broke a question, or anything about questions that you did not save. The answers belong to the data, so test against a database that does not change.
+
+`--questions` names the folder, and the folders below it are asked too. A question without a `.csv` file counts as wrong. A folder with no question ends with exit code 1.
+
+A folder that is not there is reported as one wrong question, also with exit code 1. If you see `0 of 1`, check the spelling.
+
+`--ontology`, `--database` and `--connection` are as for `scowl ask`. Without `--questions` the exit code is 2. For testing from C#, see <<test-an-ontology-in-csharp>>. This recipe was run on SQLite only; see <<scowl-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<check-that-an-ontology-fits-a-database>> for the quick test of the columns.
+* <<find-a-misspelled-variable-in-a-question>> for checking a question before you save it.
+* <<save-the-answers-to-a-file>> for what a redirection writes.
