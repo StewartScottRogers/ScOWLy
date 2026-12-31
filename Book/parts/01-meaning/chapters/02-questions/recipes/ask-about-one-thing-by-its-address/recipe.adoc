@@ -35,7 +35,7 @@ To get the name also when there are no orders, put the line about the orders in 
 
 An address in quotation marks is a text. In front of a property it is an error, and in a `FILTER` it finds nothing.
 
-The number is compared as a number. `store/01` found store 1 when that was tried by hand on SQLite, although no answer ever has that address.
+The address must be written exactly as an answer has it. `store/01` does not find store 1, although the number is the same: you get no answers and exit code 0.
 
 You must name each property that you want. `scowl` refuses a question for all of them. `scowl describe` lists what a class has; see <<ask-what-a-table-means>>.
 

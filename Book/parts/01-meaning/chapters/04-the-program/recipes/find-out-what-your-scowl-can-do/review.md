@@ -35,3 +35,5 @@ Sent back, with 8 of 8 cases passing.
 9. Optional, item 1: OWL/XML files were not mentioned. Fixed, with the case `owl-xml`.
 
 After the verdict, the writer made the changes that the two open findings of the second review ask for, and the same change in the claim of `missing-part`. Nothing else changed.
+
+2026-12-30, review of the move to 0.4.0-preview.3 (separate reviewer): "It is not complete" contradicted the sentence after it; reworded.

@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-The answer comes from the program that you have, so it is right for your copy when this book, or a page on the web, is about another. It is not complete. The copy that this recipe was checked with names all eight databases that it reads.
+The answer comes from the program that you have, so it is right for your copy when this book, or a page on the web, is about another. The copy that this recipe was checked with names all eight databases that it reads. Do not count on that in another copy.
 
 For the whole list, give `scowl check` a kind that does not exist, such as `none`, with any ontology file that it can read. The message names every kind. Some need a library on your computer; see <<scowl-readme>>. This book has not run all of them.
 
