@@ -928,4 +928,4 @@ recipes:
   - ask
   task: You want to try scowl against a PostgreSQL that already has data in it, without installing a server or making any tables.
   batch: part-1
-  status: drafted
+  status: accepted

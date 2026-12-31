@@ -28,4 +28,4 @@ The open items in `../Planning/Decisions/README.md`.
 
 ## ScOWL-Nest and ScOWL-Wisdom in the book
 
-See `Plan-Real-Databases.md`. Steps 1 and 2 are published; step 3 is next. New work goes on a side branch until the author accepts it.
+See `Plan-Real-Databases.md`. Steps 1 to 3 are published; step 4 is next. New work goes on a side branch until the author accepts it.

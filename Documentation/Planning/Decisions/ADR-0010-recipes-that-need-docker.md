@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-12-30, with the first recipe that uses it, `start-a-loaded-postgresql-database`.
+Accepted, 2026-12-30, with the first recipe that uses it, `start-a-loaded-postgresql-database`: "accept".
 
 ## Context
 
