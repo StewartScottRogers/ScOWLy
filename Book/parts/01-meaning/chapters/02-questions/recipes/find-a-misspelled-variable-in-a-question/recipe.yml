@@ -146,6 +146,14 @@ cases:
       exit: 0
       stderr-matches: '\A(?!.*is mentioned)scowl explain: warning: MINUS shares no variable'
 
+  - id: digits
+    claim: >-
+      Names that differ only in digits are not compared. With ?store1 for ?store, in a pattern that is in neither MINUS nor NOT EXISTS, there is no warning.
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store <http://example.com/shop/name> ?name . ?order <http://example.com/shop/placedBy> ?store1 }"
+    expect:
+      exit: 0
+      stderr-matches: '\A\Z'
+
   - id: twice
     claim: A variable that is misspelled the same way twice gets no warning of its own. Here the right name, mentioned once, gets one.
     fixtures:
