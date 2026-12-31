@@ -63,6 +63,8 @@ SCOWLY_NUGET_SOURCE=/path/to/feed python3 build/verify.py <key>   # add a local 
 
 `needs: [postgresql]` is the same for PostgreSQL: `SCOWLY_POSTGRESQL` is its address, such as `127.0.0.1:15432`, and `PGPASSWORD` the password of `postgres`, which `psql` reads by itself. The placeholder is `{{postgresql}}`, or `{{postgresql-host}}` and `{{postgresql-port}}`. The server must encrypt, with a certificate that it made itself. `sh build/start_postgresql.sh <new folder> <port>` starts one like that from PostgreSQL's own programs, here and in the verify workflow. ScOWL-Nest's PostgreSQL does not encrypt, so two cases fail on it.
 
+`needs: [docker]` says that a recipe starts a container itself. verify runs it only where Docker runs Linux containers; in the verify workflow that is Linux. The recipe removes its container in its last case (ADR-0010).
+
 On a developer's computer, ScOWL-Nest starts a SQL Server: `scowl-nest up sqlserver/chinook`, then use the address and the password in `adminConnection`.
 
 ## MCP recipes (schema 2, ADR-0008 as amended)

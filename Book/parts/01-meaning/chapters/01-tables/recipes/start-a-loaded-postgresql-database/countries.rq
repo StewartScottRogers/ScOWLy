@@ -1,0 +1,4 @@
+PREFIX nw: <http://example.com/northwind/>
+SELECT ?country (COUNT(?customer) AS ?customers) WHERE {
+  ?customer a nw:Customer ; nw:country ?country
+} GROUP BY ?country ORDER BY DESC(?customers) ?country LIMIT 3

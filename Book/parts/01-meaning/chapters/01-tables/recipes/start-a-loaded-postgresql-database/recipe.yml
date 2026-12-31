@@ -1,0 +1,84 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 4
+key: start-a-loaded-postgresql-database
+title: Starting a Loaded PostgreSQL Database
+protocols: [check, ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, scowl-wisdom, postgresql-connection]
+needs: [docker]
+
+fixtures:
+  countries.rq: |
+    PREFIX nw: <http://example.com/northwind/>
+    SELECT ?country (COUNT(?customer) AS ?customers) WHERE {
+      ?customer a nw:Customer ; nw:country ?country
+    } GROUP BY ?country ORDER BY DESC(?customers) ?country LIMIT 3
+
+setup:
+  - docker rm -f scowly-northwind
+  - docker run -d --name scowly-northwind -p 127.0.0.1:{{port}}:5432 ghcr.io/stewartscottrogers/scowl-nest:postgres-northwind-26d430efbc35
+  - docker exec scowly-northwind bash -c "until pg_isready -q -h 127.0.0.1; do sleep 1; done"
+  - curl -sSfL --retry 3 --create-dirs -o ontology/company.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/8ee9fc8f97f43ba9a813e29f45ed740bf289b6df/Ontologies/northwind/ontology/company.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/orders.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/8ee9fc8f97f43ba9a813e29f45ed740bf289b6df/Ontologies/northwind/ontology/orders.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/tables.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/8ee9fc8f97f43ba9a813e29f45ed740bf289b6df/Ontologies/northwind/ontology/tables.ttl
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The question gives the three countries with the most customers.
+    run: scowl ask --ontology ontology --database postgresql --connection "Host=localhost;Port={{port}};Database=northwind;Username=reader;Password=Nest-Read-1" --query-file countries.rq
+    expect:
+      exit: 0
+      stdout: |
+        country,customers
+        USA,13
+        France,11
+        Germany,11
+
+  - id: check
+    claim: >-
+      Every column that the ontology names is in the database.
+    run: scowl check --ontology ontology --database postgresql --connection "Host=localhost;Port={{port}};Database=northwind;Username=reader;Password=Nest-Read-1"
+    expect:
+      exit: 0
+      stdout: |
+        42 of 42 linked columns are in the database.
+
+  - id: wrong-password
+    claim: >-
+      A wrong password gives exit code 1.
+    run: scowl ask --ontology ontology --database postgresql --connection "Host=localhost;Port={{port}};Database=northwind;Username=reader;Password=wrong" --query-file countries.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "password authentication failed"
+
+  - id: no-encryption
+    claim: >-
+      The server does not encrypt, so a connection that requires it is refused.
+    run: scowl ask --ontology ontology --database postgresql --connection "Host=localhost;Port={{port}};Database=northwind;Username=reader;Password=Nest-Read-1;SslMode=require" --query-file countries.rq
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: reader-cannot-write
+    claim: >-
+      With the login that the recipe uses, a table cannot be made.
+    run: docker exec -e PGPASSWORD=Nest-Read-1 scowly-northwind psql -h 127.0.0.1 -U reader -d northwind -c "CREATE TABLE mine (id int)"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "read-only transaction"
+
+  - id: remove
+    claim: >-
+      When you have finished, this stops the database and removes it.
+    run: docker rm -f scowly-northwind
+    expect:
+      exit: 0
+      stdout: |
+        scowly-northwind

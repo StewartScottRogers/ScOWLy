@@ -432,10 +432,22 @@ SERVERS = {"sqlserver": ("a SQL Server", ("SCOWLY_SQLSERVER", "SQLCMDPASSWORD"),
            "postgresql": ("a PostgreSQL", ("SCOWLY_POSTGRESQL", "PGPASSWORD"), "psql")}
 
 
+def runs_linux_containers():
+    """Whether Docker is there and runs Linux containers, which a Windows computer need not."""
+    if not shutil.which("docker"):
+        return False
+    info = subprocess.run(["docker", "info", "--format", "{{.OSType}}"], capture_output=True, text=True)
+    return info.returncode == 0 and info.stdout.strip() == "linux"
+
+
 def missing_server(spec):
     """Why this recipe cannot run on this computer, or None. A recipe that needs a server runs only where
     the variables say where a throwaway one is, and the client that its setup uses is on PATH."""
     for need in spec.get("needs") or []:
+        if need == "docker":
+            if not runs_linux_containers():
+                return "needs Docker that runs Linux containers"
+            continue
         name, variables, client = SERVERS[need]
         unset = [v for v in variables if not os.environ.get(v)]
         if unset:
