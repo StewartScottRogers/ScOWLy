@@ -16,3 +16,8 @@ The open items in `../Planning/Decisions/README.md`.
 ## ScOWL-Nest and ScOWL-Wisdom in the book
 
 See `Plan-Real-Databases.md`. Steps 1 to 3 are published; step 4 is next. New work goes on a side branch until the author accepts it.
+
+## Where 2026-12-31 ended
+
+- Plan step 5 (two PostgreSQL recipes) is on branch `step-5`, reviewed, pushed. Platform run 53051637690: Linux and Windows passed, macOS was still running. Next: read its result, ask the Chief of Staff to accept, merge to `master`, check the site.
+- Not started: the job-skills item from the Chief of Staff; C# and agent recipes for explain, draft, test and coverage.
