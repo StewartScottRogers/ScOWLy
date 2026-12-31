@@ -140,6 +140,15 @@ cases:
       stdout: ""
       stderr-contains: "does not exist"
 
+  - id: no-payments
+    claim: >-
+      The database has no table of payments or refunds; these are all its tables.
+    run: docker exec -e PGPASSWORD=Nest-Read-1 scowly-airline psql -h 127.0.0.1 -U reader -d demo -tAc "SELECT string_agg(table_name, ' ' ORDER BY table_name) FROM information_schema.tables WHERE table_schema = 'bookings' AND table_type = 'BASE TABLE'"
+    expect:
+      exit: 0
+      stdout: |
+        airplanes_data airports_data boarding_passes bookings flights routes seats segments tickets
+
   - id: own-computer-only
     claim: >-
       The port is open on your own computer's loopback address only.
