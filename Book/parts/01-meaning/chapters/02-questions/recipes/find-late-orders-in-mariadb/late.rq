@@ -1,0 +1,6 @@
+PREFIX nw: <http://example.com/northwind/>
+SELECT ?name (COUNT(?order) AS ?orders) WHERE {
+  ?order nw:shippedWith ?shipper ; nw:shippedDate ?shipped ; nw:requiredDate ?required .
+  ?shipper nw:name ?name
+  FILTER(?shipped > ?required)
+} GROUP BY ?name ORDER BY DESC(?orders) ?name

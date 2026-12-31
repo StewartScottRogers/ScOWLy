@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-late-orders-in-mariadb]]
+=== Finding Late Orders in MariaDB
+
+==== Problem
+
+Orders should leave by the day the customer wants them, and you want to know which shipper misses that day most. The orders are in MariaDB.
+
+==== Solution
+
+Compare the two dates in a `FILTER`, and count the orders for each shipper:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+You need Docker running Linux containers, and `curl`. The image is ScOWL-Nest{apos}s MariaDB 12.3 with Northwind, a small made-up trading company. The words come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>. The question is in SPARQL, a language for questions; see <<sparql11>>.
+
+Late means after the wanted day. Write `>=` and an order that left on the day counts too. Leave the `FILTER` out and you count every order that left. The solution gives counts, not each shipper{apos}s share of its orders.
+
+An order that has not left has no shipped date, so it is not in any count, however overdue. Find those with `FILTER NOT EXISTS`; see <<find-what-is-missing>>.
+
+Both columns hold a date and a time, and every time here is midnight, so `>` compares days. Look at your own before you trust that.
+
+In this database, `=` ignores capitals and spaces at the end of a text; see <<mariadb-collation>>.
+
+`--ontology`, `--database`, `--connection` and `--query-file` say which files, which kind of database, which server and which question. The kind is `mariadb`.
+
+The server is started with `mariadbd --datadir=/nest-data`, where the image keeps its data. In Git Bash on Windows, set `MSYS_NO_PATHCONV=1` first. Keep `-p 127.0.0.1:...`, because the password is public. `reader` cannot delete rows. The server takes `SslMode=require`.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-what-is-missing>> for the orders that have not left.
+* <<find-a-customer-by-name-in-mysql>> for how MySQL compares names.

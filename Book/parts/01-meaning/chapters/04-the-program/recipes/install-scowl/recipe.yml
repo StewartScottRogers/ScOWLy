@@ -12,7 +12,7 @@ exit-codes: [0, 1]
 references: [scowl-readme, dotnet-tool, scowl-nuget, sqlite-cli]
 
 setup:
-  - dotnet tool install --global ScOWLy.ScOWL --version 0.4.0-preview.2
+  - dotnet tool install --global ScOWLy.ScOWL --version 0.4.0-preview.3
 
 cases:
   - id: solution
@@ -24,7 +24,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        scowl 0.4.0-preview.2
+        scowl 0.4.0-preview.3
 
   - id: status
     claim: >-
@@ -34,7 +34,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        ScOWL is an early version. It reads Turtle, RDF/XML and OWL/XML files and answers a small part of SPARQL from SQL Server, PostgreSQL and SQLite, read-only.
+        ScOWL is an early version. It reads Turtle, RDF/XML and OWL/XML files and answers a small part of SPARQL from SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite, read-only.
 
   - id: list
     claim: >-
@@ -43,7 +43,7 @@ cases:
     timeout: 120
     expect:
       exit: 0
-      stdout-matches: 'scowly\.scowl +0\.4\.0-preview\.2 +scowl'
+      stdout-matches: 'scowly\.scowl +0\.4\.0-preview\.3 +scowl'
 
   - id: without-a-version
     claim: >-
@@ -66,7 +66,7 @@ cases:
   - id: mcp
     claim: >-
       The server for AI agents is a package of its own, with the command scowl-mcp.
-    run: dotnet tool install --global ScOWLy.ScOWL.Mcp --version 0.4.0-preview.2
+    run: dotnet tool install --global ScOWLy.ScOWL.Mcp --version 0.4.0-preview.3
     timeout: 120
     expect:
       exit: 0
@@ -75,11 +75,11 @@ cases:
   - id: once
     claim: >-
       dotnet tool exec runs scowl once, without installing it.
-    run: dotnet tool exec ScOWLy.ScOWL@0.4.0-preview.2 --yes -- --version
+    run: dotnet tool exec ScOWLy.ScOWL@0.4.0-preview.3 --yes -- --version
     timeout: 120
     expect:
       exit: 0
-      stdout-matches: 'scowl 0\.4\.0-preview\.2'
+      stdout-matches: 'scowl 0\.4\.0-preview\.3'
 
   - id: manifest
     claim: >-
@@ -92,7 +92,7 @@ cases:
   - id: local
     claim: >-
       Without --global, the tool is written in that file.
-    run: dotnet tool install ScOWLy.ScOWL --version 0.4.0-preview.2
+    run: dotnet tool install ScOWLy.ScOWL --version 0.4.0-preview.3
     timeout: 120
     expect:
       exit: 0
@@ -106,7 +106,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        scowl 0.4.0-preview.2
+        scowl 0.4.0-preview.3
 
   - id: restore
     claim: >-

@@ -1,0 +1,134 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: add-up-units-by-category-in-duckdb
+title: Adding Up Units by Category in DuckDB
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
+exit-codes: [0, 1]
+references: [sparql11, r2rml, scowl-wisdom, duckdb-install]
+
+fixtures:
+  add-up-units-by-category-in-duckdb.rq: |
+    PREFIX ct: <http://example.com/contoso/>
+    SELECT ?category (SUM(?quantity) AS ?units) WHERE {
+      ?line ct:product ?product ; ct:quantity ?quantity .
+      ?product ct:category ?category
+    } GROUP BY ?category ORDER BY DESC(?units) ?category LIMIT 3
+
+setup:
+  - curl -sSfL --retry 3 --create-dirs -o ontology/company.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/contoso/ontology/company.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/sales.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/contoso/ontology/sales.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/tables.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/7a7a4a809efcf1d1fbf9bfcee0414cfb8b643749/Ontologies/contoso/ontology/tables.ttl
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The program prints the three categories that sold the most units.
+    program: add-up-units-by-category-in-duckdb.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        category,units
+        Computers,146332
+        Cell phones,130795
+        "Music, Movies and Audio Books",101047
+
+  - id: without-the-space
+    claim: >-
+      A category that ends in a space is not found without it.
+    fixtures:
+      without-the-space.rq: |
+        PREFIX ct: <http://example.com/contoso/>
+        SELECT (COUNT(?product) AS ?products) WHERE {
+          ?product a ct:Product ; ct:category ?category
+          FILTER(?category = "Cameras and camcorders")
+        }
+    program: add-up-units-by-category-in-duckdb.cs
+    args: ["without-the-space.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        products
+        0
+
+  - id: with-the-space
+    claim: >-
+      With the space, the category is found.
+    fixtures:
+      with-the-space.rq: |
+        PREFIX ct: <http://example.com/contoso/>
+        SELECT (COUNT(?product) AS ?products) WHERE {
+          ?product a ct:Product ; ct:category ?category
+          FILTER(?category = "Cameras and camcorders ")
+        }
+    program: add-up-units-by-category-in-duckdb.cs
+    args: ["with-the-space.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        products
+        372
+
+  - id: capitals
+    claim: >-
+      A category typed with other capitals is not found.
+    fixtures:
+      capitals.rq: |
+        PREFIX ct: <http://example.com/contoso/>
+        SELECT (COUNT(?product) AS ?products) WHERE {
+          ?product a ct:Product ; ct:category ?category
+          FILTER(?category = "computers")
+        }
+    program: add-up-units-by-category-in-duckdb.cs
+    args: ["capitals.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        products
+        0
+
+  - id: lower
+    claim: >-
+      With LCASE, the category is found.
+    fixtures:
+      lower.rq: |
+        PREFIX ct: <http://example.com/contoso/>
+        SELECT (COUNT(?product) AS ?products) WHERE {
+          ?product a ct:Product ; ct:category ?category
+          FILTER(LCASE(?category) = "computers")
+        }
+    program: add-up-units-by-category-in-duckdb.cs
+    args: ["lower.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        products
+        606
+
+  - id: refused
+    claim: >-
+      A question that cannot be answered gives exit code 1.
+    fixtures:
+      wrong.rq: |
+        SELECT ?x WHERE { ?x a <http://example.com/contoso/Nothing> }
+    program: add-up-units-by-category-in-duckdb.cs
+    args: ["wrong.rq"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to Nothing"
+
+  - id: without-the-library
+    claim: >-
+      Without the DuckDB.NET.Bindings.Full package, ScOWL finds no DuckDB library.
+    program: add-up-units-by-category-in-duckdb-without-library.cs
+    args: []
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "This computer has no DuckDB library"

@@ -172,9 +172,9 @@ cases:
 
   - id: typed-moment
     claim: >-
-      On that property, a typed date and time compares wrongly. Asked for orders after 2 January and before 31 January begins, the answer is the order of 14:30 on 31 January.
+      On that property, a date and time typed as xsd:dateTime is compared as a moment. From noon on 31 January finds the order of 14:30 that day, which a comparison of the texts would miss.
     run: >-
-      scowl ask --ontology ontology --ontology dates.ttl --database sqlite --connection shop.db --query "PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> SELECT ?order WHERE { ?order <http://example.com/shop/placedMoment> ?when FILTER(?when > '2026-01-02T00:00:00'^^xsd:dateTime && ?when < '2026-01-31T00:00:00'^^xsd:dateTime) }"
+      scowl ask --ontology ontology --ontology dates.ttl --database sqlite --connection shop.db --query "PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> SELECT ?order WHERE { ?order <http://example.com/shop/placedMoment> ?when FILTER(?when >= '2026-01-31T12:00:00'^^xsd:dateTime && ?when < '2026-02-01T00:00:00'^^xsd:dateTime) } ORDER BY ?order"
     expect:
       exit: 0
       stdout: |

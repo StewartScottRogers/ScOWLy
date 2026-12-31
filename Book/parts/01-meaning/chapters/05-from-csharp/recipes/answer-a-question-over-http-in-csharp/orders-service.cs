@@ -3,7 +3,7 @@
 // Run it with: dotnet run orders-service.cs
 // With a path, such as /orders?above=100, it asks itself once, prints the answer and ends.
 #:sdk Microsoft.NET.Sdk.Web
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.2
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.3
 
 using System.Globalization;
 using ScOWL.Api;

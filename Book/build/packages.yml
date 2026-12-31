@@ -5,13 +5,16 @@
 # every #:package line in one go, then re-run verify.
 # null means that a package is not published yet; fetch_pins.py then builds it from the commit in pins.yml (ADR-0002).
 # Not a #:package: the scowl program, a .NET tool.
-ScOWLy.ScOWL: "0.4.0-preview.2"
+ScOWLy.ScOWL: "0.4.0-preview.3"
 # Runs ScOWL commands in-process, for C# recipes.
-ScOWLy.ScOWL.Api: "0.4.0-preview.2"
+ScOWLy.ScOWL.Api: "0.4.0-preview.3"
 # Not a #:package: the MCP host an agent recipe starts (command scowl-mcp).
-ScOWLy.ScOWL.Mcp: "0.4.0-preview.2"
+ScOWLy.ScOWL.Mcp: "0.4.0-preview.3"
 ModelContextProtocol.Core: "2.4.0"
 # Not a #:package: the MSTest SDK a unit-test recipe names on its #:sdk line (#:sdk MSTest.Sdk@<version>).
 MSTest.Sdk: "4.5.3"
 # Not ScOWL's own: ScOWL-Nest's test databases, for the recipes on real databases.
 ScOWLy.Nest.Sqlite: "0.1.0-preview.1"
+ScOWLy.Nest.DuckDb: "0.1.0-preview.1"
+# DuckDB's own library, which ScOWL does not carry. A C# recipe on DuckDB gets it from this package.
+DuckDB.NET.Bindings.Full: "2.0.1"

@@ -40,3 +40,5 @@ Two things to know, and no findings:
 - An empty text as the key gives the address `http://e/t/`, and asking for that address finds nothing. That is a matter for the program, not for this recipe.
 
 Not tried: Linux, macOS, PostgreSQL and SQL Server.
+
+2026-12-30, review of the move to 0.4.0-preview.3 (separate reviewer): the sentence that `store/01` found store 1 was false in this version; replaced it, with the case `leading-zero`.

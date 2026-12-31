@@ -269,7 +269,7 @@ cases:
 
   - id: imports
     claim: >-
-      A file that imports another ontology gives the same description as without the import, and no message mentions it.
+      A file that imports another ontology gives the same description as without the import, and a warning says that the imported file was not used.
     fixtures:
       importing.owl: |
         <?xml version="1.0"?>
@@ -292,4 +292,4 @@ cases:
           A shop that buys from us to sell again.
           In the database: not linked to a table
           Kind of: Company
-      stderr-matches: "^$"
+      stderr-contains: "does not use the files that owl:imports names"

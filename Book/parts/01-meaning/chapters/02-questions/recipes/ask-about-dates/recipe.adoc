@@ -39,7 +39,7 @@ An order without a date is in no period, so the orders of all months can come to
 
 Give the datatype to a property of its own. On that one, the comparison of the Solution, with two plain days, finds nothing, and no message says so.
 
-A date with a time in the question, typed as `xsd:dateTime`, is no cure on this column. The texts have a space where that form has a `T`, and the order of 14:30 on 31 January counts as before midnight that day.
+There, write a date and a time in the question, and type it as `xsd:dateTime`. `scowl` then compares moments, although the texts in the column have a space where that form has a `T`.
 
 `scowl` has no `NOW`: it is refused with exit code 1. For "today" or "last week", work out the date first and write it in the question.
 

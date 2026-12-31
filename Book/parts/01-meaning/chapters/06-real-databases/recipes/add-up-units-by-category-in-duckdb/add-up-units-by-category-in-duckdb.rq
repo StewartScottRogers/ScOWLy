@@ -1,0 +1,5 @@
+PREFIX ct: <http://example.com/contoso/>
+SELECT ?category (SUM(?quantity) AS ?units) WHERE {
+  ?line ct:product ?product ; ct:quantity ?quantity .
+  ?product ct:category ?category
+} GROUP BY ?category ORDER BY DESC(?units) ?category LIMIT 3

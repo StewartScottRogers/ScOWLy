@@ -110,6 +110,15 @@ cases:
       stdout: |
         name
 
+  - id: leading-zero
+    claim: >-
+      An address with a zero in front of the number does not find store 1. There are no answers, with exit code 0.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { <http://example.com/shop/store/01> <http://example.com/shop/name> ?name }"
+    expect:
+      exit: 0
+      stdout: |
+        name
+
   - id: quoted
     claim: >-
       In a FILTER, an address in quotation marks is a text, and finds nothing.

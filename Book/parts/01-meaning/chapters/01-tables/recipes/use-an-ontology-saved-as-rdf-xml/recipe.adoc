@@ -33,7 +33,7 @@ The end of the name matters. `scowl` reads RDF/XML from a file that ends in `.ow
 
 A file that ends in `.owl` can also be in OWL/XML, a different format for the Web Ontology Language (OWL); see <<owl2>>. Under that name it ends with exit code 1. `scowl` reads OWL/XML from a file that ends in `.owx`, so rename it, as the message says. There is no need to save it again in another format.
 
-An ontology can import others. The import in the test changed nothing, and no message mentioned it. If yours has `owl:imports`, get those files too and put them in the folder.
+An ontology can import others. `scowl` does not fetch them: the import in the test changed nothing, and a warning said so. If yours has `owl:imports`, get those files too and put them in the folder.
 
 `--ontology` takes a folder or a file, and can be given more than once. `--database` and `--connection` say which database, and `--query` has the question; see <<ask-a-database-by-meaning>>.
 

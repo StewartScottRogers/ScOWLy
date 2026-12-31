@@ -2,7 +2,7 @@
 // Asks questions whose answers are known, and says which ones are answered otherwise.
 // Run it with: dotnet run test-ontology.cs
 // An argument is another folder with questions.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.2
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.3
 
 using ScOWL.Api;
 

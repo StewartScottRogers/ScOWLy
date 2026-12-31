@@ -929,3 +929,48 @@ recipes:
   task: You want to try scowl against a PostgreSQL that already has data in it, without installing a server or making any tables.
   batch: part-1
   status: accepted
+- key: find-a-customer-by-name-in-mysql
+  title: Finding a Customer by Name in MySQL
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - check
+  - ask
+  task: A customer gives a name at the counter, and you want the record, however the name is typed. The data is in MySQL.
+  batch: part-1
+  status: accepted
+- key: find-late-orders-in-mariadb
+  title: Finding Late Orders in MariaDB
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - check
+  - ask
+  task: Orders should leave by the day the customer wants them, and you want to know which shipper misses that day most. The
+    orders are in MariaDB.
+  batch: part-1
+  status: accepted
+- key: find-artists-without-an-album-in-firebird
+  title: Finding Artists without an Album in Firebird
+  part: 01-meaning
+  chapter: 02-questions
+  surface: console
+  protocols:
+  - check
+  - ask
+  task: A music store lists artists from whom it has nothing to sell, and you want to know how many there are. The data is
+    in Firebird.
+  batch: part-1
+  status: accepted
+- key: add-up-units-by-category-in-duckdb
+  title: Adding Up Units by Category in DuckDB
+  part: 01-meaning
+  chapter: 06-real-databases
+  surface: csharp
+  protocols:
+  - ask
+  task: You have a retailer's sales in a DuckDB file, and you want to know which categories of product sold the most units.
+  batch: part-1
+  status: accepted
