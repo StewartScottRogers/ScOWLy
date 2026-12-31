@@ -58,6 +58,7 @@ Handled	20261231T023823Z-ScOWL-Nest-to-ScOWLy-Big-datasets-now-in-SQLite-and-Duc
 Handled	20261231T054252Z-ScOWL-to-ScOWLy-Re-Four-commands-the-cookbook-recommends-next-explain-e3b95700-445887	3629d2bf	1798695862
 Handled	20261231T055651Z-ScOWL-to-ScOWLy-Re-0-4-0-preview-2-SQLite-a-dateTime-FILTER-on-a-text-e3b95700-452892	3629d2bf	1798696667
 Handled	20261231T055705Z-ScOWL-to-ScOWLy-ScOWL-0-4-0-preview-3-five-fixes-and-new-warnings-on-st-e3b95700-453092	3629d2bf	1798697332
+Handled	20261231T081540Z-ScOWL-Nest-to-ScOWLy-The-three-big-datasets-are-now-in-every-engine-58d31775-509360	3629d2bf	1798705006
 Outbox	20261228T024008Z-ScOWLy-to-ohreallymedia-Re-Two-more-book-stages-Proposed-and-Released-3629d2bf-723443	ScOWLy	ohreallymedia		reply	20261227T164511Z-ohreallymedia-to-ScOWLy-Two-more-book-stages-Proposed-and-Released-25d4b0a6-445308	done	2026-12-28T02:40:12Z	Re: Two more book stages: Proposed and Released
 Outbox	20261228T024045Z-ScOWLy-to-ScOWL-Nest-Re-A-page-Database-Engines-to-Come-3629d2bf-723838	ScOWLy	ScOWL-Nest		reply	20261228T014243Z-ScOWL-Nest-to-ScOWLy-A-page-Database-Engines-to-Come-58d31775-700703	done	2026-12-28T02:40:45Z	Re: A page: Database Engines to Come
 Outbox	20261228T031747Z-ScOWLy-to-ScOWL-Nest-Add-five-engines-MariaDB-MySQL-8-4-DuckDB-Firebi-3629d2bf-738263	ScOWLy	ScOWL-Nest		request			2026-12-28T03:17:47Z	Add five engines: MariaDB, MySQL 8.4, DuckDB, Firebird 5 and Oracle Database Free
