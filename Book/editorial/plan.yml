@@ -928,7 +928,7 @@ recipes:
   task: You have an airline's bookings in PostgreSQL, and you want to know how many seats were sold on one flight, and for
     how much, in each fare class.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: start-a-loaded-postgresql-database
   title: Starting a Loaded PostgreSQL Database
   part: 01-meaning
@@ -996,7 +996,7 @@ recipes:
   task: 'A question ran without an error, and the answer is wrong: it lists stores that it should not. You want to know what
     is wrong with the question.'
   batch: part-1
-  status: drafted
+  status: accepted
   triplet: find-a-misspelled-variable
 - key: draft-an-ontology-from-a-database
   title: Drafting an Ontology from a Database
@@ -1010,7 +1010,7 @@ recipes:
   - ask
   task: You have a database and no ontology files. You do not want to write the links for every table and column by hand.
   batch: part-1
-  status: drafted
+  status: accepted
   triplet: draft-an-ontology
 - key: find-what-an-ontology-leaves-out
   title: Finding What an Ontology Leaves Out
@@ -1023,7 +1023,7 @@ recipes:
   task: Somebody asks for something that your ontology has no word for. You want a list of the tables and columns that no
     question can reach.
   batch: part-1
-  status: drafted
+  status: accepted
   triplet: find-what-is-left-out
 - key: test-saved-questions-after-a-change
   title: Testing Saved Questions after a Change
@@ -1035,7 +1035,7 @@ recipes:
   task: You are about to change your ontology files, or to move to a newer ScOWL. You want to know that the questions you
     rely on still give the same answers.
   batch: part-1
-  status: drafted
+  status: accepted
   triplet: test-saved-questions
 - key: find-a-misspelled-variable-in-a-question-in-csharp
   title: Finding a Misspelled Variable in a Question in C#
