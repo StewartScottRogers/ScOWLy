@@ -28,7 +28,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        scowl 0.4.0-preview.5
+        scowl 0.4.0-preview.6
 
   - id: help
     claim: The --help option lists the eight commands.

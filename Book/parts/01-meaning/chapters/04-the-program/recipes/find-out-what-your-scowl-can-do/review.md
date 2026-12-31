@@ -41,3 +41,7 @@ After the verdict, the writer made the changes that the two open findings of the
 ## Move to ScOWL 0.4.0-preview.5
 
 2026-12-31, by the writer, not reviewed separately. Only the version number changed, in the text and the case. All cases pass on Windows.
+
+## Move to ScOWL 0.4.0-preview.6
+
+2026-12-31, by the writer, not reviewed separately. Only the version numbers changed, in the text and the cases. Verified on Windows.

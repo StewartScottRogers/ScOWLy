@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 // Gives ScOWL the .NET connection string as it is, to show what happens.
 // Run it with: dotnet run unchanged.cs
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.5
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.6
 
 using ScOWL.Api;
 

@@ -35,3 +35,7 @@ Not tried: Linux, macOS, the downloads, a real change of `PATH`, a first install
 ## Move to ScOWL 0.4.0-preview.5
 
 2026-12-31, by the writer, not reviewed separately. Only the version numbers changed, in the text and the cases. All cases pass on Windows.
+
+## Move to ScOWL 0.4.0-preview.6
+
+2026-12-31, by the writer, not reviewed separately. Only the version numbers changed, in the text and the cases. Verified on Windows.

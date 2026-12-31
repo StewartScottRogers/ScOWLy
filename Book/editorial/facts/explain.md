@@ -1,6 +1,6 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # explain facts
-Checked against: scowl 0.4.0-preview.5 (ScOWL 59150ab), 2026-12-31, Windows, SQLite.
+Checked against: scowl 0.4.0-preview.6 (ScOWL d625d29), 2026-12-31, Windows, SQLite.
 
 ## Options
 `--ontology`, `--database`, `--connection`, and `--query` or `--query-file`. No `--format`.
@@ -12,9 +12,9 @@ SQL on standard output, then the values sent beside it as `-- N: value`. Warning
 `explain`, argument `query`.
 
 ## Gotchas
-- A variable mentioned once and not in SELECT is warned about only when another name looks like it (one letter in a name of four to six, two from seven; not names that differ only in digits). Two swapped letters in a short name are not caught.
+- A variable mentioned once and not in SELECT is warned about only when another name looks like it (by the shorter name: none up to three letters, one difference for four to six, two from seven; a swap of neighbours counts as one; not names that differ only in digits).
 - A variable that no pattern mentions is warned about, then is an error.
-- Only MINUS gets the warning about a whole block.
+- MINUS and NOT EXISTS get a warning about a whole block when they share no variable with the rest.
 - A question that can match nothing gives a comment in place of SQL.
 - It connects to the database, to read names and types.
 

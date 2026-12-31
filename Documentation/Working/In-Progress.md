@@ -6,7 +6,7 @@ Work that is started and not finished. Update it when work stops or moves on, an
 ## After the move to ScOWL
 
 - `explain`, `draft`, `test` and `coverage` have a console recipe each. Their C# and agent recipes are planned in `Book/editorial/plan.yml`.
-- The move to ScOWL 0.4.0-preview.5 waits for a separate review and the platform tests. In it, `explain` gives no warning for two swapped letters in a short name (`?stroe` for `?store`); not yet reported to ScOWL.
+- The move to ScOWL 0.4.0-preview.6 (branch `preview-6`) waits for a separate review and the platform tests.
 - MySQL, MariaDB, Firebird and DuckDB have a recipe each. Oracle has none: ScOWL-Nest's Oracle images are private.
 
 ## Waiting for the author
