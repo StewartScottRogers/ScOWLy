@@ -2,7 +2,7 @@
 // Asks the database of each branch the same question, and adds up the answers.
 // Run it with: dotnet run ask-branches.cs
 // An argument is another folder with databases.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.2
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.3
 
 using System.Globalization;
 using System.Text.Json;

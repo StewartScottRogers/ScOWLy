@@ -2,7 +2,7 @@
 // Prints the three films that were rented most.
 // Run it with: dotnet run find-the-most-rented-films-in-sakila.cs
 // A first argument is another question file.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.2
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.3
 #:package ScOWLy.Nest.Sqlite@0.1.0-preview.1
 
 using System.Globalization;

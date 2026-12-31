@@ -3,9 +3,9 @@
 
 Work that is started and not finished. Update it when work stops or moves on, and delete an entry when it is done.
 
-## After the move to ScOWL 0.4.0-preview.2
+## After the move to ScOWL
 
-- ScOWL has fixed, but not released, a date filter that returns wrong rows from a text column on SQLite (its pull request 42). `ask-about-dates` warns about it; read the warning again at the next release. ScOWL will send a second reply with the version.
+- ScOWL takes on four commands the cookbook recommended: `explain`, `draft`, `test` and `coverage`. None is released; do not describe them as available.
 - MySQL, MariaDB, Oracle, Firebird and DuckDB can now be read: they have no recipe yet.
 
 ## Waiting for the author

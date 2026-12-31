@@ -2,7 +2,7 @@
 // Asks for the big orders, and reads the answers into a type of its own.
 // Run it with: dotnet run big-orders.cs
 // A first argument is another question file, and a second one another database file.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.2
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.3
 
 using System.Globalization;
 using System.Text.Json;

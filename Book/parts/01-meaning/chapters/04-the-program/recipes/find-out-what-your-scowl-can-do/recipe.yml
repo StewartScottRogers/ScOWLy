@@ -15,12 +15,12 @@ cases:
   - id: solution
     role: solution
     claim: >-
-      scowl status says which ontology formats this copy reads and that it only reads, and names three databases.
+      scowl status says which ontology formats this copy reads and that it only reads, and names eight databases.
     run: scowl status
     expect:
       exit: 0
       stdout: |
-        ScOWL is an early version. It reads Turtle, RDF/XML and OWL/XML files and answers a small part of SPARQL from SQL Server, PostgreSQL and SQLite, read-only.
+        ScOWL is an early version. It reads Turtle, RDF/XML and OWL/XML files and answers a small part of SPARQL from SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite, read-only.
 
   - id: version
     claim: The --version option prints the version.
@@ -28,7 +28,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        scowl 0.4.0-preview.2
+        scowl 0.4.0-preview.3
 
   - id: help
     claim: The --help option lists the four commands.
@@ -77,7 +77,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        ScOWL is an early version. It reads Turtle, RDF/XML and OWL/XML files and answers a small part of SPARQL from SQL Server, PostgreSQL and SQLite, read-only.
+        ScOWL is an early version. It reads Turtle, RDF/XML and OWL/XML files and answers a small part of SPARQL from SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite, read-only.
 
   - id: databases
     claim: >-
