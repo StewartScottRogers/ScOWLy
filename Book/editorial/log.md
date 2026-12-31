@@ -51,3 +51,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-31 | Say that no recipe runs Oracle; allow writer and reviewer agents; test each batch on every platform that can run it; step 5 on PostgreSQL | Accept | "yes to all" |
 | 2026-12-31 | The preface's credit to Palantir also on the front page and in its search metadata, with `preview.5` and the Oracle wording | Accept | "add it to the front page", "Maybe put the credits in the SEO ?", then "when ready accept"; published after all three platforms passed |
 | 2026-12-31 | Move the book to ScOWL 0.4.0-preview.6: `find-a-misspelled-variable-in-a-question` follows the warnings about swapped letters and `NOT EXISTS` | Proposed | Reviewed by the writer only; verified on Windows, without PostgreSQL |
+| 2026-12-31 | Move the book to ScOWL 0.4.0-preview.6 | Accept | "accept", answering "which did you mean", taken as option 1: publish once it passed review and all three platforms |
