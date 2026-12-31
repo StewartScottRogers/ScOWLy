@@ -6,7 +6,7 @@ Work that is started and not finished. Update it when work stops or moves on, an
 ## After the move to ScOWL
 
 - ScOWL takes on four commands the cookbook recommended: `explain`, `draft`, `test` and `coverage`. None is released; do not describe them as available.
-- MySQL, MariaDB, Oracle, Firebird and DuckDB can now be read: they have no recipe yet.
+- MySQL, MariaDB, Firebird and DuckDB have a recipe each. Oracle has none: ScOWL-Nest's Oracle images are private.
 
 ## Waiting for the author
 
