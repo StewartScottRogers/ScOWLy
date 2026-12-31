@@ -17,3 +17,7 @@ ScOWL-Nest publishes PostgreSQL images with a dataset loaded. A recipe that show
 ## Consequences
 
 - The image is named by its full tag. When ScOWL-Nest rebuilds it, `build/check_downloads.py` fails, and the recipe, the workflow and `references/downloads.yml` change together.
+
+## Added 2026-12-31: large images
+
+`needs: [docker-large]` is the same for an image that is too large for the macOS job: the verify workflow runs such a recipe on Linux only, and sets `SCOWLY_NO_LARGE_IMAGES` on macOS. With the airline image, about 3.8 GB, the macOS job passed its 45 minutes.
