@@ -11,15 +11,15 @@ You want to write ontology files for your own tables, and you want to see how a 
 
 ==== Solution
 
-Take the files for Sakila, a DVD rental shop, with one saved question, and test them on its database:
+Take the files for Sakila, a digital video disc (DVD) rental shop, with one saved question, and test them on its database:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-You need the .NET 10 software development kit (SDK) and `curl`. `ScOWLy.Nest.Sqlite` holds the database. The files come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>. The program uses `ScOWLClients`, `ScOWLClient` and `ScOWLResult`, and runs any `scowl` command that you give it, on that database.
+You need the .NET 10 software development kit (SDK) and `curl`. `ScOWLy.Nest.Sqlite` holds the database. The files come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>. The program uses `ScOWLClients`, `ScOWLClient` and `ScOWLResult`, and runs the `scowl` command that you give it, on that database.
 
-The layout is two folders. `ontology/` says what things are and where they are. `questions/` holds each question as a `.rq` file in SPARQL, the query language for the Resource Description Framework (RDF), with its answer as a `.csv` file of comma-separated values; see <<sparql11>>.
+The layout that matters here is two folders. `ontology/` says what things are and where they are. `questions/` holds each question as a `.rq` file in SPARQL, the query language for the Resource Description Framework (RDF), with its answer as a `.csv` file of comma-separated values; see <<sparql11>>.
 
 `films.ttl` and `rentals.ttl` say what things mean, in the Web Ontology Language (OWL), written as Turtle; see <<owl2>> and <<turtle>>. One is about what the shop rents out, the other about the renting. Each class has a label and a comment.
 
@@ -33,7 +33,7 @@ A wider word needs no table. `rentals.ttl` and `films.ttl` call a customer, a st
 
 Leave out what nobody should ask about. `coverage` lists what you left out, so you can see that each column was left out on purpose.
 
-`test` asks every question and compares. ScOWL-Wisdom takes each answer from plain SQL, not from `scowl`, so that the two can disagree; see <<scowl-wisdom>>. SQL is the Structured Query Language.
+`test` asks every question and compares. ScOWL-Wisdom takes each answer from plain SQL or the raw data, not from `scowl`, so that the two can disagree; see <<scowl-wisdom>>. SQL is the Structured Query Language.
 
 For your own tables, do not start from an empty file. `draft` writes one, but here it makes a class of `film_actor` too, and links the password of the staff. Cut it down, and name things as people do.
 

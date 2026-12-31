@@ -150,7 +150,7 @@ cases:
 
   - id: draft-is-not-finished
     claim: >-
-      A draft of the same database makes a class of the table film_actor, links the password of the staff, and has no rdfs:comment on a class.
+      A draft of the same database makes a class of the table film_actor, with no rdfs:comment, and links the password of the staff.
     program: lay-out-an-ontology-like-a-finished-one.cs
     args: ["draft"]
     expect:
