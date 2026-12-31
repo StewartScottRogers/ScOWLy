@@ -1,0 +1,222 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: test-saved-questions-after-a-change
+title: Testing Saved Questions after a Change
+protocols: [test]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--questions", "--query-file"]
+exit-codes: [0, 1, 2]
+references: [sparql11, sqlite-cli, scowl-readme]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, Store TEXT, Total NUMERIC);
+    INSERT OR IGNORE INTO Orders VALUES (1, 'North', 120), (2, 'North', 2.50), (3, 'South', 80);
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:store ; rr:objectMap [ rr:column "Store" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  questions/totals.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?store (SUM(?total) AS ?sum) WHERE {
+      ?order ex:store ?store ; ex:total ?total
+    } GROUP BY ?store ORDER BY ?store
+  questions/totals.csv: |
+    store,sum
+    North,122.5
+    South,80
+  questions/stores.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT DISTINCT ?store WHERE { ?order ex:store ?store }
+  questions/stores.csv: |
+    store
+    South
+    North
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      When every question gives the answer that was saved beside it, each is marked right and the exit code is 0.
+    run: scowl test --ontology ontology --database sqlite --connection shop.db --questions questions
+    expect:
+      exit: 0
+      stdout-matches: '\Aright  questions[\\/]stores\.rq\s+right  questions[\\/]totals\.rq\s+2 of 2 questions have the expected answer\.\s*\Z'
+
+  - id: check-passes
+    claim: >-
+      scowl check finds nothing wrong in a file that links total to the number of the order.
+    fixtures:
+      wrong.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:OrderTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+            rr:predicateObjectMap [ rr:predicate ex:store ; rr:objectMap [ rr:column "Store" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "OrderID" ] ] .
+    run: scowl check --ontology wrong.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        2 of 2 linked columns are in the database.
+
+  - id: caught
+    claim: >-
+      scowl test does. It names the question, counts the rows that are missing and those that are too many, shows the first of each, asks the rest, and ends with exit code 1.
+    fixtures:
+      wrong.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:OrderTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+            rr:predicateObjectMap [ rr:predicate ex:store ; rr:objectMap [ rr:column "Store" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "OrderID" ] ] .
+    run: scowl test --ontology wrong.ttl --database sqlite --connection shop.db --questions questions
+    expect:
+      exit: 1
+      stdout-matches: 'right  questions[\\/]stores\.rq\s+WRONG  questions[\\/]totals\.rq\s+2 rows missing\. The first: North,122\.5\s+2 rows too many\. The first: North,3\s+1 of 2'
+
+  - id: order
+    claim: >-
+      With ORDER BY, the right rows in another order are wrong.
+    fixtures:
+      ordered/totals.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?store (SUM(?total) AS ?sum) WHERE {
+          ?order ex:store ?store ; ex:total ?total
+        } GROUP BY ?store ORDER BY ?store
+      ordered/totals.csv: |
+        store,sum
+        South,80
+        North,122.5
+    run: scowl test --ontology ontology --database sqlite --connection shop.db --questions ordered
+    expect:
+      exit: 1
+      stdout-matches: 'The rows are right, but not their order'
+
+  - id: as-text
+    claim: >-
+      Values are compared as texts, so 122.50 is not 122.5.
+    fixtures:
+      text/totals.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?store (SUM(?total) AS ?sum) WHERE {
+          ?order ex:store ?store ; ex:total ?total
+        } GROUP BY ?store ORDER BY ?store
+      text/totals.csv: |
+        store,sum
+        North,122.50
+        South,80
+    run: scowl test --ontology ontology --database sqlite --connection shop.db --questions text
+    expect:
+      exit: 1
+      stdout-matches: '1 row missing: North,122\.50\s+1 row too many: North,122\.5'
+
+  - id: names
+    claim: >-
+      The names in the first line have to be the same.
+    fixtures:
+      names/stores.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT DISTINCT ?store WHERE { ?order ex:store ?store }
+      names/stores.csv: |
+        shop
+        South
+        North
+    run: scowl test --ontology ontology --database sqlite --connection shop.db --questions names
+    expect:
+      exit: 1
+      stdout-matches: 'The names are store, and expected were shop'
+
+  - id: no-answer-saved
+    claim: >-
+      A question without a .csv file beside it counts as wrong.
+    fixtures:
+      unsaved/stores.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT DISTINCT ?store WHERE { ?order ex:store ?store }
+    run: scowl test --ontology ontology --database sqlite --connection shop.db --questions unsaved
+    expect:
+      exit: 1
+      stdout-matches: 'There is no expected answer in '
+
+  - id: record
+    claim: >-
+      scowl ask writes the file of expected answers, and the question then passes.
+    fixtures:
+      new/stores.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT DISTINCT ?store WHERE { ?order ex:store ?store }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file new/stores.rq > new/stores.csv && scowl test --ontology ontology --database sqlite --connection shop.db --questions new
+    expect:
+      exit: 0
+      stdout-matches: '1 of 1 questions have the expected answer'
+
+  - id: saved-wrong
+    claim: >-
+      A wrong answer that was saved passes. Here the question misspells a variable, and nothing warns of it.
+    fixtures:
+      typo/small.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT DISTINCT ?store WHERE {
+          ?order ex:store ?store
+          MINUS { ?big ex:total 120 . ?big ex:store ?stroe }
+        }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file typo/small.rq > typo/small.csv && scowl test --ontology ontology --database sqlite --connection shop.db --questions typo
+    expect:
+      exit: 0
+      stdout-matches: '\Aright  typo[\\/]small\.rq\s+1 of 1'
+
+  - id: subfolders
+    claim: >-
+      Questions in folders below the one that you name are asked too.
+    fixtures:
+      all/sales/stores.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT DISTINCT ?store WHERE { ?order ex:store ?store }
+      all/sales/stores.csv: |
+        store
+        North
+        South
+    run: scowl test --ontology ontology --database sqlite --connection shop.db --questions all
+    expect:
+      exit: 0
+      stdout-matches: 'right  all[\\/]sales[\\/]stores\.rq\s+1 of 1'
+
+  - id: no-questions
+    claim: >-
+      A folder without a .rq file ends with exit code 1.
+    run: scowl test --ontology ontology --database sqlite --connection shop.db --questions ontology
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "There are no questions (.rq) in ontology."
+
+  - id: no-folder
+    claim: >-
+      A folder that is not there is listed as one wrong question, with exit code 1.
+    run: scowl test --ontology ontology --database sqlite --connection shop.db --questions qestions
+    expect:
+      exit: 1
+      stdout-matches: 'WRONG  qestions.*0 of 1 questions'
+
+  - id: no-option
+    claim: >-
+      Without --questions, the exit code is 2.
+    run: scowl test --ontology ontology --database sqlite --connection shop.db
+    expect:
+      exit: 2
+      stderr-contains: "--questions is missing"

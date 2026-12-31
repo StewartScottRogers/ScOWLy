@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[draft-an-ontology-from-a-database]]
+=== Drafting an Ontology from a Database
+
+==== Problem
+
+You have a database and no ontology files. You do not want to write the links for every table and column by hand.
+
+==== Solution
+
+Let `scowl draft` write a first file from the tables and keys, and check it against the database:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The draft is in Turtle; see <<turtle>>. Each table becomes a class, and each column and foreign key a property, linked with the RDB to RDF Mapping Language (R2RML); see <<r2rml>> and <<owl2>>. RDB is a relational database, and RDF the Resource Description Framework.
+
+`scowl draft` writes to standard output and reads no ontology files. `--database` is the kind of database, and `--connection` says which one.
+
+The names begin with `http://example.com/`. Choose your own with `--base`, which ends in `/` or `#`. An Internationalized Resource Identifier (IRI) without that ending is refused, with exit code 2.
+
+A table without a primary key is left out, because nothing says which row is which. A warning names it. With no table left, the exit code is 1.
+
+**The draft has to be corrected.** It knows names, not meanings: nothing is described, and a column of dates gets no datatype. Say what things mean.
+
+It links every column, telephone numbers too. Take out what nobody should ask about before you give the file to a person or an agent.
+
+It knows only the links that the database declares. `Visit.CustomerID` has no foreign key, so it is a number. A question that follows it finds nothing and exits 0.
+
+A redirection replaces the file, so keep what you add in a file of its own, such as this recipe{apos}s `words.ttl`, and give `--ontology` once for each. There a description and the missing link work beside a new draft.
+
+`--query-file` reads a question from a file. Then look for what is left over with <<find-what-an-ontology-leaves-out>>. If an ontology for your data exists already, start from it, not from a draft. This recipe was run on SQLite only; see <<scowl-readme>> for the other databases.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<write-an-ontology-for-a-table>> for writing the files by hand.
+* <<check-that-an-ontology-fits-a-database>> for testing the links after you edit them.
+* <<find-what-an-ontology-leaves-out>> for what the files do not reach.

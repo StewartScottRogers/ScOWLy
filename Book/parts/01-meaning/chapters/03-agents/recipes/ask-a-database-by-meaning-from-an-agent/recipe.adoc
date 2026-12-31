@@ -29,9 +29,13 @@ The server starts even if the path of the database is wrong. Then `describe` wor
 
 `--ontology`, `--database` and `--connection` mean what they mean to `scowl ask`. You set them when the server starts, and no tool takes them, so the agent cannot choose another database.
 
-There are two tools. `describe` takes a `name`, of a class, a table or a property, and says what it means. Without a name it lists every class, which is where an agent that knows nothing can start. The answer has the full identifier of each property, and the agent needs those for its question.
+There are five tools, and this program uses three. `describe` takes a `name`, of a class, a table or a property, and says what it means. Without a name it lists every class, which is where an agent that knows nothing can start. The answer has the full identifier of each property, and the agent needs those for its question.
 
-`ask` takes a `query`, in the language SPARQL; see <<sparql11>>. The answer is comma-separated values, with the names first. An agent can get the words right and still write the wrong question: one misspelled variable can list every store, with no error. Read the question as well as the answer; see <<ask-a-database-by-meaning>>.
+`ask` takes a `query`, in the language SPARQL; see <<sparql11>>. The answer is comma-separated values, with the names first. An agent can get the words right and still write the wrong question: one misspelled variable can list every store, with no error. Read the question as well as the answer.
+
+`explain` takes the same `query` and gives the SQL in place of the answers. SQL is the Structured Query Language. Here it warns that `?store` and `?stroe` are each mentioned once: the two that should be one. It warns about some questions that are right too; see <<find-a-misspelled-variable-in-a-question>>.
+
+The other two tools, `draft` and `coverage`, show what is in the database, not only what your files describe; see <<keep-a-column-from-an-agent>>.
 
 Each result says whether it is an error. A name that the ontology does not have is one, and so is a question with a property that no file links to a table. The message names the word. The agent can then list the classes, look up the right one, and try again.
 

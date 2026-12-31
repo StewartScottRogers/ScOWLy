@@ -28,21 +28,21 @@ cases:
     expect:
       exit: 0
       stdout: |
-        scowl 0.4.0-preview.3
+        scowl 0.4.0-preview.4
 
   - id: help
-    claim: The --help option lists the four commands.
+    claim: The --help option lists the eight commands.
     run: scowl --help
     expect:
       exit: 0
-      stdout-matches: "\\n  ask .*--query .*\\n  check .*\\n  describe .*\\n  status "
+      stdout-matches: "\\n  ask .*--query .*\\n  check .*\\n  coverage .*\\n  describe .*\\n  draft .*\\n  explain .*\\n  status .*\\n  test "
 
   - id: no-command
     claim: With no command at all, scowl prints the same list, with exit code 0.
     run: scowl
     expect:
       exit: 0
-      stdout-matches: "^Usage: scowl <command>.*\\n  ask .*\\n  check .*\\n  describe .*\\n  status "
+      stdout-matches: "^Usage: scowl <command>.*\\n  ask .*\\n  check .*\\n  coverage .*\\n  describe .*\\n  draft .*\\n  explain .*\\n  status .*\\n  test "
 
   - id: help-of-one-command
     claim: A command has no help of its own. After status, --help ends with exit code 2.
@@ -54,11 +54,11 @@ cases:
 
   - id: unknown-command
     claim: A command that this copy does not have ends with exit code 2 and a message that names it.
-    run: scowl explain
+    run: scowl lint
     expect:
       exit: 2
       stdout: ""
-      stderr-contains: "unknown command 'explain'"
+      stderr-contains: "unknown command 'lint'"
 
   - id: capitals
     claim: Capitals matter in the name of a command.

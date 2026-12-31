@@ -1,0 +1,155 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: draft-an-ontology-from-a-database
+title: Drafting an Ontology from a Database
+protocols: [draft, check, describe, ask]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--base", "--query-file"]
+exit-codes: [0, 1, 2]
+references: [owl2, r2rml, turtle, sqlite-cli, scowl-readme]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Customer (CustomerID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT, Since DATE, StoreID INTEGER REFERENCES Store);
+    CREATE TABLE IF NOT EXISTS Visit (VisitID INTEGER PRIMARY KEY, CustomerID INTEGER);
+    CREATE TABLE IF NOT EXISTS Log (At TEXT, Message TEXT);
+    INSERT OR IGNORE INTO Store VALUES (1, 'North');
+    INSERT OR IGNORE INTO Customer VALUES (1, 'Ada', '555-0101', '2020-01-05', 1), (2, 'Grace', '555-0102', '2021-02-06', 1);
+    INSERT OR IGNORE INTO Visit VALUES (7, 2);
+  visitor-numbers.rq: |
+    PREFIX db: <http://example.com/>
+    SELECT ?visit ?name WHERE {
+      ?v db:Visit.VisitID ?visit ; db:Visit.CustomerID ?customer .
+      ?customer db:Customer.Name ?name
+    }
+  phones.rq: |
+    PREFIX db: <http://example.com/>
+    SELECT ?name ?phone WHERE { ?c db:Customer.Name ?name ; db:Customer.Phone ?phone } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The draft is written to shop.ttl, every column that it names is in the database, and the table without a primary key is named in a warning.
+    run: scowl draft --database sqlite --connection shop.db > shop.ttl && scowl check --ontology shop.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        9 of 9 linked columns are in the database.
+      stderr-contains: "Log has no primary key, so nothing says which row is which. It is left out."
+
+  - id: top
+    claim: The draft says at its top that a person has to check it, and its names begin with http://example.com/.
+    run: scowl draft --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout-matches: '\A# A first draft.*A person has to check it\..*@prefix db:\s+<http://example\.com/> \.'
+
+  - id: no-meaning
+    claim: >-
+      The draft has no descriptions. The names are those of the tables and columns, and a date column has no datatype.
+    run: scowl draft --database sqlite --connection shop.db > a.ttl && scowl describe Customer --ontology a.ttl
+    expect:
+      exit: 0
+      stdout: |
+        Customer  <http://example.com/Customer>
+          The ontology files give no description of it.
+          In the database: Customer
+          - CustomerID  <http://example.com/Customer.CustomerID>: integer
+          - Name  <http://example.com/Customer.Name>: string
+          - Phone  <http://example.com/Customer.Phone>: string
+          - Since  <http://example.com/Customer.Since>
+          - Store by StoreID  <http://example.com/Customer.ref-StoreID>: Store
+          - StoreID  <http://example.com/Customer.StoreID>: integer
+
+  - id: everything-linked
+    claim: Every column is linked, the telephone numbers too, so a question can ask for them.
+    run: scowl draft --database sqlite --connection shop.db > b.ttl && scowl ask --ontology b.ttl --database sqlite --connection shop.db --query-file phones.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,phone
+        Ada,555-0101
+        Grace,555-0102
+
+  - id: number-not-link
+    claim: >-
+      Visit.CustomerID has no foreign key in the database, so it is drafted as a number. A question that follows it to a customer finds nothing, with exit code 0.
+    run: scowl draft --database sqlite --connection shop.db > c.ttl && scowl ask --ontology c.ttl --database sqlite --connection shop.db --query-file visitor-numbers.rq
+    expect:
+      exit: 0
+      stdout: |
+        visit,name
+
+  - id: corrected
+    claim: >-
+      A second file, written by hand, adds a description and the link that the database did not declare. It works beside a draft that is made again.
+    fixtures:
+      words.ttl: |
+        @prefix db:   <http://example.com/> .
+        @prefix shop: <http://example.com/shop/> .
+        @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+        @prefix rr:   <http://www.w3.org/ns/r2rml#> .
+
+        db:Customer rdfs:comment "A person who buys from one of our stores." .
+
+        shop:visitor a owl:ObjectProperty ;
+            rdfs:domain db:Visit ;
+            rdfs:range db:Customer .
+
+        shop:VisitorLinks
+            rr:logicalTable [ rr:tableName "Visit" ] ;
+            rr:subjectMap [ rr:template "http://example.com/Visit/{VisitID}" ] ;
+            rr:predicateObjectMap [
+                rr:predicate shop:visitor ;
+                rr:objectMap [ rr:template "http://example.com/Customer/{CustomerID}" ]
+            ] .
+      visitors.rq: |
+        PREFIX db: <http://example.com/>
+        PREFIX shop: <http://example.com/shop/>
+        SELECT ?visit ?name WHERE {
+          ?v db:Visit.VisitID ?visit ; shop:visitor ?customer .
+          ?customer db:Customer.Name ?name
+        }
+    run: scowl draft --database sqlite --connection shop.db > d.ttl && scowl ask --ontology d.ttl --ontology words.ttl --database sqlite --connection shop.db --query-file visitors.rq && scowl describe Customer --ontology d.ttl --ontology words.ttl
+    expect:
+      exit: 0
+      stdout-matches: '\Avisit,name\s+7,Grace\s+Customer  <http://example\.com/Customer>\s+A person who buys from one of our stores\.'
+
+  - id: base
+    claim: With --base, the names and the identifiers begin with your own address.
+    run: scowl draft --database sqlite --connection shop.db --base http://shop.example/words/
+    expect:
+      exit: 0
+      stdout-matches: '@prefix db:\s+<http://shop\.example/words/> \..*rr:template "http://shop\.example/words/Customer/\{CustomerID\}"'
+
+  - id: bad-base
+    claim: An address for --base that does not end in / or # is refused with exit code 2.
+    run: scowl draft --database sqlite --connection shop.db --base http://shop.example/words
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "--base needs an IRI that ends in / or #"
+
+  - id: nothing-to-describe
+    claim: A database with no table that has a primary key gives no draft, and exit code 1.
+    run: scowl draft --database sqlite --connection empty.db
+    fixtures:
+      empty.db: ""
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "there is no table to describe"
+
+  - id: no-ontology-option
+    claim: scowl draft reads no ontology files. With --ontology, the exit code is 2.
+    run: scowl draft --database sqlite --connection shop.db --ontology shop.ttl
+    expect:
+      exit: 2
+      stderr-contains: "unknown option '--ontology'"

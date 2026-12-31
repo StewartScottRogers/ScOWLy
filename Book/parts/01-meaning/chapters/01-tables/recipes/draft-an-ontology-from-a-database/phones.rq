@@ -1,0 +1,2 @@
+PREFIX db: <http://example.com/>
+SELECT ?name ?phone WHERE { ?c db:Customer.Name ?name ; db:Customer.Phone ?phone } ORDER BY ?name

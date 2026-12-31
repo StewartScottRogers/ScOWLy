@@ -1,0 +1,196 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: find-a-misspelled-variable-in-a-question
+title: Finding a Misspelled Variable in a Question
+protocols: [explain]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0, 1, 2]
+references: [sparql11, sqlite-cli, scowl-readme]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
+    INSERT OR IGNORE INTO Orders VALUES (10, 1), (11, 2);
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [
+            rr:predicate ex:placedBy ;
+            rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ]
+        ] .
+  no-orders.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name WHERE {
+      ?store ex:name ?name
+      MINUS { ?order ex:placedBy ?stroe }
+    } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      scowl explain prints the SQL of the question, and warns that MINUS takes nothing away. The SQL has no part for the orders.
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query-file no-orders.rq
+    expect:
+      exit: 0
+      stdout: |
+        SELECT q.s1
+        FROM (
+        SELECT DISTINCT t0."StoreID" AS s0, t0."Name" AS s1
+        FROM "Store" AS t0
+        WHERE t0."StoreID" IS NOT NULL
+          AND t0."Name" IS NOT NULL
+        ) AS q
+        ORDER BY q.s1
+      stderr-contains: "MINUS shares no variable with what stands before it, so it takes nothing away. Inside it: ?order, ?stroe. Before it: ?store, ?name."
+
+  - id: misspelled
+    claim: The variable that is mentioned only once gets a warning of its own.
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query-file no-orders.rq
+    expect:
+      exit: 0
+      stderr-contains: "?stroe is mentioned only once, so nothing else in the question depends on it. Is it misspelled?"
+
+  - id: ask-is-silent
+    claim: scowl ask answers the same question with every store, with exit code 0 and no warning.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file no-orders.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+        Town Wheels
+      stderr-matches: '\A\Z'
+
+  - id: repaired
+    claim: With the variable spelled right, the answer is the one store that has no order.
+    fixtures:
+      right.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store ex:name ?name
+          MINUS { ?order ex:placedBy ?store }
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file right.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Town Wheels
+
+  - id: still-warned
+    claim: The question that is right still gets a warning, for ?order, which nothing else needs. The warning about MINUS is gone, and the SQL has NOT EXISTS.
+    fixtures:
+      right.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store ex:name ?name
+          MINUS { ?order ex:placedBy ?store }
+        } ORDER BY ?name
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query-file right.rq
+    expect:
+      exit: 0
+      stdout-matches: "NOT EXISTS"
+      stderr-matches: '\A(?!.*MINUS)scowl explain: warning: \?order is mentioned only once'
+
+  - id: simple-question-warned
+    claim: A question with one pattern is warned about too, for the variable that stands for the thing.
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store <http://example.com/shop/name> ?name }"
+    expect:
+      exit: 0
+      stderr-contains: "?store is mentioned only once"
+
+  - id: twice
+    claim: A variable that is misspelled the same way twice gets no warning of its own. Here only the warning about MINUS shows it.
+    fixtures:
+      twice.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store ex:name ?name
+          MINUS { ?order ex:placedBy ?stroe . ?stroe ex:name ?other }
+        } ORDER BY ?name
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query-file twice.rq
+    expect:
+      exit: 0
+      stderr-matches: '\A(?!.*\?stroe is mentioned)scowl explain: warning: MINUS shares no variable'
+
+  - id: not-exists
+    claim: >-
+      With FILTER NOT EXISTS in place of MINUS, the misspelled variable is warned about as one mentioned once, and there is no warning about the whole block, although the question now answers nothing.
+    fixtures:
+      other.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store ex:name ?name
+          FILTER NOT EXISTS { ?order ex:placedBy ?stroe }
+        } ORDER BY ?name
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query-file other.rq && scowl ask --ontology ontology --database sqlite --connection shop.db --query-file other.rq
+    expect:
+      exit: 0
+      stdout-matches: 'AS q\s+ORDER BY q\.s1\s+name\s*\Z'
+      stderr-matches: '\A(?!.*takes nothing away).*\?stroe is mentioned only once'
+
+  - id: wrong-value
+    claim: >-
+      A value that is spelled with other capitals than in the database gets no warning about it. The value stands below the SQL, where you can read it.
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query "SELECT ?store WHERE { ?store <http://example.com/shop/name> ?name FILTER(?name = \"hill bikes\") }"
+    expect:
+      exit: 0
+      stdout-matches: '-- The values for the places in it, in order:\s+-- 1: "hill bikes"'
+      stderr-matches: '\A(?!.*bikes)'
+
+  - id: no-sql
+    claim: A question that the ontology shows can match nothing gives a comment in place of the SQL, with exit code 0.
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?order a <http://example.com/shop/Order> ; <http://example.com/shop/name> ?name }"
+    expect:
+      exit: 0
+      stdout: |
+        -- ScOWL sends no SQL. The ontology and the question already show that nothing can match.
+
+  - id: selected-nowhere
+    claim: A variable after SELECT that no statement mentions is an error, with exit code 1.
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query "SELECT ?nmae WHERE { ?store <http://example.com/shop/name> ?name }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "No statement in the question mentions ?nmae."
+
+  - id: unknown-property
+    claim: A misspelled property is an error that names it, with exit code 1.
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store <http://example.com/shop/nmae> ?name }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to nmae"
+
+  - id: needs-database
+    claim: The database has to be there, because scowl explain reads it. With a file that does not exist, the exit code is 1.
+    run: scowl explain --ontology ontology --database sqlite --connection shpo.db --query-file no-orders.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "unable to open database file"
+
+  - id: no-format
+    claim: scowl explain has no --format. With it, the exit code is 2.
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query-file no-orders.rq --format csv
+    expect:
+      exit: 2
+      stderr-contains: "unknown option '--format'"

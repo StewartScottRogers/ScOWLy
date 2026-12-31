@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-what-an-ontology-leaves-out]]
+=== Finding What an Ontology Leaves Out
+
+==== Problem
+
+Somebody asks for something that your ontology has no word for. You want a list of the tables and columns that no question can reach.
+
+==== Solution
+
+Give `scowl coverage` the ontology files and the database:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The links in `tables.ttl` are in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework.
+
+The list goes from the database to the files. A table that no link names gets a line with its number of columns, and a linked table gets a line with the columns left over. Views are listed too.
+
+Leaving something out can be right, so the exit code is 0. A script that wants everything linked has to read the text.
+
+Give the name of one table to see only that one. A name that the database does not have ends with exit code 1, and two names with exit code 2.
+
+Linked does not mean that you can ask for it. `CustomerID` only makes the identifier of a customer, and counts as linked, but no property gives the number.
+
+A link to a column that is not there passes without a word. That is the other direction: `scowl check` reports it, with exit code 1; see <<check-that-an-ontology-fits-a-database>>. Run both.
+
+It does not say whether a linked column has a description, or the right one.
+
+Read the last line. An empty database gives `0 of 0` and exit code 0, which looks like nothing being left out.
+
+`--ontology` takes a file or a folder of links and can be given more than once. Without it the exit code is 2. `--database` is the kind of database, and `--connection` says which one.
+
+If you have no ontology yet, this is the wrong recipe: start with <<draft-an-ontology-from-a-database>>. This recipe was run on SQLite only; see <<scowl-readme>> for the other databases.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<check-that-an-ontology-fits-a-database>> for the other direction.
+* <<draft-an-ontology-from-a-database>> for links to everything, to cut down.
+* <<write-an-ontology-for-a-table>> for adding a table by hand.

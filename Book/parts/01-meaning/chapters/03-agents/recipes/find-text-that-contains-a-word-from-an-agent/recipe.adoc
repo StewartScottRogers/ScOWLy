@@ -48,5 +48,5 @@ include::.generated/claims.adoc[]
 ==== See Also
 
 * <<find-text-that-contains-a-word>> for the same search on the command line.
-* <<ask-a-database-by-meaning-from-an-agent>> for the two tools, and how to set up an agent.
+* <<ask-a-database-by-meaning-from-an-agent>> for the tools, and how to set up an agent.
 * <<find-what-is-missing-from-an-agent>> for a question that is refused.

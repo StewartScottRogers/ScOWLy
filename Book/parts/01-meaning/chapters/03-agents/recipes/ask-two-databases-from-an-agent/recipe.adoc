@@ -23,7 +23,7 @@ To run it you need the .NET 10 software development kit (SDK) and `scowl-mcp` on
 
 One server opens one database, so there are two. In the settings of a real agent, give each an entry of its own, with a name that says what it holds, such as `shop` and `helpdesk`. `mcp.json`, beside this recipe{apos}s source, has the first, under the name `scowl`: change that to `shop`. See also <<ask-a-database-by-meaning-from-an-agent>>.
 
-Both servers have the same two tools, `describe` and `ask`, so the names of the tools do not tell them apart. The name of the server does, and so does the list that `describe` gives. Say in the agent{apos}s instructions which one holds what.
+Both servers have the same tools, so the names of the tools do not tell them apart. The name of the server does, and so does the list that `describe` gives. Say in the agent{apos}s instructions which one holds what.
 
 A question with a word that the server does not know is an error, and the message names the word. A word that both know, such as a name, gets an answer from the wrong one.
 

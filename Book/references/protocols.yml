@@ -16,6 +16,16 @@ protocols:
     standard: ScOWL's own command
     summary: Compares the tables and columns an ontology names with those a database has.
     cites: [scowl-readme]
+  - name: draft (a first ontology, from a database)
+    schemes: [draft]
+    standard: ScOWL's own command
+    summary: Writes a first ontology and the links to its tables, for a person to correct.
+    cites: [scowl-readme]
+  - name: coverage (what the ontology leaves out)
+    schemes: [coverage]
+    standard: ScOWL's own command
+    summary: Lists the tables and columns that no ontology file links.
+    cites: [scowl-readme]
   - name: ask (a question, answered from a database)
     schemes: [ask]
     standard: ScOWL's own command, which takes a small part of SPARQL 1.1
@@ -31,6 +41,16 @@ protocols:
       Get the answers as JSON: [get-answers-as-json, get-answers-as-json-in-csharp]
       Connect to PostgreSQL: [connect-to-postgresql, connect-to-postgresql-in-csharp]
       Connect to SQL Server: [connect-to-sql-server, connect-to-sql-server-in-csharp]
+  - name: explain (a question, without running it)
+    schemes: [explain]
+    standard: ScOWL's own command
+    summary: Shows the SQL that a question becomes, and warns of variables that look misspelled.
+    cites: [scowl-readme]
+  - name: test (saved questions with known answers)
+    schemes: [test]
+    standard: ScOWL's own command
+    summary: Asks a folder of saved questions and compares each answer with the one saved beside it.
+    cites: [scowl-readme]
   - name: status (how far along ScOWL is)
     schemes: [status]
     standard: ScOWL's own command

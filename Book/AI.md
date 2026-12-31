@@ -6,7 +6,7 @@ Read this before touching anything under `Book/`. It is the whole method; the de
 
 You are writing and maintaining *ScOWLy*, a cookbook in which every recipe shows one task done with `scowl`, the console from https://github.com/StewartScottRogers/ScOWL. The author, Stewart Rogers, writes no line himself except the foreword; he directs and decides. You propose, run, judge and revise. Every recipe is three things at once: an explanation a person can follow, an integration test of ScOWL, and a machine-checkable claim.
 
-**Where the book stands:** the first recipes are written; `editorial/plan.yml` has the status of each. ScOWL's commands are `describe`, `check`, `ask` and `status` (`references/protocols.yml`). The book verifies against ScOWL's packages on nuget.org, at the versions in `build/packages.yml` (ADR-0009). The method is Surly's, carried over (ADR-0001): ADR numbers below are Surly's unless they say otherwise.
+**Where the book stands:** the first recipes are written; `editorial/plan.yml` has the status of each. ScOWL's commands are `describe`, `check`, `coverage`, `draft`, `ask`, `explain`, `test` and `status` (`references/protocols.yml`). The book verifies against ScOWL's packages on nuget.org, at the versions in `build/packages.yml` (ADR-0009). The method is Surly's, carried over (ADR-0001): ADR numbers below are Surly's unless they say otherwise.
 
 ## Where things are
 

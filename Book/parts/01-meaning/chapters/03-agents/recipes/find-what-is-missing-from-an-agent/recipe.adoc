@@ -44,5 +44,5 @@ include::.generated/claims.adoc[]
 ==== See Also
 
 * <<find-what-is-missing>> for more questions of this kind, on the command line.
-* <<ask-a-database-by-meaning-from-an-agent>> for the two tools, and how to set up an agent.
+* <<ask-a-database-by-meaning-from-an-agent>> for the tools, and how to set up an agent.
 * <<find-text-that-contains-a-word-from-an-agent>> for a question with no answers.

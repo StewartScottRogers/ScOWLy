@@ -45,6 +45,7 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
+* <<draft-an-ontology-from-a-database>> for a first version of the files, to correct.
 * <<ask-several-tables-as-one>> for classes that cover more than one table.
 * <<link-a-table-that-joins-two-others>> for a table that lies between two others.
 * <<ask-what-a-table-means>> for reading what you wrote.

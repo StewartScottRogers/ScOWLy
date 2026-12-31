@@ -25,11 +25,13 @@ The table has three columns, and `tables.ttl` names two: `CustomerID` and `Name`
 
 The program asks for the names and gets them. It asks for the credit limit and gets an error, which says that no table is linked to it. The questions are in the language SPARQL; see <<sparql11>>.
 
-No question that we tried gives the value. ScOWL does not support a question for every property, whatever it is called, and it does not take the database{apos}s own language, SQL.
+No question that we tried gives the value, and `ask` stays with your files whatever `draft` writes. ScOWL does not support a question for every property, whatever it is called, and it does not take the database{apos}s own language, SQL.
 
 The order of the answers can tell something. If the database has an index on the column, a question without `ORDER BY` can list the customers from the lowest limit to the highest, without the limits. If that matters, give the server a copy of the table without the column.
 
-The `describe` tool shows what the files say. Nothing here says that customers have a credit limit, so the agent does not learn that from the tool.
+The `describe` tool shows what the files say. Nothing here says that customers have a credit limit, so the agent does not learn that from that tool.
+
+Two other tools do tell it. `coverage` names every column that no file links, and `draft` writes links to every column of the database. Both give names, not values, and `scowl-mcp` has no option here to turn them off.
 
 If a file describes the credit limit and does not link it, the agent learns that it exists, and what it means. It still does not get the value. That can be what you want: the agent can then say that it may not see the credit limit.
 

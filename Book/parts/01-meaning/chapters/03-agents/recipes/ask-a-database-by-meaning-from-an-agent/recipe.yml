@@ -4,10 +4,10 @@
 schema: 4
 key: ask-a-database-by-meaning-from-an-agent
 title: Asking a Database a Question by Meaning from an Agent
-protocols: [ask, describe]
+protocols: [ask, describe, explain]
 tier: meaning
 surface: mcp
-mcp-tools: [describe, ask]
+mcp-tools: [describe, ask, explain]
 mcp-args: ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"]
 exit-codes: [0]
 references: [scowl-readme, mcp, sparql11, sqlite-cli]
@@ -89,7 +89,7 @@ cases:
 
   - id: tools
     claim: >-
-      The server has two tools: describe, which takes a name, and ask, which takes a query. Neither takes a database.
+      The server has five tools: describe, which takes a name, ask and explain, which take a query, draft, which takes a base, and coverage, which takes a table. None takes a database.
     program: call.cs
     args: []
     expect:
@@ -97,6 +97,9 @@ cases:
       stdout: |
         describe: name
         ask: query
+        explain: query
+        draft: base
+        coverage: table
 
   - id: every-class
     claim: Without a name, describe lists every class, so an agent can start with no word at all.
@@ -185,6 +188,15 @@ cases:
         Hill Bikes
         Lake Cycles
         Town Wheels
+
+  - id: explain-warns
+    claim: >-
+      The explain tool, given the same question, gives the SQL and then a warning for ?store and one for ?stroe, and is not marked as an error.
+    program: call.cs
+    args: [explain, "SELECT ?name WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?stroe <http://example.com/shop/name> ?name FILTER(?total > 200) } ORDER BY ?name"]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: false\nSELECT .*\?store is mentioned only once.*\?stroe is mentioned only once'
 
   - id: wrong-database-describe
     claim: With the path of a database that does not exist, the server starts, and describe still works.

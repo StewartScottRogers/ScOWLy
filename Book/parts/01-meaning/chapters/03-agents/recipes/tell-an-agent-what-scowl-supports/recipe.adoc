@@ -49,6 +49,6 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<ask-a-database-by-meaning-from-an-agent>> for the two tools, and how to set up an agent.
+* <<ask-a-database-by-meaning-from-an-agent>> for the tools, and how to set up an agent.
 * <<find-what-is-missing-from-an-agent>> for an agent that recovers from a refused question.
 * <<explain-a-table-from-an-agent>> for what `describe` tells an agent.
