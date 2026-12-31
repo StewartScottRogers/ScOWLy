@@ -2,7 +2,7 @@
 // Prints the stores that sold less in 2023 than in 2022.
 // Run it with: dotnet run find-stores-that-sold-less-in-contoso.cs
 // A first argument is another question file.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.4
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.5
 #:package ScOWLy.Nest.Sqlite@0.1.0-preview.1
 
 using System.Globalization;

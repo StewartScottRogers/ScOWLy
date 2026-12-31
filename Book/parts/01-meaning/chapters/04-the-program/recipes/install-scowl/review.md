@@ -31,3 +31,7 @@ By a separate agent, which did not write the recipe, 2026-12-28, with ScOWL 0.4.
 6. Minor, item 12: the case `without-a-version` checks only that the message has the package's name, so another error with that name would pass. To satisfy: `stderr-matches: 'scowly\.scowl is not found'`. That is what both SDKs print.
 
 Not tried: Linux, macOS, the downloads, a real change of `PATH`, a first install on a computer without `.dotnet/tools`, and an update from one version to a newer one, because NuGet has only one.
+
+## Move to ScOWL 0.4.0-preview.5
+
+2026-12-31, by the writer, not reviewed separately. Only the version numbers changed, in the text and the cases. All cases pass on Windows.

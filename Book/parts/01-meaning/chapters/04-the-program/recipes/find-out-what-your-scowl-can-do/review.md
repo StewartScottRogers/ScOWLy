@@ -37,3 +37,7 @@ Sent back, with 8 of 8 cases passing.
 After the verdict, the writer made the changes that the two open findings of the second review ask for, and the same change in the claim of `missing-part`. Nothing else changed.
 
 2026-12-30, review of the move to 0.4.0-preview.3 (separate reviewer): "It is not complete" contradicted the sentence after it; reworded.
+
+## Move to ScOWL 0.4.0-preview.5
+
+2026-12-31, by the writer, not reviewed separately. Only the version number changed, in the text and the case. All cases pass on Windows.

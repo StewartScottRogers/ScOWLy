@@ -2,7 +2,7 @@
 // Asks every question in the folder checks. Each one looks for a mistake, so no answers is good.
 // Run it with: dotnet run check-data.cs
 // An argument is another folder with checks.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.4
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.5
 
 using System.Text.Json;
 using ScOWL.Api;

@@ -8,3 +8,7 @@ By a separate agent, which did not write the recipe, 2026-12-31, on commit fa2d3
 1. Fixed. Item 10: "none about the whole block, as `MINUS` does" could be read as saying that `MINUS` gets none. Reworded.
 
 Left open: the case `solution` matches the SQL of this build in full, so a later ScOWL may change it.
+
+## Move to ScOWL 0.4.0-preview.5
+
+2026-12-31, by the writer, not reviewed separately. The warnings of `explain` changed. `no-orders.rq` now has `?stor`, because `?stroe`, with two letters swapped, gets no warning of its own any more. The Discussion and the cases follow; new cases `swapped`, `not-exists-swapped` and `only-in-filter`. All cases pass on Windows with SQLite.

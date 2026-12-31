@@ -36,3 +36,7 @@ Sent back, with 8 of 8 cases passing.
 8. Minor, item 9: SDK was not spelled out. Fixed.
 
 After the verdict, the writer made the two changes that the open minor findings of the second review ask for. Nothing else changed.
+
+## Move to ScOWL 0.4.0-preview.5
+
+2026-12-31, by the writer, not reviewed separately. `explain` no longer warns about `?stroe`, so the cases `wrong-question` and `explain-warns` and the paragraph on `explain` now use `?stor`. All cases pass on Windows with SQLite.

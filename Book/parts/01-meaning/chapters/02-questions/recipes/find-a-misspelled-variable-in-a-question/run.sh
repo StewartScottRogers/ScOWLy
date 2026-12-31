@@ -31,7 +31,7 @@ cat > no-orders.rq <<'EOF'
 PREFIX ex: <http://example.com/shop/>
 SELECT ?name WHERE {
   ?store ex:name ?name
-  MINUS { ?order ex:placedBy ?stroe }
+  MINUS { ?order ex:placedBy ?stor }
 } ORDER BY ?name
 EOF
 sqlite3 shop.db ".read shop.sql"
