@@ -196,7 +196,7 @@ cases:
     args: [explain, "SELECT ?name WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?stor <http://example.com/shop/name> ?name FILTER(?total > 200) } ORDER BY ?name"]
     expect:
       exit: 0
-      stdout-matches: '^isError: false\nSELECT .*\?store is mentioned only once.*\?stor is mentioned only once'
+      stdout-matches: '^isError: false\nSELECT .*\?store is mentioned only once, and there is also \?stor\..*\?stor is mentioned only once, and there is also \?store\.'
 
   - id: wrong-database-describe
     claim: With the path of a database that does not exist, the server starts, and describe still works.

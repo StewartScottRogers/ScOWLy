@@ -25,9 +25,9 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 A variable that is mentioned once is ordinary: it says only that there is something. It is warned about when another name looks like it, so here both `?stor` and `?store` are. After the repair there is no warning.
 
-Do not count on the warning for every slip. With two letters swapped, `?stroe`, the names are too far apart, and only the warning about `MINUS` is left. A name that is misspelled the same way twice gets none of its own either.
+Do not count on the warning for every slip. With two letters swapped, `?stroe`, the two names are no longer alike enough, and only the warning about `MINUS` is left. A name that is misspelled the same way twice gets none of its own either.
 
-`FILTER NOT EXISTS` with a slip answers nothing. It gets the warnings about `?stor`, but never the warning about the whole block that `MINUS` gets. With `?stroe` it gets no warning at all.
+`FILTER NOT EXISTS` with the same slip answers nothing. With `?stor`, it gets the two warnings about the names, but never the warning about the whole block that `MINUS` gets. With `?stroe` it gets no warning at all.
 
 A wrong value is not warned about: `"hill bikes"` for `Hill Bikes` passes. Values stand below the SQL, each in the place of a `?`, so you can check them.
 

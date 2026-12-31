@@ -12,3 +12,5 @@ Left open: the case `solution` matches the SQL of this build in full, so a later
 ## Move to ScOWL 0.4.0-preview.5
 
 2026-12-31, by the writer, not reviewed separately. The warnings of `explain` changed. `no-orders.rq` now has `?stor`, because `?stroe`, with two letters swapped, gets no warning of its own any more. The Discussion and the cases follow; new cases `swapped`, `not-exists-swapped` and `only-in-filter`. All cases pass on Windows with SQLite.
+
+2026-12-31, review of the move (separate reviewer): accept. Minor findings fixed: the sentence on `?stroe` could be read as saying that no swap is ever caught (in the source, a swap in a name of seven letters or more is within the limit of two differences); "with a slip" after `FILTER NOT EXISTS` was broader than the cases. Tried on Windows with SQLite: `?stor`, `?stores`, `?Store`, `?stre`, `?storex` and `?strore` are warned about; `?stoer`, `?sotre`, `?sto` and `?store1` are not.

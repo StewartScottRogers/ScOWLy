@@ -33,7 +33,7 @@ There are five tools, and this program uses three. `describe` takes a `name`, of
 
 `ask` takes a `query`, in the language SPARQL; see <<sparql11>>. The answer is comma-separated values, with the names first. An agent can get the words right and still write the wrong question: one misspelled variable can list every store, with no error. Read the question as well as the answer.
 
-`explain` takes the same `query` and gives the SQL in place of the answers. SQL is the Structured Query Language. Given a question with `?stor` once for `?store`, it warns that each is mentioned once and that they look alike: the two that should be one. It does not catch every slip; see <<find-a-misspelled-variable-in-a-question>>.
+`explain` takes the same `query` and gives the SQL in place of the answers. SQL is the Structured Query Language. Where `?stor` and `?store` are each mentioned once, it warns about both and says that there is also the other: the two should be one. It does not catch every slip; see <<find-a-misspelled-variable-in-a-question>>.
 
 The other two tools, `draft` and `coverage`, show what is in the database, not only what your files describe; see <<keep-a-column-from-an-agent>>.
 
