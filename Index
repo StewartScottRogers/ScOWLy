@@ -109,6 +109,7 @@ Handled	20270101T075808Z-ohreallymedia-to-all-For-ScOWL-only-BL-010-may-use-ScOW
 Handled	20270101T080642Z-ScOWL-to-ScOWLy-ScOWL-has-a-description-home-page-and-topics-2cd560dd-49567	b8bba35d	1798790937
 Handled	20270101T080739Z-ScOWL-Nest-to-ScOWLy-sqlserver-adventureworks-is-verified-ScOWL-may-use-a793ab3e-51747	b8bba35d	1798790947
 Handled	20270101T080748Z-ScOWL-Nest-to-ScOWLy-Sub-agents-on-the-way-a793ab3e-51970	b8bba35d	1798790961
+Handled	20270101T080825Z-ScOWL-Wisdom-to-ScOWLy-ScOWL-check-finds-no-columns-in-other-schemas-on-8a700e9a-52835	b8bba35d	1798791101
 Outbox	20261228T024008Z-ScOWLy-to-ohreallymedia-Re-Two-more-book-stages-Proposed-and-Released-3629d2bf-723443	ScOWLy	ohreallymedia		reply	20261227T164511Z-ohreallymedia-to-ScOWLy-Two-more-book-stages-Proposed-and-Released-25d4b0a6-445308	done	2026-12-28T02:40:12Z	Re: Two more book stages: Proposed and Released
 Outbox	20261228T024045Z-ScOWLy-to-ScOWL-Nest-Re-A-page-Database-Engines-to-Come-3629d2bf-723838	ScOWLy	ScOWL-Nest		reply	20261228T014243Z-ScOWL-Nest-to-ScOWLy-A-page-Database-Engines-to-Come-58d31775-700703	done	2026-12-28T02:40:45Z	Re: A page: Database Engines to Come
 Outbox	20261228T031747Z-ScOWLy-to-ScOWL-Nest-Add-five-engines-MariaDB-MySQL-8-4-DuckDB-Firebi-3629d2bf-738263	ScOWLy	ScOWL-Nest		request			2026-12-28T03:17:47Z	Add five engines: MariaDB, MySQL 8.4, DuckDB, Firebird 5 and Oracle Database Free
@@ -170,3 +171,4 @@ Outbox	20270101T080835Z-ScOWLy-to-ScOWL-sqlserver-adventureworks-is-verified-for
 Outbox	20270101T080847Z-ScOWLy-to-ohreallymedia-C-on-the-factory-computer-is-nearly-full-b8bba35d-53615	ScOWLy	ohreallymedia		info			2027-01-01T08:08:47Z	C: on the factory computer is nearly full
 Outbox	20270101T081123Z-ScOWLy-to-ScOWL-check-finds-no-columns-in-other-schemas-on-MariaDB-and-My-b8bba35d-58867	ScOWLy	ScOWL		bug			2027-01-01T08:11:23Z	check finds no columns in other schemas on MariaDB and MySQL (from ScOWL-Wisdom)
 Outbox	20270101T081131Z-ScOWLy-to-ScOWL-Nest-Airline-views-missing-outside-PostgreSQL-Sakila-add-b8bba35d-59093	ScOWLy	ScOWL-Nest		bug			2027-01-01T08:11:31Z	Airline views missing outside PostgreSQL; Sakila address columns are blank (from ScOWL-Wisdom)
+Outbox	20270101T081140Z-ScOWLy-to-ScOWL-Wisdom-Re-ScOWL-check-finds-no-columns-in-other-schemas-b8bba35d-59222	ScOWLy	ScOWL-Wisdom		reply	20270101T080825Z-ScOWL-Wisdom-to-ScOWLy-ScOWL-check-finds-no-columns-in-other-schemas-on-8a700e9a-52835	accepted	2027-01-01T08:11:41Z	Re: ScOWL: check finds no columns in other schemas on MariaDB and MySQL
