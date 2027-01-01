@@ -37,7 +37,7 @@ For what else `scowl` supports, see <<scowl-readme>>.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
 
-This is the wrong recipe for putting the values of many rows in one place, such as every product on an order. `CONCAT` joins the parts of one answer.
+This is the wrong recipe for putting the values of many rows in one place, such as every product on an order. `CONCAT` joins the parts of one answer. ScOWL 0.4.0-preview.7 refuses `GROUP_CONCAT`, so ask for one row for each value, and join the rows in your own program.
 
 This recipe was run on SQLite only.
 

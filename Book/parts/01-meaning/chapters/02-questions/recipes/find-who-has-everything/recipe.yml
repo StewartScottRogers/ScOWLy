@@ -3,7 +3,7 @@
 schema: 3
 key: find-who-has-everything
 title: Finding Who Has Everything
-protocols: [ask]
+protocols: [ask, explain]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
 exit-codes: [0]
@@ -47,6 +47,13 @@ fixtures:
         FILTER NOT EXISTS { ?sale ex:soldTo ?store ; ex:soldPart ?part }
       }
     } ORDER BY ?name
+  lacking.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name ?lacks WHERE {
+      ?store a ex:Store ; ex:name ?name .
+      ?part ex:kind "part" ; ex:productName ?lacks
+      FILTER NOT EXISTS { ?sale ex:soldTo ?store ; ex:soldPart ?part }
+    } ORDER BY ?name ?lacks
 
 setup:
   - sqlite3 shop.db ".read shop.sql"
@@ -66,14 +73,6 @@ cases:
   - id: lacking
     claim: >-
       One FILTER NOT EXISTS gives what each of the other stores lacks. A store that never bought anything lacks every part.
-    fixtures:
-      lacking.rq: |
-        PREFIX ex: <http://example.com/shop/>
-        SELECT ?name ?lacks WHERE {
-          ?store a ex:Store ; ex:name ?name .
-          ?part ex:kind "part" ; ex:productName ?lacks
-          FILTER NOT EXISTS { ?sale ex:soldTo ?store ; ex:soldPart ?part }
-        } ORDER BY ?name ?lacks
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file lacking.rq
     expect:
       exit: 0
@@ -141,6 +140,25 @@ cases:
         Lake Cycles
         Town Wheels
         Valley Bikes
+      stderr-matches: '\A\Z'
+
+  - id: other-store-explained
+    claim: >-
+      scowl explain warns of the other name for the store.
+    fixtures:
+      other-store.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store a ex:Store ; ex:name ?name
+          FILTER NOT EXISTS {
+            ?part ex:kind "part"
+            FILTER NOT EXISTS { ?sale ex:soldTo ?other ; ex:soldPart ?part }
+          }
+        } ORDER BY ?name
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query-file other-store.rq
+    expect:
+      exit: 0
+      stderr-contains: "NOT EXISTS shares no variable with what stands outside it"
 
   - id: other-part
     claim: >-
@@ -163,6 +181,25 @@ cases:
         Hill Bikes
         Lake Cycles
         Town Wheels
+      stderr-matches: '\A\Z'
+
+  - id: other-part-explained
+    claim: >-
+      scowl explain does not warn of the other name for the part.
+    fixtures:
+      other-part.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store a ex:Store ; ex:name ?name
+          FILTER NOT EXISTS {
+            ?part ex:kind "part"
+            FILTER NOT EXISTS { ?sale ex:soldTo ?store ; ex:soldPart ?thing }
+          }
+        } ORDER BY ?name
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query-file other-part.rq
+    expect:
+      exit: 0
+      stderr-matches: '\A\Z'
 
   - id: nothing-to-have
     claim: >-

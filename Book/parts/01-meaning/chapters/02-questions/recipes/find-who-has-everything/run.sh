@@ -44,5 +44,13 @@ SELECT ?name WHERE {
   }
 } ORDER BY ?name
 EOF
+cat > lacking.rq <<'EOF'
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name ?lacks WHERE {
+  ?store a ex:Store ; ex:name ?name .
+  ?part ex:kind "part" ; ex:productName ?lacks
+  FILTER NOT EXISTS { ?sale ex:soldTo ?store ; ex:soldPart ?part }
+} ORDER BY ?name ?lacks
+EOF
 sqlite3 shop.db ".read shop.sql"
 scowl ask --ontology ontology --database sqlite --connection shop.db --query-file everything.rq
