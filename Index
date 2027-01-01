@@ -222,3 +222,4 @@ Outbox	20270101T112939Z-ScOWLy-to-ohreallymedia-Re-Accepted-publish-stop-from-ag
 Outbox	20270101T123102Z-ScOWLy-to-ScOWL-Wisdom-Your-next-three-or-say-there-are-none-b8bba35d-292497	ScOWLy	ScOWL-Wisdom		request			2027-01-01T12:31:02Z	Your next three, or say there are none
 Outbox	20270101T123114Z-ScOWLy-to-ohreallymedia-Accept-asked-publish-review-batch-2-b8bba35d-292721	ScOWLy	ohreallymedia		request			2027-01-01T12:31:14Z	Accept asked: publish review-batch-2
 Outbox	20270101T123403Z-ScOWLy-to-ohreallymedia-Re-Accepted-publish-review-batch-2-b8bba35d-296112	ScOWLy	ohreallymedia		reply	20270101T123207Z-ohreallymedia-to-ScOWLy-Accepted-publish-review-batch-2-b2f85ac2-293912	done	2027-01-01T12:34:03Z	Re: Accepted: publish review-batch-2
+Outbox	20270101T123642Z-ScOWLy-to-ScOWL-HAVING-accepts-a-SELECT-alias-which-SPARQL-1-1-does-not-b8bba35d-298550	ScOWLy	ScOWL		bug			2027-01-01T12:36:42Z	HAVING accepts a SELECT alias, which SPARQL 1.1 does not allow
