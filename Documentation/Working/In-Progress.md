@@ -3,9 +3,9 @@
 
 Work that is started and not finished. Update it when work stops or moves on, and delete an entry when it is done.
 
-## Moving to ScOWL 0.4.0-preview.7
+## After the preview.7 publish
 
-On branch `verify-run/preview-7`, by `Re-pinning.md`. It needs a separate review, the platform tests and the accept. ScOWL's release message is claimed, and is marked handled when this is published.
+- Give the console and C# `describe` rows in `Book/editorial/plan.yml` the triplet `ask-what-a-table-means`. It touches `Book/`, so it publishes: ask the Chief of Staff's accept first.
 
 ## Waiting for the author
 

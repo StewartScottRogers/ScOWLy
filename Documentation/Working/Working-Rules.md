@@ -21,7 +21,7 @@ Standing rules for anyone, person or AI session, working here, carried over from
 ## Faults in ScOWL
 
 - The book never edits the program. Record a fault with the exact commands, what was expected, what happened, the build and the platform. Run each repro again before writing it down.
-- ScOWL has no task board yet, so file a fault as an issue on its repository, with the author's approval.
+- File a fault with ScOWL by message (`Messages/README.md`, type `bug`); it puts it on its own task board.
 
 ## Writing
 

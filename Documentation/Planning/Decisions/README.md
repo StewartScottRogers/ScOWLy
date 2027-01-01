@@ -24,5 +24,4 @@ Architecture decision records for the ScOWLy repository. One file per decision, 
 
 - **Package names.** `ScOWLy.ScOWL`, `ScOWLy.ScOWL.Api` and `ScOWLy.ScOWL.Mcp` follow Surly's and Snippy's pattern, and ScOWL chose the same names. Nothing is open here.
 - **The cover.** The owl is a placeholder.
-- **ScOWL's task board.** ScOWL has no `Tasks/` folder, so the factory cannot file program tasks there yet.
 - **More parts.** Only `01-meaning` exists.
