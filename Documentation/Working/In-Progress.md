@@ -3,9 +3,11 @@
 
 Work that is started and not finished. Update it when work stops or moves on, and delete an entry when it is done.
 
-## After the preview.7 publish
+## Approved by the Chief of Staff, 2027-01-01
 
-- Give the console and C# `describe` rows in `Book/editorial/plan.yml` the triplet `ask-what-a-table-means`. It touches `Book/`, so it publishes: ask the Chief of Staff's accept first.
+- A recipe for stopping a long question from an AI agent.
+- A separate reviewer reads the recipes the Quality Editor did not, a few at a time.
+- After the next ScOWL release: move the book to it, with recipes for what it adds.
 
 ## Waiting for the author
 
