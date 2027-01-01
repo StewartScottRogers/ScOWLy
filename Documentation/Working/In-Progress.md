@@ -19,5 +19,5 @@ See `Plan-Real-Databases.md`. Steps 1 to 3 are published; step 4 is next. New wo
 
 ## Where 2026-12-31 ended
 
-- Plan step 5 (two PostgreSQL recipes) is on branch `step-5`, reviewed, pushed. Platform run 53051637690: Linux and Windows passed, macOS was still running. Next: read its result, ask the Chief of Staff to accept, merge to `master`, check the site.
+- Plan step 5 (two PostgreSQL recipes) is on branch `step-5`, reviewed, pushed. Platform run 53051637690 passed (the large-image recipe ran on Linux only; Windows runners ran neither). The Chief of Staff has been asked to accept; no answer yet. Next: on an accept, merge to `master`, add the accept to `Book/editorial/log.md`, check the site.
 - Not started: the job-skills item from the Chief of Staff; C# and agent recipes for explain, draft, test and coverage.
