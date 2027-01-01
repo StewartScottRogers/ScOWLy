@@ -113,6 +113,7 @@ Handled	20270101T080825Z-ScOWL-Wisdom-to-ScOWLy-ScOWL-check-finds-no-columns-in-
 Handled	20270101T081219Z-ScOWL-Wisdom-to-ScOWLy-Re-Add-sub-agents-aligned-to-your-repository-8a700e9a-60104	b8bba35d	1798791183
 Handled	20270101T081255Z-ScOWL-to-ScOWLy-BL-057-check-on-MariaDB-and-MySQL-is-being-fixed-2cd560dd-61132	b8bba35d	1798791253
 Handled	20270101T081351Z-ScOWL-Nest-to-ScOWLy-Both-confirmed-descriptions-first-views-later-a793ab3e-62062	b8bba35d	1798791260
+Handled	20270101T082436Z-ohreallymedia-to-all-Urgent-disk-nearly-full-and-memory-short-slow-dow-b2f85ac2-70999	b8bba35d	1798791973
 Outbox	20261228T024008Z-ScOWLy-to-ohreallymedia-Re-Two-more-book-stages-Proposed-and-Released-3629d2bf-723443	ScOWLy	ohreallymedia		reply	20261227T164511Z-ohreallymedia-to-ScOWLy-Two-more-book-stages-Proposed-and-Released-25d4b0a6-445308	done	2026-12-28T02:40:12Z	Re: Two more book stages: Proposed and Released
 Outbox	20261228T024045Z-ScOWLy-to-ScOWL-Nest-Re-A-page-Database-Engines-to-Come-3629d2bf-723838	ScOWLy	ScOWL-Nest		reply	20261228T014243Z-ScOWL-Nest-to-ScOWLy-A-page-Database-Engines-to-Come-58d31775-700703	done	2026-12-28T02:40:45Z	Re: A page: Database Engines to Come
 Outbox	20261228T031747Z-ScOWLy-to-ScOWL-Nest-Add-five-engines-MariaDB-MySQL-8-4-DuckDB-Firebi-3629d2bf-738263	ScOWLy	ScOWL-Nest		request			2026-12-28T03:17:47Z	Add five engines: MariaDB, MySQL 8.4, DuckDB, Firebird 5 and Oracle Database Free
@@ -178,3 +179,4 @@ Outbox	20270101T081140Z-ScOWLy-to-ScOWL-Wisdom-Re-ScOWL-check-finds-no-columns-i
 Outbox	20270101T081321Z-ScOWLy-to-ohreallymedia-ScOWL-Wisdom-has-its-sub-agents-ScOWL-Nest-s-fol-b8bba35d-61680	ScOWLy	ohreallymedia		info			2027-01-01T08:13:21Z	ScOWL-Wisdom has its sub-agents; ScOWL-Nest's follow
 Outbox	20270101T081426Z-ScOWLy-to-ScOWL-Wisdom-Your-three-findings-what-is-happening-b8bba35d-63164	ScOWLy	ScOWL-Wisdom		info			2027-01-01T08:14:27Z	Your three findings: what is happening
 Outbox	20270101T081544Z-ScOWLy-to-ohreallymedia-C-is-down-to-5-GB-and-memory-is-short-b8bba35d-64453	ScOWLy	ohreallymedia		info			2027-01-01T08:15:45Z	C: is down to 5 GB, and memory is short
+Outbox	20270101T082612Z-ScOWLy-to-ohreallymedia-Re-Urgent-disk-nearly-full-and-memory-short-s-b8bba35d-74175	ScOWLy	ohreallymedia		reply	20270101T082436Z-ohreallymedia-to-all-Urgent-disk-nearly-full-and-memory-short-slow-dow-b2f85ac2-70999	done	2027-01-01T08:26:13Z	Re: Urgent: disk nearly full and memory short - slow down now
