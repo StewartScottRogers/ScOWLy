@@ -575,10 +575,10 @@ def write_machine_files(out, values, index, titles, bodies, protocols, part_numb
     llms = [f"# {values['title']}: {values['subtitle']}{values['stage_in_title']}",
             *([values["stage_note"]] if values["stage_note"] else []),
             f"> A cookbook for ScOWL, a C# program (.NET 10) that puts an ontology, a map of what the data "
-            f"means, on top of a database you already have. Each recipe will show one task as a `scowl` command, as a C# program, or as an AI agent driving "
+            f"means, on top of a database you already have. A recipe shows a task as a `scowl` command, as a C# program, or as an AI agent driving "
             f"`scowl-mcp`. Every claim a recipe makes is a test, and the recipe shows the command that checks it "
             f"and the result.",
-            f"Status: in the works. ScOWL is an early version, on nuget.org as a preview, with downloads for Windows, Linux and macOS; its commands are `describe`, `check`, `coverage`, `draft`, `ask`, `explain`, `test` and `status`. {status} The chapters below marked planned have no recipe yet. The program is "
+            f"Status: in the works. ScOWL is an early version, on nuget.org as a preview, with downloads for Windows, Linux and macOS; its commands are `describe`, `check`, `coverage`, `draft`, `ask`, `explain`, `test` and `status`. {status} The program is "
             "built at https://github.com/StewartScottRogers/ScOWL.",
             "## For agents",
             "\n".join([

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-// Sends two questions for each rule about a form in agent-rules.md: one with what the rule forbids, and one with
+// Sends two questions for each rule about a form in agent-rules.md, except the one about a SELECT inside a
+// question, which has no other form: one with what the rule forbids, and one with
 // what it gives instead. Prints which of them ScOWL answers.
 // Run it with: dotnet run try-rules.cs
 #:package ModelContextProtocol.Core@2.4.0

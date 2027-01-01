@@ -1,6 +1,14 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: give-up-on-a-long-question-in-csharp
 
+## The Book Quality Editor's findings
+
+Verdict: accept
+
+By ScOWLy Reviewer, which did not write the change, 2027-01-01, at commit d82d046, against ScOWL 0.4.0-preview.7 on Windows with SQLite: all cases pass, and lint has no findings. `after-giving-up.cs` now asks a question before its clock starts, so the caveat of the review below, that the token could be cancelled before the database was asked, no longer rests on a slow first question. `every-list.rq` is now a fixture of the recipe, is made by `run.sh` and `run.ps1`, and the new sentence on it is the case `long-list`.
+
+Not tried: Linux, macOS.
+
 ## Move to ScOWL 0.4.0-preview.7
 
 Verdict: accept
