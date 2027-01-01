@@ -231,3 +231,4 @@ Outbox	20270101T123642Z-ScOWLy-to-ScOWL-HAVING-accepts-a-SELECT-alias-which-SPAR
 Outbox	20270101T124202Z-ScOWLy-to-ScOWL-Text-column-linked-as-xsd-integer-compared-as-text-subt-b8bba35d-304298	ScOWLy	ScOWL		bug			2027-01-01T12:42:02Z	Text column linked as xsd:integer: compared as text, subtracted as numbers
 Outbox	20270101T124552Z-ScOWLy-to-ScOWL-Nest-Your-next-three-3-then-2-then-1-b8bba35d-309289	ScOWLy	ScOWL-Nest		info			2027-01-01T12:45:52Z	Your next three: 3, then 2, then 1
 Outbox	20270101T124558Z-ScOWLy-to-ohreallymedia-ScOWL-Nest-has-its-sub-agents-b8bba35d-309505	ScOWLy	ohreallymedia		info			2027-01-01T12:45:58Z	ScOWL-Nest has its sub-agents
+Outbox	20270101T141211Z-ScOWLy-to-ohreallymedia-Published-review-batch-3-macOS-only-before-a-re-b8bba35d-393649	ScOWLy	ohreallymedia		info			2027-01-01T14:12:11Z	Published: review batch 3, macOS only before a release, the licence line
