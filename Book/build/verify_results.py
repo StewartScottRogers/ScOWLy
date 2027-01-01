@@ -10,6 +10,9 @@ per recipe, but only for a recipe whose inputs are unchanged since that run. A r
 edited, added or given a new program since then has no result, and the book shows it as
 a draft until the next verify run.
 
+macOS runs only before a release (ADR-0011). When the run found has no macOS results, a recipe whose inputs
+are unchanged since the newest run that has them, with the same pins, keeps that run's macOS result.
+
     python3 build/verify_results.py                # report what would be merged; write nothing
     python3 build/verify_results.py --into-tree    # write verified.yml into each recipe (CI)
     python3 build/verify_results.py --run 123456   # use this run, if its pins match
@@ -71,11 +74,11 @@ def have(commit):
     return not subprocess.run(["git", "cat-file", "-e", f"{commit}^{{commit}}"], cwd=ROOT, capture_output=True).returncode
 
 
-def find_run(wanted=None):
+def find_run(wanted=None, platform=""):
     """The newest completed verify run, pushed from a verify-run/ branch (so it used pins.yml,
     not an override typed into the Actions tab), whose pins match this checkout and whose
     artifacts are still kept."""
-    runs = json.loads(run("gh", "run", "list", "--workflow", "verify.yml", "--limit", "50", "--json",
+    runs = json.loads(run("gh", "run", "list", "--workflow", "verify.yml", "--limit", "200", "--json",
                           "databaseId,headSha,event,status,conclusion,createdAt,url"))
     for r in runs:
         if wanted and r["databaseId"] != wanted:
@@ -87,7 +90,7 @@ def find_run(wanted=None):
                 sys.exit(f"run {wanted}: its pins differ from this checkout's, or its commit cannot be fetched")
             continue
         arts = json.loads(run("gh", "api", f"repos/{{owner}}/{{repo}}/actions/runs/{r['databaseId']}/artifacts"))
-        if not [a for a in arts["artifacts"] if not a["expired"] and a["name"].startswith("verified-")]:
+        if not [a for a in arts["artifacts"] if not a["expired"] and a["name"].startswith(f"verified-{platform}")]:
             continue
         return r
     return None
@@ -107,6 +110,34 @@ def platform_results(tmp):
                 if cell.get(platform) != "flaky":
                     cell[platform] = state
     return out
+
+
+def download(run_id, into):
+    """(records by key, states by key and platform) from a run's artifacts."""
+    run("gh", "run", "download", str(run_id), "--pattern", "verified-*", "-D", into)
+    records = {}
+    for f in Path(into).glob("verified-*/**/verified.yml"):
+        records.setdefault(f.parent.name, []).append(yaml.safe_load(f.read_text(encoding="utf-8")))
+    return records, platform_results(Path(into))
+
+
+def carry_macos(records, per_platform, then, now):
+    """Adds the macOS results of the newest run that has them, for unchanged recipes. Returns that run."""
+    older = find_run(platform="macos")
+    if not older:
+        return None
+    theirs = inputs_by_key(older["headSha"])
+    with tempfile.TemporaryDirectory() as tmp:
+        older_records, older_platforms = download(older["databaseId"], tmp)
+    for key, states in older_platforms.items():
+        unchanged = key in now and then.get(key) == now[key] == theirs.get(key)
+        if not unchanged or "macos" not in states or key not in records:
+            continue
+        macos = [r for r in older_records.get(key, []) if "macos" in r.get("platforms", [])]
+        if macos:
+            records[key] += macos
+            per_platform.setdefault(key, {})["macos"] = states["macos"]
+    return older
 
 
 def partial_reasons(platforms):
@@ -168,15 +199,18 @@ def main():
         folders[p.parent.name] = p.parent
 
     with tempfile.TemporaryDirectory() as tmp:
-        run("gh", "run", "download", str(r["databaseId"]), "--pattern", "verified-*", "-D", tmp)
-        records = {}
-        for f in Path(tmp).glob("verified-*/**/verified.yml"):
-            records.setdefault(f.parent.name, []).append(yaml.safe_load(f.read_text(encoding="utf-8")))
-        per_platform = platform_results(Path(tmp))
+        records, per_platform = download(r["databaseId"], tmp)
+    macos_run = None
+    if not any("macos" in states for states in per_platform.values()):
+        macos_run = carry_macos(records, per_platform, then, now)
+        if macos_run:
+            print(f"verify_results: macOS results of unchanged recipes from run {macos_run['databaseId']}: {macos_run['url']}")
 
     counts = {"verified": 0, "partial": 0, "broken": 0, "changed": 0, "new": 0}
     summary = {"run": r["databaseId"], "url": r["url"], "date": r["createdAt"][:10], "commit": r["headSha"],
                "recipes": {}}
+    if macos_run:
+        summary["macos_run"] = {"run": macos_run["databaseId"], "url": macos_run["url"]}
     for key, folder in sorted(folders.items()):
         state = "new" if key not in then or key not in records else "changed" if then[key] != now.get(key) else "ran"
         summary["recipes"][key] = {"state": state, "platforms": per_platform.get(key, {})}
