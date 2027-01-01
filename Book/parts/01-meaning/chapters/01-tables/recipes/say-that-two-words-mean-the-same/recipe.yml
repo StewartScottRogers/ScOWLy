@@ -1,0 +1,284 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: say-that-two-words-mean-the-same
+title: Saying That Two Words Mean the Same
+protocols: [ask, describe, check]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0, 1]
+references: [owl2, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER);
+    CREATE TABLE IF NOT EXISTS Branch (BranchID INTEGER PRIMARY KEY, Title TEXT);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles');
+    INSERT OR IGNORE INTO Orders VALUES (10, 2), (11, 1), (12, 1);
+    INSERT OR IGNORE INTO Branch VALUES (7, 'Old Mill');
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] .
+  words.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix my:  <http://example.com/mine/> .
+    @prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+    my:Shop   owl:equivalentClass    ex:Store .
+    my:title  owl:equivalentProperty ex:name .
+    my:placed owl:inverseOf          ex:placedBy .
+  orders.rq: |
+    PREFIX my: <http://example.com/mine/>
+    SELECT ?title ?order WHERE {
+      ?shop a my:Shop ; my:title ?title ; my:placed ?order
+    } ORDER BY ?title ?order
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      With equivalentClass, equivalentProperty and inverseOf in a file of your own, a question in your words is answered from the same links.
+    run: >-
+      scowl ask --ontology ontology --ontology words.ttl --database sqlite --connection shop.db --query-file orders.rq
+    expect:
+      exit: 0
+      stdout: |
+        title,order
+        Hill Bikes,http://example.com/shop/order/11
+        Hill Bikes,http://example.com/shop/order/12
+        Lake Cycles,http://example.com/shop/order/10
+
+  - id: old-words
+    claim: >-
+      A question in the words that were there before is answered as before.
+    run: >-
+      scowl ask --ontology ontology --ontology words.ttl --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT ?name WHERE { ?store a ex:Store ; ex:name ?name } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+
+  - id: without-mine
+    claim: >-
+      Without your file, your word is refused, with exit code 1.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query-file orders.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-matches: 'link no table to Shop'
+
+  - id: other-order
+    claim: >-
+      With each line written the other way round, the answer is the same.
+    fixtures:
+      turned.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix my:  <http://example.com/mine/> .
+        @prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+        ex:Store    owl:equivalentClass    my:Shop .
+        ex:name     owl:equivalentProperty my:title .
+        ex:placedBy owl:inverseOf          my:placed .
+    run: >-
+      scowl ask --ontology ontology --ontology turned.ttl --database sqlite --connection shop.db --query-file orders.rq
+    expect:
+      exit: 0
+      stdout: |
+        title,order
+        Hill Bikes,http://example.com/shop/order/11
+        Hill Bikes,http://example.com/shop/order/12
+        Lake Cycles,http://example.com/shop/order/10
+
+  - id: chain
+    claim: >-
+      A word that is the same as one of your words works too.
+    fixtures:
+      more.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix my:  <http://example.com/mine/> .
+        @prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+        my:Outlet   owl:equivalentClass    my:Shop .
+        my:received owl:equivalentProperty my:placed .
+    run: >-
+      scowl ask --ontology ontology --ontology words.ttl --ontology more.ttl --database sqlite --connection shop.db --query "PREFIX my: <http://example.com/mine/> SELECT ?order WHERE { ?shop a my:Outlet ; my:received ?order } ORDER BY ?order"
+    expect:
+      exit: 0
+      stdout: |
+        order
+        http://example.com/shop/order/10
+        http://example.com/shop/order/11
+        http://example.com/shop/order/12
+
+  - id: describe-class
+    claim: >-
+      scowl describe shows the table of your word.
+    run: >-
+      scowl describe --ontology ontology --ontology words.ttl Shop
+    expect:
+      exit: 0
+      stdout-matches: 'In the database: Store\s'
+
+  - id: describe-inverse
+    claim: >-
+      scowl describe says that the columns of an inverse are read backwards.
+    run: >-
+      scowl describe --ontology ontology --ontology words.ttl placed
+    expect:
+      exit: 0
+      stdout-matches: 'In the database: Orders \(StoreID, read backwards\)'
+
+  - id: check
+    claim: >-
+      scowl check accepts the files together.
+    run: >-
+      scowl check --ontology ontology --ontology words.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        4 of 4 linked columns are in the database.
+      stderr-matches: '\A\Z'
+
+  - id: both-ways
+    claim: >-
+      The two words share their tables in both directions. A table linked to your words is found by a question in the older ones.
+    fixtures:
+      branch.ttl: |
+        @prefix my: <http://example.com/mine/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        my:BranchTable
+            rr:logicalTable [ rr:tableName "Branch" ] ;
+            rr:subjectMap [ rr:template "http://example.com/mine/branch/{BranchID}" ; rr:class my:Shop ] ;
+            rr:predicateObjectMap [ rr:predicate my:title ; rr:objectMap [ rr:column "Title" ] ] .
+    run: >-
+      scowl ask --ontology ontology --ontology words.ttl --ontology branch.ttl --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT ?name WHERE { ?store a ex:Store ; ex:name ?name } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+        Old Mill
+
+  - id: one-way
+    claim: >-
+      rdfs:subClassOf and rdfs:subPropertyOf go one way only. With them, the question for stores does not find the branch.
+    fixtures:
+      narrower.ttl: |
+        @prefix ex:   <http://example.com/shop/> .
+        @prefix my:   <http://example.com/mine/> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+        ex:Store rdfs:subClassOf    my:Shop .
+        ex:name  rdfs:subPropertyOf my:title .
+    run: >-
+      scowl ask --ontology ontology --ontology narrower.ttl --ontology branch.ttl --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT ?name WHERE { ?store a ex:Store ; ex:name ?name } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+
+  - id: text-inverse
+    claim: >-
+      An inverse of a property whose values are texts is not used. There is a warning, and the word is refused, with exit code 1.
+    fixtures:
+      texts.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix my:  <http://example.com/mine/> .
+        @prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+        my:titleOf owl:inverseOf ex:name .
+    run: >-
+      scowl ask --ontology ontology --ontology texts.ttl --database sqlite --connection shop.db --query "PREFIX my: <http://example.com/mine/> SELECT ?title ?shop WHERE { ?title my:titleOf ?shop }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-matches: 'does not use inverses, except between named properties whose values are things'
+
+  - id: restriction
+    claim: >-
+      Equivalence with a description of a class, and not a name, is not used. ScOWL warns, and answers the rest.
+    fixtures:
+      described.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix my:  <http://example.com/mine/> .
+        @prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+        my:Buyer owl:equivalentClass [ a owl:Restriction ;
+            owl:onProperty my:placed ; owl:someValuesFrom ex:Order ] .
+    run: >-
+      scowl ask --ontology ontology --ontology described.ttl --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT ?name WHERE { ?store a ex:Store ; ex:name ?name } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+      stderr-matches: 'does not use equivalence with anything but a named class \(owl:equivalentClass\)'
+
+  - id: misspelled
+    claim: >-
+      With a misspelled name on the other side, check still passes, with no warning.
+    fixtures:
+      typo.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix my:  <http://example.com/mine/> .
+        @prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+        my:Shop owl:equivalentClass ex:Stor .
+    run: >-
+      scowl check --ontology ontology --ontology typo.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        4 of 4 linked columns are in the database.
+      stderr-matches: '\A\Z'
+
+  - id: misspelled-asked
+    claim: >-
+      The mistake shows when the word is asked for, which is refused, with exit code 1.
+    run: >-
+      scowl ask --ontology ontology --ontology typo.ttl --database sqlite --connection shop.db --query "PREFIX my: <http://example.com/mine/> SELECT ?shop WHERE { ?shop a my:Shop }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-matches: 'link no table to Shop'
+
+  - id: not-the-same
+    claim: >-
+      Nothing checks that two words mean the same. With stores and orders called equivalent, a question for stores counts five.
+    fixtures:
+      wrong.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix my:  <http://example.com/mine/> .
+        @prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+        ex:Order owl:equivalentClass ex:Store .
+    run: >-
+      scowl ask --ontology ontology --ontology wrong.ttl --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT (COUNT(?store) AS ?stores) WHERE { ?store a ex:Store }"
+    expect:
+      exit: 0
+      stdout: |
+        stores
+        5
+      stderr-matches: '\A\Z'

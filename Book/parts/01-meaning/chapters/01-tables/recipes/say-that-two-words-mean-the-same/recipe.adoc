@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[say-that-two-words-mean-the-same]]
+=== Saying That Two Words Mean the Same
+
+==== Problem
+
+Your ontology files say `Store`, `name` and `placedBy`. Your people say shop, title and "the shop placed the order", and you want to ask their way too.
+
+==== Solution
+
+Write what is the same in a file of your own, and give `--ontology` twice:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `orders.rq`, is in SPARQL; see <<sparql11>>. The file `words.ttl` is in the Web Ontology Language (OWL); see <<owl2>>. It links no table.
+
+`owl:equivalentClass` gives a class a second name, and `owl:equivalentProperty` does it for a property.
+
+`owl:inverseOf` is for the same fact told from the other end. The database holds the store of each order. `my:placed` goes from the store to the order, and `scowl describe` says that the column is read backwards.
+
+It does not matter which of the two words you write first. The older words work as before. A word equivalent to one of your words works too.
+
+Equivalent words share their tables both ways. A table linked to `my:Shop` is then found when you ask for an `ex:Store`. If one is only a kind of the other, use `rdfs:subClassOf` instead; see <<add-your-own-words-to-a-shared-ontology>>.
+
+`owl:inverseOf` needs values that are things. The inverse of a name, which is a text, gets a warning, and the word is refused with exit code 1.
+
+Equivalence with a description of a class, in place of a name, is not used either. There is a warning, and the rest is answered.
+
+A misspelled name gives no warning when the files are read. `check` passes, and your word is refused when you ask for it.
+
+ScOWL takes your word for it. Call orders and stores equivalent, and a count of stores includes the orders, with no message.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<add-your-own-words-to-a-shared-ontology>> for a word that covers two others.
+* <<ask-what-a-table-means>> for `scowl describe`.
+* <<follow-links-across-several-tables>> for `^`, which reads a link backwards in one question.

@@ -1,0 +1,4 @@
+PREFIX my: <http://example.com/mine/>
+SELECT ?title ?order WHERE {
+  ?shop a my:Shop ; my:title ?title ; my:placed ?order
+} ORDER BY ?title ?order

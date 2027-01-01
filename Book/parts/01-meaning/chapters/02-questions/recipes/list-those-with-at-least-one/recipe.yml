@@ -1,0 +1,229 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: list-those-with-at-least-one
+title: Listing Those with at Least One
+protocols: [ask, explain]
+tier: meaning
+scowl-options: ["--ontology", "--database", "--connection", "--query", "--query-file"]
+exit-codes: [0, 1]
+references: [sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+    INSERT OR IGNORE INTO Store VALUES
+      (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels'), (4, 'Hill Bikes');
+    INSERT OR IGNORE INTO Orders VALUES (10, 2, 80), (11, 1, 250), (12, 1, 60), (13, 4, 20);
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  has-ordered.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?store ?name WHERE {
+      ?store a ex:Store ; ex:name ?name
+      FILTER EXISTS { ?order ex:placedBy ?store }
+    } ORDER BY ?name ?store
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      FILTER EXISTS keeps each store that an order was placed by, once, however many orders it has.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query-file has-ordered.rq
+    expect:
+      exit: 0
+      stdout: |
+        store,name
+        http://example.com/shop/store/1,Hill Bikes
+        http://example.com/shop/store/4,Hill Bikes
+        http://example.com/shop/store/2,Lake Cycles
+
+  - id: joined
+    claim: >-
+      With the order as a statement of its own, and no FILTER EXISTS, a store is there once for each of its orders.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT ?store ?name WHERE { ?store a ex:Store ; ex:name ?name . ?order ex:placedBy ?store } ORDER BY ?name ?store"
+    expect:
+      exit: 0
+      stdout: |
+        store,name
+        http://example.com/shop/store/1,Hill Bikes
+        http://example.com/shop/store/1,Hill Bikes
+        http://example.com/shop/store/4,Hill Bikes
+        http://example.com/shop/store/2,Lake Cycles
+
+  - id: distinct-names
+    claim: >-
+      DISTINCT on the name alone takes out the repeats, and also makes the two stores called Hill Bikes into one.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT DISTINCT ?name WHERE { ?store ex:name ?name . ?order ex:placedBy ?store } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+
+  - id: distinct-store
+    claim: >-
+      DISTINCT on the store and the name gives the same answer as the solution.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT DISTINCT ?store ?name WHERE { ?store a ex:Store ; ex:name ?name . ?order ex:placedBy ?store } ORDER BY ?name ?store"
+    expect:
+      exit: 0
+      stdout: |
+        store,name
+        http://example.com/shop/store/1,Hill Bikes
+        http://example.com/shop/store/4,Hill Bikes
+        http://example.com/shop/store/2,Lake Cycles
+
+  - id: count
+    claim: >-
+      COUNT with FILTER EXISTS counts the stores that have ordered.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT (COUNT(?store) AS ?stores) WHERE { ?store a ex:Store FILTER EXISTS { ?order ex:placedBy ?store } }"
+    expect:
+      exit: 0
+      stdout: |
+        stores
+        3
+
+  - id: count-joined
+    claim: >-
+      COUNT without it counts one for each order, and not for each store.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT (COUNT(?store) AS ?stores) WHERE { ?store a ex:Store . ?order ex:placedBy ?store }"
+    expect:
+      exit: 0
+      stdout: |
+        stores
+        4
+
+  - id: count-distinct
+    claim: >-
+      COUNT DISTINCT of the store counts the stores that have ordered, without FILTER EXISTS.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT (COUNT(DISTINCT ?store) AS ?stores) WHERE { ?store a ex:Store . ?order ex:placedBy ?store }"
+    expect:
+      exit: 0
+      stdout: |
+        stores
+        3
+
+  - id: condition
+    claim: >-
+      A condition inside the braces asks for the stores that have at least one order over 100.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT ?store ?name WHERE { ?store a ex:Store ; ex:name ?name FILTER EXISTS { ?order ex:placedBy ?store ; ex:total ?total FILTER(?total > 100) } } ORDER BY ?name ?store"
+    expect:
+      exit: 0
+      stdout: |
+        store,name
+        http://example.com/shop/store/1,Hill Bikes
+
+  - id: small-only
+    claim: >-
+      FILTER EXISTS and FILTER NOT EXISTS together give the stores that have ordered, and never over 100.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT ?store ?name WHERE { ?store a ex:Store ; ex:name ?name FILTER EXISTS { ?order ex:placedBy ?store } FILTER NOT EXISTS { ?big ex:placedBy ?store ; ex:total ?total FILTER(?total > 100) } } ORDER BY ?name ?store"
+    expect:
+      exit: 0
+      stdout: |
+        store,name
+        http://example.com/shop/store/4,Hill Bikes
+        http://example.com/shop/store/2,Lake Cycles
+
+  - id: or
+    claim: >-
+      EXISTS can stand in a FILTER with || and another condition.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT ?store ?name WHERE { ?store a ex:Store ; ex:name ?name FILTER(EXISTS { ?order ex:placedBy ?store ; ex:total ?total FILTER(?total > 100) } || ?name = 'Town Wheels') } ORDER BY ?name ?store"
+    expect:
+      exit: 0
+      stdout: |
+        store,name
+        http://example.com/shop/store/1,Hill Bikes
+        http://example.com/shop/store/3,Town Wheels
+
+  - id: and-not
+    claim: >-
+      EXISTS can stand with ! and && too, here for the stores that have ordered and have no order over 100.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT ?store ?name WHERE { ?store a ex:Store ; ex:name ?name FILTER(EXISTS { ?order ex:placedBy ?store } && !EXISTS { ?big ex:placedBy ?store ; ex:total ?total FILTER(?total > 100) }) } ORDER BY ?name ?store"
+    expect:
+      exit: 0
+      stdout: |
+        store,name
+        http://example.com/shop/store/4,Hill Bikes
+        http://example.com/shop/store/2,Lake Cycles
+
+  - id: inside-only
+    claim: >-
+      What only the braces mention cannot be an answer. Asking for the total is refused, with exit code 1.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT ?name ?total WHERE { ?store a ex:Store ; ex:name ?name FILTER EXISTS { ?order ex:placedBy ?store ; ex:total ?total } }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-matches: 'No statement in the question mentions \?total'
+
+  - id: other-variable
+    claim: >-
+      With another variable inside the braces than outside, the test is true of every store, and ask says nothing about it.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT ?store ?name WHERE { ?store a ex:Store ; ex:name ?name FILTER EXISTS { ?order ex:placedBy ?shop } } ORDER BY ?name ?store"
+    expect:
+      exit: 0
+      stdout: |
+        store,name
+        http://example.com/shop/store/1,Hill Bikes
+        http://example.com/shop/store/4,Hill Bikes
+        http://example.com/shop/store/2,Lake Cycles
+        http://example.com/shop/store/3,Town Wheels
+      stderr-matches: '\A\Z'
+
+  - id: other-variable-warned
+    claim: >-
+      scowl explain warns about the same question.
+    run: >-
+      scowl explain --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT ?name WHERE { ?store a ex:Store ; ex:name ?name FILTER EXISTS { ?order ex:placedBy ?shop } }"
+    expect:
+      exit: 0
+      stderr-matches: 'EXISTS shares no variable with what stands outside it'
+
+  - id: as-a-value
+    claim: >-
+      EXISTS is not answered as a value, such as in BIND. The question is refused, with exit code 1.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT ?name ?has WHERE { ?store a ex:Store ; ex:name ?name BIND(EXISTS { ?order ex:placedBy ?store } AS ?has) }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-matches: 'only in FILTER'
+
+  - id: minus-inside
+    claim: >-
+      MINUS inside FILTER EXISTS cannot use the store from outside, and is refused, with exit code 1.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT ?name WHERE { ?store a ex:Store ; ex:name ?name FILTER EXISTS { ?order ex:placedBy ?store MINUS { ?order ex:total ?total . ?order ex:placedBy ?store } } }"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-matches: 'Use NOT EXISTS instead of the MINUS'
