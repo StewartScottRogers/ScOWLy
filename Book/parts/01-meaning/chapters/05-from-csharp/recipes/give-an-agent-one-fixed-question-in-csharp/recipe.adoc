@@ -33,7 +33,7 @@ A name goes into the question through `ToSparqlText`, which puts a backslash bef
 
 A store that does not exist gives the line of names and nothing below it. That is no error. If the question cannot be answered, the result is marked as an error, and has the message of ScOWL. Such a message can name files and tables. Write your own if the agent should not see them.
 
-The tool gives every order that the store has. For a store with thousands, add `LIMIT` to the question, and say so in the description.
+The tool gives every order of the store that has a total. For a store with thousands, add `LIMIT` to the question, and say so in the description.
 
 Standard output belongs to the protocol. A `Console.WriteLine` in the server would go between its messages, so write notes for yourself to standard error.
 

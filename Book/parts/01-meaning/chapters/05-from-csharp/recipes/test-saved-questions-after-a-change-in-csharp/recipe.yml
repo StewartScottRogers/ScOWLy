@@ -81,7 +81,7 @@ cases:
     fixtures:
       new/stores.rq: |
         PREFIX ex: <http://example.com/shop/>
-        SELECT DISTINCT ?store WHERE { ?order ex:store ?store }
+        SELECT DISTINCT ?store WHERE { ?order ex:store ?store } ORDER BY ?store
     program: save.cs
     args: ["new/stores.rq"]
     expect:
@@ -120,23 +120,33 @@ cases:
     expect:
       exit: 1
       stdout-matches: 'WRONG  new[\\/]stores\.rq.*link no table to shop'
+      files:
+        new/stores.csv: |
+          store
+          North
+          South
 
   - id: saved-wrong
     claim: >-
-      A wrong answer that was saved passes. Here the question misspells a variable.
+      A wrong answer is saved without complaint. Here the question misspells a variable, and the saved answer has North and South, where only South was meant.
     fixtures:
       typo/small.rq: |
         PREFIX ex: <http://example.com/shop/>
         SELECT DISTINCT ?store WHERE {
           ?order ex:store ?store
           MINUS { ?big ex:total 120 . ?big ex:store ?stroe }
-        }
+        } ORDER BY ?store
     program: save.cs
     args: ["typo/small.rq"]
     expect:
       exit: 0
       stdout: |
         Saved: typo/small.csv
+      files:
+        typo/small.csv: |
+          store
+          North
+          South
 
   - id: saved-wrong-passes
     claim: >-

@@ -111,6 +111,26 @@ cases:
         isError: false
         order,total
 
+  - id: order-added
+    claim: >-
+      For the next claim, the store Hill Bikes gets an order without a total.
+    run: sqlite3 shop.db "INSERT OR IGNORE INTO Orders VALUES (14, 1, NULL)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: no-total
+    claim: >-
+      An order without a total is not in the answer.
+    program: server.cs
+    args: ["Hill Bikes"]
+    expect:
+      exit: 0
+      stdout: |
+        order,total
+        http://example.com/shop/order/10,250
+        http://example.com/shop/order/12,80
+
   - id: database-changed
     claim: >-
       For the next claim, the table of orders has another name.

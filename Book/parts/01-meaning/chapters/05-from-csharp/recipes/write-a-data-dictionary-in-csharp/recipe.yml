@@ -78,6 +78,55 @@ cases:
             - name  <http://example.com/shop/name>  The name over the door.
           ```
 
+  - id: name-not-understood
+    claim: >-
+      A label with two spaces in it is cut at them, and the part before them is not understood. The program ends with exit code 1, and the document from before is not changed.
+    fixtures:
+      spaces/tables.ttl: |
+        @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+        ex:Supplier a owl:Class ; rdfs:label "Corner  Shop" .
+
+        ex:OrderTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Alpha ] ;
+            rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+
+        ex:SupplierTable
+            rr:logicalTable [ rr:tableName "Supplier" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/supplier/{SupplierID}" ; rr:class ex:Supplier ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+    program: write-dictionary.cs
+    args: ["spaces"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Corner"
+      files:
+        dictionary.md: |
+          # What the tables mean
+
+          ## Order
+
+          ```text
+          Order  <http://example.com/shop/Order>
+            What a store bought at one time.
+            In the database: Orders
+            - total  <http://example.com/shop/total>  What the order came to, in dollars, with tax.
+          ```
+
+          ## Store
+
+          ```text
+          Store  <http://example.com/shop/Store>
+            A shop that buys from us to sell again.
+            In the database: Store
+            - name  <http://example.com/shop/name>  The name over the door.
+          ```
+
   - id: no-folder
     claim: >-
       If the ontology files cannot be read, no document is written, and the exit code is 1.
@@ -90,7 +139,7 @@ cases:
 
   - id: no-comment
     claim: >-
-      For a class without a comment, the document says so. A property without rdfs:domain is not in it.
+      For a class without a comment, the document says so. A property without rdfs:domain is not in it, unless its name is also the name of a class.
     fixtures:
       bare/tables.ttl: |
         @prefix ex:  <http://example.com/shop/> .

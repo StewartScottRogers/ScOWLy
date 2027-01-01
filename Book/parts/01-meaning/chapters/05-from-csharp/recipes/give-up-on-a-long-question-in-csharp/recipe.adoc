@@ -31,7 +31,7 @@ The token stops the database too, and not only the waiting. `after-giving-up.cs`
 
 A database server may have a limit of its own. Set it too, if you can, so that a question is stopped even when your program is gone.
 
-The program has an exit code of its own, 3, for no answer in time. A person who sees it knows that nothing was wrong with the question{apos}s words.
+The program has an exit code of its own, 3, for no answer in time. A person who sees it knows that nothing was refused. The question may still have a mistake.
 
 Choose a limit well above the usual time. The first question in a program takes longer than the next ones, because .NET is still starting up.
 

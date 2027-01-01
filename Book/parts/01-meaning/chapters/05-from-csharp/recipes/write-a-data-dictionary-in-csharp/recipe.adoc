@@ -27,7 +27,7 @@ The document is in Markdown, a way to mark headings in a plain text. Each class 
 
 This is the one place where the program reads the form of ScOWL{apos}s own text, and that form can change with a new version. If a name is not understood, the program says so and ends with exit code 1. It does not write half a document.
 
-A property is in the document only if the files say which class it belongs to, with `rdfs:domain`. `placedBy` is linked to a column, and `meaning.ttl` does not mention it, so it is missing. A link alone is not enough.
+A property is in the document only if the files say which class it belongs to, with `rdfs:domain`, unless its name is also the name of a class. `placedBy` is linked to a column, and `meaning.ttl` does not mention it, so it is missing. A link alone is not enough.
 
 For a class that nobody has explained, the document says "The ontology files give no description of it." Look for that sentence, and you know what is still to be written.
 

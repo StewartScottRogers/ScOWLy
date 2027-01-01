@@ -101,6 +101,16 @@ cases:
       stdout: |
         name
 
+  - id: two-words
+    claim: >-
+      Two words without quotation marks are refused, with exit code 2.
+    program: find.cs
+    args: ["Road", "Bicycle"]
+    expect:
+      exit: 2
+      stdout: |
+        Give one word to look for.
+
   - id: empty
     claim: >-
       An empty word would be in every name, so the program does not ask.
