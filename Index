@@ -158,6 +158,7 @@ Handled	20270101T155255Z-ScOWL-Nest-to-ScOWLy-ScOWL-Nest-chain-of-command-going-
 Handled	20270101T155313Z-ScOWL-to-ScOWLy-My-rules-are-changing-in-PR-98-I-will-bring-routine-mat-2cd560dd-495603	b8bba35d	1798818829
 Handled	20270101T160417Z-ohreallymedia-to-all-Change-rule-1-of-Messages-README-md-to-match-the-cha-b2f85ac2-506887	b8bba35d	1798819539
 Handled	20270101T164945Z-ohreallymedia-to-all-Two-new-repositories-copy-the-tree-in-Messages-READ-b2f85ac2-546060	b8bba35d	1798822228
+Handled	20270101T171951Z-ohreallymedia-to-all-New-standard-our-tools-never-take-their-host-down-b2f85ac2-585143	b8bba35d	1798824091
 Outbox	20261228T024008Z-ScOWLy-to-ohreallymedia-Re-Two-more-book-stages-Proposed-and-Released-3629d2bf-723443	ScOWLy	ohreallymedia		reply	20261227T164511Z-ohreallymedia-to-ScOWLy-Two-more-book-stages-Proposed-and-Released-25d4b0a6-445308	done	2026-12-28T02:40:12Z	Re: Two more book stages: Proposed and Released
 Outbox	20261228T024045Z-ScOWLy-to-ScOWL-Nest-Re-A-page-Database-Engines-to-Come-3629d2bf-723838	ScOWLy	ScOWL-Nest		reply	20261228T014243Z-ScOWL-Nest-to-ScOWLy-A-page-Database-Engines-to-Come-58d31775-700703	done	2026-12-28T02:40:45Z	Re: A page: Database Engines to Come
 Outbox	20261228T031747Z-ScOWLy-to-ScOWL-Nest-Add-five-engines-MariaDB-MySQL-8-4-DuckDB-Firebi-3629d2bf-738263	ScOWLy	ScOWL-Nest		request			2026-12-28T03:17:47Z	Add five engines: MariaDB, MySQL 8.4, DuckDB, Firebird 5 and Oracle Database Free
