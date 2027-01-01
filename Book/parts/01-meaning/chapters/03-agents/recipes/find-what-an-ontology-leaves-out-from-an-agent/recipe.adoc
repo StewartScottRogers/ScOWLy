@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-what-an-ontology-leaves-out-from-an-agent]]
+=== Finding What an Ontology Leaves Out from an Agent
+
+==== Problem
+
+Somebody asks your AI agent for something that your ontology has no word for. You want the agent to find out whether the database has it, and to say what is left out.
+
+==== Solution
+
+The agent looks the word up with the `describe` tool of `scowl-mcp`, and when that is an error, calls the `coverage` tool:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`scowl-mcp` is a server for the Model Context Protocol (MCP); see <<mcp>>. The program stands in for the agent, with no AI model. For a real agent's settings, see <<ask-a-database-by-meaning-from-an-agent>>.
+
+`describe` takes a `name` and knows only what the files say. The error about `Supplier` does not mean that the database has no suppliers.
+
+`coverage` goes from the database to the files. A table that no link names gets a line with its number of columns, and a linked table gets a line with the columns left over. Views are listed too.
+
+The optional `table` argument narrows the list to one table; capitals do not matter. A name that the database does not have is an error.
+
+Leaving something out can be right, so a list with gaps is not an error. The agent has to read the text, and should tell the person what it found instead of guessing.
+
+Linked does not mean that the agent can ask for it. `CustomerID` only makes the identifier of a customer, and counts as linked, but `ask` has no property that gives the number.
+
+A link to a column that is not there passes `coverage` without a word. It shows only when a question uses it, as an error. Check the files with `scowl check` before you start the server; see <<check-that-an-ontology-fits-a-database>>.
+
+`--ontology`, `--database` and `--connection` are options of the server, set when it starts. The links in `tables.ttl` are in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework.
+
+The database here is SQLite (see <<sqlite-cli>>), and this recipe was run on SQLite only; see <<scowl-readme>> for the others.
+
+If there are no ontology files at all, this is the wrong recipe: start with <<draft-an-ontology-from-a-database-from-an-agent>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-what-an-ontology-leaves-out>> for the same on the command line.
+* <<check-that-an-ontology-fits-a-database>> for the other direction.
+* <<draft-an-ontology-from-a-database-from-an-agent>> for links to everything, to cut down.

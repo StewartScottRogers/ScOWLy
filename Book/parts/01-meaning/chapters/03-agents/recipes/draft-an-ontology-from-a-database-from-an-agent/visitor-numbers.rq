@@ -1,0 +1,5 @@
+PREFIX db: <http://example.com/>
+SELECT ?visit ?name WHERE {
+  ?v db:Visit.VisitID ?visit ; db:Visit.CustomerID ?customer .
+  ?customer db:Customer.Name ?name
+}

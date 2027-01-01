@@ -1,0 +1,202 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: find-a-misspelled-variable-in-a-question-in-csharp
+title: Finding a Misspelled Variable in a Question in C#
+protocols: [explain, ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
+exit-codes: [0, 1, 2]
+references: [sparql11, sqlite-cli, scowl-readme]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
+    INSERT OR IGNORE INTO Orders VALUES (10, 1), (11, 2);
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [
+            rr:predicate ex:placedBy ;
+            rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ]
+        ] .
+  no-orders.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name WHERE {
+      ?store ex:name ?name
+      MINUS { ?order ex:placedBy ?stor }
+    } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+
+  - id: solution
+    role: solution
+    claim: >-
+      The program does not ask the question. It prints the warnings of explain, one for MINUS and one for each of the two names, and ends with exit code 2.
+    program: ask-checked.cs
+    args: []
+    expect:
+      exit: 2
+      stdout-matches: '\ANot asked\. The question has warnings:\s+scowl explain: warning: MINUS shares no variable with what stands before it.*\?store is mentioned only once, and there is also \?stor\..*\?stor is mentioned only once, and there is also \?store\.'
+
+  - id: ask-is-silent
+    claim: >-
+      ask alone answers the same question with every store, with exit code 0 and no warning.
+    program: ask.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+        Town Wheels
+      stderr-matches: '\A\Z'
+
+  - id: repaired
+    claim: >-
+      With the variable spelled right there is no warning, and the program prints the one store that has no order.
+    fixtures:
+      right.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store ex:name ?name
+          MINUS { ?order ex:placedBy ?store }
+        } ORDER BY ?name
+    program: ask-checked.cs
+    args: ["right.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Town Wheels
+
+  - id: swapped
+    claim: >-
+      With two letters swapped, ?stroe for ?store, the question is not asked either.
+    fixtures:
+      swapped.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store ex:name ?name
+          MINUS { ?order ex:placedBy ?stroe }
+        } ORDER BY ?name
+    program: ask-checked.cs
+    args: ["swapped.rq"]
+    expect:
+      exit: 2
+      stdout-matches: '\?stroe is mentioned only once, and there is also \?store\.'
+
+  - id: not-exists
+    claim: >-
+      With FILTER NOT EXISTS in place of MINUS, there is a warning about the whole block, and the question is not asked.
+    fixtures:
+      other.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store ex:name ?name
+          FILTER NOT EXISTS { ?order ex:placedBy ?stor }
+        } ORDER BY ?name
+    program: ask-checked.cs
+    args: ["other.rq"]
+    expect:
+      exit: 2
+      stdout-matches: 'NOT EXISTS shares no variable with what stands outside it'
+
+  - id: too-short
+    claim: >-
+      A name of three letters is not compared. With ?sto for ?store, in a pattern that is in neither MINUS nor NOT EXISTS, there is no warning and the question is asked.
+    fixtures:
+      short.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store ex:name ?name
+          . ?order ex:placedBy ?sto
+        } ORDER BY ?name
+    program: ask-checked.cs
+    args: ["short.rq"]
+    expect:
+      exit: 0
+      stdout-matches: '\Aname\s+Hill Bikes'
+
+  - id: wrong-value
+    claim: >-
+      A value with other capitals than in the database gets no warning, and the answer is empty.
+    fixtures:
+      value.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store ex:name ?name
+          FILTER(?name = "hill bikes")
+        } ORDER BY ?name
+    program: ask-checked.cs
+    args: ["value.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        name
+
+  - id: unknown-property
+    claim: >-
+      A misspelled property is an error that names it. The program ends with exit code 1.
+    fixtures:
+      property.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE { ?store ex:nmae ?name }
+    program: ask-checked.cs
+    args: ["property.rq"]
+    expect:
+      exit: 1
+      stdout: ''
+      stderr-contains: 'link no table to nmae'
+
+  - id: needs-database
+    claim: >-
+      explain reads the database too. With a file that is not there, the exit code is 1.
+    program: ask-checked.cs
+    args: ["no-orders.rq", "missing.db"]
+    expect:
+      exit: 1
+      stdout: ''
+      stderr-contains: 'unable to open database file'
+
+  - id: sql-not-answers
+    claim: >-
+      explain gives the SQL that the question becomes, and no answers. A question without a text value needs no PublishAot line.
+    program: explain-only.cs
+    args: ["no-orders.rq"]
+    expect:
+      exit: 0
+      stdout-matches: '\A(?![\s\S]*Town Wheels)SELECT '
+
+  - id: without-the-line
+    claim: >-
+      Without the line PublishAot=false, explain of a question with a text value ends in an exception about serialization.
+    fixtures:
+      value.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?store ex:name ?name
+          FILTER(?name = "hill bikes")
+        } ORDER BY ?name
+    program: explain-only.cs
+    args: ["value.rq"]
+    expect:
+      exit: 1
+      stdout-matches: 'Reflection-based serialization has been disabled'

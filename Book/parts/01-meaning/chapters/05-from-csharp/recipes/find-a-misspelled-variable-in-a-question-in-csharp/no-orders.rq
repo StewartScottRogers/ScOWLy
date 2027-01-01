@@ -1,0 +1,5 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name WHERE {
+  ?store ex:name ?name
+  MINUS { ?order ex:placedBy ?stor }
+} ORDER BY ?name

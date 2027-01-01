@@ -1,0 +1,175 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is scowl-mcp, as an AI agent drives it.
+# key MUST equal the folder name and never changes once published.
+schema: 4
+key: draft-an-ontology-from-a-database-from-an-agent
+title: Drafting an Ontology from a Database from an Agent
+protocols: [draft, describe, ask]
+tier: meaning
+surface: mcp
+mcp-tools: [draft, describe, ask]
+mcp-args: ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"]
+exit-codes: [0]
+references: [mcp, owl2, r2rml, turtle, sqlite-cli, sparql11]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Customer (CustomerID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT, Since DATE, StoreID INTEGER REFERENCES Store);
+    CREATE TABLE IF NOT EXISTS Visit (VisitID INTEGER PRIMARY KEY, CustomerID INTEGER);
+    CREATE TABLE IF NOT EXISTS Log (At TEXT, Message TEXT);
+    INSERT OR IGNORE INTO Store VALUES (1, 'North');
+    INSERT OR IGNORE INTO Customer VALUES (1, 'Ada', '555-0101', '2020-01-05', 1), (2, 'Grace', '555-0102', '2021-02-06', 1);
+    INSERT OR IGNORE INTO Visit VALUES (7, 2);
+  phones.rq: |
+    PREFIX db: <http://example.com/>
+    SELECT ?name ?phone WHERE { ?c db:Customer.Name ?name ; db:Customer.Phone ?phone } ORDER BY ?name
+  visitor-numbers.rq: |
+    PREFIX db: <http://example.com/>
+    SELECT ?visit ?name WHERE {
+      ?v db:Visit.VisitID ?visit ; db:Visit.CustomerID ?customer .
+      ?customer db:Customer.Name ?name
+    }
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: no-files-yet
+    claim: >-
+      The server starts although there is no folder of ontology files yet. Until there is one, describe is an error.
+    program: call.cs
+    args: ["describe"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: true
+        scowl describe: There is no file or folder called ontology.
+
+  - id: one-text
+    claim: >-
+      The draft tool answers with one text: a note that a person has to check it, the Turtle with names that begin with http://example.com/, and then the warning about a table with no primary key. The result is not an error.
+    program: call.cs
+    args: ["draft"]
+    expect:
+      exit: 0
+      stdout-matches: '\AisError: false\s+# A first draft.*A person has to check it\..*@prefix db:\s+<http://example\.com/> \..*scowl draft: warning: Log has no primary key'
+
+  - id: writes-nothing
+    claim: After a call of draft, there is still no folder of ontology files. The tool writes no file.
+    program: call.cs
+    args: ["describe"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: true
+        scowl describe: There is no file or folder called ontology.
+
+  - id: saved-whole
+    claim: >-
+      Saved as it came, warning and all, the text is not Turtle, and the next call is an error.
+    program: whole.cs
+    args: []
+    expect:
+      exit: 0
+      stdout-matches: '\AisError: true\s+scowl describe: ontology[\\/]draft\.ttl\(\d+,\d+\): expected'
+
+  - id: solution
+    role: solution
+    claim: >-
+      The agent drafts, saves the Turtle without the warning, and at once gets an answer to a question that uses the draft's names, telephone numbers too.
+    program: draft.cs
+    args: ["ask", "phones.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        scowl draft: warning: Log has no primary key, so nothing says which row is which. It is left out.
+        name,phone
+        Ada,555-0101
+        Grace,555-0102
+
+  - id: no-meaning
+    claim: >-
+      The draft has no descriptions. The names are those of the tables and columns, and a date column has no datatype.
+    program: draft.cs
+    args: ["describe", "Customer"]
+    expect:
+      exit: 0
+      stdout: |
+        scowl draft: warning: Log has no primary key, so nothing says which row is which. It is left out.
+        Customer  <http://example.com/Customer>
+          The ontology files give no description of it.
+          In the database: Customer
+          - CustomerID  <http://example.com/Customer.CustomerID>: integer
+          - Name  <http://example.com/Customer.Name>: string
+          - Phone  <http://example.com/Customer.Phone>: string
+          - Since  <http://example.com/Customer.Since>
+          - Store by StoreID  <http://example.com/Customer.ref-StoreID>: Store
+          - StoreID  <http://example.com/Customer.StoreID>: integer
+
+  - id: number-not-link
+    claim: >-
+      Visit.CustomerID has no foreign key in the database, so it is drafted as a number. A question that follows it to a customer finds nothing, with no error.
+    program: draft.cs
+    args: ["ask", "visitor-numbers.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        scowl draft: warning: Log has no primary key, so nothing says which row is which. It is left out.
+        visit,name
+
+  - id: base
+    claim: With base, the names begin with your own address.
+    program: call.cs
+    args: ["draft", "http://shop.example/words/"]
+    expect:
+      exit: 0
+      stdout-matches: '\AisError: false\s.*@prefix db:\s+<http://shop\.example/words/> \.'
+
+  - id: bad-base
+    claim: A base that does not end in / or # is an error.
+    program: call.cs
+    args: ["draft", "http://shop.example/words"]
+    expect:
+      exit: 0
+      stdout-matches: '\AisError: true\s+scowl draft: --base needs an IRI that ends in / or #'
+
+  - id: corrected
+    claim: >-
+      A second file in the folder, written by a person, adds the link that the database did not declare. It works beside a draft that is made again.
+    fixtures:
+      ontology/words.ttl: |
+        @prefix db:   <http://example.com/> .
+        @prefix shop: <http://example.com/shop/> .
+        @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+        @prefix rr:   <http://www.w3.org/ns/r2rml#> .
+
+        db:Customer rdfs:comment "A person who buys from one of our stores." .
+
+        shop:visitor a owl:ObjectProperty ;
+            rdfs:domain db:Visit ;
+            rdfs:range db:Customer .
+
+        shop:VisitorLinks
+            rr:logicalTable [ rr:tableName "Visit" ] ;
+            rr:subjectMap [ rr:template "http://example.com/Visit/{VisitID}" ] ;
+            rr:predicateObjectMap [
+                rr:predicate shop:visitor ;
+                rr:objectMap [ rr:template "http://example.com/Customer/{CustomerID}" ]
+            ] .
+      visitors.rq: |
+        PREFIX db: <http://example.com/>
+        PREFIX shop: <http://example.com/shop/>
+        SELECT ?visit ?name WHERE {
+          ?v db:Visit.VisitID ?visit ; shop:visitor ?customer .
+          ?customer db:Customer.Name ?name
+        }
+    program: draft.cs
+    args: ["ask", "visitors.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        scowl draft: warning: Log has no primary key, so nothing says which row is which. It is left out.
+        visit,name
+        7,Grace

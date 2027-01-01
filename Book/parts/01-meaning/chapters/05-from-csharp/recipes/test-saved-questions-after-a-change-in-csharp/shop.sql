@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, Store TEXT, Total NUMERIC);
+INSERT OR IGNORE INTO Orders VALUES (1, 'North', 120), (2, 'North', 2.50), (3, 'South', 80);

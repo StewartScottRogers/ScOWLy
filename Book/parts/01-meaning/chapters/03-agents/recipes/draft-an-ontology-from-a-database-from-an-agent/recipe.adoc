@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[draft-an-ontology-from-a-database-from-an-agent]]
+=== Drafting an Ontology from a Database from an Agent
+
+==== Problem
+
+Your AI agent has a database and no ontology files. You want it to write a first file from the tables and keys, and to start asking with it.
+
+==== Solution
+
+The agent calls the `draft` tool of `scowl-mcp`, saves the Turtle in the server's ontology folder, and calls `ask`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`scowl-mcp` is a server for the Model Context Protocol (MCP); see <<mcp>>. The program stands in for the agent, with no AI model. For a real agent's settings, see <<ask-a-database-by-meaning-from-an-agent>>.
+
+The server needs `--ontology`, even when there is nothing to name yet. Give it a folder that does not exist: the server starts, and `draft` works. `--database` is the kind of database, here SQLite (see <<sqlite-cli>>), and `--connection` says which one.
+
+`draft` writes no file. It answers with Turtle (see <<turtle>>): classes and properties in the Web Ontology Language (OWL), and links to tables in the RDB to RDF Mapping Language (R2RML); see <<owl2>> and <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework.
+
+**Warnings are in the same text**, after the Turtle. The program keeps lines that begin with `scowl draft:` out of the file. Saved whole, the file cannot be read, and the next call is an error.
+
+The server reads the folder at each call, so the draft is used without a restart. The program then calls `ask` with a `query` in SPARQL, written with the draft{apos}s names; see <<sparql11>>.
+
+The tool takes one optional `base`, which begins the new names and ends in `/` or `#`. An Internationalized Resource Identifier (IRI) without that ending is an error.
+
+**The draft has to be corrected** by a person. It knows names, not meanings: nothing is described, and a column of dates gets no datatype. `describe` shows the agent how little it knows.
+
+It knows only the links that the database declares. `Visit.CustomerID` has no foreign key, so it is a number. A question that follows it finds nothing, and the agent gets no error.
+
+Keep corrections in a file of their own, such as `words.ttl`, beside the draft. Then a new draft does not overwrite them.
+
+The draft links every column of the tables it keeps, telephone numbers too. The agent that has the connection can ask for them all. Take out what it should not see before you let it work alone; see <<keep-a-column-from-an-agent>>.
+
+If an ontology for your data exists already, start from that, not from a draft. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<draft-an-ontology-from-a-database>> for the same on the command line.
+* <<find-what-an-ontology-leaves-out-from-an-agent>> for what the files do not reach.
+* <<write-an-ontology-for-a-table>> for writing the files by hand.
