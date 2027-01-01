@@ -7,7 +7,7 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-Your AI agent asks a question that can take hours, because the table is large or the question has a mistake in it. You want the agent to give up, and the database to stop.
+Your AI agent asks a question that can take hours, because the table is large or the question has a mistake in it. You are writing the program that calls the tools, and you want it to give up, and the database to stop.
 
 ==== Solution
 
@@ -34,6 +34,8 @@ A long list is a different matter. The `ask` tool sends at most 200 answers, and
 The program ends with 3 for no answer in time, and with 1 for a question that ScOWL refuses, such as one with `ASK`. A caller can tell a slow question from a wrong one.
 
 A limit does not repair the question. Look first for a variable that nothing ties to the rest.
+
+A database server may have a limit of its own. Set it too, if you can, so that a question is stopped even when your program is gone.
 
 This recipe was run on SQLite only, and with the program above, not with an AI model. How long your agent waits, and whether it cancels, is for its own settings and documentation.
 

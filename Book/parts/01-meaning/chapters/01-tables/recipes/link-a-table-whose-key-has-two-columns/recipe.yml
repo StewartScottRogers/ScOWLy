@@ -296,7 +296,7 @@ cases:
 
   - id: slash-in-value
     claim: >-
-      A slash in a value is written as %2F in the address.
+      For the next claim, one order number has a slash in it.
     run: sqlite3 shop.db "INSERT INTO OrderLine VALUES ('A/1', 1, 'Pump', 1)"
     expect:
       exit: 0
@@ -305,7 +305,7 @@ cases:
   - id: slash-written
     claim: >-
       So the address of that line has one slash between the columns, and %2F for the other.
-    run: scowl ask --ontology semicolon.ttl --database sqlite --connection shop.db --query-file products.rq
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file products.rq
     expect:
       exit: 0
-      stdout-matches: "line/A%2F1;1,Pump"
+      stdout-matches: "line/A%2F1/1,Pump"

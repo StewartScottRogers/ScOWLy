@@ -152,7 +152,7 @@ cases:
 
   - id: sum-alone
     claim: >-
-      SUM alone is answered in the same question.
+      The same question without IF is answered.
     fixtures:
       sum.rq: |
         PREFIX ex: <http://example.com/shop/>
