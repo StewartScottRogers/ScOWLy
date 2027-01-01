@@ -51,8 +51,6 @@ Do not add up text. For names, SQLite gives 0 and no error. For other text, it t
 
 This recipe was run on SQLite. The main questions were also tried by hand on PostgreSQL and SQL Server, with the same sums and counts. An average with many decimals had a different number of digits on each. Adding up text was an error on both.
 
-The text `1,200` and an order without a store were tried by hand too, on SQLite.
-
 include::.generated/claims.adoc[]
 
 ==== See Also

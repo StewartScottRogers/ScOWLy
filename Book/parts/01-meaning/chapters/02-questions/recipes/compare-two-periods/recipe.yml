@@ -91,7 +91,32 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "scowl ask:"
+      stderr-contains: "expected AS and a name for the result"
+
+  - id: no-datatype
+    claim: >-
+      Without rr:datatype on the total, the minus is refused, with exit code 1.
+    fixtures:
+      untyped.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+        ex:OrderTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+            rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:placedOn ; rr:objectMap [ rr:column "PlacedOn" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+    run: scowl ask --ontology untyped.ttl --database sqlite --connection shop.db --query-file two-months.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "values that the ontology files call numbers"
 
   - id: stopped-buying
     claim: >-

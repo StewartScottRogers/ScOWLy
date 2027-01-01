@@ -116,6 +116,16 @@ cases:
         tracks
         3503
 
+  - id: optional-composer
+    claim: >-
+      With the composer in OPTIONAL, all 3503 tracks are counted, and 2525 of them have a composer.
+    run: scowl ask --ontology ontology --database sqlite --connection chinook.db --query "SELECT (COUNT(?track) AS ?tracks) (COUNT(?composer) AS ?composers) WHERE { ?track a <http://example.com/chinook/Track> OPTIONAL { ?track <http://example.com/chinook/composer> ?composer } }"
+    expect:
+      exit: 0
+      stdout: |
+        tracks,composers
+        3503,2525
+
   - id: income
     claim: >-
       All invoices together come to 2328.6.

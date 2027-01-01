@@ -207,3 +207,22 @@ cases:
         Hill Bikes,2026-4-,40
         Lake Cycles,2026-01,250
         Lake Cycles,2026-04,60
+
+  - id: by-year
+    claim: >-
+      The first four characters of the day group the orders by year. The empty text still has a line of its own.
+    fixtures:
+      years.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?year (COUNT(?order) AS ?orders) (SUM(?total) AS ?sum) WHERE {
+          ?order ex:placedOn ?day
+          OPTIONAL { ?order ex:total ?total }
+          BIND(SUBSTR(?day, 1, 4) AS ?year)
+        } GROUP BY ?year ORDER BY ?year
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file years.rq
+    expect:
+      exit: 0
+      stdout: |
+        year,orders,sum
+        ,1,7
+        2026,7,1030

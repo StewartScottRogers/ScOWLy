@@ -25,7 +25,7 @@ For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its 
 
 For several values of one property, `IN` is shorter: `FILTER(?colour IN ('red', 'blue'))`. `NOT IN` keeps the other colours. A product without a colour is in neither answer. To keep it as well, put the colour in `OPTIONAL` and add `!BOUND(?colour) ||`.
 
-`&&` means "and", and goes before `||`. `?colour = 'red' || ?price > 5 && ?price < 25` gives red products of any price. For red products under 100 and others between 25 and 100, use parentheses: `(?colour = 'red' || ?price > 25) && ?price < 100`.
+`&&` means "and", and goes before `||`. `?colour = 'red' || ?price > 5 && ?price < 25` gives red products of any price, and the others between 5 and 25. For red products under 100 and others between 25 and 100, use parentheses: `(?colour = 'red' || ?price > 25) && ?price < 100`.
 
 `UNION` is for two different sets of statements, not two conditions on one. It lists a product that is in both sets twice. `SELECT DISTINCT` lists it once, and does the same to two products with one name.
 
