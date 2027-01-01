@@ -21,7 +21,7 @@ Every dataset that ScOWL-Wisdom has an ontology for has at least one tested and 
 | 2 | A "Real Databases" chapter: Northwind, Sakila and Contoso on SQLite, each asking a business question, downloading a fixed version of the database and the ontology in front of the reader | done, published 2026-12-30 |
 | 3 | Start a loaded PostgreSQL from Nest's public image (needs Docker, so probably not testable on all three platforms) | done, published 2026-12-30 |
 | 4 | Airline on PostgreSQL | done, published 2026-12-31 |
-| 5 | AdventureWorks and WideWorldImporters on PostgreSQL (was SQL Server, whose images are private; changed 2026-12-31) | written and reviewed, on a side branch; platform tests and acceptance to come (2026-12-31) |
+| 5 | AdventureWorks and WideWorldImporters on PostgreSQL (was SQL Server, whose images are private; changed 2026-12-31) | published (2026-12-31) |
 | 6 | How a finished Wisdom ontology is put together, to copy for your own tables | done, published 2026-12-31 |
 
 ## Waiting for the author
