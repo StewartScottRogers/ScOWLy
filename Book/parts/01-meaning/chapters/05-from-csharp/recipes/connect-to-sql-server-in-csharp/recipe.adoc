@@ -33,13 +33,15 @@ A .NET program reaches SQL Server with SqlClient, and `scowl` with ODBC. The two
 
 `DbConnectionStringBuilder` is part of .NET. It reads the string, and with `useOdbcRules` it writes one with braces where ODBC needs them. For the password, the program always writes them, because one that has braces of its own would be misread. Do not change the string with `Replace`: a password can contain the same words.
 
-The password here has a semicolon in it, so it needs quotes. Without them, the rest of the password is read as the name of a setting, and the message shows it.
+The password here has a semicolon in it, so it needs quotes. Without them, and with another setting after it, `Me-1` is read as part of that setting{apos}s name, and the message shows it. With no setting after it, the program says only that this is not a connection string.
 
 Since version 4.0, `Microsoft.Data.SqlClient` encrypts the connection unless the string says otherwise, and so does driver 18. The older `System.Data.SqlClient` and driver 17 do not. `ToOdbc` therefore starts with `Encrypt=yes`, and a string that has its own `Encrypt` changes that.
 
-`TrustServerCertificate=True` accepts a server that made its own certificate, as this test server did. Leave it out for a server that matters, and do not have `Encrypt=False` in the string. You then know that you reached the right one.
+No case here runs this program with driver 17. <<connect-to-sql-server>> shows what `Encrypt=yes` changes there.
 
-The program leaves out settings that never change an answer, such as those for the pool. `Connect Timeout` is one of them, so a server that cannot be reached takes as long as the driver decides: from about 15 to 40 seconds when this was tried by hand.
+`TrustServerCertificate=True` accepts a server that made its own certificate, as this test server did. Leave it out for a server that matters, and have no `Encrypt=False` or `Encrypt=Optional` in the string. You then know that you reached the right one.
+
+The program leaves out settings that never change an answer, such as those for the pool. `Connect Timeout` is one of them, so the driver decides how long to wait for a server that cannot be reached.
 
 `Application Name` is not one of them: a view in the database can use it.
 
@@ -49,7 +51,7 @@ A program without a string of its own needs less. The library reads the variable
 
 `ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs. A wrong password throws nothing: the code is 1, and the message is on standard error. It has the name of the login and not the password.
 
-A column of the type `DATETIMEOFFSET` keeps its zone, but `scowl` gives it as text. Its JSON has no datatype for it, so `DateTimeOffset.Parse` is for you to call. Both were tried by hand.
+A column of the type `DATETIMEOFFSET` keeps its zone. The answer has a space before the time and another before the zone, as in `2026-01-31 23:30:00 +02:00`.
 
 The question, `big-orders.rq`, is in SPARQL; see <<sparql11>>. The program prints the answers as they come. <<ask-a-database-by-meaning-in-csharp>> reads them into types of its own.
 

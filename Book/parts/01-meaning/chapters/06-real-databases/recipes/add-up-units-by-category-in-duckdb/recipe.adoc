@@ -30,7 +30,7 @@ Without the package, and with no DuckDB installed, the answer is this message an
 include::add-up-units-by-category-in-duckdb-without-library.cs[]
 ----
 
-The ontology files come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>. They are written in the Web Ontology Language (OWL), and link to the tables in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. The question is in SPARQL; see <<sparql11>>.
+The ontology files come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>. They are written in the Web Ontology Language (OWL), and link to the tables in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework. The question is in SPARQL; see <<sparql11>>.
 
 `--ontology`, `--database`, `--connection` and `--query-file` name the ontology folder, the kind of database, the DuckDB file and the question.
 
