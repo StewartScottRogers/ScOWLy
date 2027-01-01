@@ -1,0 +1,7 @@
+PREFIX aw: <http://example.com/adventureworks/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?lastName (SUM(?value) AS ?sales) WHERE {
+  ?order a aw:Order ; aw:salesPerson ?seller ; aw:subTotal ?value ; aw:orderDate ?date .
+  ?seller aw:lastName ?lastName
+  FILTER(?date >= "2013-01-01T00:00:00"^^xsd:dateTime && ?date < "2014-01-01T00:00:00"^^xsd:dateTime)
+} GROUP BY ?seller ?lastName ORDER BY DESC(?sales) ?lastName LIMIT 5

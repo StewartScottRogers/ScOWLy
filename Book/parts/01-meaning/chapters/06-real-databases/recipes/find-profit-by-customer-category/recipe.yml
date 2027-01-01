@@ -1,0 +1,146 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 4
+key: find-profit-by-customer-category
+title: Finding Profit by Customer Category
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
+exit-codes: [0, 1]
+references: [sparql11, r2rml, scowl-wisdom, wide-world-importers, postgresql-connection]
+needs: [docker-large]
+
+fixtures:
+  find-profit-by-customer-category.rq: |
+    PREFIX wwi: <http://example.com/wideworldimporters/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    SELECT ?category (SUM(?value) AS ?total) WHERE {
+      ?line a wwi:InvoiceLine ; wwi:partOf ?invoice ; wwi:lineProfit ?value .
+      ?invoice wwi:invoicedTo ?customer ; wwi:invoiceDate ?date .
+      ?customer wwi:category ?c .
+      ?c wwi:name ?category
+      FILTER(?date >= "2015-01-01"^^xsd:date && ?date < "2016-01-01"^^xsd:date)
+    } GROUP BY ?category ORDER BY DESC(?total) ?category
+
+setup:
+  - docker rm -f -v scowly-wideworldimporters
+  - docker run -d --name scowly-wideworldimporters -p 127.0.0.1:{{port}}:5432 ghcr.io/stewartscottrogers/scowl-nest:postgres-wideworldimporters-84c5365e1879
+  - docker exec scowly-wideworldimporters bash -c "until pg_isready -q -h 127.0.0.1; do sleep 1; done"
+  - curl -sSfL --retry 3 --create-dirs -o ontology/company.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/ec7f9e44070bf3448c2dd76f4e6635ebd561b2e3/Ontologies/wideworldimporters/ontology/company.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/sales.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/ec7f9e44070bf3448c2dd76f4e6635ebd561b2e3/Ontologies/wideworldimporters/ontology/sales.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/warehouse.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/ec7f9e44070bf3448c2dd76f4e6635ebd561b2e3/Ontologies/wideworldimporters/ontology/warehouse.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/tables.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/ec7f9e44070bf3448c2dd76f4e6635ebd561b2e3/Ontologies/wideworldimporters/ontology/tables.ttl
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The program prints the profit on each category of customer in 2015, largest first.
+    program: find-profit-by-customer-category.cs
+    args: ["{{port}}"]
+    expect:
+      exit: 0
+      stdout: |
+        category,total
+        Novelty Shop,18852413.65
+        Supermarket,2323937.1
+        Gift Store,1975640.6
+        Corporate,1918861.7
+        Computer Store,1886747.6
+
+  - id: amount
+    claim: >-
+      The amounts, which include tax, are larger than the profit.
+    fixtures:
+      amount.rq: |
+        PREFIX wwi: <http://example.com/wideworldimporters/>
+        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+        SELECT ?category (SUM(?value) AS ?total) WHERE {
+          ?line a wwi:InvoiceLine ; wwi:partOf ?invoice ; wwi:amount ?value .
+          ?invoice wwi:invoicedTo ?customer ; wwi:invoiceDate ?date .
+          ?customer wwi:category ?c .
+          ?c wwi:name ?category
+          FILTER(?date >= "2015-01-01"^^xsd:date && ?date < "2016-01-01"^^xsd:date)
+        } GROUP BY ?category ORDER BY DESC(?total) ?category
+    program: find-profit-by-customer-category.cs
+    args: ["{{port}}", "amount.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        category,total
+        Novelty Shop,43477705.5
+        Supermarket,5370030.18
+        Gift Store,4484174.95
+        Corporate,4426309.93
+        Computer Store,4332000.25
+
+  - id: without-the-year
+    claim: >-
+      Without the year, the figures cover every invoice, and Computer Store passes Corporate.
+    fixtures:
+      every-year.rq: |
+        PREFIX wwi: <http://example.com/wideworldimporters/>
+        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+        SELECT ?category (SUM(?value) AS ?total) WHERE {
+          ?line a wwi:InvoiceLine ; wwi:partOf ?invoice ; wwi:lineProfit ?value .
+          ?invoice wwi:invoicedTo ?customer .
+          ?customer wwi:category ?c .
+          ?c wwi:name ?category
+        } GROUP BY ?category ORDER BY DESC(?total) ?category
+    program: find-profit-by-customer-category.cs
+    args: ["{{port}}", "every-year.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        category,total
+        Novelty Shop,61208873.5
+        Supermarket,7117143.55
+        Gift Store,5873730
+        Computer Store,5780912.1
+        Corporate,5748521.75
+
+  - id: refused
+    claim: >-
+      A question that cannot be answered gives exit code 1.
+    fixtures:
+      wrong.rq: |
+        SELECT ?x WHERE { ?x a <http://example.com/wideworldimporters/Nothing> }
+    program: find-profit-by-customer-category.cs
+    args: ["{{port}}", "wrong.rq"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to Nothing"
+
+  - id: eight-categories
+    claim: >-
+      The database has eight customer categories, more than the five that had sales.
+    fixtures:
+      categories.rq: |
+        PREFIX wwi: <http://example.com/wideworldimporters/>
+        SELECT (COUNT(?category) AS ?categories) WHERE { ?category a wwi:CustomerCategory }
+    program: find-profit-by-customer-category.cs
+    args: ["{{port}}", "categories.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        categories
+        8
+
+  - id: own-computer-only
+    claim: >-
+      The port is open on your own computer's loopback address only.
+    run: docker port scowly-wideworldimporters
+    expect:
+      exit: 0
+      stdout-matches: "^5432/tcp -> 127[.]0[.]0[.]1:[0-9]+"
+
+  - id: remove
+    claim: >-
+      When you have finished, this stops the database and removes it.
+    run: docker rm -f -v scowly-wideworldimporters
+    expect:
+      exit: 0
+      stdout: |
+        scowly-wideworldimporters

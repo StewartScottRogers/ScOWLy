@@ -1,0 +1,166 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 4
+key: find-the-best-salespeople-in-adventureworks
+title: Finding the Best Salespeople in AdventureWorks
+protocols: [ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
+exit-codes: [0, 1]
+references: [sparql11, r2rml, scowl-wisdom, adventureworks, postgresql-connection]
+needs: [docker]
+
+fixtures:
+  find-the-best-salespeople-in-adventureworks.rq: |
+    PREFIX aw: <http://example.com/adventureworks/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    SELECT ?lastName (SUM(?value) AS ?sales) WHERE {
+      ?order a aw:Order ; aw:salesPerson ?seller ; aw:subTotal ?value ; aw:orderDate ?date .
+      ?seller aw:lastName ?lastName
+      FILTER(?date >= "2013-01-01T00:00:00"^^xsd:dateTime && ?date < "2014-01-01T00:00:00"^^xsd:dateTime)
+    } GROUP BY ?seller ?lastName ORDER BY DESC(?sales) ?lastName LIMIT 5
+
+setup:
+  - docker rm -f -v scowly-adventureworks
+  - docker run -d --name scowly-adventureworks -p 127.0.0.1:{{port}}:5432 ghcr.io/stewartscottrogers/scowl-nest:postgres-adventureworks-b35df9852bc7
+  - docker exec scowly-adventureworks bash -c "until pg_isready -q -h 127.0.0.1; do sleep 1; done"
+  - curl -sSfL --retry 3 --create-dirs -o ontology/meaning.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/ec7f9e44070bf3448c2dd76f4e6635ebd561b2e3/Ontologies/adventureworks/ontology/meaning.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/sales.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/ec7f9e44070bf3448c2dd76f4e6635ebd561b2e3/Ontologies/adventureworks/ontology/sales.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/trade.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/ec7f9e44070bf3448c2dd76f4e6635ebd561b2e3/Ontologies/adventureworks/ontology/trade.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/products.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/ec7f9e44070bf3448c2dd76f4e6635ebd561b2e3/Ontologies/adventureworks/ontology/products.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/purchasing.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/ec7f9e44070bf3448c2dd76f4e6635ebd561b2e3/Ontologies/adventureworks/ontology/purchasing.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/people.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/ec7f9e44070bf3448c2dd76f4e6635ebd561b2e3/Ontologies/adventureworks/ontology/people.ttl
+  - curl -sSfL --retry 3 --create-dirs -o ontology/tables.ttl https://raw.githubusercontent.com/StewartScottRogers/ScOWL-Wisdom/ec7f9e44070bf3448c2dd76f4e6635ebd561b2e3/Ontologies/adventureworks/ontology/tables.ttl
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The program prints the five salespeople who sold most in 2013, and what each sold.
+    program: find-the-best-salespeople-in-adventureworks.cs
+    args: ["{{port}}"]
+    expect:
+      exit: 0
+      stdout: |
+        lastName,sales
+        Mitchell,4111294.9056
+        Pak,4106064.0146
+        Blythe,3985374.8995
+        Carson,3396776.2674
+        Varkey Chudukatil,2646078.409
+
+  - id: all-orders
+    claim: >-
+      There are 14182 orders in 2013.
+    fixtures:
+      all.rq: |
+        PREFIX aw: <http://example.com/adventureworks/>
+        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+        SELECT (COUNT(?order) AS ?orders) WHERE {
+          ?order a aw:Order ; aw:orderDate ?date
+          FILTER(?date >= "2013-01-01T00:00:00"^^xsd:dateTime && ?date < "2014-01-01T00:00:00"^^xsd:dateTime)
+        }
+    program: find-the-best-salespeople-in-adventureworks.cs
+    args: ["{{port}}", "all.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        orders
+        14182
+
+  - id: with-a-salesperson
+    claim: >-
+      Of those, 1598 have a salesperson.
+    fixtures:
+      seller.rq: |
+        PREFIX aw: <http://example.com/adventureworks/>
+        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+        SELECT (COUNT(?order) AS ?orders) WHERE {
+          ?order a aw:Order ; aw:orderDate ?date ; aw:salesPerson ?seller .
+          FILTER(?date >= "2013-01-01T00:00:00"^^xsd:dateTime && ?date < "2014-01-01T00:00:00"^^xsd:dateTime)
+        }
+    program: find-the-best-salespeople-in-adventureworks.cs
+    args: ["{{port}}", "seller.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        orders
+        1598
+
+  - id: with-tax-and-freight
+    claim: >-
+      With tax and freight the figures are larger.
+    fixtures:
+      total.rq: |
+        PREFIX aw: <http://example.com/adventureworks/>
+        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+        SELECT ?lastName (SUM(?value) AS ?sales) WHERE {
+          ?order a aw:Order ; aw:salesPerson ?seller ; aw:total ?value ; aw:orderDate ?date .
+          ?seller aw:lastName ?lastName
+          FILTER(?date >= "2013-01-01T00:00:00"^^xsd:dateTime && ?date < "2014-01-01T00:00:00"^^xsd:dateTime)
+        } GROUP BY ?seller ?lastName ORDER BY DESC(?sales) ?lastName LIMIT 5
+    program: find-the-best-salespeople-in-adventureworks.cs
+    args: ["{{port}}", "total.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        lastName,sales
+        Mitchell,4637217.833
+        Pak,4630339.2509
+        Blythe,4490942.2011
+        Carson,3827980.3627
+        Varkey Chudukatil,2987333.7048
+
+  - id: without-the-year
+    claim: >-
+      Without the year, the figures cover every order, and the order of the names changes.
+    fixtures:
+      every-year.rq: |
+        PREFIX aw: <http://example.com/adventureworks/>
+        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+        SELECT ?lastName (SUM(?value) AS ?sales) WHERE {
+          ?order a aw:Order ; aw:salesPerson ?seller ; aw:subTotal ?value .
+          ?seller aw:lastName ?lastName
+        } GROUP BY ?seller ?lastName ORDER BY DESC(?sales) ?lastName LIMIT 5
+    program: find-the-best-salespeople-in-adventureworks.cs
+    args: ["{{port}}", "every-year.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        lastName,sales
+        Mitchell,10367007.4265
+        Carson,10065803.5404
+        Blythe,9293903.0046
+        Pak,8503338.6457
+        Reiter,7171012.7501
+
+  - id: refused
+    claim: >-
+      A question that cannot be answered gives exit code 1.
+    fixtures:
+      wrong.rq: |
+        SELECT ?x WHERE { ?x a <http://example.com/adventureworks/Nothing> }
+    program: find-the-best-salespeople-in-adventureworks.cs
+    args: ["{{port}}", "wrong.rq"]
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "link no table to Nothing"
+
+  - id: own-computer-only
+    claim: >-
+      The port is open on your own computer's loopback address only.
+    run: docker port scowly-adventureworks
+    expect:
+      exit: 0
+      stdout-matches: "^5432/tcp -> 127[.]0[.]0[.]1:[0-9]+"
+
+  - id: remove
+    claim: >-
+      When you have finished, this stops the database and removes it.
+    run: docker rm -f -v scowly-adventureworks
+    expect:
+      exit: 0
+      stdout: |
+        scowly-adventureworks

@@ -1,0 +1,49 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-the-best-salespeople-in-adventureworks]]
+=== Finding the Best Salespeople in AdventureWorks
+
+==== Problem
+
+You have a company's sales orders in PostgreSQL, and you want the salespeople who sold most in one year.
+
+==== Solution
+
+Start a database that is already loaded, and ask for the five who sold most in 2013:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+You need Docker running Linux containers, the .NET 10 software development kit (SDK) and `curl`. The image holds PostgreSQL 18 with AdventureWorks, Microsoft's sample bicycle maker; see <<adventureworks>>.
+
+It is about 240 MB to download and 1 GB on disk. Fetch it before you need it. The server took 12 to 24 seconds to answer on the computer where this was measured.
+
+`-p 127.0.0.1:...:5432` lets only your own computer reach the server. Keep it that way, because the password, `Nest-Read-1`, is public.
+
+The ontology files come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>. They were written for the same data in Microsoft SQL Server. SQL is the Structured Query Language. On PostgreSQL, this question gives the answer that ScOWL-Wisdom records for it.
+
+One file, `tables.ttl`, links the words to tables with the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework. The question is in SPARQL, a language for questions; see <<sparql11>>.
+
+`aw:subTotal` is an order's value before tax and freight. `aw:total` includes them, and gives larger figures.
+
+Most orders have no salesperson: of 14182 in 2013, 1598 have one. The list compares salespeople, and is not the company's sales.
+
+`GROUP BY ?seller ?lastName` makes a group for each person, not for each last name; see <<sparql11>>.
+
+The `FILTER` keeps the orders dated 2013. Leave it out and every order counts, and the order of the names changes.
+
+`ScOWLClients.CreateDefault()` makes a `ScOWLClient`, and `RunAsync` returns a `ScOWLResult` with the exit code and the output, here comma-separated values (CSV).
+
+When `scowl` refuses a question, the program prints the message and ends with exit code 1.
+
+`docker rm -f -v scowly-adventureworks` removes the server and its data. For a server of your own, this image is not what you need; see <<connect-to-postgresql-in-csharp>> and <<postgresql-connection>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-what-one-flight-earned>> for another question on a loaded PostgreSQL.
+* <<connect-to-postgresql-in-csharp>> for your own server.

@@ -1,0 +1,9 @@
+PREFIX wwi: <http://example.com/wideworldimporters/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?category (SUM(?value) AS ?total) WHERE {
+  ?line a wwi:InvoiceLine ; wwi:partOf ?invoice ; wwi:lineProfit ?value .
+  ?invoice wwi:invoicedTo ?customer ; wwi:invoiceDate ?date .
+  ?customer wwi:category ?c .
+  ?c wwi:name ?category
+  FILTER(?date >= "2015-01-01"^^xsd:date && ?date < "2016-01-01"^^xsd:date)
+} GROUP BY ?category ORDER BY DESC(?total) ?category
