@@ -1181,7 +1181,7 @@ recipes:
   - explain
   task: You want the stores that have ordered, each listed once, however many orders they have.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: follow-links-across-several-tables
   title: Following Links across Several Tables
   part: 01-meaning
@@ -1191,7 +1191,7 @@ recipes:
   - ask
   task: You want to know which products each store bought, and the store and the product are several tables apart.
   batch: part-1
-  status: drafted
+  status: accepted
 - key: say-that-two-words-mean-the-same
   title: Saying That Two Words Mean the Same
   part: 01-meaning
@@ -1203,4 +1203,4 @@ recipes:
   - check
   task: Your ontology files use one word and your people another, and you want to ask in either.
   batch: part-1
-  status: drafted
+  status: accepted
