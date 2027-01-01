@@ -1170,4 +1170,4 @@ recipes:
     You want the agent to give up, and the database to stop.
   batch: part-1
   triplet: give-up-on-a-long-question
-  status: drafted
+  status: accepted

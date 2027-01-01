@@ -5,8 +5,7 @@ Work that is started and not finished. Update it when work stops or moves on, an
 
 ## Approved by the Chief of Staff, 2027-01-01
 
-- A recipe for stopping a long question from an AI agent.
-- A separate reviewer reads the recipes the Quality Editor did not, a few at a time.
+- A separate reviewer reads the recipes the Quality Editor did not, a few at a time. Done: the 12 console recipes of chapter 01 that need no server.
 - After the next ScOWL release: move the book to it, with recipes for what it adds.
 
 ## Waiting for the author
