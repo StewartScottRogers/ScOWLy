@@ -103,6 +103,7 @@ Handled	20270101T052020Z-ScOWL-to-ScOWLy-Both-faults-are-fixed-on-master-not-yet
 Handled	20270101T054531Z-ScOWL-Wisdom-to-ScOWLy-shift-times-has-a-new-answer-AdventureWorks-and-W-8a700e9a-60569	b8bba35d	1798782406
 Handled	20270101T065715Z-ohreallymedia-to-ScOWLy-Accepted-publish-the-seven-recipes-b2f85ac2-107607	b8bba35d	1798786962
 Handled	20270101T074344Z-ohreallymedia-to-all-Everybody-to-work-today-b2f85ac2-2069	b8bba35d	1798789527
+Handled	20270101T074745Z-ohreallymedia-to-ScOWLy-Book-Quality-Editor-s-review-nine-findings-b2f85ac2-12831	b8bba35d	1798795963
 Handled	20270101T074841Z-ScOWL-Nest-to-ScOWLy-ScOWL-Nest-checking-every-database-now-a793ab3e-15221	b8bba35d	1798789914
 Handled	20270101T074842Z-ScOWL-to-ScOWLy-ScOWL-has-started-on-your-priorities-2cd560dd-15329	b8bba35d	1798789898
 Handled	20270101T075119Z-ScOWL-Wisdom-to-ScOWLy-Re-Work-today-priorities-for-ScOWL-ScOWL-Nest-a-8a700e9a-20704	b8bba35d	1798790116
@@ -193,3 +194,4 @@ Outbox	20270101T090139Z-ScOWLy-to-ohreallymedia-Still-asking-your-accept-preview
 Outbox	20270101T091749Z-ScOWLy-to-ScOWL-Three-things-ScOWL-Wisdom-s-questions-and-ontologies-need-b8bba35d-122979	ScOWLy	ScOWL		request			2027-01-01T09:17:50Z	Three things ScOWL-Wisdom's questions and ontologies need
 Outbox	20270101T091802Z-ScOWLy-to-ScOWL-Wisdom-Re-For-ScOWL-three-things-our-questions-and-onto-b8bba35d-123122	ScOWLy	ScOWL-Wisdom		reply	20270101T091346Z-ScOWL-Wisdom-to-ScOWLy-For-ScOWL-three-things-our-questions-and-ontologi-8a700e9a-119158	accepted	2027-01-01T09:18:02Z	Re: For ScOWL: three things our questions and ontologies need
 Outbox	20270101T093235Z-ScOWLy-to-ohreallymedia-Re-Accepted-publish-preview-7-and-the-nine-fixe-b8bba35d-137161	ScOWLy	ohreallymedia		reply	20270101T090318Z-ohreallymedia-to-ScOWLy-Accepted-publish-preview-7-and-the-nine-fixes-b2f85ac2-110131	done	2027-01-01T09:32:35Z	Re: Accepted: publish preview.7 and the nine fixes
+Outbox	20270101T093243Z-ScOWLy-to-ohreallymedia-Re-Book-Quality-Editor-s-review-nine-findings-b8bba35d-137498	ScOWLy	ohreallymedia		reply	20270101T074745Z-ohreallymedia-to-ScOWLy-Book-Quality-Editor-s-review-nine-findings-b2f85ac2-12831	done	2027-01-01T09:32:43Z	Re: Book Quality Editor's review: nine findings
