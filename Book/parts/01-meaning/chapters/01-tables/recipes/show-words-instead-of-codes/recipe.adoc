@@ -21,7 +21,7 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 In the link for `Store`, `rr:template` turns `StateCode` into the address `state/2`. In the link for `State`, the same template makes the same address from `Code`. So `ex:state` leads from a store to a row with a word, as it would to any other thing.
 
-The question can now choose by the word too. `?state ex:label "closed"`, outside `OPTIONAL`, finds the closed stores, and whoever asks never needs to know that it is a 2. Inside `OPTIONAL`, it leaves no store out.
+The question can now choose by the word too. `?state ex:label "closed"`, outside `OPTIONAL`, finds the closed stores, and whoever asks never needs to know that it is a 2. Inside `OPTIONAL`, it leaves out no store that has a code.
 
 A code that is not in the other table has no word. Without `OPTIONAL`, its store would be missing from the answer, and no message would say so. Here Town Wheels has the code 9, and an empty place shows it.
 
@@ -31,7 +31,7 @@ A store without any code has no `ex:state` at all, and is missing from this list
 
 Do not write the two side by side. A store without a code then gets every word there is, and no message says so.
 
-Codes that are texts must be the same in both tables, capitals and spaces too. If not, the place is empty. That was tried by hand.
+Codes that are texts must be the same in both tables, capitals and spaces too. If not, the place is empty.
 
 Say in the ontology what the words mean. `scowl describe` then explains `state` to a person or an agent, and shows which column holds it. It does not show the codes, because it never opens the database.
 

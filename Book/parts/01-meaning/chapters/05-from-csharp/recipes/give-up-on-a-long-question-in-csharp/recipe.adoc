@@ -43,6 +43,7 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
+* <<give-up-on-a-long-question-from-an-agent>> for the same from an AI agent's program.
 * <<get-answers-a-page-at-a-time-in-csharp>> for a list that is long, and not slow.
 * <<ask-a-database-by-meaning-in-csharp>> for one question, from the start.
 * <<ask-a-database-by-meaning>> for `--most-answers`, a limit on the number of answers.

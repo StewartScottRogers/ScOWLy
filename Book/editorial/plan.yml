@@ -569,6 +569,7 @@ recipes:
   task: A question can take minutes, because the table is large or the question has a mistake in it. Your C# program must
     not wait for ever.
   batch: part-1
+  triplet: give-up-on-a-long-question
   status: accepted
 - key: find-the-top-three
   title: Finding the Top Three
@@ -1158,3 +1159,15 @@ recipes:
   task: You want to write ontology files for your own tables, and you want to see how a finished set of them is put together.
   batch: part-1
   status: accepted
+- key: give-up-on-a-long-question-from-an-agent
+  title: Giving Up on a Question That Takes Too Long from an Agent
+  part: 01-meaning
+  chapter: 03-agents
+  surface: mcp
+  protocols:
+  - ask
+  task: Your AI agent asks a question that can take hours, because the table is large or the question has a mistake in it.
+    You want the agent to give up, and the database to stop.
+  batch: part-1
+  triplet: give-up-on-a-long-question
+  status: drafted

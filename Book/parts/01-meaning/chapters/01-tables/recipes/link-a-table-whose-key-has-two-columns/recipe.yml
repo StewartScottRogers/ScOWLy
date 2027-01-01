@@ -273,3 +273,39 @@ cases:
         day,line,product,quantity
         2026-03-02,http://example.com/shop/line/1/10,Bell,9
         2026-03-09,http://example.com/shop/line/1/10,Bell,9
+
+  - id: semicolon
+    claim: >-
+      A semicolon between the two columns works as a slash does.
+    fixtures:
+      semicolon.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:LineTable
+            rr:logicalTable [ rr:tableName "OrderLine" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/line/{OrderID};{LineNumber}" ; rr:class ex:Line ] ;
+            rr:predicateObjectMap [ rr:predicate ex:product ; rr:objectMap [ rr:column "Product" ] ] .
+      products.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?line ?product WHERE { ?line ex:product ?product } ORDER BY ?line
+    run: scowl ask --ontology semicolon.ttl --database sqlite --connection shop.db --query-file products.rq
+    expect:
+      exit: 0
+      stdout-matches: "line/10;1,Helmet"
+
+  - id: slash-in-value
+    claim: >-
+      For the next claim, one order number has a slash in it.
+    run: sqlite3 shop.db "INSERT INTO OrderLine VALUES ('A/1', 1, 'Pump', 1)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: slash-written
+    claim: >-
+      So the address of that line has one slash between the columns, and %2F for the other.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file products.rq
+    expect:
+      exit: 0
+      stdout-matches: "line/A%2F1/1,Pump"

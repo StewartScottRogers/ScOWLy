@@ -1,0 +1,128 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is scowl-mcp, as an AI agent drives it.
+# key MUST equal the folder name and never changes once published.
+schema: 4
+key: give-up-on-a-long-question-from-an-agent
+title: Giving Up on a Question That Takes Too Long from an Agent
+protocols: [ask]
+tier: meaning
+surface: mcp
+mcp-tools: [ask]
+mcp-args: ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"]
+exit-codes: [0, 1, 2, 3]
+references: [mcp, sparql11, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, Total INTEGER);
+    WITH RECURSIVE Numbers(N) AS (SELECT 1 UNION ALL SELECT N + 1 FROM Numbers WHERE N < 3000)
+    INSERT OR IGNORE INTO Orders SELECT N, N FROM Numbers;
+  ontology/meaning.ttl: |
+    @prefix ex:   <http://example.com/shop/> .
+    @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+    ex:Order a owl:Class ;
+        rdfs:comment "What a store bought at one time." .
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  every-triple.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT (COUNT(?a) AS ?count) WHERE {
+      ?a a ex:Order . ?b a ex:Order . ?c a ex:Order
+    }
+  every-list.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?a ?b ?c WHERE {
+      ?a a ex:Order . ?b a ex:Order . ?c a ex:Order
+    }
+  every-order.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT (COUNT(?order) AS ?count) WHERE { ?order a ex:Order }
+  refused.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    ASK { ?order a ex:Order }
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The question counts 27 thousand million combinations. The program gives up after two seconds, with exit code 3.
+    program: ask-with-a-limit.cs
+    args: ["every-triple.rq", "2"]
+    expect:
+      exit: 3
+      stdout: |
+        No answer within 2 seconds.
+
+  - id: in-time
+    claim: >-
+      A question that is answered in time gives its answer, and exit code 0.
+    program: ask-with-a-limit.cs
+    args: ["every-order.rq", "20"]
+    expect:
+      exit: 0
+      stdout: |
+        count
+        3000
+
+  - id: long-list
+    claim: >-
+      A list with no end in sight is not given up: the tool sends its first 200 answers in time, and says that there are more.
+    program: ask-with-a-limit.cs
+    args: ["every-list.rq", "20"]
+    expect:
+      exit: 0
+      stdout-matches: '^a,b,c\n([^\n]*/order/[^\n]*\n){200}[^\n]*there are more answers'
+
+  - id: refused
+    claim: >-
+      A question that ScOWL refuses is not a timeout. The result is an error, and the exit code is 1.
+    program: ask-with-a-limit.cs
+    args: ["refused.rq", "20"]
+    expect:
+      exit: 1
+      stdout-matches: 'ASK'
+
+  - id: cancel-stops-the-question
+    claim: >-
+      Cancelling the call stops the question in the server too: the next question to the same server is answered.
+    program: after-giving-up.cs
+    args: ["cancel"]
+    expect:
+      exit: 0
+      stdout: |
+        Cancelled.
+        count
+        3000
+
+  - id: waiting-less-does-not-stop-it
+    claim: >-
+      A program that only stops waiting does not stop the question. The next question to the same server gets no answer within 10 seconds.
+    program: after-giving-up.cs
+    args: ["wait"]
+    timeout: 120
+    expect:
+      exit: 0
+      stdout: |
+        Stopped waiting.
+        The next question got no answer within 10 seconds.
+
+  - id: no-limit
+    claim: >-
+      Without a number of seconds, the program asks nothing.
+    program: ask-with-a-limit.cs
+    args: ["every-order.rq"]
+    expect:
+      exit: 2
+      stdout: |
+        Give a question file and a number of seconds, at most a day.

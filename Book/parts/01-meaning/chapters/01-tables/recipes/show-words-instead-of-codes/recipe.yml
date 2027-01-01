@@ -235,3 +235,41 @@ cases:
       stdout: |
         word
         closed
+
+  - id: text-codes
+    claim: >-
+      For the next claim, the codes are texts, and two of them differ from the table in capitals or by a space.
+    run: sqlite3 shop.db "CREATE TABLE Shop (Name TEXT, Kind TEXT); CREATE TABLE ShopKind (Code TEXT, Label TEXT); INSERT INTO ShopKind VALUES ('bk', 'bikes'); INSERT INTO Shop VALUES ('Exact', 'bk'), ('Capitals', 'BK'), ('Space', 'bk ')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: text-codes-differ
+    claim: >-
+      Only the code that is the same, capitals and spaces too, finds its word.
+    fixtures:
+      text-codes.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:ShopTable
+            rr:logicalTable [ rr:tableName "Shop" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/shop/{Name}" ; rr:class ex:Shop ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:kind ; rr:objectMap [ rr:template "http://example.com/shop/kind/{Kind}" ] ] .
+
+        ex:KindTable
+            rr:logicalTable [ rr:tableName "ShopKind" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/kind/{Code}" ; rr:class ex:Kind ] ;
+            rr:predicateObjectMap [ rr:predicate ex:label ; rr:objectMap [ rr:column "Label" ] ] .
+      kinds-of-shop.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?word WHERE { ?shop ex:name ?name ; ex:kind ?kind OPTIONAL { ?kind ex:label ?word } } ORDER BY ?name
+    run: scowl ask --ontology text-codes.ttl --database sqlite --connection shop.db --query-file kinds-of-shop.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,word
+        Capitals,
+        Exact,bikes
+        Space,

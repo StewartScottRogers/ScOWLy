@@ -150,6 +150,23 @@ cases:
         Lake Cycles,small
         Town Wheels,small
 
+  - id: sum-alone
+    claim: >-
+      The same question without IF is answered.
+    fixtures:
+      sum.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name (SUM(?total) AS ?sum) WHERE {
+          ?store ex:name ?name . ?order ex:placedBy ?store ; ex:total ?total
+        } GROUP BY ?store ?name ORDER BY ?name
+    run: scowl ask --ontology ontology --ontology orders.ttl --database sqlite --connection shop.db --query-file sum.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Hill Bikes,290
+        Lake Cycles,200
+
   - id: no-if-around-a-sum
     claim: >-
       scowl refuses IF around SUM, so a word for a sum cannot be made in the same question as the sum. The exit code is 1.
@@ -159,7 +176,7 @@ cases:
         SELECT ?name (IF(SUM(?total) > 200, "large", "small") AS ?word) WHERE {
           ?store ex:name ?name . ?order ex:placedBy ?store ; ex:total ?total
         } GROUP BY ?store ?name
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file if-sum.rq
+    run: scowl ask --ontology ontology --ontology orders.ttl --database sqlite --connection shop.db --query-file if-sum.rq
     expect:
       exit: 1
       stdout: ""

@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[give-up-on-a-long-question-from-an-agent]]
+=== Giving Up on a Question That Takes Too Long from an Agent
+
+==== Problem
+
+Your AI agent asks a question that can take hours, because the table is large or the question has a mistake in it. You are writing the program that calls the tools, and you want it to give up, and the database to stop.
+
+==== Solution
+
+Give the call of the `ask` tool a `CancellationToken` that is cancelled when the limit is up:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`scowl-mcp` is a server for the Model Context Protocol (MCP), which AI programs use to call tools; see <<mcp>>. The program here stands in for the agent: it makes the calls that an agent would, with no AI model.
+
+To run it you need the .NET 10 software development kit (SDK), `scowl-mcp` on your `PATH`, and `sqlite3` for the example database; see <<sqlite-cli>>.
+
+The question, `every-triple.rq`, is in SPARQL; see <<sparql11>>. It counts three orders, with nothing that ties one to another. With 3,000 orders, that is 27 thousand million combinations.
+
+`new CancellationTokenSource` cancels its token after the time you give it. The MCP client then sends the server `notifications/cancelled` for that call, see <<mcp>>, and `CallToolAsync` throws an `OperationCanceledException`.
+
+The server stops the question, and not only the waiting. `+after-giving-up.cs -- cancel+` shows it: after giving up on the count, the same server answers the next question.
+
+Give the token to `CallToolAsync` itself. `+after-giving-up.cs -- wait+` puts the limit on the waiting alone. The program goes on, but the next question gets no answer within 10 seconds, because the server is still counting.
+
+A long list is a different matter. The `ask` tool sends at most 200 answers, and says when there are more, so the list of every combination comes back in time.
+
+The program ends with 3 for no answer in time, and with 1 for a question that ScOWL refuses, such as one with `ASK`. A caller can tell a slow question from a wrong one.
+
+A limit does not repair the question. Look first for a variable that nothing ties to the rest.
+
+A database server may have a limit of its own. Set it too, if you can, so that a question is stopped even when your program is gone.
+
+This recipe was run on SQLite only, and with the program above, not with an AI model. How long your agent waits, and whether it cancels, is for its own settings and documentation.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<give-up-on-a-long-question-in-csharp>> for the same from a C# program, without an agent.
+* <<get-answers-a-page-at-a-time-from-an-agent>> for a list that is long, and not slow.
+* <<ask-a-database-by-meaning-from-an-agent>> for the tools, and how to set up an agent.
