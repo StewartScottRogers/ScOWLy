@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER, Total INTEGER);
+INSERT OR IGNORE INTO Store VALUES
+  (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels'), (4, 'Hill Bikes');
+INSERT OR IGNORE INTO Orders VALUES (10, 2, 80), (11, 1, 250), (12, 1, 60), (13, 4, 20);

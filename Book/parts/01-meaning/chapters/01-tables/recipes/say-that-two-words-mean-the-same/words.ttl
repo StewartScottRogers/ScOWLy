@@ -1,0 +1,7 @@
+@prefix ex:  <http://example.com/shop/> .
+@prefix my:  <http://example.com/mine/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+my:Shop   owl:equivalentClass    ex:Store .
+my:title  owl:equivalentProperty ex:name .
+my:placed owl:inverseOf          ex:placedBy .

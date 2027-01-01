@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[follow-links-across-several-tables]]
+=== Following Links across Several Tables
+
+==== Problem
+
+You want to know which products each store bought, and the store and the product are several tables apart.
+
+==== Solution
+
+Write the way from the store to the product as one path of properties:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `bought.rq`, is in SPARQL; see <<sparql11>>.
+
+`/` takes the next step, from where the last one ended. `^` takes a step backwards: the links say that an order is `placedBy` a store, and `^ex:placedBy` goes from the store to its orders.
+
+The path goes from the store to its orders, to their lines, to the product and its name. The orders, lines and products in between have no variables, and are not in the answers.
+
+An answer is there once for each way along the path. `DISTINCT` takes the repeats out.
+
+To ask something about a step in the middle, split the path there and give that thing a variable. The question for orders over 100 names `?order`.
+
+Check the direction of each step. With one `^` missing, there are no answers, exit code 0, and no message.
+
+`^` before brackets turns a whole path round.
+
+`|` takes either property. An order that was both placed by and sent to one store is found twice.
+
+Use brackets around `|` inside a longer path. `a/b|c` means `(a/b)` or `c`. In the example, that loses a store without a message.
+
+`+`, `*`, `?` and `!` in a path are refused, with exit code 1. A question cannot follow a property as far as it goes; write each step. A misspelled property is refused by name.
+
+`--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<ask-about-a-table-that-points-to-itself>> for a manager's manager.
+* <<find-what-is-bought-together>> for pairs of products.
+* <<add-up-by-meaning>> for totals.
