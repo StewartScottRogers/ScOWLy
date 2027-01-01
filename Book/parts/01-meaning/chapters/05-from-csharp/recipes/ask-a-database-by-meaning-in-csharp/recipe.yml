@@ -157,3 +157,48 @@ cases:
       stdout: |
         Town Wheels: 0.00005
         Orders: 1
+
+  - id: large-order
+    claim: >-
+      For the next claims, there is an order with a very large total.
+    run: sqlite3 shop.db "INSERT INTO Orders VALUES (15, 3, 1e20)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: as-written
+    claim: >-
+      ScOWL writes the very small total as 5E-05 and the very large one as 1E+20.
+    fixtures:
+      odd-orders.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?total WHERE {
+          ?order ex:total ?total
+          FILTER(?total < 1 || ?total > 1000000)
+        } ORDER BY ?total
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file odd-orders.rq
+    expect:
+      exit: 0
+      stdout: |
+        total
+        5E-05
+        1E+20
+
+  - id: large-number
+    claim: >-
+      The program reads the very large one too.
+    fixtures:
+      vast-orders.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name ?total WHERE {
+          ?order ex:placedBy ?store ; ex:total ?total .
+          ?store ex:name ?name
+          FILTER(?total > 1000000)
+        } ORDER BY DESC(?total)
+    program: big-orders.cs
+    args: ["vast-orders.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        Town Wheels: 100000000000000000000
+        Orders: 1
