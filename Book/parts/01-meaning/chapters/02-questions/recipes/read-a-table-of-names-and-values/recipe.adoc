@@ -29,7 +29,7 @@ If a product has the same fact twice, it gets two lines. Two colours and two wei
 
 Every value in such a table is a text, also the weight. So `?weight > 9` compares texts, and 12 is not above 9. Say in the link that a value is a number, and calculate with it: `BIND(?weight + 0 AS ?kilos)`, and then `FILTER(?kilos > 9)`.
 
-That needs a link for the numbers alone. In `numbers.ttl`, below, the same column has a second property, `ex:numberValue`, with `rr:datatype xsd:decimal`. Ask for that one in place of `ex:factValue`, and add `--ontology numbers.ttl`.
+That needs a link for the numbers alone. In `numbers.ttl`, which the first commands also write, the same column has a second property, `ex:numberValue`, with `rr:datatype xsd:decimal`. Ask for that one in place of `ex:factValue`, and add `--ontology numbers.ttl`.
 
 SQLite takes the number at the start of the text, and 0 if there is none. So a weight of `heavy` is below 9, and no message says so. This was not tried on other databases.
 

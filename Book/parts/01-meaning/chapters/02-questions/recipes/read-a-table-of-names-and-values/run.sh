@@ -36,5 +36,15 @@ SELECT ?name ?colour ?weight WHERE {
   OPTIONAL { ?weightFact ex:about ?product ; ex:factName "weight" ; ex:factValue ?weight }
 } ORDER BY ?name
 EOF
+cat > numbers.ttl <<'EOF'
+@prefix ex:  <http://example.com/shop/> .
+@prefix rr:  <http://www.w3.org/ns/r2rml#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:NumberTable
+    rr:logicalTable [ rr:tableName "Fact" ] ;
+    rr:subjectMap [ rr:template "http://example.com/shop/fact/{FactID}" ] ;
+    rr:predicateObjectMap [ rr:predicate ex:numberValue ; rr:objectMap [ rr:column "FactValue" ; rr:datatype xsd:decimal ] ] .
+EOF
 sqlite3 shop.db ".read shop.sql"
 scowl ask --ontology ontology --database sqlite --connection shop.db --query-file products.rq

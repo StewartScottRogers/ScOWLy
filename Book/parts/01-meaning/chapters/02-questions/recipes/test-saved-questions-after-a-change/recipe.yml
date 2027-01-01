@@ -3,7 +3,7 @@
 schema: 3
 key: test-saved-questions-after-a-change
 title: Testing Saved Questions after a Change
-protocols: [test]
+protocols: [test, explain]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection", "--questions", "--query-file"]
 exit-codes: [0, 1, 2]
@@ -167,7 +167,7 @@ cases:
 
   - id: saved-wrong
     claim: >-
-      A wrong answer that was saved passes. Here the question misspells a variable, and nothing warns of it.
+      A wrong answer that was saved passes. Here the question misspells a variable, and neither ask nor test warns of it.
     fixtures:
       typo/small.rq: |
         PREFIX ex: <http://example.com/shop/>
@@ -179,6 +179,22 @@ cases:
     expect:
       exit: 0
       stdout-matches: '\Aright  typo[\\/]small\.rq\s+1 of 1'
+      stderr-matches: '\A\Z'
+
+  - id: typo-explained
+    claim: >-
+      scowl explain warns of it: the MINUS takes nothing away, and ?stroe is mentioned only once.
+    fixtures:
+      typo/small.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT DISTINCT ?store WHERE {
+          ?order ex:store ?store
+          MINUS { ?big ex:total 120 . ?big ex:store ?stroe }
+        }
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query-file typo/small.rq
+    expect:
+      exit: 0
+      stderr-matches: 'MINUS shares no variable.*\?stroe is mentioned only once'
 
   - id: subfolders
     claim: >-

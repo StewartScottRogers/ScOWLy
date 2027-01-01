@@ -19,7 +19,9 @@ include::.generated/solution.adoc[]
 
 The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The questions are in SPARQL; see <<sparql11>>.
 
-To save an answer, run `scowl ask` with `--query-file` and redirect it to the `.csv` file, as the case `record` below does. Read it before you keep it: `scowl test` takes it for the truth. A question with a misspelled variable, saved with its answer, passes.
+To save an answer, run `scowl ask` with `--query-file` and redirect it to the `.csv` file; one of the checked claims below does this. Read it before you keep it: `scowl test` takes it for the truth.
+
+A question with a misspelled variable, saved with its answer, can pass, and neither `ask` nor `test` warns. `scowl explain` with `--query-file` warns of the one tried below.
 
 Run it after a change. A file that links `total` to the wrong column passes `scowl check`, because the column exists. `scowl test` marks the question `WRONG`, counts the rows that differ and shows the first, goes on to the next, and exits 1.
 

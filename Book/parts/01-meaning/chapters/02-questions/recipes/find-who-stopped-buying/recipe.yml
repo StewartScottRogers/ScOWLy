@@ -150,3 +150,27 @@ cases:
       stdout: |
         name
         Old Mill
+
+  - id: month-first-rows
+    claim: >-
+      For the next claim, Valley Bikes has two orders with the month first, the later one in 2026.
+    run: sqlite3 shop.db "INSERT INTO Orders VALUES (16, 4, '9/30/2025'), (17, 4, '3/15/2026')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: month-first
+    claim: >-
+      MAX then gives the day in 2025 as the last one.
+    fixtures:
+      valley.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT (MAX(?day) AS ?last) WHERE {
+          ?store ex:name "Valley Bikes" . ?order ex:placedBy ?store ; ex:placedOn ?day
+        }
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file valley.rq
+    expect:
+      exit: 0
+      stdout: |
+        last
+        9/30/2025

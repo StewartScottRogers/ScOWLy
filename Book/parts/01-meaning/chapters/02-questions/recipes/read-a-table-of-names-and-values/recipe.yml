@@ -39,6 +39,15 @@ fixtures:
       OPTIONAL { ?colourFact ex:about ?product ; ex:factName "colour" ; ex:factValue ?colour }
       OPTIONAL { ?weightFact ex:about ?product ; ex:factName "weight" ; ex:factValue ?weight }
     } ORDER BY ?name
+  numbers.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+    @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+    ex:NumberTable
+        rr:logicalTable [ rr:tableName "Fact" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/fact/{FactID}" ] ;
+        rr:predicateObjectMap [ rr:predicate ex:numberValue ; rr:objectMap [ rr:column "FactValue" ; rr:datatype xsd:decimal ] ] .
 
 setup:
   - sqlite3 shop.db ".read shop.sql"
@@ -113,15 +122,6 @@ cases:
     claim: >-
       With a link that calls the value a number, and a calculation, both are above 9.
     fixtures:
-      numbers.ttl: |
-        @prefix ex:  <http://example.com/shop/> .
-        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
-        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-
-        ex:NumberTable
-            rr:logicalTable [ rr:tableName "Fact" ] ;
-            rr:subjectMap [ rr:template "http://example.com/shop/fact/{FactID}" ] ;
-            rr:predicateObjectMap [ rr:predicate ex:numberValue ; rr:objectMap [ rr:column "FactValue" ; rr:datatype xsd:decimal ] ] .
       heavy.rq: |
         PREFIX ex: <http://example.com/shop/>
         SELECT ?name WHERE {

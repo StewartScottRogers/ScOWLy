@@ -195,3 +195,12 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "because the question already uses it"
+
+  - id: many-rows
+    claim: >-
+      GROUP_CONCAT, which joins the values of many rows, is refused, with exit code 1.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?town (GROUP_CONCAT(?first) AS ?names) WHERE { ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/town> ?town } GROUP BY ?town"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "ScOWL does not support GROUP_CONCAT yet"
