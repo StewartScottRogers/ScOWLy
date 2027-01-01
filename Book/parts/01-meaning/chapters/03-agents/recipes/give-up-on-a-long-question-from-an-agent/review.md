@@ -1,6 +1,18 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: give-up-on-a-long-question-from-an-agent
 
+## Second review
+
+Verdict: accept
+
+By ScOWLy Reviewer, 2027-01-01, at commit aa2b7d3, against `scowl` and `scowl-mcp` 0.4.0-preview.7 on Windows with SQLite: lint has no findings; this recipe, `give-up-on-a-long-question-in-csharp`, `link-a-table-whose-key-has-two-columns` and `use-a-database-view-where-an-ontology-file-stops` verify; and no `scowl-mcp` was left afterwards.
+
+Findings 2, 3 and 4 below are fixed, and so are the three on commit bc144ad: `slash-written` now uses the link with a slash and expects `line/A%2F1/1`, so `link-a-table-whose-key-has-two-columns` is no longer sent back.
+
+Finding 1 is reported as filed with ScOWL as a bug; the reviewer did not check the filing. The recipe does not say that a server whose client is gone keeps counting on SQLite. It claims nothing false, so this does not hold it back.
+
+Not tried: Linux, macOS.
+
 ## First review
 
 Verdict: accept
