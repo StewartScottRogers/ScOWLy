@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[test-saved-questions-after-a-change-in-csharp]]
+=== Testing Saved Questions after a Change in C#
+
+==== Problem
+
+You are about to change your ontology files, or to move to a newer ScOWL. You want your C# program to tell whether the questions you rely on still give the same answers.
+
+==== Solution
+
+Keep each question in a `.rq` file, its expected answer beside it in a file of comma-separated values (CSV), with the same name and the ending `.csv`, and run `test` on the folder:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example database; see <<sqlite-cli>>. The questions are in SPARQL; see <<sparql11>>.
+
+`ScOWLClients.CreateDefault()` makes a `ScOWLClient`, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+`test` asks every question, compares, and says which are `WRONG` and how; see <<scowl-readme>>. The first argument of the program is another ontology file or folder, so you can try changed files before you keep them. To try a newer ScOWL, change the version in the `#:package` line.
+
+Exit code 1 means a wrong answer, but also that no test was made. Then the message is in `StandardError`, and the program ends with 2, as for a folder that is not there or has no questions.
+
+To save an answer, run `save.cs` with the question file. It writes nothing when `ask` fails, so an older answer stays. A redirection on the command line would have replaced it.
+
+Read an answer before you keep it: `test` takes it for the truth. A question with a misspelled variable, saved with its answer, passes; see <<find-a-misspelled-variable-in-a-question-in-csharp>>.
+
+It tells nothing about questions that you did not save. The answers belong to the data, so test against a database that does not change.
+
+If you want to compare the answers in your own way, see <<test-an-ontology-in-csharp>>, where the program does the comparing itself. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<test-saved-questions-after-a-change>> for the same on the command line, and how values and order are compared.
+* <<check-that-an-ontology-fits-a-database-in-csharp>> for the quick test of the columns.

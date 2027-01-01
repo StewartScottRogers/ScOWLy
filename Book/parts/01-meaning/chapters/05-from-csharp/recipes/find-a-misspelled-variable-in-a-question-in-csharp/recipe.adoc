@@ -1,0 +1,45 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-a-misspelled-variable-in-a-question-in-csharp]]
+=== Finding a Misspelled Variable in a Question in C#
+
+==== Problem
+
+Your C# program ran a question without an error, and the answer is wrong. You want the program to notice such a slip before it uses the answer.
+
+==== Solution
+
+Run `explain` on the question first, and ask it only when there is no warning:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example database; see <<sqlite-cli>>.
+
+The question is in the language SPARQL; see <<sparql11>>. It should name the one store that has no order. `?stor` should be `?store`, so `MINUS` has nothing in common with the stores and takes nothing away. `ask` alone lists all three.
+
+`ScOWLClients.CreateDefault()` makes a `ScOWLClient`, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+`explain` prints the Structured Query Language (SQL) that the question becomes, and gives no answers; see <<scowl-readme>>. Its warnings are in `StandardError`, and the exit code is still 0. Testing the exit code alone misses them.
+
+This program treats any warning as a reason not to ask, and ends with exit code 2. That is its own choice. An error, such as a property that no table is linked to, ends it with the exit code of `explain`.
+
+Do not count on a warning for every slip. Two swapped letters are caught here. A name of three letters, such as `?sto`, is not compared with `?store`.
+
+A wrong value passes too: `"hill bikes"` for `Hill Bikes` gives an empty answer and no warning.
+
+The line `#:property PublishAot=false` is needed. `explain` writes a text value, such as `"hill bikes"`, as JavaScript Object Notation (JSON), in a way that a program of one file has turned off. Without the line, such a question ends in an exception.
+
+Put your question in a file and name it as the first argument. A second argument is another database file.
+
+This is the wrong recipe for a question that you want to keep right: save it with its answer, and use <<test-saved-questions-after-a-change-in-csharp>>. It was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-a-misspelled-variable-in-a-question>> for the same on the command line, and more about which names are compared.
+* <<ask-a-database-by-meaning-in-csharp>> for asking a first question.

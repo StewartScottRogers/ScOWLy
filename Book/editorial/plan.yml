@@ -946,7 +946,8 @@ recipes:
   surface: csharp
   protocols:
   - ask
-  task: You have a wholesaler's invoices in PostgreSQL, and you want to know how much profit each kind of customer brought in one year.
+  task: You have a wholesaler's invoices in PostgreSQL, and you want to know how much profit each kind of customer brought
+    in one year.
   batch: part-1
   status: accepted
 - key: start-a-loaded-postgresql-database
@@ -1067,7 +1068,7 @@ recipes:
   task: 'The same task, from a C# program: A question ran without an error, and the answer is wrong: it lists stores that
     it should not. You want to know what is wrong with the question.'
   batch: part-1
-  status: planned
+  status: drafted
   triplet: find-a-misspelled-variable
 - key: find-a-misspelled-variable-in-a-question-from-an-agent
   title: Finding a Misspelled Variable in a Question from an Agent
@@ -1079,7 +1080,7 @@ recipes:
   task: 'The same task, for an AI agent: A question ran without an error, and the answer is wrong: it lists stores that it
     should not. You want to know what is wrong with the question.'
   batch: part-1
-  status: planned
+  status: drafted
   triplet: find-a-misspelled-variable
 - key: draft-an-ontology-from-a-database-in-csharp
   title: Drafting an Ontology from a Database in C#
@@ -1091,7 +1092,7 @@ recipes:
   task: 'The same task, from a C# program: You have a database and no ontology files. You do not want to write the links for
     every table and column by hand.'
   batch: part-1
-  status: planned
+  status: drafted
   triplet: draft-an-ontology
 - key: draft-an-ontology-from-a-database-from-an-agent
   title: Drafting an Ontology from a Database from an Agent
@@ -1103,7 +1104,7 @@ recipes:
   task: 'The same task, for an AI agent: You have a database and no ontology files. You do not want to write the links for
     every table and column by hand.'
   batch: part-1
-  status: planned
+  status: drafted
   triplet: draft-an-ontology
 - key: find-what-an-ontology-leaves-out-in-csharp
   title: Finding What an Ontology Leaves Out in C#
@@ -1115,7 +1116,7 @@ recipes:
   task: 'The same task, from a C# program: Somebody asks for something that your ontology has no word for. You want a list
     of the tables and columns that no question can reach.'
   batch: part-1
-  status: planned
+  status: drafted
   triplet: find-what-is-left-out
 - key: find-what-an-ontology-leaves-out-from-an-agent
   title: Finding What an Ontology Leaves Out from an Agent
@@ -1127,7 +1128,7 @@ recipes:
   task: 'The same task, for an AI agent: Somebody asks for something that your ontology has no word for. You want a list of
     the tables and columns that no question can reach.'
   batch: part-1
-  status: planned
+  status: drafted
   triplet: find-what-is-left-out
 - key: test-saved-questions-after-a-change-in-csharp
   title: Testing Saved Questions after a Change in C#
@@ -1139,7 +1140,7 @@ recipes:
   task: 'The same task, from a C# program: You are about to change your ontology files, or to move to a newer ScOWL. You want
     to know that the questions you rely on still give the same answers.'
   batch: part-1
-  status: planned
+  status: drafted
   triplet: test-saved-questions
 - key: lay-out-an-ontology-like-a-finished-one
   title: Laying Out an Ontology Like a Finished One

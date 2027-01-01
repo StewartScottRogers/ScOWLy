@@ -1,0 +1,168 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: test-saved-questions-after-a-change-in-csharp
+title: Testing Saved Questions after a Change in C#
+protocols: [test, ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
+exit-codes: [0, 1, 2]
+references: [sparql11, sqlite-cli, scowl-readme]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, Store TEXT, Total NUMERIC);
+    INSERT OR IGNORE INTO Orders VALUES (1, 'North', 120), (2, 'North', 2.50), (3, 'South', 80);
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [ rr:predicate ex:store ; rr:objectMap [ rr:column "Store" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  questions/totals.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?store (SUM(?total) AS ?sum) WHERE {
+      ?order ex:store ?store ; ex:total ?total
+    } GROUP BY ?store ORDER BY ?store
+  questions/totals.csv: |
+    store,sum
+    North,122.5
+    South,80
+  questions/stores.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT DISTINCT ?store WHERE { ?order ex:store ?store }
+  questions/stores.csv: |
+    store
+    South
+    North
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+
+  - id: solution
+    role: solution
+    claim: >-
+      When every question gives the answer that was saved beside it, each is marked right and the exit code is 0.
+    program: test-questions.cs
+    args: []
+    expect:
+      exit: 0
+      stdout-matches: '\Aright  questions[\\/]stores\.rq\s+right  questions[\\/]totals\.rq\s+2 of 2 questions have the expected answer\.\s*\Z'
+
+  - id: caught
+    claim: >-
+      With a file that links total to the number of the order, the question about totals is marked WRONG, with what is missing and what is too many, and the exit code is 1.
+    fixtures:
+      wrong.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:OrderTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+            rr:predicateObjectMap [ rr:predicate ex:store ; rr:objectMap [ rr:column "Store" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "OrderID" ] ] .
+    program: test-questions.cs
+    args: ["wrong.ttl"]
+    expect:
+      exit: 1
+      stdout-matches: 'right  questions[\\/]stores\.rq\s+WRONG  questions[\\/]totals\.rq\s+2 rows missing\. The first: North,122\.5\s+2 rows too many\. The first: North,3\s+1 of 2'
+
+  - id: save
+    claim: >-
+      save.cs writes the answer of a question beside it, and says so.
+    fixtures:
+      new/stores.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT DISTINCT ?store WHERE { ?order ex:store ?store }
+    program: save.cs
+    args: ["new/stores.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        Saved: new/stores.csv
+
+  - id: saved-passes
+    claim: >-
+      The question with the saved answer then passes.
+    program: test-questions.cs
+    args: ["ontology", "new"]
+    expect:
+      exit: 0
+      stdout-matches: '1 of 1 questions have the expected answer'
+
+  - id: failed-not-saved
+    claim: >-
+      A question that ScOWL cannot answer is not saved. The older answer stays, and the exit code is 1.
+    fixtures:
+      new/stores.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?store WHERE { ?order ex:shop ?store }
+    program: save.cs
+    args: ["new/stores.rq"]
+    expect:
+      exit: 1
+      stdout: ''
+      stderr-contains: 'link no table to shop'
+
+  - id: old-answer-kept
+    claim: >-
+      After that, the saved answer is as it was.
+    program: test-questions.cs
+    args: ["ontology", "new"]
+    expect:
+      exit: 1
+      stdout-matches: 'WRONG  new[\\/]stores\.rq.*link no table to shop'
+
+  - id: saved-wrong
+    claim: >-
+      A wrong answer that was saved passes. Here the question misspells a variable.
+    fixtures:
+      typo/small.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT DISTINCT ?store WHERE {
+          ?order ex:store ?store
+          MINUS { ?big ex:total 120 . ?big ex:store ?stroe }
+        }
+    program: save.cs
+    args: ["typo/small.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        Saved: typo/small.csv
+
+  - id: saved-wrong-passes
+    claim: >-
+      The test takes that saved answer for the truth.
+    program: test-questions.cs
+    args: ["ontology", "typo"]
+    expect:
+      exit: 0
+      stdout-matches: '\Aright  typo[\\/]small\.rq\s+1 of 1'
+
+  - id: no-folder
+    claim: >-
+      A folder of questions that is not there is no failed test: the program ends with exit code 2, and the message names the folder.
+    program: test-questions.cs
+    args: ["ontology", "qestions"]
+    expect:
+      exit: 2
+      stdout: ''
+      stderr-contains: 'There is no file or folder called qestions.'
+
+  - id: no-questions
+    claim: >-
+      So does a folder without a .rq file.
+    program: test-questions.cs
+    args: ["ontology", "ontology"]
+    expect:
+      exit: 2
+      stdout: ''
+      stderr-contains: 'There are no questions (.rq) in ontology.'

@@ -1,0 +1,117 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is scowl-mcp, as an AI agent drives it.
+# key MUST equal the folder name and never changes once published.
+schema: 4
+key: find-what-an-ontology-leaves-out-from-an-agent
+title: Finding What an Ontology Leaves Out from an Agent
+protocols: [describe, coverage, ask]
+tier: meaning
+surface: mcp
+mcp-tools: [describe, coverage, ask]
+mcp-args: ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"]
+exit-codes: [0]
+references: [mcp, r2rml, sqlite-cli, scowl-readme]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Customer (CustomerID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT, StoreID INTEGER);
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Supplier (SupplierID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE VIEW IF NOT EXISTS Names AS SELECT Name FROM Customer;
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:CustomerTable
+        rr:logicalTable [ rr:tableName "Customer" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustomerID}" ; rr:class ex:Customer ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+        rr:predicateObjectMap [ rr:predicate ex:buyer ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] .
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      Asked for Supplier, describe is an error. The coverage tool then lists the columns and tables that no link uses, views too, and counts what is linked.
+    program: missing.cs
+    args: ["Supplier"]
+    expect:
+      exit: 0
+      stdout: |
+        scowl describe: The ontology files say nothing about 'Supplier'.
+        Not linked in Customer: Phone
+        Table not linked: Names (1 column)
+        Not linked in Store: Name
+        Table not linked: Supplier (2 columns)
+        4 of 9 columns linked, in 2 of 4 tables.
+
+  - id: one-table
+    claim: >-
+      With table, only that table is listed, and the result is not an error although a column is left out. Capitals do not matter.
+    program: call.cs
+    args: ["coverage", "customer"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        Not linked in Customer: Phone
+        3 of 4 columns linked, in 1 of 1 table.
+
+  - id: no-such-table
+    claim: >-
+      A name that no table or view has is an error.
+    program: call.cs
+    args: ["coverage", "Invoice"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: true
+        scowl coverage: The database has no table or view called Invoice.
+
+  - id: identifier-counts
+    claim: >-
+      A column that only makes an identifier, such as CustomerID, counts as linked, although a question cannot ask for it.
+    program: call.cs
+    args: ["ask", "SELECT ?number WHERE { ?c <http://example.com/shop/CustomerID> ?number }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: true
+        scowl ask: The ontology files link no table to CustomerID <http://example.com/shop/CustomerID>.
+
+  - id: wrong-column
+    claim: >-
+      A link to a column that is not there is not reported by coverage.
+    fixtures:
+      ontology/extra.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:FaxTable
+            rr:logicalTable [ rr:tableName "Customer" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustomerID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:fax ; rr:objectMap [ rr:column "Fax" ] ] .
+    program: call.cs
+    args: ["coverage", "Customer"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        Not linked in Customer: Phone
+        3 of 4 columns linked, in 1 of 1 table.
+
+  - id: wrong-column-asked
+    claim: >-
+      It shows when the agent asks for it: the database's own message comes back as an error.
+    program: call.cs
+    args: ["ask", "SELECT ?fax WHERE { ?c <http://example.com/shop/fax> ?fax }"]
+    expect:
+      exit: 0
+      stdout-matches: '\AisError: true\s.*no such column: t0\.Fax'

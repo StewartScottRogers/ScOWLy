@@ -1,0 +1,159 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is scowl-mcp, as an AI agent drives it.
+# key MUST equal the folder name and never changes once published.
+schema: 4
+key: find-a-misspelled-variable-in-a-question-from-an-agent
+title: Finding a Misspelled Variable in a Question from an Agent
+protocols: [ask, explain]
+tier: meaning
+surface: mcp
+mcp-tools: [ask, explain]
+mcp-args: ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"]
+exit-codes: [0]
+references: [mcp, sparql11, sqlite-cli, scowl-readme]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, StoreID INTEGER);
+    INSERT OR IGNORE INTO Store VALUES (1, 'Hill Bikes'), (2, 'Lake Cycles'), (3, 'Town Wheels');
+    INSERT OR IGNORE INTO Orders VALUES (10, 1), (11, 2);
+  ontology/tables.ttl: |
+    @prefix ex: <http://example.com/shop/> .
+    @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+    ex:StoreTable
+        rr:logicalTable [ rr:tableName "Store" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
+        rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] .
+
+    ex:OrderTable
+        rr:logicalTable [ rr:tableName "Orders" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+        rr:predicateObjectMap [
+            rr:predicate ex:placedBy ;
+            rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ]
+        ] .
+  no-orders.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name WHERE {
+      ?store ex:name ?name
+      MINUS { ?order ex:placedBy ?stor }
+    } ORDER BY ?name
+  right.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name WHERE {
+      ?store ex:name ?name
+      MINUS { ?order ex:placedBy ?store }
+    } ORDER BY ?name
+  other.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?name WHERE {
+      ?store ex:name ?name
+      FILTER NOT EXISTS { ?order ex:placedBy ?stor }
+    } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+  - id: solution
+    role: solution
+    claim: >-
+      The ask tool lists all three stores. The explain tool, given the same question, warns that MINUS takes nothing away and that ?store and ?stor look like one name.
+    program: check.cs
+    args: ["no-orders.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Hill Bikes
+        Lake Cycles
+        Town Wheels
+        warnings: 3
+        scowl explain: warning: MINUS shares no variable with what stands before it, so it takes nothing away. Inside it: ?order, ?stor. Before it: ?store, ?name.
+        scowl explain: warning: ?store is mentioned only once, and there is also ?stor. Is it misspelled?
+        scowl explain: warning: ?stor is mentioned only once, and there is also ?store. Is it misspelled?
+
+  - id: repaired
+    claim: With the variable spelled right, the answer is the one store that has no order, and there is no warning.
+    program: check.cs
+    args: ["right.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Town Wheels
+        warnings: 0
+
+  - id: same-text
+    claim: >-
+      The explain tool answers with the SQL and then the warnings, in one text, and the result is not marked as an error.
+    program: call.cs
+    args: ["explain", "SELECT ?name WHERE {   ?store <http://example.com/shop/name> ?name   MINUS { ?order <http://example.com/shop/placedBy> ?stor } } ORDER BY ?name"]
+    expect:
+      exit: 0
+      stdout-matches: '\AisError: false\s+SELECT q\.s1\s.*ORDER BY q\.s1\s+scowl explain: warning: MINUS'
+
+  - id: not-exists
+    claim: >-
+      With FILTER NOT EXISTS in place of MINUS, the answer is empty, and there are three warnings again.
+    program: check.cs
+    args: ["other.rq"]
+    expect:
+      exit: 0
+      stdout: |
+        name
+        warnings: 3
+        scowl explain: warning: NOT EXISTS shares no variable with what stands outside it, so it keeps every match or none. Inside it: ?order, ?stor. Outside it: ?store, ?name.
+        scowl explain: warning: ?store is mentioned only once, and there is also ?stor. Is it misspelled?
+        scowl explain: warning: ?stor is mentioned only once, and there is also ?store. Is it misspelled?
+
+  - id: short-name
+    claim: >-
+      A name of three letters is not compared. With ?sto for ?store, in a pattern outside MINUS and NOT EXISTS, there is no warning.
+    program: call.cs
+    args: ["explain", "SELECT ?name WHERE { ?store <http://example.com/shop/name> ?name . ?order <http://example.com/shop/placedBy> ?sto }"]
+    expect:
+      exit: 0
+      stdout-matches: '\A(?!.*warning)isError: false\s+SELECT'
+
+  - id: wrong-value
+    claim: >-
+      A value with other capitals than in the database gets no warning about it.
+    program: call.cs
+    args: ["explain", "SELECT ?name WHERE { ?store <http://example.com/shop/name> ?name FILTER(?name = \"hill bikes\") }"]
+    expect:
+      exit: 0
+      stdout-matches: '\A(?!.*warning)isError: false\s+SELECT.*-- 1: "hill bikes"'
+
+  - id: only-in-filter
+    claim: >-
+      A variable that only a filter mentions is warned about, and then the result is an error.
+    program: call.cs
+    args: ["explain", "SELECT ?name WHERE { ?store <http://example.com/shop/name> ?name FILTER(?title = 'Hill Bikes') }"]
+    expect:
+      exit: 0
+      stdout-matches: '\AisError: true\s+scowl explain: warning: \?title never gets a value, because no pattern mentions it\. Is it misspelled\?\s+scowl explain: No statement in the question mentions \?title\.'
+
+  - id: unknown-property
+    claim: >-
+      A misspelled property is an error that names it.
+    program: call.cs
+    args: ["explain", "SELECT ?name WHERE { ?store <http://example.com/shop/nmae> ?name }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: true
+        scowl explain: The ontology files link no table to nmae <http://example.com/shop/nmae>.
+
+  - id: no-sql
+    claim: >-
+      A question that the ontology shows can match nothing gives a comment in place of the SQL, and no error.
+    program: call.cs
+    args: ["explain", "SELECT ?name WHERE { ?order a <http://example.com/shop/Order> ; <http://example.com/shop/name> ?name }"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        -- ScOWL sends no SQL. The ontology and the question already show that nothing can match.

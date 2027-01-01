@@ -18,3 +18,7 @@ No tool.
 
 ## Recipes
 test-saved-questions-after-a-change
+
+## C# API
+(0.4.0-preview.6) `test` runs through `RunAsync`, though there is no MCP tool. Wrong answers are on standard output only; a missing folder or no questions is on standard error, both with exit code 1.
+Recipe: test-saved-questions-after-a-change-in-csharp

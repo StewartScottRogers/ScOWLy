@@ -9,7 +9,7 @@ Checked against: scowl 0.4.0-preview.4 (ScOWL ab1a06a), 2026-12-31, Windows, SQL
 Turtle on standard output; a warning for each table left out (no primary key) and each link to one. 1: no table to describe, or the database cannot be opened. 2: command line.
 
 ## MCP
-`draft`, argument `base`.
+`draft`, argument `base`. Turtle and then the warnings are one text block: drop lines starting `scowl draft:` before saving. It writes no file. `--ontology` is required, but the folder may be missing; files are read again at each call.
 
 ## Gotchas
 - Names are `Table` and `Table.Column`; a foreign key is `Table.ref-Column`, labelled `Parent by Column`.
@@ -17,3 +17,7 @@ Turtle on standard output; a warning for each table left out (no primary key) an
 
 ## Recipes
 draft-an-ontology-from-a-database
+
+## C# API
+(0.4.0-preview.6) Turtle is in `StandardOutput`, warnings in `StandardError`; nothing is written to a file.
+Recipe: draft-an-ontology-from-a-database-in-csharp

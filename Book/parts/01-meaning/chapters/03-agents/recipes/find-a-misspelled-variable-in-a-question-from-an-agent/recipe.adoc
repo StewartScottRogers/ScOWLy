@@ -1,0 +1,45 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-a-misspelled-variable-in-a-question-from-an-agent]]
+=== Finding a Misspelled Variable in a Question from an Agent
+
+==== Problem
+
+Your AI agent asked a question, got an answer without an error, and the answer is wrong: it lists stores that it should not. You want the agent to find out what is wrong with its question.
+
+==== Solution
+
+The agent sends the same text to the `ask` tool and to the `explain` tool of `scowl-mcp`, and reads the warnings:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`scowl-mcp` is a server for the Model Context Protocol (MCP), which AI programs use to call tools; see <<mcp>>. The program stands in for the agent, with no AI model. For a real agent's settings, see <<ask-a-database-by-meaning-from-an-agent>>.
+
+The question, in the language SPARQL, asks for the stores that have no order, and should name one; see <<sparql11>>. `?stor` should be `?store`. SPARQL takes it for another variable, so `MINUS` takes nothing away.
+
+`ask` takes the question as `query`. It lists all three stores, marks no error and says nothing more. An agent has no reason to doubt the answer.
+
+`explain` takes the same `query`. It gives the Structured Query Language (SQL) that the question becomes, without running it; see <<scowl-readme>>. The warnings follow the SQL in the same text, and the result is not marked as an error. The agent has to read to the end.
+
+Both kinds of warning count. The one about `MINUS` says what the question does. The two about names say which variable to repair. After the repair there is no warning.
+
+`FILTER NOT EXISTS` with the same slip answers nothing. `explain` warns then too.
+
+Tell the agent not to take silence for proof. A name of three letters, such as `?sto`, is not compared with `?store`. A value with the wrong capitals, such as `"hill bikes"`, gets no warning.
+
+Some mistakes make the result an error, with no SQL: a property that no table is linked to, and a variable that only a filter mentions. Where the ontology shows that nothing can match, the agent gets a comment in place of the SQL, and no error.
+
+`--ontology`, `--database` and `--connection` are options of the server, set when it starts, with the meaning they have for `scowl ask`. The database here is SQLite; see <<sqlite-cli>>. This recipe was run on SQLite only.
+
+This is the wrong recipe for a question that you want to keep right: save it with its answer, and use <<test-saved-questions-after-a-change>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-a-misspelled-variable-in-a-question>> for the same on the command line, with more kinds of slip.
+* <<ask-a-database-by-meaning-from-an-agent>> for an agent's first question.

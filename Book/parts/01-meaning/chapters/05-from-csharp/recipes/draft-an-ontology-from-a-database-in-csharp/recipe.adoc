@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[draft-an-ontology-from-a-database-in-csharp]]
+=== Drafting an Ontology from a Database in C#
+
+==== Problem
+
+You have a database and no ontology files. You want your C# program to write a first one, so that you do not write the links for every table and column by hand.
+
+==== Solution
+
+Let `draft` make the file from the tables and keys, write it, and `check` it against the database:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example database; see <<sqlite-cli>>.
+
+`ScOWLClients.CreateDefault()` makes a `ScOWLClient`, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+The draft comes in `StandardOutput`, as Turtle; see <<turtle>>. Each table becomes a class, and each column and foreign key a property, linked with the RDB to RDF Mapping Language (R2RML); see <<r2rml>> and <<owl2>>. RDB is a relational database, and RDF the Resource Description Framework.
+
+The program writes the file only when `draft` ends with exit code 0. A redirection on the command line replaces the file even when nothing was drafted.
+
+A table without a primary key is left out, and the warning in `StandardError` names it. With no table left, the exit code is 1.
+
+**The draft has to be corrected.** It knows names, not meanings, and it links every column, telephone numbers too. Take out what nobody should ask about before you give the file to a person or an agent.
+
+It knows only the links that the database declares. `Visit.CustomerID` has no foreign key, so it is a number. Keep what you add in a file of its own, such as `words.ttl`, and give `--ontology` once for each file.
+
+The names begin with `http://example.com/`. A third argument is passed as `--base`, which ends in `/` or `#`, and your questions have to use the same beginning. An Internationalized Resource Identifier (IRI) without that ending is refused.
+
+If an ontology for your data exists already, start from it, not from a draft. This recipe was run on SQLite only.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<draft-an-ontology-from-a-database>> for the same on the command line.
+* <<find-what-an-ontology-leaves-out-in-csharp>> for what is left over after you cut the draft down.
+* <<check-that-an-ontology-fits-a-database-in-csharp>> for testing the links when a program starts.

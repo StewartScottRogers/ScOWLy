@@ -1,0 +1,183 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification for a recipe whose subject is ScOWL's .NET library (Surly's ADR-0008).
+# key MUST equal the folder name and never changes once published.
+schema: 3
+key: draft-an-ontology-from-a-database-in-csharp
+title: Drafting an Ontology from a Database in C#
+protocols: [draft, check, ask]
+tier: meaning
+surface: csharp
+api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
+exit-codes: [0, 1, 2]
+references: [owl2, r2rml, turtle, sqlite-cli]
+
+fixtures:
+  shop.sql: |
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
+    CREATE TABLE IF NOT EXISTS Customer (CustomerID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT, Since DATE, StoreID INTEGER REFERENCES Store);
+    CREATE TABLE IF NOT EXISTS Visit (VisitID INTEGER PRIMARY KEY, CustomerID INTEGER);
+    CREATE TABLE IF NOT EXISTS Log (At TEXT, Message TEXT);
+    INSERT OR IGNORE INTO Store VALUES (1, 'North');
+    INSERT OR IGNORE INTO Customer VALUES (1, 'Ada', '555-0101', '2020-01-05', 1), (2, 'Grace', '555-0102', '2021-02-06', 1);
+    INSERT OR IGNORE INTO Visit VALUES (7, 2);
+  visitor-numbers.rq: |
+    PREFIX db: <http://example.com/>
+    SELECT ?visit ?name WHERE {
+      ?v db:Visit.VisitID ?visit ; db:Visit.CustomerID ?customer .
+      ?customer db:Customer.Name ?name
+    }
+  phones.rq: |
+    PREFIX db: <http://example.com/>
+    SELECT ?name ?phone WHERE { ?c db:Customer.Name ?name ; db:Customer.Phone ?phone } ORDER BY ?name
+
+setup:
+  - sqlite3 shop.db ".read shop.sql"
+
+cases:
+
+  - id: solution
+    role: solution
+    claim: >-
+      The program writes the draft to shop.ttl, prints the warning about the table without a primary key, and reports that every linked column is in the database.
+    program: draft.cs
+    args: []
+    expect:
+      exit: 0
+      stdout: |
+        Written: shop.ttl
+        9 of 9 linked columns are in the database.
+      stderr-contains: 'Log has no primary key, so nothing says which row is which. It is left out.'
+
+  - id: everything-linked
+    claim: >-
+      Every column of a table with a primary key is linked, the telephone numbers too, so a question can ask for them.
+    program: ask.cs
+    args: ["phones.rq", "shop.ttl"]
+    expect:
+      exit: 0
+      stdout: |
+        name,phone
+        Ada,555-0101
+        Grace,555-0102
+
+  - id: classes-and-links
+    claim: >-
+      Each table with a primary key is drafted as a class, and a foreign key as a property that leads from one to the other.
+    fixtures:
+      stores.rq: |
+        PREFIX db: <http://example.com/>
+        SELECT ?name ?store WHERE {
+          ?c a db:Customer ; db:Customer.Name ?name ; db:Customer.ref-StoreID ?s .
+          ?s a db:Store ; db:Store.Name ?store
+        } ORDER BY ?name
+    program: ask.cs
+    args: ["stores.rq", "shop.ttl"]
+    expect:
+      exit: 0
+      stdout: |
+        name,store
+        Ada,North
+        Grace,North
+
+  - id: number-not-link
+    claim: >-
+      Visit.CustomerID has no foreign key, so it is drafted as a number. A question that follows it to a customer finds nothing, with exit code 0.
+    program: ask.cs
+    args: ["visitor-numbers.rq", "shop.ttl"]
+    expect:
+      exit: 0
+      stdout: |
+        visit,name
+
+  - id: corrected
+    claim: >-
+      A second file, written by hand, adds the link that the database did not declare. It works beside the draft.
+    fixtures:
+      words.ttl: |
+        @prefix db:   <http://example.com/> .
+        @prefix shop: <http://example.com/shop/> .
+        @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+        @prefix rr:   <http://www.w3.org/ns/r2rml#> .
+
+        shop:visitor a owl:ObjectProperty ;
+            rdfs:domain db:Visit ;
+            rdfs:range db:Customer .
+
+        shop:VisitorLinks
+            rr:logicalTable [ rr:tableName "Visit" ] ;
+            rr:subjectMap [ rr:template "http://example.com/Visit/{VisitID}" ] ;
+            rr:predicateObjectMap [
+                rr:predicate shop:visitor ;
+                rr:objectMap [ rr:template "http://example.com/Customer/{CustomerID}" ]
+            ] .
+      visitors.rq: |
+        PREFIX db: <http://example.com/>
+        PREFIX shop: <http://example.com/shop/>
+        SELECT ?visit ?name WHERE {
+          ?v db:Visit.VisitID ?visit ; shop:visitor ?customer .
+          ?customer db:Customer.Name ?name
+        }
+    program: ask.cs
+    args: ["visitors.rq", "shop.ttl", "words.ttl"]
+    expect:
+      exit: 0
+      stdout: |
+        visit,name
+        7,Grace
+
+  - id: base
+    claim: >-
+      A third argument is what the names begin with, in place of http://example.com/.
+    program: draft.cs
+    args: ["shop.db", "own.ttl", "http://shop.example/words/"]
+    expect:
+      exit: 0
+      stdout: |
+        Written: own.ttl
+        9 of 9 linked columns are in the database.
+      stderr-contains: 'Log has no primary key'
+
+  - id: own-names
+    claim: >-
+      A question with the usual names finds nothing to use in that draft, with exit code 1.
+    program: ask.cs
+    args: ["phones.rq", "own.ttl"]
+    expect:
+      exit: 1
+      stdout: ''
+      stderr-contains: 'Customer.Name'
+
+  - id: bad-base
+    claim: >-
+      An address that does not end in / or # is refused with exit code 2, and no file is written over.
+    program: draft.cs
+    args: ["shop.db", "shop.ttl", "http://shop.example/words"]
+    expect:
+      exit: 2
+      stdout: ''
+      stderr-contains: '--base needs an IRI that ends in / or #'
+
+  - id: still-there
+    claim: >-
+      After the refusal, the first draft is as it was.
+    program: ask.cs
+    args: ["phones.rq", "shop.ttl"]
+    expect:
+      exit: 0
+      stdout: |
+        name,phone
+        Ada,555-0101
+        Grace,555-0102
+
+  - id: nothing-to-describe
+    claim: >-
+      A database with no table that has a primary key gives no draft, no file, and exit code 1.
+    fixtures:
+      empty.db: ""
+    program: draft.cs
+    args: ["empty.db", "none.ttl"]
+    expect:
+      exit: 1
+      stdout: ''
+      stderr-contains: 'there is no table to describe'

@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-what-an-ontology-leaves-out-in-csharp]]
+=== Finding What an Ontology Leaves Out in C#
+
+==== Problem
+
+Somebody asks for something that your ontology has no word for. You want your C# program to list the tables and columns that no question can reach.
+
+==== Solution
+
+Run `coverage`, print its list, and turn what it says into an exit code:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself. You need the .NET 10 software development kit (SDK), and `sqlite3` for the example database; see <<sqlite-cli>>.
+
+`ScOWLClients.CreateDefault()` makes a `ScOWLClient`, and `RunAsync` takes what you would type after `scowl`. It returns a `ScOWLResult`, with the exit code and both outputs.
+
+The links in `tables.ttl` are in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework. A table that no link names gets a line with its number of columns, and views are listed too.
+
+`coverage` ends with exit code 0 also when something is left out, because leaving something out can be right. The program reads the lines instead, and ends with 1. That is its own choice, and it reads the form of ScOWL{apos}s text, which a new version can change.
+
+A third argument is the name of one table, and only that one is listed.
+
+If the command fails, such as for a table that is not there, the message is in `StandardError`, and the program ends with 2.
+
+A column that only makes an identifier, such as `StoreID` of a store, counts as linked, although no property gives it.
+
+A link to a column that is not there passes without a word. That is the other direction: run `check` too; see <<check-that-an-ontology-fits-a-database-in-csharp>>.
+
+If you have no ontology yet, this is the wrong recipe: start with <<draft-an-ontology-from-a-database-in-csharp>>. It was run on SQLite only; see <<scowl-readme>> for the other databases.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-what-an-ontology-leaves-out>> for the same on the command line.
+* <<write-an-ontology-for-a-table>> for adding a table by hand.
