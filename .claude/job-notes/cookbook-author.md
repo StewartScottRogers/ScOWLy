@@ -15,3 +15,11 @@ From our own work: on this date `Documentation/Working/In-Progress.md` still nam
 ## Proposals
 
 - Bring `In-Progress.md` up to date in the same push that publishes or finishes something. Approved; now in `Documentation/Working/Working-Rules.md`.
+
+## 2027-01-01, moving the book to ScOWL 0.4.0-preview.8
+
+From our own work:
+
+- A re-pin's list of broken recipes is not the whole list. A reviewer found three that the release made false with no failing case. Brief the reviewer to search the unchanged recipes against the release notes.
+- A second push to a `verify-run/` branch cancels the run in progress, macOS included. On a release branch, push once the review is in when time allows.
+- Only branches with `release` in the name run macOS (ADR-0011). Say which platforms a run covers after checking its jobs.
