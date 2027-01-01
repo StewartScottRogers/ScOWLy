@@ -1,0 +1,4 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?a ?b ?c WHERE {
+  ?a a ex:Order . ?b a ex:Order . ?c a ex:Order
+}

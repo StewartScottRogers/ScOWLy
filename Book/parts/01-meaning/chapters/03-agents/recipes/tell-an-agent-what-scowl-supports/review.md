@@ -1,6 +1,38 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: tell-an-agent-what-scowl-supports
 
+## Re-check of the Book Quality Editor's findings
+
+Verdict: accept
+
+By ScOWLy Reviewer, which did not write the change, 2027-01-01, on the uncommitted files in the working tree after commit d82d046, against ScOWL 0.4.0-preview.7 on Windows with SQLite: all cases pass, and lint has no findings. Finding 1 below is fixed: the comment in `try-rules.cs` now leaves out the rule about a `SELECT` inside a question.
+
+One finding on the book-wide changes, outside this recipe: in `Book/build/machine.py`, `{status}.` writes two full stops into `llms.txt`, because the sentence in `status` already ends with one. To satisfy: `{status} The program is`.
+
+Not tried: an AI model, Linux, macOS. The site was not built.
+
+## The Book Quality Editor's findings
+
+Verdict: send back, for finding 1. The rest is right.
+
+By ScOWLy Reviewer, which did not write the change, 2027-01-01, at commit d82d046, against ScOWL 0.4.0-preview.7 on Windows with SQLite: all cases pass, and lint has no findings.
+
+1. Minor, item 4: the editor's finding 2 is fixed in the Discussion but not in `try-rules.cs`, whose first comment still says it "Sends two questions for each rule about a form". To satisfy: "for each rule about a form, except the one about a `SELECT` inside a question".
+
+Checked and right: the rule in `agent-rules.md` and its copy in `recipe.yml` agree. The question of the case `cut-off` was sent by hand with each text block printed apart: `isError` is false, and the warning is the second block.
+
+Things to know, and no findings: `call.cs` joins the text blocks, so the case `cut-off` would also pass if the warning were inside the first text. That it is a second text was seen by hand only.
+
+Not tried: an AI model, Linux, macOS.
+
+## Move to ScOWL 0.4.0-preview.7
+
+Verdict: accept
+
+By ScOWLy Reviewer, which did not write the change, 2027-01-01, on the working tree, against ScOWL 0.4.0-preview.7 on Windows with SQLite: all cases pass, and lint has no findings. The program now reads every text block of a result, since warnings come in a second one.
+
+Not tried: Linux, macOS. The programs were read for platform differences and none was found.
+
 ## Second review
 
 Verdict: send back, for finding 6. The rest is right. The writer has since changed the rule and its pair, and added the case, in the words that the finding proposes. With that, accept.

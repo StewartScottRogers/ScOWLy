@@ -2,7 +2,7 @@
 // Prints what each store bought, from the shop's database, and its open tickets, from the help desk's.
 // Run it with: dotnet run stores-with-tickets.cs
 // An argument is another file for the help desk's database.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.6
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
 
 using System.Globalization;
 using System.Text.Json;

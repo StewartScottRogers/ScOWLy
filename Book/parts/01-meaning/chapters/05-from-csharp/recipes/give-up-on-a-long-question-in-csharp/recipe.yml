@@ -9,7 +9,7 @@ tier: meaning
 surface: csharp
 api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
 exit-codes: [0, 2, 3]
-references: [sparql11, sqlite-cli, dotnet-api]
+references: [sparql11, sqlite-cli]
 
 fixtures:
   shop.sql: |
@@ -34,6 +34,11 @@ fixtures:
   every-triple.rq: |
     PREFIX ex: <http://example.com/shop/>
     SELECT (COUNT(?a) AS ?count) WHERE {
+      ?a a ex:Order . ?b a ex:Order . ?c a ex:Order
+    }
+  every-list.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?a ?b ?c WHERE {
       ?a a ex:Order . ?b a ex:Order . ?c a ex:Order
     }
   every-order.rq: |
@@ -69,12 +74,6 @@ cases:
   - id: long-list
     claim: >-
       A list that has no end in sight is given up in the same way.
-    fixtures:
-      every-list.rq: |
-        PREFIX ex: <http://example.com/shop/>
-        SELECT ?a ?b ?c WHERE {
-          ?a a ex:Order . ?b a ex:Order . ?c a ex:Order
-        }
     program: ask-with-a-limit.cs
     args: ["every-list.rq", "2"]
     expect:
@@ -82,21 +81,18 @@ cases:
       stdout: |
         No answer within 2 seconds.
 
-  - id: token-only
+  - id: work-stops
     claim: >-
-      The token alone does not stop a count. The exception comes when the database has finished, long after the limit.
-    fixtures:
-      some-triples.rq: |
-        PREFIX ex: <http://example.com/shop/>
-        SELECT (COUNT(?a) AS ?count) WHERE {
-          ?a a ex:Order . ?b a ex:Order . ?c ex:total ?total FILTER(?total <= 5)
-        }
-    program: token-only.cs
+      The token stops the database too. In the two seconds after giving up on a count, the program uses less than one second of processor time, and the next question is answered.
+    program: after-giving-up.cs
     args: []
     expect:
       exit: 0
       stdout: |
-        Cancelled, after more than five times the limit: True
+        Cancelled.
+        Still at work: False
+        count
+        3000
 
   - id: no-limit
     claim: >-

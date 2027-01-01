@@ -41,7 +41,7 @@ Each result says whether it is an error. A name that the ontology does not have 
 
 A question with no answers is not an error: the agent gets the line of names and nothing below it.
 
-`ask` gives at most 200 answers. If there are more, a message after the last one says so, but the result is not marked as an error. An agent that skips the message may add up part of the data. Ask it to count and add in the question, with `COUNT` and `SUM`.
+`ask` gives at most 200 answers. If there are more, a second text of the result says so, but the result is not marked as an error. An agent that skips the message may add up part of the data. Ask it to count and add in the question, with `COUNT` and `SUM`.
 
 A request to delete is refused. That is ScOWL{apos}s own rule. Give the server a database login that can only read as well, as <<scowl-readme>> advises.
 

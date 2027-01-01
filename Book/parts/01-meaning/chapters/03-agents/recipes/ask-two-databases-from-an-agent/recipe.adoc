@@ -37,7 +37,7 @@ If one of the files makes another address, the second answer is empty, and it is
 
 The numbers must really be the same as well. If the help desk numbers its customers in its own way, the addresses look right, and a store gets the ticket of another. Compare one store that you know in both.
 
-Every address costs room in the second question. For a handful, that is fine. `ask` also gives at most 200 answers. A message after the last one says that there are more, and it is not marked as an error. The program looks for it, and stops. Let an agent start with the question that has the shorter answer.
+Every address costs room in the second question. For a handful, that is fine. `ask` also gives at most 200 answers. A second text of the result then says that there are more, and it is not marked as an error. The program looks for it, and stops. Let an agent start with the question that has the shorter answer.
 
 For the same two lists every day, a program is better than an agent; see <<join-answers-from-two-databases-in-csharp>>.
 

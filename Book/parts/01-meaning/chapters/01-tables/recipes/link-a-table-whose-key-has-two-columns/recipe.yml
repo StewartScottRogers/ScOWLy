@@ -199,7 +199,7 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "The values of ?line come from different kinds of columns"
+      stderr-contains: "?line takes its values from different kinds of columns"
 
   - id: second-delivery
     claim: >-

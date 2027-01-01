@@ -17,6 +17,8 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
+Where the example data comes from: <<sakila>>.
+
 You need the .NET 10 software development kit (SDK) and `curl`. `ScOWLy.Nest.Sqlite` holds the database. The files come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>. The program uses `ScOWLClients`, `ScOWLClient` and `ScOWLResult`, and runs the `scowl` command that you give it, on that database.
 
 The layout that matters here is two folders. `ontology/` says what things are and where they are. `questions/` holds each question as a `.rq` file in SPARQL, the query language for the Resource Description Framework (RDF), with its answer as a `.csv` file of comma-separated values; see <<sparql11>>.

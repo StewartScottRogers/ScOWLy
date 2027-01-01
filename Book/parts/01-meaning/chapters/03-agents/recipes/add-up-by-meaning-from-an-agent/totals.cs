@@ -16,6 +16,9 @@ await using McpClient scowl = await McpClient.CreateAsync(new StdioClientTranspo
 
 var question = new Dictionary<string, object?> { ["query"] = await File.ReadAllTextAsync("totals.rq") };
 CallToolResult answer = await scowl.CallToolAsync("ask", question);
-Console.Write(answer.Content.OfType<TextContentBlock>().Single().Text);
+foreach (TextContentBlock block in answer.Content.OfType<TextContentBlock>())
+{
+    Console.Write(block.Text);
+}
 
 return answer.IsError == true ? 1 : 0;

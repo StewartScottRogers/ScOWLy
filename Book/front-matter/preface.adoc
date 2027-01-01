@@ -4,7 +4,7 @@
 
 A database stores rows. It does not say what they mean. An _ontology_ is a map of that meaning: a customer is a person or a store, and customers place orders. ScOWL is an open-source program, written in C# on .NET 10, that puts an ontology on top of a database you already have. Its source is at https://github.com/StewartScottRogers/ScOWL.
 
-NOTE: This book is in the works. ScOWL is an early version, and more recipes are to come. A chapter with no recipe is planned.
+NOTE: This book is in the works. ScOWL is an early version, and more recipes are to come.
 
 === Credits
 
@@ -12,7 +12,7 @@ Palantir showed many businesses what an ontology can do when it is the foundatio
 
 === How This Book Is Made
 
-ScOWL, this book and its website are created, maintained and extended in _dark factories_: unattended production lines operated by Claude agents, with Stewart Rogers setting the direction. Agents write the code and the recipes. Do not take their word for it: every recipe will be a test that runs, and the book will print the observed result beside each claim.
+ScOWL, this book and its website are created, maintained and extended in _dark factories_: unattended production lines operated by Claude agents, with Stewart Rogers setting the direction. Agents write the code and the recipes. Do not take their word for it: every recipe is a test that runs, and the book prints the observed result beside each claim.
 
 === Who This Book Is For
 
@@ -20,7 +20,7 @@ Anyone who has to work out what somebody else's database means: the developer ne
 
 === How This Book Is Organised
 
-One part so far, on asking what your data means. More follow as ScOWL grows. Open at any recipe; each will stand alone.
+One part so far, on asking what your data means. More follow as ScOWL grows. Open at any recipe; each stands alone.
 
 === Conventions Used in This Book
 
@@ -37,7 +37,7 @@ dotnet tool install --global ScOWLy.ScOWL --prerelease
 
 <<install-scowl>> has the details, and other ways. The recipes for AI agents also need `scowl-mcp`, which is the package `ScOWLy.ScOWL.Mcp`. The C# recipes need no installing: each program names the package `ScOWLy.ScOWL.Api`, and .NET gets it.
 
-Without .NET, take a download for Windows, Linux or macOS from https://github.com/StewartScottRogers/ScOWL/releases[ScOWL's releases page]. Take 0.4.0-preview.6 or newer: the one marked as the latest is older. Every recipe names the version it was checked with, and an older one can lack what a recipe needs.
+Without .NET, take a download for Windows, Linux or macOS from https://github.com/StewartScottRogers/ScOWL/releases[ScOWL's releases page]. Take 0.4.0-preview.7 or newer: the one marked as the latest is older. Every recipe names the version it was checked with, and an older one can lack what a recipe needs.
 
 === Using Code Examples
 

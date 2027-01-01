@@ -17,4 +17,7 @@ await using McpClient scowl = await McpClient.CreateAsync(new StdioClientTranspo
 
 CallToolResult result = await scowl.CallToolAsync("ask", new Dictionary<string, object?> { ["query"] = args[1] });
 Console.WriteLine($"isError: {(result.IsError == true ? "true" : "false")}");
-Console.Write(result.Content.OfType<TextContentBlock>().Single().Text);
+foreach (TextContentBlock block in result.Content.OfType<TextContentBlock>())
+{
+    Console.Write(block.Text);
+}

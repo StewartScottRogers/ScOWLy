@@ -48,9 +48,11 @@ async Task<CallToolResult> AskAsync(string filter)
     return await scowl.CallToolAsync("ask", question);
 }
 
-// The first line has the names of the columns, and each answer comes below it.
+// The first text is the answer. Its first line has the names of the columns, and each answer comes below it.
 static bool HasAnswers(CallToolResult result) =>
-    TextOf(result).Split('\n', StringSplitOptions.RemoveEmptyEntries).Length > 1;
+    result.Content.OfType<TextContentBlock>().First().Text
+        .Split('\n', StringSplitOptions.RemoveEmptyEntries).Length > 1;
 
+// A result can have more than one text: warnings come after the answer, in a text of their own.
 static string TextOf(CallToolResult result) =>
-    result.Content.OfType<TextContentBlock>().Single().Text;
+    string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text));

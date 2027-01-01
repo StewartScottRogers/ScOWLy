@@ -31,8 +31,6 @@ Do not count on a warning for every slip. Two swapped letters are caught here. A
 
 A wrong value passes too: `"hill bikes"` for `Hill Bikes` gives an empty answer and no warning.
 
-The line `#:property PublishAot=false` is needed. `explain` writes a text value, such as `"hill bikes"`, as JavaScript Object Notation (JSON), in a way that a program of one file has turned off. Without the line, such a question ends in an exception.
-
 Put your question in a file and name it as the first argument. A second argument is another database file.
 
 This is the wrong recipe for a question that you want to keep right: save it with its answer, and use <<test-saved-questions-after-a-change-in-csharp>>. It was run on SQLite only.

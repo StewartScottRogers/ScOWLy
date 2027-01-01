@@ -773,7 +773,7 @@ def main():
     today = datetime.date.today().isoformat()
     # The cover leads with what the book does (it proves its claims), then how: ScOWL comes after.
     tagline = "Ontology documentation that proves its claims."
-    pitch = ("Every recipe will be a test that runs: a scowl command, the data it asks about, and the observed result "
+    pitch = ("Every recipe is a test that runs: a scowl command, the data it asks about, and the observed result "
              "printed beside each claim. The claims are checked against a pinned build of ScOWL, "
              "and the same recipes are read by people, run as test cases and looked up by AI agents.")
     index = json.loads((BOOK / "generated" / "index.json").read_text(encoding="utf-8"))["recipes"]
@@ -848,7 +848,7 @@ The same recipe is documentation, a test and an AI's source.
 
 ## What it is
 
-[ScOWL]({SCOWL}) is a C# program that puts an ontology, a map of what the data means, on top of a database you already have. It reads ontology files in Turtle, RDF/XML and OWL/XML, and answers questions from SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite. No recipe in this book runs it on Oracle: that it reads Oracle is ScOWL’s own account. It only reads: it never changes a database. Each recipe will show one task done with `scowl`, as a command, as a C# program, or as an AI agent driving the `scowl-mcp` host. ScOWLy is the sibling of [Surly]({SURLY}) and [Snippy]({SNIPPY}): the same method, for what a database means.
+[ScOWL]({SCOWL}) is a C# program that puts an ontology, a map of what the data means, on top of a database you already have. It reads ontology files in Turtle, RDF/XML and OWL/XML, and answers questions from SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, Firebird, DuckDB and SQLite. No recipe in this book runs it on Oracle: that it reads Oracle is ScOWL’s own account. It only reads: it never changes a database. Each recipe shows one task done with `scowl`, as a command, as a C# program, or as an AI agent driving the `scowl-mcp` host. ScOWLy is the sibling of [Surly]({SURLY}) and [Snippy]({SNIPPY}): the same method, for what a database means.
 
 - **Recipes that run.** A recipe is an executable specification. Every claim the text makes is a test case run against a pinned build, and the book prints the result beside the claim.
 - **In the works.** ScOWL is an early version, and more recipes are to come.

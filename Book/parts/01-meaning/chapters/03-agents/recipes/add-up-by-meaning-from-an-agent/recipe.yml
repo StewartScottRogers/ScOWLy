@@ -61,7 +61,7 @@ cases:
 
   - id: by-hand
     claim: >-
-      A program that asks for every order and adds up what it gets has 200 orders and 2000. The result is not marked as an error.
+      A program that asks for every order and adds up what it gets has 200 orders and 2000. The result is not marked as an error, and has a second text.
     program: by-hand.cs
     args: []
     expect:
@@ -69,10 +69,11 @@ cases:
       stdout: |
         isError: false
         200 orders, 2000 in all
+        texts in the result: 2
 
   - id: message
     claim: >-
-      The only sign is a message after the last answer.
+      The only sign is a message after the answers.
     program: call.cs
     args: ["ask", "SELECT ?total WHERE { ?order <http://example.com/shop/total> ?total }"]
     expect:

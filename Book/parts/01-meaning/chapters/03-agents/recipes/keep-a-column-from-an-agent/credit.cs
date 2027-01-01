@@ -19,5 +19,8 @@ foreach (string property in new[] { "name", "creditLimit" })
     string query = $$"""SELECT ?value WHERE { ?customer <http://example.com/shop/{{property}}> ?value } ORDER BY ?value""";
     CallToolResult answer = await scowl.CallToolAsync("ask", new Dictionary<string, object?> { ["query"] = query });
     Console.WriteLine(answer.IsError == true ? $"{property} is refused:" : $"{property} is answered:");
-    Console.WriteLine(answer.Content.OfType<TextContentBlock>().Single().Text.TrimEnd());
+    foreach (TextContentBlock block in answer.Content.OfType<TextContentBlock>())
+    {
+        Console.WriteLine(block.Text.TrimEnd());
+    }
 }

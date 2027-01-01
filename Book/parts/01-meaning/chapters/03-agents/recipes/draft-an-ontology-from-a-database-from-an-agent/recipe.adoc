@@ -23,7 +23,7 @@ The server needs `--ontology`, even when there is nothing to name yet. Give it a
 
 `draft` writes no file. It answers with Turtle (see <<turtle>>): classes and properties in the Web Ontology Language (OWL), and links to tables in the RDB to RDF Mapping Language (R2RML); see <<owl2>> and <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework.
 
-**Warnings are in the same text**, after the Turtle. The program keeps lines that begin with `scowl draft:` out of the file. Saved whole, the file cannot be read, and the next call is an error.
+**Warnings come apart from the Turtle**, in a second text. Save the first text only, as it came. The program prints the second, so that the agent or a person sees what was left out.
 
 The server reads the folder at each call, so the draft is used without a restart. The program then calls `ask` with a `query` in SPARQL, written with the draft{apos}s names; see <<sparql11>>.
 

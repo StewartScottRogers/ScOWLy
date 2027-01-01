@@ -17,11 +17,11 @@
 
 **Status: alpha.** Recipes are written and checked on Linux, macOS and Windows, where each can run. The tools that build, check and publish the book are in place.
 
-## What this book will be
+## What this book is
 
 A cookbook for [ScOWL](https://github.com/StewartScottRogers/ScOWL), a C# program that puts an *ontology* on top of a database you already have. An ontology is a map of what the data means.
 
-Each recipe will solve one small problem, run for real, and show what happened beside what the book says should happen. It is for people and AI agents. Each will come three ways:
+Each recipe solves one small problem, is run for real, and shows what happened beside what the book says should happen. It is for people and AI agents. A task can come three ways:
 
 | | Surface | How you use it |
 |---|---|---|
@@ -64,7 +64,7 @@ Then open `Book/out/site/index.html`.
 
 ## How it's made
 
-The book will be written and kept current by a **factory**: an unattended production line in [`Factory/`](Factory/README.md). Writer lanes draft recipes, separate reviewer runs check them, and the verifier runs every claim. The author accepts every recipe before it counts as published.
+The book is written and kept current by a **factory**: an unattended production line in [`Factory/`](Factory/README.md). Writer lanes draft recipes, separate reviewer runs check them, and the verifier runs every claim. The author accepts every recipe before it counts as published.
 
 ## In this repository
 

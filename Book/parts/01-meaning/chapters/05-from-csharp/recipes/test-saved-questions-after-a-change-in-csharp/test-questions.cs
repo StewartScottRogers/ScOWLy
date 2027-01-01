@@ -2,7 +2,7 @@
 // Asks the saved questions again, and compares each answer with the one saved beside it.
 // Run it with: dotnet run test-questions.cs
 // A first argument is another ontology file or folder, and a second one another folder of questions.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.6
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
 
 using ScOWL.Api;
 

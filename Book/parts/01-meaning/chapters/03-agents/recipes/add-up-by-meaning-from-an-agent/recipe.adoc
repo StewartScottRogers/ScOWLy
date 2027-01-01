@@ -25,7 +25,7 @@ The program sends `totals.rq` to the `ask` tool. The question is in the language
 
 An agent can also ask for the orders, and add them up itself. The tool gives it the first 200. Here they come to 2000, and the right sum is 2500.
 
-The result of that question is not marked as an error. The only sign is a message after the last answer, which says that there are more. An agent that passes over it reports a wrong total, and nobody notices.
+The result of that question is not marked as an error. The only sign is a message in a second text of the result, which says that there are more. An agent that reads the first text only, or passes over the message, reports a wrong total, and nobody notices.
 
 If the agent puts a `LIMIT` of 200 or less in its question, there is not even a message.
 

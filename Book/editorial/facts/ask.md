@@ -66,3 +66,5 @@ The tool `ask`, with `query`, required. Always comma-separated values, and at mo
 ask-a-database-by-meaning, add-up-by-meaning, ask-a-database-by-meaning-from-an-agent, find-what-is-missing, find-text-that-contains-a-word, ask-for-one-thing-or-another, ask-about-dates, ask-several-tables-as-one, get-answers-a-page-at-a-time, get-answers-as-json
 
 Since 0.4.0-preview.2 (2026-12-30): eight databases, OWL/XML, `MINUS`, `VALUES`, `IF`, `COALESCE`, date parts and every XSD number type. Lines above that say otherwise are about an older version; try them again before claiming them.
+
+(0.4.0-preview.7) Through the API, a cancelled `CancellationToken` stops a question in SQLite too, a count included: `RunAsync` throws `OperationCanceledException` and the database stops working. ScOWL stops the other databases too (its BL-045; not run here). Through MCP, a successful call puts warnings, such as that there are more answers, in a second text block. Calculations over columns of different kinds are refused with "takes its values from different kinds of columns".

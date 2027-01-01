@@ -37,7 +37,7 @@ The answers go out as `scowl` wrote them, in the form for answers to SPARQL; see
 
 `--most-answers 1000` keeps one request from sending the whole table. When there are more, the caller is not told. `scowl` says it on standard error, with exit code 0, so test `StandardError` too if the caller must know. For the rest of a long list, see <<get-answers-a-page-at-a-time-in-csharp>>.
 
-`requestAborted` is cancelled when the caller goes away. `scowl` looks at it before it asks the database, and then between two answers, so a long sum goes on. <<give-up-on-a-long-question-in-csharp>> says what to do about that.
+`requestAborted` is cancelled when the caller goes away. Given to `RunAsync`, it stops the question, also while the database is still at work on it; <<give-up-on-a-long-question-in-csharp>> shows that.
 
 When `scowl` cannot answer, its message can name files, tables and columns. The program writes it to its own standard error, and tells the caller only that it failed.
 

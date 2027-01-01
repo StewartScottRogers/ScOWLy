@@ -29,7 +29,7 @@ A small part of SPARQL is as much as `scowl status` says. For the list, see <<sc
 
 `scowl ask` refuses a part that is missing with a message and exit code 1, so trying your question is a test too. For `ASK`, it does so before it opens an ontology or a database.
 
-`--version` prints a number to give when you report a fault. The copy that this recipe was checked with says 0.4.0-preview.6, and came from NuGet; see <<install-scowl>>.
+`--version` prints a number to give when you report a fault. The copy that this recipe was checked with says 0.4.0-preview.7, and came from NuGet; see <<install-scowl>>.
 
 If you built yours from source, note the commit as well. The number need not change with every change to the source.
 

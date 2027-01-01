@@ -178,25 +178,9 @@ cases:
 
   - id: sql-not-answers
     claim: >-
-      explain gives the SQL that the question becomes, and no answers. A question without a text value needs no PublishAot line.
+      explain gives the SQL that the question becomes, and no answers. A question that ask would answer wrongly still gets its SQL.
     program: explain-only.cs
     args: ["no-orders.rq"]
     expect:
       exit: 0
       stdout-matches: '\A(?![\s\S]*Town Wheels)SELECT '
-
-  - id: without-the-line
-    claim: >-
-      Without the line PublishAot=false, explain of a question with a text value ends in an exception about serialization.
-    fixtures:
-      value.rq: |
-        PREFIX ex: <http://example.com/shop/>
-        SELECT ?name WHERE {
-          ?store ex:name ?name
-          FILTER(?name = "hill bikes")
-        } ORDER BY ?name
-    program: explain-only.cs
-    args: ["value.rq"]
-    expect:
-      exit: 1
-      stdout-matches: 'Reflection-based serialization has been disabled'

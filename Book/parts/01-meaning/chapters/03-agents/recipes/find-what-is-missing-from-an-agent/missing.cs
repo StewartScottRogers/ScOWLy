@@ -29,5 +29,6 @@ foreach (string file in new[] { "exists.rq", "not-exists.rq" })
 
 return 1;
 
+// A result can have more than one text: warnings come after the answer, in a text of their own.
 static string TextOf(CallToolResult result) =>
-    result.Content.OfType<TextContentBlock>().Single().Text;
+    string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text));

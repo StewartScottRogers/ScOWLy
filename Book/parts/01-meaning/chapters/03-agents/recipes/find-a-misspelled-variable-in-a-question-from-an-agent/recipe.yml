@@ -60,7 +60,7 @@ cases:
   - id: solution
     role: solution
     claim: >-
-      The ask tool lists all three stores. The explain tool, given the same question, warns that MINUS takes nothing away and that ?store and ?stor look like one name.
+      The ask tool lists all three stores. The explain tool, given the same question, warns that MINUS takes nothing away and that ?store and ?stor look like one name. The warnings are in a second text, after the SQL.
     program: check.cs
     args: ["no-orders.rq"]
     expect:
@@ -86,9 +86,9 @@ cases:
         Town Wheels
         warnings: 0
 
-  - id: same-text
+  - id: not-an-error
     claim: >-
-      The explain tool answers with the SQL and then the warnings, in one text, and the result is not marked as an error.
+      The explain tool answers with the SQL and then the warnings, and the result is not marked as an error.
     program: call.cs
     args: ["explain", "SELECT ?name WHERE {   ?store <http://example.com/shop/name> ?name   MINUS { ?order <http://example.com/shop/placedBy> ?stor } } ORDER BY ?name"]
     expect:

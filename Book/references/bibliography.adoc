@@ -2,7 +2,7 @@
 [bibliography]
 == References
 
-Every off-site source the recipes lean on, under a stable key. A recipe cites the key; the address lives only here. Where the licence allows, a copy is kept in `archive/` beside this file.
+Every off-site source the recipes lean on, under a stable key. A recipe cites the key; the address lives only here.
 
 * [[[palantir-ontology]]] _Ontology: Overview_, Palantir Technologies, the documentation of Foundry. https://www.palantir.com/docs/foundry/ontology/overview/
 * [[[scowl-readme]]] ScOWL README. https://github.com/StewartScottRogers/ScOWL
@@ -15,6 +15,10 @@ Every off-site source the recipes lean on, under a stable key. A recipe cites th
 * [[[sparql-json]]] _SPARQL 1.1 Query Results JSON Format_, World Wide Web Consortium. https://www.w3.org/TR/sparql11-results-json/
 * [[[turtle]]] _RDF 1.1 Turtle_, World Wide Web Consortium. https://www.w3.org/TR/turtle/
 * [[[rdf-xml]]] _RDF 1.1 XML Syntax_, World Wide Web Consortium. https://www.w3.org/TR/rdf-syntax-grammar/
+* [[[northwind]]] _Northwind and pubs sample databases_, Microsoft. https://github.com/microsoft/sql-server-samples/tree/master/samples/databases/northwind-pubs
+* [[[sakila]]] _Sakila sample database_, the jOOQ port of the MySQL sample. https://github.com/jOOQ/sakila
+* [[[contoso]]] _Contoso Data Generator V2, ready-to-use data_, SQLBI. https://github.com/sql-bi/Contoso-Data-Generator-V2-Data
+* [[[airline-bookings]]] _Demo database: airline bookings_, Postgres Professional. https://github.com/postgrespro/demodb
 * [[[chinook]]] _Chinook Database_, Luis Rocha. https://github.com/lerocha/chinook-database
 * [[[scowl-wisdom]]] _ScOWL-Wisdom_, Stewart Rogers. https://github.com/StewartScottRogers/ScOWL-Wisdom
 * [[[curl]]] _curl man page_, the curl project. https://curl.se/docs/manpage.html

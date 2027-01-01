@@ -2,7 +2,7 @@
 // Prints the five salespeople who sold most in one year.
 // Run it with: dotnet run find-the-best-salespeople-in-adventureworks.cs -- <port of the server>
 // A second argument is another question file.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.6
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
 
 using ScOWL.Api;
 

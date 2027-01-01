@@ -17,6 +17,8 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
+Where the example data comes from: <<airline-bookings>>.
+
 You need Docker running Linux containers, the .NET 10 software development kit (SDK) and `curl`. The image holds PostgreSQL 18 with made-up flights and three months of bookings.
 
 It is large: about 0.8 GB to download and 4 GB on disk. Fetch it before you need it. Once it was downloaded, the server took from 2 to 20 seconds to answer on the computer where this was measured.
