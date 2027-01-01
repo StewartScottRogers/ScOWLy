@@ -14,12 +14,12 @@ var server = new StdioClientTransportOptions
 };
 await using McpClient scowl = await McpClient.CreateAsync(new StdioClientTransport(server));
 
-// Each tool takes one text: describe calls it name, and ask calls it query.
+// Each tool takes one text: describe calls it name, ask and explain call it query.
 string toolName = args[0];
 var toolArguments = new Dictionary<string, object?>();
 if (args.Length > 1)
 {
-    toolArguments[toolName == "ask" ? "query" : "name"] = args[1];
+    toolArguments[toolName == "describe" ? "name" : "query"] = args[1];
 }
 
 CallToolResult result = await scowl.CallToolAsync(toolName, toolArguments);

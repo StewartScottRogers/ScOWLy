@@ -25,9 +25,11 @@ The program sends two questions to the `ask` tool. `exists.rq` and `not-exists.r
 
 So look at the mark on every result before you use its text. The program tries the next question only when it sees an error. An error can have another cause, such as a wrong path, so an agent must read the message.
 
-A real agent has no second file. Tell it in its instructions to use `FILTER NOT EXISTS`, and it is right the first time.
+A real agent has no second file. Tell it in its instructions to use `FILTER NOT EXISTS`, and it need not be refused first.
 
 A wrong question is more dangerous than a refused one. With `?shop` inside the braces and `?store` outside, the answer is empty, and not an error. An agent then reports that every store has ordered.
+
+The `explain` tool, given that question, warns that `NOT EXISTS` shares no variable with what stands outside it; see <<find-a-misspelled-variable-in-a-question-from-an-agent>>.
 
 Let the agent check with numbers. Two stores have orders and there are three in all, so one must be without.
 

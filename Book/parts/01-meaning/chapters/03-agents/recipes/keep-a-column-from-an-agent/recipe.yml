@@ -90,7 +90,7 @@ cases:
     args: ["draft"]
     expect:
       exit: 0
-      stdout-matches: '^isError: false.*rr:column "CreditLimit"(?!.*9000)'
+      stdout-matches: '^isError: false(?!.*9000).*rr:column "CreditLimit"'
 
   - id: any-property
     claim: >-

@@ -4,10 +4,10 @@
 schema: 4
 key: find-what-is-missing-from-an-agent
 title: Finding What Is Missing from an Agent
-protocols: [ask]
+protocols: [ask, explain]
 tier: meaning
 surface: mcp
-mcp-tools: [ask]
+mcp-tools: [ask, explain]
 mcp-args: ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"]
 exit-codes: [0]
 references: [mcp, sparql11, sqlite-cli]
@@ -113,6 +113,15 @@ cases:
       stdout: |
         isError: false
         name
+
+  - id: wrong-variable-explained
+    claim: >-
+      The explain tool, given the same question, warns that NOT EXISTS shares no variable with what stands outside it, and is not marked as an error.
+    program: call.cs
+    args: ["explain", "SELECT ?name WHERE { ?store a <http://example.com/shop/Store> ; <http://example.com/shop/name> ?name FILTER NOT EXISTS { ?order <http://example.com/shop/placedBy> ?shop } }"]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: false\nSELECT .*NOT EXISTS shares no variable with what stands outside it'
 
   - id: count
     claim: >-

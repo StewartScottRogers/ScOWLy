@@ -167,3 +167,23 @@ cases:
       stdout: |
         isError: false
         name
+
+  - id: backslash
+    claim: >-
+      A backslash in the word is only a text too, also at its end, because the program puts another before it.
+    program: find.cs
+    args: ["Wheel\\"]
+    expect:
+      exit: 0
+      stdout: |
+        Exactly: nothing
+        name
+
+  - id: bare-line-break
+    claim: >-
+      Written into the question as it is, a line break is an error.
+    program: call.cs
+    args: ["ask", "SELECT ?name WHERE { ?product <http://example.com/shop/name> ?name FILTER(CONTAINS(?name, \"Bicycle\nLamp\")) }"]
+    expect:
+      exit: 0
+      stdout-matches: '^isError: true\n.*the text has no closing'
