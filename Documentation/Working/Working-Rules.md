@@ -16,6 +16,7 @@ Standing rules for anyone, person or AI session, working here, carried over from
 - Never commit a `verified.yml`: CI keeps them (Surly ADR-0012, ADR-0016).
 - Before a push that touches `Book/`, run `lint.py`, `build.py` and `site.py`: the site's link check fails on a dead anchor that lint only notes.
 - A push to `master` that touches `Book/` runs `.github/workflows/book.yml`, which publishes the website. Watch the run, then check the site. No other workflow may publish it.
+- The push that publishes or finishes something also brings `In-Progress.md` up to date.
 
 ## Faults in ScOWL
 
