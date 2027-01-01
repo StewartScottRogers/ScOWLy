@@ -144,12 +144,12 @@ cases:
 
   - id: not-supported
     claim: >-
-      A part of SPARQL that scowl does not support, such as FILTER EXISTS, ends with exit code 1 and a message that names it.
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?total WHERE { ?order <http://example.com/shop/total> ?total FILTER EXISTS { ?order <http://example.com/shop/placedBy> ?store } }"
+      A part of SPARQL that scowl does not support, such as the function REPLACE, ends with exit code 1 and a message that names it.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store <http://example.com/shop/name> ?name FILTER(REPLACE(?name, 'Hill', 'Bay') = 'Bay Bikes') }"
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "does not support EXISTS yet"
+      stderr-contains: "does not support REPLACE yet"
 
   - id: read-only
     claim: >-

@@ -297,9 +297,9 @@ cases:
       exit: 0
       stdout: ""
 
-  - id: text-rise-missed
+  - id: text-prices-refused
     claim: >-
-      As text, 60 comes above 100, and the rise is not among the prices that went up.
+      As text, the prices are not compared: the question is refused with exit code 1, and the message names a column.
     fixtures:
       tags.ttl: |
         @prefix ex:  <http://example.com/shop/> .
@@ -319,10 +319,44 @@ cases:
             rr:predicateObjectMap [ rr:predicate ex:newPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .
     run: scowl ask --ontology tags.ttl --database sqlite --connection shop.db --query-file up.rq
     expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "holds texts, but the ontology files say that it holds numbers"
+
+  - id: tag-views
+    claim: >-
+      For the next claim, two views turn those prices into numbers.
+    run: sqlite3 shop.db "CREATE VIEW OldTagNumber AS SELECT Code, CAST(Price AS INTEGER) AS Price FROM OldTag; CREATE VIEW NewTagNumber AS SELECT Code, CAST(Price AS INTEGER) AS Price FROM NewTag"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: tag-rise
+    claim: >-
+      Linked to the views, the rise from 60 to 100 is given.
+    fixtures:
+      tag-views.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:OldTagTable
+            rr:logicalTable [ rr:tableName "OldTagNumber" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{Code}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:oldCode ; rr:objectMap [ rr:column "Code" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:oldPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .
+
+        ex:NewTagTable
+            rr:logicalTable [ rr:tableName "NewTagNumber" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{Code}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:newCode ; rr:objectMap [ rr:column "Code" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:newPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .
+    run: scowl ask --ontology tag-views.ttl --database sqlite --connection shop.db --query-file up.rq
+    expect:
       exit: 0
       stdout: |
         code,old,new,more
-      stderr-matches: '\A\Z'
+        bell,60,100,40
 
   - id: other-writing
     claim: >-

@@ -35,7 +35,9 @@ With both in one question, you can compare them. Cy earns more than the manager:
 
 For the manager{apos}s manager, take the step twice, with a third variable. Only Di has both. To keep the others, put the second step in an `OPTIONAL` inside the first.
 
-SPARQL can take a step one or more times, written `ex:reportsTo+`. `scowl` does not, and ends with exit code 1. So decide how many steps you need, and write each one.
+If you do not need the manager in between, write the two steps as one path, `ex:reportsTo/ex:reportsTo`. It gives Di and Ann.
+
+SPARQL can take a step one or more times, written `ex:reportsTo+`. `scowl` does not support that yet, and ends with exit code 1. So decide how many steps you need, and write each one.
 
 `scowl describe reportsTo` shows that the property leads from an employee to an employee.
 

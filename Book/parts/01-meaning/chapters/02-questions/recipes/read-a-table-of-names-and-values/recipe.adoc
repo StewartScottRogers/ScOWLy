@@ -27,11 +27,11 @@ Each part has a row of its own, `?colourFact` and `?weightFact`. With one variab
 
 If a product has the same fact twice, it gets two lines. Two colours and two weights make four. To get one line for each fact instead, ask for `?fact ex:factName ?what ; ex:factValue ?value`.
 
-Every value in such a table is a text, also the weight. So `?weight > 9` compares texts, and 12 is not above 9. Say in the link that a value is a number, and calculate with it: `BIND(?weight + 0 AS ?kilos)`, and then `FILTER(?kilos > 9)`.
+Every value in such a table is a text, also the weight. So `?weight > 9` compares texts, and 12 is not above 9. Calling the column a number in the link is not enough: `scowl` then refuses the comparison, with exit code 1, and names the column.
 
-That needs a link for the numbers alone. In `numbers.ttl`, which the first commands also write, the same column has a second property, `ex:numberValue`, with `rr:datatype xsd:decimal`. Ask for that one in place of `ex:factValue`, and add `--ontology numbers.ttl`.
+Give the numbers a column of numbers. The first commands make a view, `Weight`, with `CAST(FactValue AS REAL)`, and `numbers.ttl` links its column as `ex:numberValue`, with `rr:datatype xsd:decimal`. Ask for that one, add `--ontology numbers.ttl`, and `FILTER(?weight > 9)` compares numbers.
 
-SQLite takes the number at the start of the text, and 0 if there is none. So a weight of `heavy` is below 9, and no message says so. This was not tried on other databases.
+SQLite's `CAST` takes the number at the start of a text, and 0 if there is none. So a weight of `heavy` is below 9, and no message says so. A view that takes only digits and points leaves the word out. It does not catch every slip, such as two points. This was not tried on other databases.
 
 The names are texts too, and nobody checks them. `Colour` and `colour` are two facts. To see which names there are, and how often, group by the name.
 

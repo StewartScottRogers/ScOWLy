@@ -23,7 +23,7 @@ The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself.
 
 The files have the words: `meaning.ttl` in the Web Ontology Language (OWL), see <<owl2>>, and `tables.ttl` in the RDB to RDF Mapping Language (R2RML), see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework.
 
-`.. args` puts what was typed after `describe`. A word that starts with `--` is read as an option, so refuse one if the name comes from a person. With no name, `describe` lists every class with its tables. With one, it explains a class, a table or a property.
+`.. args` puts what was typed after `describe`. A word that starts with `--` is read as an option, so refuse one if the name comes from a person. With no name, `describe` lists every class with its tables, also a table in which a property leads to the class. With one, it explains a class, a table or a property.
 
 A name that is not in the files gives exit code 1, and the message is in `StandardError`. Nothing is thrown, so a program that prints only `StandardOutput` shows nothing at all.
 

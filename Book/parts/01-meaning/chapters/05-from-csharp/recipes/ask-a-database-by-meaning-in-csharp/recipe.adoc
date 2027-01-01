@@ -21,7 +21,7 @@ The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself.
 
 `ScOWLClients.CreateDefault()` makes a `ScOWLClient`. `RunAsync` takes what you would type after `scowl`, one text for each word. No other program is started, and nothing goes through a shell, so no text needs quotation marks for one.
 
-A `ScOWLResult` has the `ExitCode`, the `StandardOutput` and the `StandardError`. A question that cannot be answered throws nothing. Look at the exit code before you read the answers. With `FILTER EXISTS`, which `scowl` does not support, or with no database file, it is 1.
+A `ScOWLResult` has the `ExitCode`, the `StandardOutput` and the `StandardError`. A question that cannot be answered throws nothing. Look at the exit code before you read the answers. With the function `REPLACE`, which `scowl` does not support, or with no database file, it is 1.
 
 The question, `big-orders.rq`, is in SPARQL; see <<sparql11>>. No answers is not an error: the exit code is 0 and the list is empty.
 

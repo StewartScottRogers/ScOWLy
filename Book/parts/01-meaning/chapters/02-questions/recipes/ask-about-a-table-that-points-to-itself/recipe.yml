@@ -116,6 +116,16 @@ cases:
         name,top
         Di,Ann
 
+  - id: path
+    claim: >-
+      A path with / takes the two steps, with no variable for the manager in between.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?top WHERE { ?employee <http://example.com/shop/firstName> ?name ; <http://example.com/shop/reportsTo>/<http://example.com/shop/reportsTo> ?higher . ?higher <http://example.com/shop/firstName> ?top }"
+    expect:
+      exit: 0
+      stdout: |
+        name,top
+        Di,Ann
+
   - id: two-steps-optional
     claim: >-
       With the second step in an OPTIONAL inside the first, everybody is listed.
@@ -146,7 +156,7 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "but found '+'"
+      stderr-contains: "does not support a path with + yet"
 
   - id: other-template
     claim: >-

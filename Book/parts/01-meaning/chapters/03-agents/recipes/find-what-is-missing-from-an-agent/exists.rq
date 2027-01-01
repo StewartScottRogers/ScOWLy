@@ -1,5 +1,0 @@
-PREFIX ex: <http://example.com/shop/>
-SELECT ?name WHERE {
-  ?store a ex:Store ; ex:name ?name
-  FILTER(!EXISTS { ?order ex:placedBy ?store })
-}

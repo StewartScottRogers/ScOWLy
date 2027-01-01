@@ -101,14 +101,14 @@ cases:
         SELECT ?name ?total WHERE {
           ?order ex:placedBy ?store ; ex:total ?total .
           ?store ex:name ?name
-          FILTER EXISTS { ?order ex:total 120 }
+          FILTER(REPLACE(?name, "Lake", "Hill") = "Hill Cycles")
         }
     program: big-orders.cs
     args: ["exists.rq"]
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "scowl ask: The question, line 5, column 17: ScOWL does not support EXISTS yet."
+      stderr-contains: "scowl ask: The question, line 5, column 17: ScOWL does not support REPLACE yet."
 
   - id: no-database
     claim: >-

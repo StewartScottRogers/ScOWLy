@@ -182,7 +182,7 @@ cases:
     expect:
       exit: 0
       stdout-matches: 'AS q\s+ORDER BY q\.s1\s+name\s*\Z'
-      stderr-matches: 'NOT EXISTS shares no variable with what stands outside it, so it keeps every match or none\. Inside it: \?order, \?stor\. Outside it: \?store, \?name\..*\?store is mentioned only once, and there is also \?stor\..*\?stor is mentioned only once'
+      stderr-matches: 'NOT EXISTS shares no variable with what stands outside it, so it is true of every match or false of every match\. Inside it: \?order, \?stor\. Outside it: \?store, \?name\..*\?store is mentioned only once, and there is also \?stor\..*\?stor is mentioned only once'
 
   - id: only-in-filter
     claim: A variable that only a filter mentions is warned about as one that never gets a value, and then is an error, with exit code 1.

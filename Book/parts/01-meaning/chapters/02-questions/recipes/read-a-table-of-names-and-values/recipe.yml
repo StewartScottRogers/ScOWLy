@@ -6,7 +6,7 @@ title: Reading a Table of Names and Values
 protocols: [ask]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
-exit-codes: [0]
+exit-codes: [0, 1]
 references: [sparql11, sqlite-cli]
 
 fixtures:
@@ -17,6 +17,8 @@ fixtures:
     INSERT OR IGNORE INTO Fact VALUES
       (1, 1, 'colour', 'red'), (2, 1, 'weight', '12'), (3, 2, 'colour', 'black'),
       (4, 3, 'colour', 'blue'), (5, 3, 'weight', '9.5'), (6, 3, 'Colour', 'green');
+    CREATE VIEW IF NOT EXISTS Weight AS
+      SELECT FactID, ProductID, CAST(FactValue AS REAL) AS Amount FROM Fact WHERE FactName = 'weight';
   ontology/tables.ttl: |
     @prefix ex:  <http://example.com/shop/> .
     @prefix rr:  <http://www.w3.org/ns/r2rml#> .
@@ -45,9 +47,9 @@ fixtures:
     @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
     ex:NumberTable
-        rr:logicalTable [ rr:tableName "Fact" ] ;
+        rr:logicalTable [ rr:tableName "Weight" ] ;
         rr:subjectMap [ rr:template "http://example.com/shop/fact/{FactID}" ] ;
-        rr:predicateObjectMap [ rr:predicate ex:numberValue ; rr:objectMap [ rr:column "FactValue" ; rr:datatype xsd:decimal ] ] .
+        rr:predicateObjectMap [ rr:predicate ex:numberValue ; rr:objectMap [ rr:column "Amount" ; rr:datatype xsd:decimal ] ] .
 
 setup:
   - sqlite3 shop.db ".read shop.sql"
@@ -118,15 +120,41 @@ cases:
         name
         Trailer
 
+  - id: text-called-number
+    claim: >-
+      A link that calls the text column a number does not make it one: a question that compares it is refused with exit
+      code 1, and the message names the column.
+    fixtures:
+      called.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:NumberTable
+            rr:logicalTable [ rr:tableName "Fact" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/fact/{FactID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:numberValue ; rr:objectMap [ rr:column "FactValue" ; rr:datatype xsd:decimal ] ] .
+      called.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?product ex:name ?name . ?fact ex:about ?product ; ex:factName "weight" ; ex:numberValue ?weight
+          FILTER(?weight > 9)
+        } ORDER BY ?name
+    run: scowl ask --ontology ontology --ontology called.ttl --database sqlite --connection shop.db --query-file called.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "The column FactValue of the table Fact holds texts"
+
   - id: as-number
     claim: >-
-      With a link that calls the value a number, and a calculation, both are above 9.
+      Linked to a view that turns the weights into numbers, both are above 9.
     fixtures:
       heavy.rq: |
         PREFIX ex: <http://example.com/shop/>
         SELECT ?name WHERE {
           ?product ex:name ?name . ?fact ex:about ?product ; ex:factName "weight" ; ex:numberValue ?weight
-          BIND(?weight + 0 AS ?kilos) FILTER(?kilos > 9)
+          FILTER(?weight > 9)
         } ORDER BY ?name
     run: scowl ask --ontology ontology --ontology numbers.ttl --database sqlite --connection shop.db --query-file heavy.rq
     expect:
@@ -183,13 +211,13 @@ cases:
 
   - id: heavy-is-light
     claim: >-
-      SQLite counts that as 0, so the Lamp is below 9.
+      The view's CAST makes 0 of that word, so the Lamp is below 9, and no message says so.
     fixtures:
       light.rq: |
         PREFIX ex: <http://example.com/shop/>
         SELECT ?name WHERE {
           ?product ex:name ?name . ?fact ex:about ?product ; ex:factName "weight" ; ex:numberValue ?weight
-          BIND(?weight + 0 AS ?kilos) FILTER(?kilos < 9)
+          FILTER(?weight < 9)
         } ORDER BY ?name
     run: scowl ask --ontology ontology --ontology numbers.ttl --database sqlite --connection shop.db --query-file light.rq
     expect:
@@ -197,6 +225,23 @@ cases:
       stdout: |
         name
         Lamp
+
+  - id: numbers-only
+    claim: >-
+      For the next claim, the view is made again, to take only values with nothing but digits and points.
+    run: sqlite3 shop.db "DROP VIEW Weight; CREATE VIEW Weight AS SELECT FactID, ProductID, CAST(FactValue AS REAL) AS Amount FROM Fact WHERE FactName = 'weight' AND FactValue NOT GLOB '*[^0-9.]*'"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: heavy-left-out
+    claim: >-
+      The word is then left out, and no product is below 9.
+    run: scowl ask --ontology ontology --ontology numbers.ttl --database sqlite --connection shop.db --query-file light.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
 
   - id: second-colour
     claim: >-

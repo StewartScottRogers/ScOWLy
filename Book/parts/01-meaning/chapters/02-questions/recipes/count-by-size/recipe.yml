@@ -6,7 +6,7 @@ title: Counting by Size
 protocols: [ask]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
-exit-codes: [0]
+exit-codes: [0, 1]
 references: [sparql11, sqlite-cli]
 
 fixtures:
@@ -168,9 +168,10 @@ cases:
       exit: 0
       stdout: ""
 
-  - id: text-wrong
+  - id: text-refused
     claim: >-
-      As text, 20 and 1000 are both in the second size, with exit code 0.
+      With the totals held as text, the question is refused with exit code 1, and the message names the column, although
+      the link calls them integers.
     fixtures:
       bills.ttl: |
         @prefix ex:  <http://example.com/shop/> .
@@ -183,7 +184,44 @@ cases:
             rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ; rr:datatype xsd:integer ] ] .
     run: scowl ask --ontology bills.ttl --database sqlite --connection shop.db --query-file sizes.rq
     expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "The column Total of the table Bill holds texts"
+
+  - id: text-check
+    claim: >-
+      scowl check lists that column, and ends with exit code 1.
+    run: scowl check --ontology bills.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 1
+      stdout-matches: "Texts, not numbers: Bill, column Total"
+
+  - id: view
+    claim: >-
+      For the next claim, a view turns the totals into numbers.
+    run: sqlite3 shop.db "CREATE VIEW BillNumber AS SELECT BillID, CAST(Total AS INTEGER) AS Total FROM Bill"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: view-right
+    claim: >-
+      Linked to the view, each total is in its size.
+    fixtures:
+      bill-view.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:BillTable
+            rr:logicalTable [ rr:tableName "BillNumber" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/bill/{BillID}" ; rr:class ex:Order ] ;
+            rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ; rr:datatype xsd:integer ] ] .
+    run: scowl ask --ontology bill-view.ttl --database sqlite --connection shop.db --query-file sizes.rq
+    expect:
       exit: 0
       stdout: |
         size,orders,sold
-        2 from 100,3,1120
+        1 under 100,1,20
+        2 from 100,1,100
+        3 from 500,1,1000

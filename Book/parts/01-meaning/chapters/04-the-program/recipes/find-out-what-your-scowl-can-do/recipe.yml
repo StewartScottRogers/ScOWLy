@@ -28,7 +28,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        scowl 0.4.0-preview.7
+        scowl 0.4.0-preview.8
 
   - id: help
     claim: The --help option lists the eight commands, and does not list --query-file.

@@ -1,0 +1,7 @@
+PREFIX ex: <http://example.com/shop/>
+SELECT ?name (COUNT(?order) AS ?orders) WHERE {
+  ?store a ex:Store ; ex:name ?name
+  OPTIONAL { ?order ex:placedBy ?store }
+}
+GROUP BY ?store ?name
+HAVING (?orders = 0)

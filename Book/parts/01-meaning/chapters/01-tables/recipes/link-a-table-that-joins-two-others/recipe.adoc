@@ -27,7 +27,9 @@ One property serves both directions. To find what a supplier sells, name the sup
 
 The templates must be the same to the letter. With `suppliers/` where the suppliers{apos} own table has `supplier/`, the question finds nothing, with exit code 0. `scowl check` does not notice, because every column is there. If a question like this has no answers, compare the templates first.
 
-`scowl describe Product` shows the property, and not the table. `scowl describe suppliedBy` does name the table. `scowl describe ProductSupplier` ends with exit code 1, and the message says that its rows belong to no class.
+`scowl describe Product` shows the property, and names `ProductSupplier` as one of the product's tables. That is the `rdfs:domain` in `meaning.ttl`: what has a supplier is a product. A product that is in both tables is still counted once.
+
+For the same reason, `scowl describe ProductSupplier` gives `Product`. Without the `rdfs:domain`, it ends with exit code 1, and the message says that the files do not give the rows a class. `scowl describe suppliedBy` names the table and its column.
 
 A product that nobody supplies is not in the answer. `FILTER NOT EXISTS` finds it; see <<find-what-is-missing>>.
 

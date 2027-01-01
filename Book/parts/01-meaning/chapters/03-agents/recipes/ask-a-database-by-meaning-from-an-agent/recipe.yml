@@ -79,7 +79,7 @@ cases:
 
         Store  <http://example.com/shop/Store>
           A shop that buys from us to sell again.
-          In the database: Store
+          In the database: Store, Orders (StoreID)
           Kind of: Company
           - name  <http://example.com/shop/name>
 
@@ -109,9 +109,9 @@ cases:
       exit: 0
       stdout: |
         isError: false
-        Company  (Store)
+        Company  (Store, Orders)
         Order  (Orders)
-        Store  (Store)
+        Store  (Store, Orders)
 
   - id: table-name
     claim: The name can be a table's. Orders is explained as the class Order.

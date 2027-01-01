@@ -7,4 +7,4 @@ ex:StoreTable
     rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
     rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:city ; rr:objectMap [ rr:column "City" ] ] ;
-    rr:predicateObjectMap [ rr:predicate ex:code ; rr:objectMap [ rr:column "Code" ; rr:datatype xsd:integer ] ] .
+    rr:predicateObjectMap [ rr:predicate ex:code ; rr:objectMap [ rr:column "Code" ] ] .

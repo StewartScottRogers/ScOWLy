@@ -43,7 +43,7 @@ cases:
     timeout: 120
     expect:
       exit: 0
-      stdout-matches: 'scowly\.scowl +0\.4\.0-preview\.7 +scowl'
+      stdout-matches: 'scowly\.scowl +0\.4\.0-preview\.8 +scowl'
 
   - id: without-a-version
     claim: >-
@@ -79,7 +79,7 @@ cases:
     timeout: 120
     expect:
       exit: 0
-      stdout-matches: 'scowl 0\.4\.0-preview\.7'
+      stdout-matches: 'scowl 0\.4\.0-preview\.8'
 
   - id: manifest
     claim: >-

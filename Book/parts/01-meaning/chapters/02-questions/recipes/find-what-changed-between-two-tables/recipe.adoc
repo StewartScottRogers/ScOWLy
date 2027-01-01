@@ -31,7 +31,7 @@ An empty place in the answer is a value that does not exist: the lamp has no new
 
 For the size of a change, write `(?new - ?old AS ?more)` after `SELECT`. With `FILTER(?new > ?old)`, you get only the prices that went up. Calculations need `rr:datatype` in the link, as here.
 
-For prices with cents, write `xsd:decimal` in both links. With `xsd:integer`, a rise from 8.50 to 8.99 is given as 0. The prices must be numbers in the database too. As text, 60 comes above 100, and a rise from 60 to 100 is not among the prices that went up.
+For prices with cents, write `xsd:decimal` in both links. With `xsd:integer`, a rise from 8.50 to 8.99 is given as 0. The prices must be numbers in the database too. As text, `scowl` refuses the question, with exit code 1, and names the column. Then make the column a number, or link a view that casts it.
 
 Two kinds of change are in none of the three parts: a product in both tables that lost its price, and one that got its first. Neither is gone or new, and there are no two prices to compare.
 

@@ -170,13 +170,12 @@ cases:
 
   - id: filter-after-select
     claim: >-
-      scowl lets a FILTER use a name made after SELECT, which standard SPARQL does not.
+      A FILTER cannot use a name made after SELECT: scowl refuses the question, with exit code 1.
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (CONCAT(?first, ' ', ?last) AS ?name) WHERE { ?employee <http://example.com/shop/firstName> ?first ; <http://example.com/shop/lastName> ?last FILTER(?name = 'Bo Park') }"
     expect:
-      exit: 0
-      stdout: |
-        name
-        Bo Park
+      exit: 1
+      stdout: ""
+      stderr-contains: "SELECT cannot give ?name a value, because a FILTER in the question already uses that name"
 
   - id: bind-first
     claim: >-

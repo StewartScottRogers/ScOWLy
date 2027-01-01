@@ -45,12 +45,14 @@ fixtures:
         rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
         rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
         rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
-  exists.rq: |
+  having.rq: |
     PREFIX ex: <http://example.com/shop/>
-    SELECT ?name WHERE {
+    SELECT ?name (COUNT(?order) AS ?orders) WHERE {
       ?store a ex:Store ; ex:name ?name
-      FILTER(!EXISTS { ?order ex:placedBy ?store })
+      OPTIONAL { ?order ex:placedBy ?store }
     }
+    GROUP BY ?store ?name
+    HAVING (?orders = 0)
   not-exists.rq: |
     PREFIX ex: <http://example.com/shop/>
     SELECT ?name WHERE {
@@ -65,17 +67,30 @@ cases:
   - id: solution
     role: solution
     claim: >-
-      The question with !EXISTS is refused, with a message that names EXISTS. The one with FILTER NOT EXISTS is answered.
+      The question that uses a name from SELECT in HAVING is refused, with a message that names HAVING and the name. The
+      one with FILTER NOT EXISTS is answered.
     program: missing.cs
     args: []
     expect:
       exit: 0
       stdout: |
-        exists.rq is refused:
-        scowl ask: The question, line 4, column 18: ScOWL does not support EXISTS yet.
+        having.rq is refused:
+        scowl ask: The question, line 7, column 17: HAVING cannot use ?orders, because SPARQL applies HAVING before SELECT names ?orders. Write the calculation again, such as HAVING(COUNT(*) > 5).
         not-exists.rq is answered:
         name
         Town Wheels
+
+  - id: calculation-again
+    claim: >-
+      With the count written again in HAVING, the first question is answered too.
+    program: call.cs
+    args: ["ask", "SELECT ?name (COUNT(?order) AS ?orders) WHERE { ?store a <http://example.com/shop/Store> ; <http://example.com/shop/name> ?name OPTIONAL { ?order <http://example.com/shop/placedBy> ?store } } GROUP BY ?store ?name HAVING (COUNT(?order) = 0)"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        name,orders
+        Town Wheels,0
 
   - id: empty-places
     claim: >-

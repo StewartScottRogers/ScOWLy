@@ -70,16 +70,16 @@ cases:
     expect:
       exit: 0
       stdout: |
-        Album  (Album)
-        Artist  (Artist)
-        Customer  (Customer)
-        Employee  (Employee)
-        Genre  (Genre)
-        Invoice  (Invoice)
-        Person  (Customer, Employee)
-        Playlist  (Playlist)
+        Album  (Album, Track)
+        Artist  (Artist, Album)
+        Customer  (Customer, Invoice)
+        Employee  (Employee, Customer)
+        Genre  (Genre, Track)
+        Invoice  (Invoice, InvoiceLine)
+        Person  (Customer, Employee, Invoice)
+        Playlist  (Playlist, PlaylistTrack)
         Sale  (InvoiceLine)
-        Track  (Track)
+        Track  (Track, PlaylistTrack, InvoiceLine)
 
   - id: track
     claim: >-
@@ -90,7 +90,7 @@ cases:
       stdout: |
         Track  <http://example.com/chinook/Track>
           One recording that the store sells: a song, or an episode of a television series.
-          In the database: Track
+          In the database: Track, PlaylistTrack (TrackId), InvoiceLine (TrackId)
           - composer  <http://example.com/chinook/composer>: string  Who wrote it, as one text that can name several people. Often not known.
           - genre  <http://example.com/chinook/genre>: Genre
           - milliseconds  <http://example.com/chinook/milliseconds>: integer  How long the track lasts.

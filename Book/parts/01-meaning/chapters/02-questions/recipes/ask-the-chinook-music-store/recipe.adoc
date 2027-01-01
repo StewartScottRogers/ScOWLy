@@ -27,7 +27,7 @@ In Windows PowerShell 5.1, `curl` is another command. Use `run.ps1`, or PowerShe
 
 The question, `top-artists.rq`, is in SPARQL; see <<sparql11>>. It goes from a sale to its track, its album and its artist. In the database that is four tables, and the question names none.
 
-To find what else you can ask, run `scowl describe --ontology ontology`. It lists ten classes. With a name, such as `Track`, it explains one, with its properties. `scowl check` finds all 35 columns that the files name.
+To find what else you can ask, run `scowl describe --ontology ontology`. It lists ten classes. With a name, such as `Track`, it explains one, with its properties. A class can list more than one table: `InvoiceLine (TrackId)` means that the values in that column are tracks. `scowl check` finds all 35 columns that the files name.
 
 To ask the question that came with the ontology, use `--query-file customers-who-spent-most.rq`. It gives the customers who spent more than 45 dollars in all.
 

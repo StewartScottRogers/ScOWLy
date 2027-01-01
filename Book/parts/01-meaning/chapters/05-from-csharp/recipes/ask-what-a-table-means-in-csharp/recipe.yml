@@ -69,9 +69,9 @@ cases:
     expect:
       exit: 0
       stdout: |
-        Company  (Store)
+        Company  (Store, Orders)
         Order  (Orders)
-        Store  (Store)
+        Store  (Store, Orders)
 
   - id: property
     claim: >-
