@@ -301,3 +301,4 @@ Outbox	20270101T212443Z-ScOWLy-to-ScOWL-A-text-column-with-no-datatype-compared-
 Outbox	20270101T220327Z-ScOWLy-to-ScOWL-ScOWL-Wisdom-81-and-89-do-what-it-needed-b8bba35d-258679	ScOWLy	ScOWL		info			2027-01-01T22:03:27Z	ScOWL-Wisdom: #81 and #89 do what it needed
 Outbox	20270101T222233Z-ScOWLy-to-ohreallymedia-Accept-and-publish-the-book-on-ScOWL-0-4-0-previe-b8bba35d-277846	ScOWLy	ohreallymedia		request			2027-01-01T22:22:34Z	Accept and publish the book on ScOWL 0.4.0-preview.8?
 Outbox	20270101T223027Z-ScOWLy-to-ohreallymedia-Site-live-on-ScOWL-0-4-0-preview-8-98-of-105-ver-b8bba35d-286616	ScOWLy	ohreallymedia		info			2027-01-01T22:30:27Z	Site live on ScOWL 0.4.0-preview.8: 98 of 105 verified
+Outbox	20270101T223821Z-ScOWLy-to-ScOWL-A-path-that-starts-at-a-text-is-refused-b8bba35d-295240	ScOWLy	ScOWL		bug			2027-01-01T22:38:21Z	A ^ path that starts at a text is refused
