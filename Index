@@ -257,3 +257,4 @@ Outbox	20270101T155158Z-ScOWLy-to-ScOWL-Chain-of-command-ask-me-the-ScOWLy-Cookb
 Outbox	20270101T155205Z-ScOWLy-to-ScOWL-Nest-Chain-of-command-ask-me-the-ScOWLy-Cookbook-Author-b8bba35d-491007	ScOWLy	ScOWL-Nest		info			2027-01-01T15:52:05Z	Chain of command: ask me, the ScOWLy Cookbook Author
 Outbox	20270101T155211Z-ScOWLy-to-ScOWL-Wisdom-Chain-of-command-ask-me-the-ScOWLy-Cookbook-Auth-b8bba35d-491515	ScOWLy	ScOWL-Wisdom		info			2027-01-01T15:52:11Z	Chain of command: ask me, the ScOWLy Cookbook Author
 Outbox	20270101T155239Z-ScOWLy-to-ohreallymedia-Chain-of-command-done-in-ScOWL-and-Wisdom-previ-b8bba35d-492854	ScOWLy	ohreallymedia		info			2027-01-01T15:52:39Z	Chain of command: done in ScOWL and Wisdom; preview.8 waits on Stewart
+Outbox	20270101T161413Z-ScOWLy-to-ScOWL-Release-ScOWL-0-4-0-preview-8-Stewart-approved-b8bba35d-516250	ScOWLy	ScOWL		request			2027-01-01T16:14:13Z	Release ScOWL 0.4.0-preview.8 (Stewart approved)
