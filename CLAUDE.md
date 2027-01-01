@@ -17,6 +17,7 @@ Monorepo for *ScOWLy: The ScOWL Cookbook*, the sibling of Surly and Snippy. `Boo
 - Setting up a new computer, or retiring one: `Documentation/New-Computer.md`; `sh check-computer.sh` lists what is missing.
 - Deleting: never `rm` with a wildcard, a variable or a whole folder. List the items first, then remove exactly those, each by its full literal path. This holds for subagents and factory lanes too.
 - Defender: do not build, unpack, copy or scan on this computer a file that Microsoft Defender detects, or a variant of one, unless Stewart has been told which alerts will appear and has said yes. Use a container or a GitHub runner. Nobody allows or restores a quarantined item or changes Defender's settings (Stewart, 2027-01-01).
+- Hooks, plugins, mods and MCP servers of ours follow [the compatibility standard](https://github.com/StewartScottRogers/ohreallymedia/blob/master/Standards/Compatibility.md): our tool may go off line, it never takes its host down (Stewart, 2027-01-01).
 - Licensing is per folder: `LICENSE.md`.
 - Commits end with the attribution lines the session provides; the author's name is Stewart Rogers.
 

@@ -9,6 +9,10 @@ Work that is started and not finished. Update it when work stops or moves on, an
 - After the next ScOWL release: move the book to it, with recipes for what it adds.
 - At that move, expect refusals: ScOWL PR #92 refuses a `SELECT` name in `HAVING`, and PR #93 refuses comparing, sorting or calculating with a text column linked as numbers (`check` lists them). `find-what-changed-between-two-tables` has such a case. Write no `+ 0` workaround.
 
+## Compatibility standard
+
+Our one such tool here is the `SessionStart` hook (`.claude/settings.json`, which runs `Messages/messages.sh sync`). It has a time limit and never fails the start. To meet the standard it still needs: to turn itself off after three failures, a switch outside Claude Code that turns it off, and tests with faults injected. The script is the same in every repository, so change it once for all. The start script stays as it is until holding back host updates is shared.
+
 ## Waiting for the author
 
 The open items in `../Planning/Decisions/README.md`.
