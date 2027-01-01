@@ -13,13 +13,13 @@ Work that is started and not finished. Update it when work stops or moves on, an
 
 Our one such tool here is the `SessionStart` hook (`.claude/settings.json`, which runs `Messages/messages.sh sync`). It has a time limit and never fails the start. To meet the standard it still needs: to turn itself off after three failures, a switch outside Claude Code that turns it off, and tests with faults injected. The script is the same in every repository, so change it once for all. The start script stays as it is until holding back host updates is shared.
 
-## Stopped: factory closed, 2027-01-01
+## ScOWL 0.4.0-preview.8
 
-Stewart closed the factory (Close-Factory). Nothing was half done; `master` was clean and pushed at 7823742. This note is on branch `close-factory-2027-01-01`.
+Stewart approved the release on 2027-01-01. It is not published yet. After the factory restarted, ScOWL was asked to finish (message 20270101T183707Z).
 
-- ScOWL 0.4.0-preview.8: Stewart approved the release, and ScOWL has the approval (message 20270101T161354Z from ohreallymedia, claimed here). Not yet published: ScOWL had two pull requests open. When it is published, reply to that message, then move the book to it, with a `verify-run/release-<name>` run so that macOS runs too.
+- When it is published, reply to the release message from ohreallymedia (20270101T161354Z, claimed here).
+- Then move the book to it by `Re-pinning.md`, on a `verify-run/release-<name>` branch so that macOS runs too.
 - The site shows 62 of 105 verified. None is broken; the release run should restore most of the count.
-- At the next start, run the session-start duties of `CLAUDE.md`: the message watcher and the backstop check are session-only.
 
 ## Waiting for the author
 
