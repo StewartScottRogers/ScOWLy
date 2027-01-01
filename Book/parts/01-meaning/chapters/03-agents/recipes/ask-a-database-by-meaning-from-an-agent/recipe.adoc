@@ -33,6 +33,8 @@ The server starts even if the path of the database is wrong. Then `describe` wor
 
 There are five tools, and this program uses two. `describe` takes a `name`, of a class, a table or a property, and says what it means. Without a name it lists every class, which is where an agent that knows nothing can start. The answer has the full identifier of each property, and the agent needs those for its question.
 
+A column in brackets, as in `Orders (StoreID)` for a store, means that the values there are stores, because `placedBy` leads to a store.
+
 `ask` takes a `query`, in the language SPARQL; see <<sparql11>>. The answer is comma-separated values, with the names first. An agent can get the words right and still write the wrong question: one misspelled variable can list every store, with no error. Read the question as well as the answer.
 
 `explain`, which the program does not call but a checked claim below does, takes the same `query` and gives the SQL in place of the answers. SQL is the Structured Query Language.

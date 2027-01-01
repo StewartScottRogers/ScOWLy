@@ -20,10 +20,10 @@ fixtures:
     - Read every text in every result, and look at isError. If it is true, ask in another way. A warning that an answer was cut off is a second text, and is not marked as an error.
     - ask gives at most 200 answers. For a number or a sum, use COUNT and SUM in the question.
     - Do not write a SELECT inside a question. Ask two questions.
-    - Do not write FILTER EXISTS. Write what must exist as a part of the question, with SELECT DISTINCT, and ask for the thing itself as well as its name. To count, write COUNT(DISTINCT ...) with the thing.
+    - Do not use a name from SELECT in HAVING. Write the calculation again, such as HAVING(COUNT(?order) > 1).
     - Do not write ASK. For whether there is any, write SELECT with COUNT.
     - Do not write IF around COUNT or SUM. Ask for the number, and choose the word yourself.
-    - Do not write a path with a slash. Write one step at a time, with a variable between them.
+    - Do not write a path that repeats, with +, * or ?. Write each step, such as ex:placedBy/ex:name.
     - Do not write a function or a calculation in ORDER BY. Give it a name, with AS after SELECT or with BIND, and sort by the name.
   shop.sql: |
     CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT);
@@ -66,10 +66,10 @@ cases:
     expect:
       exit: 0
       stdout: |
-        FILTER EXISTS: refused, instead: answered
+        a SELECT name in HAVING: refused, instead: answered
         ASK: refused, instead: answered
         IF around a sum: refused, instead: answered
-        a path: refused, instead: answered
+        a repeated path: refused, instead: answered
         a function in ORDER BY: refused, instead: answered
         a count in ORDER BY: refused, instead: answered
 
@@ -77,10 +77,10 @@ cases:
     claim: >-
       The message for a refused form names it, and says where it is.
     program: call.cs
-    args: ["ask", "SELECT ?s WHERE { ?s <http://example.com/shop/name> ?n FILTER EXISTS { ?o <http://example.com/shop/placedBy> ?s } }"]
+    args: ["ask", "SELECT ?s WHERE { ?s <http://example.com/shop/name> ?n . ?o <http://example.com/shop/placedBy>+ ?s }"]
     expect:
       exit: 0
-      stdout-matches: "^isError: true[\\s\\S]*column [0-9]+[\\s\\S]*EXISTS"
+      stdout-matches: "^isError: true[\\s\\S]*column [0-9]+[\\s\\S]*path with [+]"
 
   - id: describe
     claim: >-
@@ -117,6 +117,19 @@ cases:
     expect:
       exit: 0
       stdout-matches: "^isError: false[\\s\\S]*Town Wheels,yes"
+
+  - id: exists-and-paths
+    claim: >-
+      FILTER EXISTS and paths with /, ^ and | are answered, so no rule forbids them.
+    program: call.cs
+    args: ["ask", "SELECT DISTINCT ?n WHERE { ?s <http://example.com/shop/name>|<http://example.com/shop/name> ?n FILTER EXISTS { ?s ^<http://example.com/shop/placedBy>/<http://example.com/shop/total> ?t } } ORDER BY ?n"]
+    expect:
+      exit: 0
+      stdout: |
+        isError: false
+        n
+        Hill Bikes
+        Lake Cycles
 
   - id: cut-off
     claim: >-

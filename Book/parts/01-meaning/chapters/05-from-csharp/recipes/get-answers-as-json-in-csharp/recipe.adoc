@@ -29,7 +29,7 @@ Every value is written as text. A number, a date or a yes-or-no has a `datatype`
 
 The datatype comes from the column, or from `rr:datatype` in the ontology files. These columns have six kinds, and SQLite goes by the word that the table was made with. `raw.cs`, below, prints the JSON, and shows that a yes-or-no arrives as 1 or 0.
 
-`scowl` does not check `rr:datatype` against the value. If the value does not fit it, a number or a date ends the program with an exception, and a yes-or-no is left as text.
+`scowl ask` does not check a value in an answer against its `rr:datatype`. If the value does not fit it, a number or a date ends the program with an exception, and a yes-or-no is left as text.
 
 Be careful with `xsd:dateTime`: a time alone, such as `14:30`, gets the date of today. A datatype that the program does not know, such as `xsd:int`, leaves a text. All of these were tried by hand.
 

@@ -108,3 +108,23 @@ cases:
         New orders: 3
       files:
         last-order.txt: "15"
+
+  - id: text-numbers
+    claim: >-
+      For the next claim, the numbers of the orders are in a text column.
+    run: sqlite3 shop.db "ALTER TABLE Orders RENAME TO Kept; CREATE TABLE Orders (OrderID TEXT, Total INTEGER); INSERT INTO Orders VALUES ('16', 40)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: text-refused
+    claim: >-
+      The question is then refused, the message names the column, and the number is not changed.
+    program: new-orders.cs
+    args: []
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "The column OrderID of the table Orders holds texts"
+      files:
+        last-order.txt: "15"

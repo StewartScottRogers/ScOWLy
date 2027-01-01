@@ -39,3 +39,12 @@ Checked and right:
 Things to know, and no findings: a fact that is there without a value looks the same as one that is not there. Sorted by `?weight`, 12 comes before 9.5, because they are texts.
 
 Not tried: Linux, macOS, PostgreSQL, SQL Server, `cmd.exe` and PowerShell.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept, with minor findings, fixed by the reviewer
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+1. Minor, item 4, fixed: that the view lets two points pass is now said to be tried by hand (`1.2.3` becomes 1.2).
+2. Minor, item 14, fixed: the paragraph on `CAST` is split. The view takes the place of `+ 0`, which is gone.

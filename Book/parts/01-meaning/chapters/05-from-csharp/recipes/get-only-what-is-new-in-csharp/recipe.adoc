@@ -37,7 +37,7 @@ An order that changes keeps its number, so the change is not seen. For changes, 
 
 A time has its own trap: two orders can have the same. With `>`, the second is lost when it came later, and with `>=`, the first comes again. The number is better.
 
-The link gives the number `rr:datatype xsd:integer`, and the column holds numbers. In a text column, 9 is above 10, and new orders are lost, with no message.
+The link gives the number `rr:datatype xsd:integer`, and the column holds numbers. In a text column, `scowl` refuses to compare them, and the program ends with exit code 1.
 
 If the question fails, the program prints the message and ends with exit code 1. The file is not changed, and the next run gives everything since then.
 

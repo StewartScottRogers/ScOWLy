@@ -3,6 +3,6 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 ex:NumberTable
-    rr:logicalTable [ rr:tableName "Fact" ] ;
+    rr:logicalTable [ rr:tableName "Weight" ] ;
     rr:subjectMap [ rr:template "http://example.com/shop/fact/{FactID}" ] ;
-    rr:predicateObjectMap [ rr:predicate ex:numberValue ; rr:objectMap [ rr:column "FactValue" ; rr:datatype xsd:decimal ] ] .
+    rr:predicateObjectMap [ rr:predicate ex:numberValue ; rr:objectMap [ rr:column "Amount" ; rr:datatype xsd:decimal ] ] .

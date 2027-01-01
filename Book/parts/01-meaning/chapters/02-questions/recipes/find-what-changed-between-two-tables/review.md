@@ -50,3 +50,11 @@ Checked and right:
 Things to know, and no finding: a code that is twice in one table is compared with each of its lines, so a price that is in both tables can still be given as changed.
 
 Not tried: Linux, macOS, PostgreSQL and SQL Server.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+The refusal and the view repair have the cases `text-prices-refused`, `tag-views` and `tag-rise`. No findings.

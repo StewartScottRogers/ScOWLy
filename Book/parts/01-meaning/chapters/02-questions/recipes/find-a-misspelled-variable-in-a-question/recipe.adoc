@@ -25,11 +25,11 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 A variable that is mentioned once is ordinary: it says only that there is something. It is warned about when another name looks like it, so here both `?stor` and `?store` are. After the repair there is no warning.
 
-`FILTER NOT EXISTS` with the same slip answers nothing. `explain` warns that it shares no variable with what stands outside it, so it keeps every match or none, and warns about both names as well.
+`FILTER NOT EXISTS` with the same slip answers nothing. `explain` warns that it shares no variable with what stands outside it, so it is true of every match or of none, and warns about both names as well.
 
 Do not count on a warning for every slip. The shorter the names, the closer they must be. `?abcdefgh` and `?abcdefXY`, which differ in two letters of eight, are warned about; `?abcd` and `?abXY`, two of four, are not.
 
-Two swapped letters count as one difference, so `?stroe` is caught. When the shorter name has three letters or fewer, as `?sto` has, the two are not compared. Then only a `MINUS` or `NOT EXISTS` that is left with nothing in common, or a variable that no pattern mentions, is noticed.
+Two swapped letters count as one difference, so `?stroe` is caught. When the shorter name has three letters or fewer, as `?sto` has, the two are not compared. Then only a `MINUS`, `EXISTS` or `NOT EXISTS` that is left with nothing in common, or a variable that no pattern mentions, is noticed.
 
 A name that is misspelled the same way twice gets no warning of its own either. Nor are two names compared that differ only in digits, such as `?store1` and `?store`.
 

@@ -2,7 +2,7 @@
 // Reads any answers into C# values, and prints each with its type.
 // Run it with: dotnet run answers.cs
 // An argument is another question file.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.8
 
 using System.Globalization;
 using System.Text.Json;

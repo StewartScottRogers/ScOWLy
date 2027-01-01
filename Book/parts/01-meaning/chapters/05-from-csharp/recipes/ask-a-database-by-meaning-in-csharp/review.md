@@ -45,3 +45,11 @@ By a separate agent, which did not write the recipe, 2026-12-28, at commit 6adb1
 Checked and right: no exception for `MINUS`, a missing database, a missing question file, a folder in place of one, or a wrong option; the list is not cut short (250,000 answers arrived); 8 questions at once, each in its own `Task.Run`.
 
 Not tried: Linux, macOS, PostgreSQL, SQL Server, a program with a window.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+`REPLACE` takes the place of `FILTER EXISTS` as the refused form. No findings.

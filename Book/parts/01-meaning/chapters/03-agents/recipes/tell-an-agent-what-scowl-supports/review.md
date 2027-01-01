@@ -85,3 +85,12 @@ Checked and right:
 - The linked recipes have what is said of them.
 
 Not tried: an AI model, Linux, macOS, PostgreSQL and SQL Server.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept, with minor findings, fixed by the reviewer
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+1. Minor, item 4, fixed: paths with `^` and `|` were said to be answered, with no case. The case `exists-and-paths` now asks for `/`, `^` and `|`.
+2. Minor, item 13, fixed: nothing pointed to a recipe on paths. <<ask-about-a-table-that-points-to-itself>> is added.

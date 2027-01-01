@@ -3,7 +3,7 @@
 # candidate-protocols.yml. The form is the same, with one more field, today: what ScOWL does now, tried with
 # ScOWL f518cf9 on 2026-12-27, or read in its README. What 0.2.0 changed was tried again on 2026-12-28, when three
 # entries left the list: a single file to download, text matching, and either-or.
-# 0.4.0-preview.1 took two more off the same day: the package and arithmetic. 0.4.0-preview.2, on 2026-12-30, took eight off, and SQL queries in links were rejected. schemes holds a short key, for the entry's address only.
+# 0.4.0-preview.1 took two more off the same day: the package and arithmetic. 0.4.0-preview.2, on 2026-12-30, took eight off, and SQL queries in links were rejected. 0.4.0-preview.8, on 2027-01-01, took off equivalent classes, inverse properties, FILTER EXISTS and paths. schemes holds a short key, for the entry's address only.
 groups:
   - id: install
     title: "Getting ScOWL"
@@ -140,30 +140,6 @@ candidates:
     status: candidate
     group: tables
     researched: 2026-12-27
-  - name: "Properties that run both ways"
-    schemes: [inverse]
-    kind: feature
-    for: both
-    standard: "OWL 2 (W3C)"
-    what: "Would let you ask from either end: an order placed by a store, or a store that placed an order."
-    today: "The other direction is an error: no table is linked to it."
-    why: "People ask in both directions. Without this, the author of the ontology must link the table twice."
-    scores: {use: 6, need: 8, open: 10, ease: 7}
-    status: candidate
-    group: infer
-    researched: 2026-12-27
-  - name: "Two words for one class"
-    schemes: [equivalent]
-    kind: feature
-    for: both
-    standard: "OWL 2 (W3C)"
-    what: "Would treat two classes as the same when the ontology says so."
-    today: "The second word is an error: no table is linked to it."
-    why: "It joins your words to somebody else's, and lets two departments keep their own."
-    scores: {use: 6, need: 7, open: 10, ease: 7}
-    status: candidate
-    group: infer
-    researched: 2026-12-27
   - name: "Names in several languages"
     schemes: [languages]
     kind: feature
@@ -200,18 +176,6 @@ candidates:
     status: candidate
     group: infer
     researched: 2026-12-27
-  - name: "Paths through several properties"
-    schemes: [path]
-    kind: feature
-    for: both
-    standard: "SPARQL 1.1 (W3C)"
-    what: "Would go from an order to the city of its store in one step."
-    today: "An error at the first slash."
-    why: "It makes questions shorter, and removes variables that can be misspelled."
-    scores: {use: 6, need: 7, open: 10, ease: 6}
-    status: candidate
-    group: ask
-    researched: 2026-12-27
   - name: "Asking what is known"
     schemes: [unknown]
     kind: feature
@@ -221,18 +185,6 @@ candidates:
     today: "Refused: a variable as the property, and the class of a thing."
     why: "An agent explores this way. It can touch every table, so it needs limits."
     scores: {use: 6, need: 7, open: 10, ease: 4}
-    status: candidate
-    group: ask
-    researched: 2026-12-27
-  - name: "Only where something exists"
-    schemes: [exists]
-    kind: feature
-    for: both
-    standard: "SPARQL 1.1 (W3C)"
-    what: "Would keep things that have a match, with FILTER EXISTS."
-    today: "FILTER EXISTS is refused. FILTER NOT EXISTS and MINUS work."
-    why: "It completes a set that is half there."
-    scores: {use: 5, need: 5, open: 10, ease: 8}
     status: candidate
     group: ask
     researched: 2026-12-27

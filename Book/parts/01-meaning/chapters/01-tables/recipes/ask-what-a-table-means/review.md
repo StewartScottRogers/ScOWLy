@@ -32,3 +32,11 @@ Second review, by a session that wrote neither the recipe nor the fixes, 2026-12
 6. The generated `run.ps1`, pasted into PowerShell 7, wrote its files to the home folder. Fixed in `build/build.py`, with the same guard in `run.sh`.
 
 Left as they are: `describe` does not explain a property such as `buyer`, nor a class that only `tables.ttl` names. Both are notes for ScOWL.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+The tables that now come from `rdfs:range` are said in the Discussion, and have the cases `list`, `kinds` and `not-linked`. No findings.

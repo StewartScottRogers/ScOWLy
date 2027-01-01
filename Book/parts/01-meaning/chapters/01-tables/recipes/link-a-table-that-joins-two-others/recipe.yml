@@ -87,14 +87,15 @@ cases:
 
   - id: describe
     claim: >-
-      scowl describe shows the property with the product, and not the table between.
+      scowl describe shows the property with the product. It names the table between as one of the product's tables,
+      because the property's rdfs:domain says that what has a supplier is a product.
     run: scowl describe Product --ontology ontology
     expect:
       exit: 0
       stdout: |
         Product  <http://example.com/shop/Product>
           A thing that we sell.
-          In the database: Product
+          In the database: Product, ProductSupplier
           - suppliedBy  <http://example.com/shop/suppliedBy>: Supplier  Who sells it to us.
 
   - id: describe-property
@@ -113,12 +114,43 @@ cases:
 
   - id: the-table
     claim: >-
-      The table in the middle cannot be described by its own name, because its rows belong to no class. The exit code is 1.
+      Asked about by its own name, the table in the middle gives Product, for the same reason.
     run: scowl describe ProductSupplier --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        Product  <http://example.com/shop/Product>
+          A thing that we sell.
+          In the database: Product, ProductSupplier
+          - suppliedBy  <http://example.com/shop/suppliedBy>: Supplier  Who sells it to us.
+
+  - id: the-table-without-domain
+    claim: >-
+      Without the rdfs:domain, nothing says which class the rows belong to, and the table cannot be described by its own
+      name. The exit code is 1.
+    fixtures:
+      nodomain.ttl: |
+        @prefix ex:   <http://example.com/shop/> .
+        @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+        ex:Product a owl:Class .
+        ex:Supplier a owl:Class .
+        ex:suppliedBy a owl:ObjectProperty .
+    run: scowl describe ProductSupplier --ontology nodomain.ttl --ontology ontology/tables.ttl
     expect:
       exit: 1
       stdout: ""
       stderr-contains: "do not say which class its rows belong to"
+
+  - id: counted-once
+    claim: >-
+      A product that is in both tables is one product: there are three.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (COUNT(?p) AS ?products) WHERE { ?p a <http://example.com/shop/Product> }"
+    expect:
+      exit: 0
+      stdout: |
+        products
+        3
 
   - id: no-supplier
     claim: >-

@@ -2,7 +2,7 @@
 // Writes a first ontology file for a database, and checks it against the database.
 // Run it with: dotnet run draft.cs
 // The arguments are a database file, the file to write, and what the names begin with.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.8
 
 using ScOWL.Api;
 

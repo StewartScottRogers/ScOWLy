@@ -25,7 +25,7 @@ fixtures:
         rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ; rr:class ex:Store ] ;
         rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
         rr:predicateObjectMap [ rr:predicate ex:city ; rr:objectMap [ rr:column "City" ] ] ;
-        rr:predicateObjectMap [ rr:predicate ex:code ; rr:objectMap [ rr:column "Code" ; rr:datatype xsd:integer ] ] .
+        rr:predicateObjectMap [ rr:predicate ex:code ; rr:objectMap [ rr:column "Code" ] ] .
   by-city.rq: |
     PREFIX ex: <http://example.com/shop/>
     SELECT ?city ?name WHERE {
@@ -173,7 +173,7 @@ cases:
 
   - id: text-numbers
     claim: >-
-      Numbers held as text are sorted as texts, although the link calls them integers.
+      Numbers held as text are sorted as texts.
     fixtures:
       codes.rq: |
         PREFIX ex: <http://example.com/shop/>
@@ -189,14 +189,51 @@ cases:
         2
         9
 
+  - id: called-integers
+    claim: >-
+      A link that calls them integers does not change the column: sorting it is then refused with exit code 1, and the
+      message names the column.
+    fixtures:
+      called.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:CodeTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:codeNumber ; rr:objectMap [ rr:column "Code" ; rr:datatype xsd:integer ] ] .
+      called.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?code WHERE { ?store ex:codeNumber ?code } ORDER BY ?code
+    run: scowl ask --ontology called.ttl --database sqlite --connection shop.db --query-file called.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "The column Code of the table Store holds texts"
+
+  - id: code-view
+    claim: >-
+      For the next claim, a view turns the codes into numbers.
+    run: sqlite3 shop.db "CREATE VIEW StoreCode AS SELECT StoreID, CAST(Code AS INTEGER) AS Code FROM Store"
+    expect:
+      exit: 0
+      stdout: ""
+
   - id: as-numbers
     claim: >-
-      Sorted by a calculation, they are in the order of numbers.
+      Linked to the view, they are sorted as numbers.
     fixtures:
-      codes-number.rq: |
-        PREFIX ex: <http://example.com/shop/>
-        SELECT ?code WHERE { ?store ex:code ?code BIND(?code + 0 AS ?key) } ORDER BY ?key
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file codes-number.rq
+      view.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:CodeTable
+            rr:logicalTable [ rr:tableName "StoreCode" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:codeNumber ; rr:objectMap [ rr:column "Code" ; rr:datatype xsd:integer ] ] .
+    run: scowl ask --ontology view.ttl --database sqlite --connection shop.db --query-file called.rq
     expect:
       exit: 0
       stdout: |

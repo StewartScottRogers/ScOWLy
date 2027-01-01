@@ -2,7 +2,7 @@
 // Checks at the start that the database still has the columns that the ontology names.
 // Run it with: dotnet run start.cs
 // A first argument is another database file, and a second one another ontology folder.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.8
 
 using ScOWL.Api;
 
@@ -11,7 +11,7 @@ string ontologyFolder = args.Length > 1 ? args[1] : "ontology";
 ScOWLResult check = await ScOWLClients.CreateDefault().RunAsync(
     ["check", "--ontology", ontologyFolder, "--database", "sqlite", "--connection", databaseFile]);
 
-// Exit code 1 has two meanings. A message on standard error says that the check could not be made.
+// Exit code 1 can mean two things. A message on standard error says that the check could not be made.
 bool couldNotCheck = check.StandardError.Length > 0;
 if (couldNotCheck)
 {
@@ -29,7 +29,7 @@ if (nothingWasChecked)
 
 if (check.ExitCode != 0)
 {
-    Console.WriteLine("Not started. The database has changed:");
+    Console.WriteLine("Not started. The database does not fit:");
     Console.Write(check.StandardOutput);
     return 1;
 }

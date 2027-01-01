@@ -29,7 +29,7 @@ Neither question sees what is missing before the first number or after the last.
 
 The link gives the column `rr:datatype xsd:integer`. Without it, ScOWL does not know that the column is a number. It then refuses `?number + 1`, with exit code 1.
 
-The column must hold numbers in the database too. If it holds texts, the answer can be wrong, and no message says so: here, 998 is given as the number after 1003. Make a view with `CAST(Number AS INTEGER)`, and link to that; see <<use-a-database-view-where-an-ontology-file-stops>>.
+The column must hold numbers in the database too. If it holds texts, `scowl` refuses the question, with exit code 1, and names the column, although the link says `xsd:integer`. Make a view with `CAST(Number AS INTEGER)`, and link to that; see <<use-a-database-view-where-an-ontology-file-stops>>.
 
 That is for texts with digits only. For `INV-1001`, leave out the letters first: `CAST(substr(Number, 5) AS INTEGER)`. Otherwise every number is 0, and no gap is found.
 

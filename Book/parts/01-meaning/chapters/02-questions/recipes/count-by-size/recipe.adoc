@@ -29,7 +29,9 @@ So check the count: `SELECT (COUNT(?order) AS ?orders) WHERE { ?order a ex:Order
 
 To count it, put the total in `OPTIONAL`. Its condition then has no answer, and the order gets an empty name. `COALESCE` gives the first of its values that there is, so `COALESCE(IF(...), "4 unknown")` names it.
 
-The totals must be numbers in the database. As text, 20 and 1000 both end up in the second size, and no message says so.
+The totals must be numbers in the database. If they are texts, `scowl` refuses the question, with exit code 1, and names the column, although the link says `xsd:integer`. `scowl check` lists such columns.
+
+Then make the column a number, or make a view with `CAST(Total AS INTEGER)` and link to that. SQLite's `CAST` makes 0 of a text that has no number at its start, so look at the texts first.
 
 A size that no order has gets no line. It does not say 0.
 

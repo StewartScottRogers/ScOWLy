@@ -36,20 +36,20 @@ cases:
     expect:
       exit: 0
       stdout: |
-        Actor  (actor)
-        Address  (address)
-        Category  (category)
-        City  (city)
-        Copy  (inventory)
-        Country  (country)
-        Customer  (customer)
-        Film  (film)
-        Language  (language)
+        Actor  (actor, film_actor)
+        Address  (address, customer, staff, store)
+        Category  (category, film_category)
+        City  (city, address)
+        Copy  (inventory, rental)
+        Country  (country, city)
+        Customer  (customer, payment, rental)
+        Film  (film, film_category, inventory, film_actor)
+        Language  (language, film)
         Payment  (payment)
-        Person  (actor, customer, staff)
-        Rental  (rental)
-        Staff Member  (staff)
-        Store  (store)
+        Person  (actor, customer, staff, film_actor, rental, store, payment)
+        Rental  (rental, payment)
+        Staff Member  (staff, rental, store, payment)
+        Store  (store, customer, inventory, staff)
 
   - id: meaning-alone
     claim: >-

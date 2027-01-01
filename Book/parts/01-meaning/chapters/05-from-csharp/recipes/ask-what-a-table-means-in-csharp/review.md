@@ -29,3 +29,11 @@ By a separate agent, which did not write the recipe, 2026-12-28, at commit 6adb1
 Checked and right: capitals do not matter (`store` finds Store); an empty name gives exit code 1 and a message; a missing folder gives exit code 1 and a message, and throws nothing.
 
 Not tried: Linux, macOS, ontology files in RDF/XML.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept, with minor findings, fixed by the reviewer
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+1. Minor, item 14, fixed: the paragraph on `describe` is split.

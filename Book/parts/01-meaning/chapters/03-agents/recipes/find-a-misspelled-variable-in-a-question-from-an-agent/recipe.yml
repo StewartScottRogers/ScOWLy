@@ -105,7 +105,7 @@ cases:
       stdout: |
         name
         warnings: 3
-        scowl explain: warning: NOT EXISTS shares no variable with what stands outside it, so it keeps every match or none. Inside it: ?order, ?stor. Outside it: ?store, ?name.
+        scowl explain: warning: NOT EXISTS shares no variable with what stands outside it, so it is true of every match or false of every match. Inside it: ?order, ?stor. Outside it: ?store, ?name.
         scowl explain: warning: ?store is mentioned only once, and there is also ?stor. Is it misspelled?
         scowl explain: warning: ?stor is mentioned only once, and there is also ?store. Is it misspelled?
 

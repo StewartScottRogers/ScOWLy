@@ -11,6 +11,8 @@ INSERT OR IGNORE INTO Product VALUES (1, 'Bicycle'), (2, 'Lamp'), (3, 'Trailer')
 INSERT OR IGNORE INTO Fact VALUES
   (1, 1, 'colour', 'red'), (2, 1, 'weight', '12'), (3, 2, 'colour', 'black'),
   (4, 3, 'colour', 'blue'), (5, 3, 'weight', '9.5'), (6, 3, 'Colour', 'green');
+CREATE VIEW IF NOT EXISTS Weight AS
+  SELECT FactID, ProductID, CAST(FactValue AS REAL) AS Amount FROM Fact WHERE FactName = 'weight';
 EOF
 cat > ontology/tables.ttl <<'EOF'
 @prefix ex:  <http://example.com/shop/> .
@@ -42,9 +44,9 @@ cat > numbers.ttl <<'EOF'
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 ex:NumberTable
-    rr:logicalTable [ rr:tableName "Fact" ] ;
+    rr:logicalTable [ rr:tableName "Weight" ] ;
     rr:subjectMap [ rr:template "http://example.com/shop/fact/{FactID}" ] ;
-    rr:predicateObjectMap [ rr:predicate ex:numberValue ; rr:objectMap [ rr:column "FactValue" ; rr:datatype xsd:decimal ] ] .
+    rr:predicateObjectMap [ rr:predicate ex:numberValue ; rr:objectMap [ rr:column "Amount" ; rr:datatype xsd:decimal ] ] .
 EOF
 sqlite3 shop.db ".read shop.sql"
 scowl ask --ontology ontology --database sqlite --connection shop.db --query-file products.rq

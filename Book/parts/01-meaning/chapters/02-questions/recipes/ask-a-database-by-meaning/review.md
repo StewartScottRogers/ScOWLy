@@ -31,3 +31,11 @@ Sent back, with 10 of 10 cases passing.
 6. Minor, item 4: no case for both `--query` and `--query-file`. Fixed, with the case `two-questions`.
 
 After the verdict, the writer changed "Other spelling mistakes" to "Some other spelling mistakes", as the minor finding asks. Nothing else changed.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+`REPLACE` takes the place of `FILTER EXISTS` as the refused form. No claim is weaker. No findings.

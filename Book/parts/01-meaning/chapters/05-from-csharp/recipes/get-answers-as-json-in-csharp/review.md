@@ -49,3 +49,11 @@ Checked and right: a missing value and an empty text; the exit code of a refused
 A point for ScOWL, not for this recipe: a `TIMESTAMP` with a time zone leaves `ask` changed to this computer's time, and without a zone.
 
 Not tried: Linux, macOS, PostgreSQL, SQL Server.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept, with minor findings, fixed by the reviewer
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+1. Minor, item 5: "`scowl` does not check `rr:datatype` against the value" is too wide with preview.8, where `check` and some questions do. It now speaks of a value in an answer from `scowl ask`; tried by hand, a text linked as `xsd:integer` is still given with that datatype.

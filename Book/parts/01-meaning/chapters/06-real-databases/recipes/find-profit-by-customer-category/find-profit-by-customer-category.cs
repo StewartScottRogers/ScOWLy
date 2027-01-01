@@ -2,7 +2,7 @@
 // Prints the profit made in one year on each category of customer.
 // Run it with: dotnet run find-profit-by-customer-category.cs -- <port of the server>
 // A second argument is another question file.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.8
 
 using ScOWL.Api;
 

@@ -176,9 +176,9 @@ cases:
       exit: 0
       stdout: ""
 
-  - id: text-wrong
+  - id: text-refused
     claim: >-
-      Numbers held as text give a gap that is not there, with exit code 0.
+      Numbers held as text are refused with exit code 1, and the message names the column.
     fixtures:
       paper.ttl: |
         @prefix ex:  <http://example.com/shop/> .
@@ -191,12 +191,9 @@ cases:
             rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "Number" ; rr:datatype xsd:integer ] ] .
     run: scowl ask --ontology paper.ttl --database sqlite --connection shop.db --query-file gaps.rq
     expect:
-      exit: 0
-      stdout: |
-        number,next
-        1000,1003
-        1003,998
-      stderr-matches: '\A\Z'
+      exit: 1
+      stdout: ""
+      stderr-contains: "The column Number of the table Paper holds texts"
 
   - id: text-view
     claim: >-

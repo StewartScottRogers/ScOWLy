@@ -7,11 +7,11 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-You ask your AI agent which stores never ordered. Its first question uses a form that ScOWL does not support, and you want it to recover instead of giving up.
+You ask your AI agent which stores never ordered. Its first question is one that ScOWL refuses, and you want it to recover instead of giving up.
 
 ==== Solution
 
-Let the agent read the message, and ask again with `FILTER NOT EXISTS`:
+Let the agent read the message, and ask again in a form that ScOWL takes, here `FILTER NOT EXISTS`:
 
 include::.generated/solution.adoc[]
 
@@ -21,7 +21,11 @@ include::.generated/solution.adoc[]
 
 To run it you need the .NET 10 software development kit (SDK) and `scowl-mcp` on your `PATH`, and `sqlite3` for the example database; see <<sqlite-cli>>. For the settings of a real agent, see <<ask-a-database-by-meaning-from-an-agent>>.
 
-The program sends two questions to the `ask` tool. `exists.rq` and `not-exists.rq` ask the same thing in the language SPARQL; see <<sparql11>>. SPARQL allows both, and an AI model may write either. `scowl-mcp` does not support the first, `!EXISTS`, and says so: the result is marked as an error, and the message names the word and its place.
+The program sends two questions to the `ask` tool. `having.rq` and `not-exists.rq` look for the same stores, in the language SPARQL; see <<sparql11>>.
+
+The first counts the orders of each store and keeps the counts of 0, with `HAVING (?orders = 0)`. A model that knows the Structured Query Language (SQL) of databases may write that.
+
+SPARQL does not allow a name from `SELECT` there. The result is marked as an error, and the message says what to write instead. With the count written again, `HAVING (COUNT(?order) = 0)`, that question is answered too.
 
 So look at the mark on every result before you use its text. The program tries the next question only when it sees an error. An error can have another cause, such as a wrong path, so an agent must read the message.
 

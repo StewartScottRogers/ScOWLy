@@ -39,12 +39,14 @@ ex:OrderTable
     rr:predicateObjectMap [ rr:predicate ex:placedBy ; rr:objectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ] ;
     rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
 EOF
-cat > exists.rq <<'EOF'
+cat > having.rq <<'EOF'
 PREFIX ex: <http://example.com/shop/>
-SELECT ?name WHERE {
+SELECT ?name (COUNT(?order) AS ?orders) WHERE {
   ?store a ex:Store ; ex:name ?name
-  FILTER(!EXISTS { ?order ex:placedBy ?store })
+  OPTIONAL { ?order ex:placedBy ?store }
 }
+GROUP BY ?store ?name
+HAVING (?orders = 0)
 EOF
 cat > not-exists.rq <<'EOF'
 PREFIX ex: <http://example.com/shop/>

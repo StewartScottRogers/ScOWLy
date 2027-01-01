@@ -33,3 +33,14 @@ Not tried: Linux, macOS, PostgreSQL, SQL Server, a real AI program.
 2. Minor, items 1, 5: `missing.cs` ends with exit code 0 when no question is answered. With `shop.db` missing it prints "is refused" twice and exits 0. To satisfy: `return 0;` in place of `break;`, and `return 1;` after the loop. Tried: exit code 0 with the database, 1 without.
 3. Minor, item 5: the comment at the top of `missing.cs` says that it "reads the message, and asks in another way". It reads only the mark, and prints the message. To satisfy: "Does what an agent does when a question is refused: sees that the result is an error, and asks in another way."
 4. Minor, item 5: "The program tries the next question only when it sees an error" is true for any error, a wrong database path too, where another wording does not help. To satisfy, after it: "An error can have another cause, such as a wrong path, so an agent must read the message."
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept, with minor findings, fixed by the reviewer
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+1. Moderate, item 2, fixed: the Problem said "a form that ScOWL does not support". The form is refused because SPARQL does not allow it. It now says "that ScOWL refuses".
+2. Minor, item 1, fixed: the Solution's sentence read as if the message proposed `FILTER NOT EXISTS`. It does not.
+3. Minor, item 14, fixed: the paragraph on `HAVING` is split.
+4. The example question changed from `!EXISTS`, which is answered now, to a `SELECT` name in `HAVING`. It is still a question that an agent could write, and the recovery it shows is the same.

@@ -25,3 +25,11 @@ By a separate agent, which did not write the recipe, 2026-12-28, against ScOWL a
 6. Minor, item 6: "group by the manager" can be read as the name. With two managers called Ann, `GROUP BY ?manager` adds their people together. To satisfy: "group by `?boss` and `?manager`: two managers can have one name".
 
 Not tried: Linux, macOS, PostgreSQL and SQL Server.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept, with minor findings, fixed by the reviewer
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+1. Minor, fixed: "does not support that yet" speaks of what ScOWL will do. "yet" is taken out. The new path with `/` has the case `path`.

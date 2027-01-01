@@ -48,3 +48,11 @@ Checked and right:
 - The recipes that are linked have what is said of them.
 
 Not tried: Linux, macOS, PostgreSQL and SQL Server.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+The wrong answer for numbers held as text is now a refusal, with the case `text-refused`; the view repair and its case stay. No findings.

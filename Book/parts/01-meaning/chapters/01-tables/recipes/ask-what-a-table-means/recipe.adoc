@@ -25,11 +25,13 @@ The answer is the meaning, not the columns: a customer is a person or a store. T
 
 The command takes no database, and refuses the `--database` option that other commands have. The files are the whole source: a name they do not explain, such as `Invoice`, ends with exit code 1 and a message.
 
-Use whichever name you have. The table's full name, `sales.customer`, gives the same answer as the class `Customer`. Capitals do not matter in either. With no name at all, the command lists every class, with its table where it has one. Start there with an ontology you have not seen before.
+Use whichever name you have. The table's full name, `sales.customer`, gives the same answer as the class `Customer`. Capitals do not matter in either. With no name at all, the command lists every class, with its tables where it has any. Start there with an ontology you have not seen before.
 
 A property has a meaning too. `scowl describe buyer` says what `buyer` means, and that the column `StoreID` of the table holds it.
 
-Ask about `Party` to see how classes relate. No table holds it, and the answer says so, but `Person` and `Store` are listed as kinds of it.
+Ask about `Party` to see how classes relate. `Person` and `Store` are listed as kinds of it. No table is linked to it, but `meaning.ttl` says with `rdfs:range` that a buyer is a `Party`.
+
+So the answer names the table, with the column `StoreID` in brackets: the values there are parties. Ask about `Person`, and no table is named, because nothing says that a value in the database is a person.
 
 `--ontology` takes a folder or a file. Give it once for each file, in any order.
 

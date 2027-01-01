@@ -77,26 +77,39 @@ cases:
       stdout-matches: "^Customer  <http://example.com/shop/Customer>"
 
   - id: list
-    claim: Without a name, scowl describe lists every class, with its table where it has one.
+    claim: Without a name, scowl describe lists every class, with its tables where it has any.
     run: scowl describe --ontology ontology
     expect:
       exit: 0
       stdout: |
         Customer  (Sales.Customer)
-        Party
+        Party  (Sales.Customer)
         Person
         Store
 
   - id: kinds
-    claim: A class with narrower classes lists them, and a class that no table holds says so.
+    claim: >-
+      A class with narrower classes lists them. The values that a property leads to belong to the class in its rdfs:range,
+      so Party is found in the column that holds the buyer.
     run: scowl describe Party --ontology ontology
     expect:
       exit: 0
       stdout: |
         Party  <http://example.com/shop/Party>
           Anyone the shop deals with.
-          In the database: not linked to a table
+          In the database: Sales.Customer (StoreID)
           Kinds of it: Person, Store
+
+  - id: not-linked
+    claim: A class that nothing places in a table says so.
+    run: scowl describe Person --ontology ontology
+    expect:
+      exit: 0
+      stdout: |
+        Person  <http://example.com/shop/Person>
+          One human being.
+          In the database: not linked to a table
+          Kind of: Party
 
   - id: property
     claim: The name of a property gives its meaning, the column that holds it, and what kind of thing it leads to.
