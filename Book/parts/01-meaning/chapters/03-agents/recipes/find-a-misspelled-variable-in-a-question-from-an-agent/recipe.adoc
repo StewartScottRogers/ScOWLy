@@ -23,7 +23,7 @@ The question, in the language SPARQL, asks for the stores that have no order, an
 
 `ask` takes the question as `query`. It lists all three stores, marks no error and says nothing more. An agent has no reason to doubt the answer.
 
-`explain` takes the same `query`. It gives the Structured Query Language (SQL) that the question becomes, without running it; see <<scowl-readme>>. The warnings follow the SQL in the same text, and the result is not marked as an error. The agent has to read to the end.
+`explain` takes the same `query`. It gives the Structured Query Language (SQL) that the question becomes, without running it; see <<scowl-readme>>. The warnings come after the SQL, in a second text, and the result is not marked as an error. The agent has to read every text of a result, not only the first.
 
 Both kinds of warning count. The one about `MINUS` says what the question does. The two about names say which variable to repair. After the repair there is no warning.
 

@@ -2,7 +2,7 @@
 // Asks SQL Server for the big orders, with the connection string that a .NET program already has.
 // Run it with: dotnet run big-orders.cs
 // An argument is another question file.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.6
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
 
 using System.Data.Common;
 using ScOWL.Api;

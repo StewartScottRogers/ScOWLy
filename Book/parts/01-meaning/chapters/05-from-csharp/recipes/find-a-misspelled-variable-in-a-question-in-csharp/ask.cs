@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 // Asks the question without looking at it first.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.6
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
 
 using ScOWL.Api;
 

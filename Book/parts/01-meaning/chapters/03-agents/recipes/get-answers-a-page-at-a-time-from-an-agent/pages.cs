@@ -45,5 +45,6 @@ while (rowsOnPage >= PageSize);   // a line break in a value makes more lines th
 Console.WriteLine($"{names.Count} in all, {names.Distinct().Count()} different");
 return 0;
 
+// The first text is the answer, or the error. Warnings, if there are any, come in a second one.
 static string TextOf(CallToolResult result) =>
-    result.Content.OfType<TextContentBlock>().Single().Text;
+    result.Content.OfType<TextContentBlock>().First().Text;

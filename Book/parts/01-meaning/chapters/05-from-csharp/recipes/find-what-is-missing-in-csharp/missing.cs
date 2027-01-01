@@ -2,7 +2,7 @@
 // Reports what is missing in the database. The exit code is 3 if anything is.
 // Run it with: dotnet run missing.cs
 // An argument is another database file.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.6
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
 
 using ScOWL.Api;
 

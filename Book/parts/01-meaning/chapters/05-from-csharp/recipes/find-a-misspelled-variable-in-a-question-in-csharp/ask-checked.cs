@@ -2,8 +2,7 @@
 // Asks a question only when explain has no warning about it.
 // Run it with: dotnet run ask-checked.cs
 // A first argument is another question file, and a second one another database file.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.6
-#:property PublishAot=false
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
 
 using ScOWL.Api;
 

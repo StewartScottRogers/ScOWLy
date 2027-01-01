@@ -1,6 +1,14 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: give-up-on-a-long-question-in-csharp
 
+## Move to ScOWL 0.4.0-preview.7
+
+Verdict: accept
+
+By ScOWLy Reviewer, which did not write the change, 2027-01-01, on the working tree, against ScOWL 0.4.0-preview.7 on Windows with SQLite: all cases pass, and lint has no findings. Reviewed afresh, because the recipe was redesigned; the reviews below are of the old design. Items 1 to 14: the token alone now does what Task.Run with WaitAsync did. The cases prove a count, a long list, an answer in time, no limit given, and that the processor is free afterwards. Tried: RunAsync does its work on the calling thread, and throws OperationCanceledException (inner message "interrupted") when a count is cancelled. The case work-stops would also pass if the token were cancelled before the database was asked, which a very slow first question could cause. A database server was not run, and the recipe says so.
+
+Not tried: Linux, macOS. The programs were read for platform differences and none was found.
+
 ## Second review
 
 Verdict: accept

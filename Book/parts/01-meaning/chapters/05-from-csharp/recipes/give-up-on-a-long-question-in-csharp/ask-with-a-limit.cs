@@ -2,7 +2,7 @@
 // Asks a question, and gives up when the answer takes too long.
 // Run it with: dotnet run ask-with-a-limit.cs -- every-order.rq 2
 // The arguments are the question file and the limit in seconds.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.6
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
 
 using ScOWL.Api;
 
@@ -19,11 +19,8 @@ string[] command =
 using CancellationTokenSource stop = new(limit);
 try
 {
-    // Given to RunAsync, the token ends a long list between two answers. Given to WaitAsync, it ends the
-    // waiting when the database itself is still at work, which RunAsync does not notice.
-    ScOWLResult answer = await Task
-        .Run(() => ScOWLClients.CreateDefault().RunAsync(command, cancellationToken: stop.Token))
-        .WaitAsync(stop.Token);
+    // When the time is up, the token stops the question, also while the database is still at work on it.
+    ScOWLResult answer = await ScOWLClients.CreateDefault().RunAsync(command, cancellationToken: stop.Token);
     Console.Write(answer.StandardOutput);
     Console.Error.Write(answer.StandardError);
     return answer.ExitCode;

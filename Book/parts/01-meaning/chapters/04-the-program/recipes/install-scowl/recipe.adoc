@@ -35,7 +35,7 @@ For a team, leave out `--global`. `dotnet new tool-manifest` makes a file, `dotn
 
 For an AI agent, install `ScOWLy.ScOWL.Mcp` too. Its command is `scowl-mcp`; see <<ask-a-database-by-meaning-from-an-agent>>. For your own C# program, install nothing: see <<ask-a-database-by-meaning-in-csharp>>.
 
-If you cannot have the .NET SDK, this is the wrong recipe. ScOWL also has downloads with .NET inside; see <<scowl-readme>>. Take 0.4.0-preview.6 from the list of releases. The one that GitHub calls the latest is 0.3.0, and is older. The downloads are not signed, so Windows and macOS may warn you.
+If you cannot have the .NET SDK, this is the wrong recipe. ScOWL also has downloads with .NET inside; see <<scowl-readme>>. Take 0.4.0-preview.7 from the list of releases. The one that GitHub calls the latest is 0.3.0, and is older. The downloads are not signed, so Windows and macOS may warn you.
 
 Many recipes also use `sqlite3`, to make a small database; see <<sqlite-cli>>. SQL Server needs a driver from Microsoft as well; see <<connect-to-sql-server>>. Oracle and DuckDB need libraries of their own; see <<scowl-readme>>. On Linux, SQLite needs its library, `libsqlite3`; see <<scowl-readme>>.
 

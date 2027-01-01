@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 // Saves the answer of one question beside it, as the answer to expect from now on.
 // Run it with: dotnet run save.cs -- questions/stores.rq
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.6
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
 
 using ScOWL.Api;
 

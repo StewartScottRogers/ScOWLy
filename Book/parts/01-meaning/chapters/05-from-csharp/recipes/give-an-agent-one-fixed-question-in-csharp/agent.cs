@@ -24,4 +24,7 @@ foreach (McpClientTool tool in await shop.ListToolsAsync())
 var toolArguments = new Dictionary<string, object?> { ["storeName"] = args[0] };
 CallToolResult result = await shop.CallToolAsync("orders_of_store", toolArguments);
 Console.WriteLine($"isError: {(result.IsError == true ? "true" : "false")}");
-Console.Write(result.Content.OfType<TextContentBlock>().Single().Text);
+foreach (TextContentBlock block in result.Content.OfType<TextContentBlock>())
+{
+    Console.Write(block.Text);
+}

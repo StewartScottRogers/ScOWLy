@@ -21,9 +21,10 @@ CallToolResult answer = await scowl.CallToolAsync("ask", question);
 Console.Write(TextOf(answer));
 
 CallToolResult explanation = await scowl.CallToolAsync("explain", question);
-// The warnings stand after the SQL, in the same text, and the result is no error.
-string[] warnings = TextOf(explanation)
-    .Split('\n')
+// The first text is the SQL. The warnings come in a second one, and the result is no error.
+string[] warnings = explanation.Content.OfType<TextContentBlock>()
+    .Skip(1)
+    .SelectMany(block => block.Text.Split('\n'))
     .Where(line => line.StartsWith("scowl explain: warning:"))
     .Select(line => line.TrimEnd())
     .ToArray();
@@ -36,5 +37,6 @@ foreach (string warning in warnings)
 
 return answer.IsError == true || explanation.IsError == true ? 1 : 0;
 
+// A result can have more than one text: warnings come after the answer, in a text of their own.
 static string TextOf(CallToolResult result) =>
-    result.Content.OfType<TextContentBlock>().Single().Text;
+    string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text));

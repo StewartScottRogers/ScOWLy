@@ -2,7 +2,7 @@
 // Lists the tables and columns that no link in the ontology files uses.
 // Run it with: dotnet run left-out.cs
 // The arguments are a database file, an ontology folder, and the name of one table.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.6
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
 
 using ScOWL.Api;
 

@@ -18,8 +18,8 @@ const string EveryTotal = "SELECT ?total WHERE { ?order <http://example.com/shop
 var question = new Dictionary<string, object?> { ["query"] = EveryTotal };
 CallToolResult answer = await scowl.CallToolAsync("ask", question);
 
-// The first line is the name, and the message about more answers is not a number.
-int[] totals = answer.Content.OfType<TextContentBlock>().Single().Text
+// The first text is the answer, and its first line is the name, which is not a number.
+int[] totals = answer.Content.OfType<TextContentBlock>().First().Text
     .Split('\n', StringSplitOptions.TrimEntries)
     .Where(line => int.TryParse(line, out _))
     .Select(int.Parse)
@@ -27,3 +27,4 @@ int[] totals = answer.Content.OfType<TextContentBlock>().Single().Text
 
 Console.WriteLine($"isError: {(answer.IsError == true ? "true" : "false")}");
 Console.WriteLine($"{totals.Length} orders, {totals.Sum()} in all");
+Console.WriteLine($"texts in the result: {answer.Content.OfType<TextContentBlock>().Count()}");

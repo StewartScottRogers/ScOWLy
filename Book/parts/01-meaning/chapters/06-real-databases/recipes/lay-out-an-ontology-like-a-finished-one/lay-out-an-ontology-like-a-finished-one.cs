@@ -2,7 +2,7 @@
 // Runs a scowl command on the Sakila database. By default it asks the saved question and compares the answer.
 // Run it with: dotnet run lay-out-an-ontology-like-a-finished-one.cs
 // Other arguments are another command and its options.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.6
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
 #:package ScOWLy.Nest.Sqlite@0.1.0-preview.1
 
 using ScOWL.Api;

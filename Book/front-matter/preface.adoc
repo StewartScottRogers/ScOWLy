@@ -37,7 +37,7 @@ dotnet tool install --global ScOWLy.ScOWL --prerelease
 
 <<install-scowl>> has the details, and other ways. The recipes for AI agents also need `scowl-mcp`, which is the package `ScOWLy.ScOWL.Mcp`. The C# recipes need no installing: each program names the package `ScOWLy.ScOWL.Api`, and .NET gets it.
 
-Without .NET, take a download for Windows, Linux or macOS from https://github.com/StewartScottRogers/ScOWL/releases[ScOWL's releases page]. Take 0.4.0-preview.6 or newer: the one marked as the latest is older. Every recipe names the version it was checked with, and an older one can lack what a recipe needs.
+Without .NET, take a download for Windows, Linux or macOS from https://github.com/StewartScottRogers/ScOWL/releases[ScOWL's releases page]. Take 0.4.0-preview.7 or newer: the one marked as the latest is older. Every recipe names the version it was checked with, and an older one can lack what a recipe needs.
 
 === Using Code Examples
 

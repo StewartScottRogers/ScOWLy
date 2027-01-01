@@ -218,7 +218,7 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "come from different kinds of columns"
+      stderr-contains: "takes its values from different kinds of columns"
 
   - id: products-only
     claim: >-

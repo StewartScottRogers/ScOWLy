@@ -2,7 +2,7 @@
 // Prints the answers to a question, from the database or, if they are young enough, from a file.
 // Run it with: dotnet run ask-sometimes.cs
 // An argument is the number of minutes that the answers may be old. Without one, it is 10.
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.6
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
 
 using System.Globalization;
 using ScOWL.Api;

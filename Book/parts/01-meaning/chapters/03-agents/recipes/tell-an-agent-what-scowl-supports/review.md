@@ -1,6 +1,14 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Review: tell-an-agent-what-scowl-supports
 
+## Move to ScOWL 0.4.0-preview.7
+
+Verdict: accept
+
+By ScOWLy Reviewer, which did not write the change, 2027-01-01, on the working tree, against ScOWL 0.4.0-preview.7 on Windows with SQLite: all cases pass, and lint has no findings. The program now reads every text block of a result, since warnings come in a second one.
+
+Not tried: Linux, macOS. The programs were read for platform differences and none was found.
+
 ## Second review
 
 Verdict: send back, for finding 6. The rest is right. The writer has since changed the rule and its pair, and added the case, in the words that the finding proposes. With that, accept.

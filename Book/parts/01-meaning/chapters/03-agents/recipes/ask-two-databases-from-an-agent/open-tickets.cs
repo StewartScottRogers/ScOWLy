@@ -10,7 +10,7 @@ using ModelContextProtocol.Protocol;
 await using McpClient shop = await StartServerAsync("shop");
 await using McpClient helpdesk = await StartServerAsync("helpdesk");
 
-string bigCustomers = await AskAsync(shop, """
+var (bigCustomers, warnings) = await AskAsync(shop, """
     PREFIX ex: <http://example.com/shop/>
     SELECT DISTINCT ?store ?name WHERE {
       ?order ex:placedBy ?store ; ex:total ?total .
@@ -18,9 +18,9 @@ string bigCustomers = await AskAsync(shop, """
       FILTER(?total > 100)
     } ORDER BY ?store
     """);
-Console.WriteLine(bigCustomers);
+Console.WriteLine(bigCustomers + warnings);
 
-if (bigCustomers.Contains("there are more answers"))
+if (warnings.Contains("there are more answers"))
 {
     Console.Error.WriteLine("There are more than 200 big customers. Start with the open tickets.");
     return 1;
@@ -32,14 +32,14 @@ IEnumerable<string> addresses = bigCustomers
     .Skip(1)
     .Select(line => $"<{line.Split(',')[0]}>");
 
-string openTickets = await AskAsync(helpdesk, $$"""
+var (openTickets, moreWarnings) = await AskAsync(helpdesk, $$"""
     PREFIX ex: <http://example.com/shop/>
     SELECT ?store ?subject WHERE {
       ?ticket ex:askedBy ?store ; ex:subject ?subject ; ex:state "open"
       FILTER(?store IN ({{string.Join(", ", addresses)}}))
     } ORDER BY ?store ?subject
     """);
-Console.Write(openTickets);
+Console.Write(openTickets + moreWarnings);
 return 0;
 
 // Each server has the ontology file and the database of the same name.
@@ -54,9 +54,12 @@ static Task<McpClient> StartServerAsync(string name)
     return McpClient.CreateAsync(new StdioClientTransport(server));
 }
 
-static async Task<string> AskAsync(McpClient server, string query)
+// The first text is the answer. Warnings, such as that there are more answers, come in a second one.
+static async Task<(string Answer, string Warnings)> AskAsync(McpClient server, string query)
 {
     CallToolResult result = await server.CallToolAsync("ask", new Dictionary<string, object?> { ["query"] = query });
-    string text = result.Content.OfType<TextContentBlock>().Single().Text;
-    return result.IsError == true ? throw new InvalidOperationException(text) : text;
+    string[] texts = result.Content.OfType<TextContentBlock>().Select(block => block.Text).ToArray();
+    return result.IsError == true
+        ? throw new InvalidOperationException(texts[0])
+        : (texts[0], string.Concat(texts.Skip(1)));
 }

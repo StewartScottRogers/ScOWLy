@@ -22,16 +22,15 @@ if (draft.IsError == true)
     return 1;
 }
 
-// The warnings are at the end of the same text. They are not Turtle, so they stay out of the file.
-string[] lines = TextOf(draft).Split('\n').Select(line => line.TrimEnd()).ToArray();
-foreach (string line in lines.Where(IsWarning))
+// The first text is the Turtle. Warnings, if there are any, come in a second one.
+foreach (TextContentBlock warnings in draft.Content.OfType<TextContentBlock>().Skip(1))
 {
-    Console.WriteLine(line);
+    Console.WriteLine(warnings.Text.TrimEnd());
 }
 
 // The tool writes no file. The agent does, and the server reads the folder again at the next call.
 Directory.CreateDirectory("ontology");
-File.WriteAllLines("ontology/draft.ttl", lines.Where(line => !IsWarning(line)));
+File.WriteAllText("ontology/draft.ttl", TextOf(draft));
 
 var toolArguments = new Dictionary<string, object?>();
 if (args[0] == "ask")
@@ -47,7 +46,5 @@ CallToolResult answer = await scowl.CallToolAsync(args[0], toolArguments);
 Console.Write(TextOf(answer));
 return answer.IsError == true ? 1 : 0;
 
-static bool IsWarning(string line) => line.StartsWith("scowl draft:");
-
 static string TextOf(CallToolResult result) =>
-    result.Content.OfType<TextContentBlock>().Single().Text;
+    result.Content.OfType<TextContentBlock>().First().Text;

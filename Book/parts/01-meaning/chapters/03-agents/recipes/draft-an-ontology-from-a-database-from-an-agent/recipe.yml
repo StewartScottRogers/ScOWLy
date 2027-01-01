@@ -46,14 +46,14 @@ cases:
         isError: true
         scowl describe: There is no file or folder called ontology.
 
-  - id: one-text
+  - id: two-texts
     claim: >-
-      The draft tool answers with one text: a note that a person has to check it, the Turtle with names that begin with http://example.com/, and then the warning about a table with no primary key. The result is not an error.
+      The draft tool answers with two texts. The first is a note that a person has to check it and the Turtle, with names that begin with http://example.com/. The second is the warning about a table with no primary key. The result is not an error.
     program: call.cs
     args: ["draft"]
     expect:
       exit: 0
-      stdout-matches: '\AisError: false\s+# A first draft.*A person has to check it\..*@prefix db:\s+<http://example\.com/> \..*scowl draft: warning: Log has no primary key'
+      stdout-matches: '\AisError: false\s+# A first draft.*A person has to check it\..*@prefix db:\s+<http://example\.com/> \..*--- next text ---\s+scowl draft: warning: Log has no primary key'
 
   - id: writes-nothing
     claim: After a call of draft, there is still no folder of ontology files. The tool writes no file.
@@ -65,19 +65,10 @@ cases:
         isError: true
         scowl describe: There is no file or folder called ontology.
 
-  - id: saved-whole
-    claim: >-
-      Saved as it came, warning and all, the text is not Turtle, and the next call is an error.
-    program: whole.cs
-    args: []
-    expect:
-      exit: 0
-      stdout-matches: '\AisError: true\s+scowl describe: ontology[\\/]draft\.ttl\(\d+,\d+\): expected'
-
   - id: solution
     role: solution
     claim: >-
-      The agent drafts, saves the Turtle without the warning, and at once gets an answer to a question that uses the draft's names, telephone numbers too.
+      The agent drafts, saves the first text, and at once gets an answer to a question that uses the draft's names, telephone numbers too.
     program: draft.cs
     args: ["ask", "phones.rq"]
     expect:

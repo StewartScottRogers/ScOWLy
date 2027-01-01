@@ -23,4 +23,7 @@ if (args.Length > 1)
 
 CallToolResult result = await scowl.CallToolAsync(args[0], toolArguments);
 Console.WriteLine($"isError: {(result.IsError == true ? "true" : "false")}");
-Console.Write(result.Content.OfType<TextContentBlock>().Single().Text);
+foreach (TextContentBlock block in result.Content.OfType<TextContentBlock>())
+{
+    Console.Write(block.Text);
+}
