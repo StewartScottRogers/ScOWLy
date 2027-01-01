@@ -15,11 +15,11 @@ Our one such tool here is the `SessionStart` hook (`.claude/settings.json`, whic
 
 ## ScOWL 0.4.0-preview.8
 
-Stewart approved the release on 2027-01-01. It is not published yet. After the factory restarted, ScOWL was asked to finish (message 20270101T183707Z).
+Published on 2027-01-01. The book's move to it is on `verify-run/release-preview-8` (5350e38): reviewed, and passed on all three platforms (run 53202417612: 98 of 105 verified, none broken).
 
-- When it is published, reply to the release message from ohreallymedia (20270101T161354Z, claimed here).
-- Then move the book to it by `Re-pinning.md`, on a `verify-run/release-<name>` branch so that macOS runs too.
-- The site shows 62 of 105 verified. None is broken; the release run should restore most of the count.
+- Waiting for the Chief of Staff's accept (message 20270101T222233Z). On it: merge to `master`, set the log row, watch the Book run and check the site.
+- Then the recipes for what preview.8 adds: `FILTER EXISTS`; paths with `/`, `^` and `|`; inverse and equivalent words; `check` on text columns linked as numbers; stopping a question with Ctrl+C.
+- ScOWL BL-078: a text column with no datatype compared with a number is compared as text. `read-a-table-of-names-and-values` describes it; change it when a release fixes it.
 
 ## Waiting for the author
 
