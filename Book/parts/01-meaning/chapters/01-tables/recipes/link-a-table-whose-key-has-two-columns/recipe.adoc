@@ -31,9 +31,9 @@ Keep the order of the columns the same everywhere. `{LineNumber}/{OrderID}` is a
 
 Between two columns, `scowl` wants a character such as `/` or `;`. Without one, line 11 of order 1 and line 1 of order 11 would have the same address.
 
-A dash is refused, because a value can have a dash in it. A slash in a value is written as `%2F`, so it cannot be mistaken for the one between the columns. That was tried by hand.
+A dash is refused, because a value can have a dash in it. A slash in a value is written as `%2F`, so it cannot be mistaken for the one between the columns.
 
-To count the rows of the table, use `COUNT(*)`. `scowl` cannot yet count different addresses that are made of two columns. When a line comes more than once, as with two deliveries, `COUNT(*)` counts it each time. Then ask for `SELECT DISTINCT ?line`, and count the answers.
+To count the rows of the table, use `COUNT(*)`. `scowl` cannot count different addresses that are made of two columns. When a line comes more than once, as with two deliveries, `COUNT(*)` counts it each time. Then ask for `SELECT DISTINCT ?line`, and count the answers.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
 

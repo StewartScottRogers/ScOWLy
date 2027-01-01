@@ -147,7 +147,7 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "contradicts itself"
+      stderr-matches: "(?=[\\s\\S]*contradicts itself)(?=[\\s\\S]*Phone1)(?=[\\s\\S]*Phone2)"
 
   - id: two-links
     claim: >-
@@ -171,7 +171,7 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "contradicts itself"
+      stderr-matches: "(?=[\\s\\S]*contradicts itself)(?=[\\s\\S]*Phone1)(?=[\\s\\S]*Phone2)"
 
   - id: describe
     claim: >-
@@ -179,7 +179,7 @@ cases:
     run: scowl describe phone --ontology ontology
     expect:
       exit: 0
-      stdout-matches: 'A number to call the store on[\s\S]*Store \(Phone1\), Store \(Phone2\)'
+      stdout-matches: '(?=[\s\S]*A number to call the store on[\s\S]*Store \(Phone1\), Store \(Phone2\))(?=[\s\S]*Kinds of it: mobilePhone, shopPhone)'
 
   - id: empty-text
     claim: >-

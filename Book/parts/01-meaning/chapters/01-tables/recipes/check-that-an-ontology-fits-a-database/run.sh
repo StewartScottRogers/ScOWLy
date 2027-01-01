@@ -60,7 +60,8 @@ ex:CustomerTable
 
 ex:InvoiceTable
     rr:logicalTable [ rr:tableName "Invoice" ] ;
-    rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ; rr:class ex:Invoice ] .
+    rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ; rr:class ex:Invoice ] ;
+    rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
 EOF
 cat > query.ttl <<'EOF'
 @prefix ex: <http://example.com/shop/> .

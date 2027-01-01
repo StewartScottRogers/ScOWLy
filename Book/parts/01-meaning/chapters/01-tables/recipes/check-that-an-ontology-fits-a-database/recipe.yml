@@ -63,7 +63,8 @@ fixtures:
 
     ex:InvoiceTable
         rr:logicalTable [ rr:tableName "Invoice" ] ;
-        rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ; rr:class ex:Invoice ] .
+        rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ; rr:class ex:Invoice ] ;
+        rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
   query.ttl: |
     @prefix ex: <http://example.com/shop/> .
     @prefix rr: <http://www.w3.org/ns/r2rml#> .
@@ -95,7 +96,8 @@ cases:
       stdout: |
         Missing: customer, column ShopID
         Missing: Invoice, column InvoiceID
-        1 of 3 linked columns are in the database.
+        Missing: Invoice, column Total
+        1 of 4 linked columns are in the database.
 
   - id: one-way
     claim: A column that the database has and no file names, such as Phone, is not reported.

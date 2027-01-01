@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Somebody has to write the ontology files first. Without them, this is the wrong recipe: `scowl` does not work out a meaning from the tables. The two files above are a small example.
+Somebody has to write the ontology files first. Without them, this is the wrong recipe: `scowl` does not work out a meaning from the tables. <<draft-an-ontology-from-a-database>> gives a first file, with names but no meanings. The two files above are a small example.
 
 The answer is the meaning, not the columns: a customer is a person or a store. Then come the table that holds customers, and what a customer has. Here that is a buyer, which is a `Party`.
 
