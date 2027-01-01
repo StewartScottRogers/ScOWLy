@@ -50,3 +50,11 @@ After the verdict, the writer made the two changes that the open minor findings 
 2026-12-31, by the writer, not reviewed separately. `explain` no longer warns about `?stroe`, so the cases `wrong-question` and `explain-warns` and the paragraph on `explain` now use `?stor`. All cases pass on Windows with SQLite.
 
 2026-12-31, review of the move (separate reviewer): accept. Minor finding fixed: the case `explain-warns` did not check that the warnings name each other, and the paragraph on `explain` was reworded.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+The sentence on a column in brackets agrees with the output of `describe`. No findings.

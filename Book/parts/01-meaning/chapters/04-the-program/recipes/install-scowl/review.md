@@ -39,3 +39,11 @@ Not tried: Linux, macOS, the downloads, a real change of `PATH`, a first install
 ## Move to ScOWL 0.4.0-preview.6
 
 2026-12-31, by the writer, not reviewed separately. Only the version numbers changed, in the text and the cases. Verified on Windows.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+Only the version numbers. GitHub still marks 0.3.0 as the latest release, as the text says. No findings.

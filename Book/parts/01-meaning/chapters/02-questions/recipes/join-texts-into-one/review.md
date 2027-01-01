@@ -23,3 +23,11 @@ By a separate agent, which did not write the recipe, 2026-12-28, against ScOWL a
 4. Minor, item 5: an empty text is not a missing one. A first name `''` gives " Zed", with the space in front, and an empty town gives "Eve in ". To satisfy, add: "An empty text is not missing: the result is there, with nothing in that place." Add a case, or say that it was tried by hand.
 
 Not tried: Linux, macOS, PostgreSQL and SQL Server.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+The refusal of a `FILTER` on a name from `SELECT` has the case `filter-after-select`. No findings.

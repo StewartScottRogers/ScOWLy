@@ -61,3 +61,11 @@ Not tried: Linux, macOS, a PostgreSQL or SQL Server that answers, a database tha
 ## Move to ScOWL 0.4.0-preview.5
 
 2026-12-31, by the writer, not reviewed separately. An ontology folder that is not there now gives "There is no file or folder called nowhere." The case `no-files` expects it; the prose did not quote the old message. All cases pass on Windows with SQLite.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept, with minor findings, fixed by the reviewer
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+1. Moderate, item 5: "Exit code 1 has two meanings" and "its name is in `StandardOutput` if a column is missing" left out the columns of texts that `check` now reports. Fixed in the text, in the message of `start.cs` ("The database does not fit:") and with the case `texts`.

@@ -19,3 +19,11 @@ By ScOWLy Reviewer, which did not write the recipe, 2026-12-31, against ScOWL 0.
 2. Fixed. Item 4: "No tool takes them" had no case here.
 
 Not tried: Linux, macOS. The programs and expected outputs were read for platform differences and none was found. build.py was not run, so the generated Solution block, run.sh and run.ps1 were not seen.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+Only the warning's new words, in a case. No findings.

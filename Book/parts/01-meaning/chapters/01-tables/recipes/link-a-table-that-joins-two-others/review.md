@@ -26,3 +26,11 @@ One minor finding is open:
 Tried by hand: the class `ex:Product` in the question as well, both suppliers of one product, a count for each product (Bicycle 1, Helmet 2, Lamp 0), a pair without a supplier and a pair whose supplier does not exist (neither adds a line to the Solution's answer), and a products' template that differs (no answers, exit code 0, as the page says for the suppliers').
 
 Not tried: Linux, macOS, PostgreSQL, SQL Server.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+The new paragraphs on `rdfs:domain` have the cases `describe`, `the-table`, `the-table-without-domain` and `counted-once`. No findings.

@@ -204,6 +204,15 @@ cases:
       exit: 0
       stdout: ""
 
+  - id: cast-of-words
+    claim: >-
+      SQLite's CAST makes 0 of a text that has no number at its start.
+    run: sqlite3 shop.db "SELECT CAST('about 40' AS INTEGER)"
+    expect:
+      exit: 0
+      stdout: |
+        0
+
   - id: view-right
     claim: >-
       Linked to the view, each total is in its size.

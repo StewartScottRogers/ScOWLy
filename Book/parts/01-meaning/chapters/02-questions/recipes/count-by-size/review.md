@@ -41,3 +41,11 @@ Checked and right, each change made to the letter in `sizes.rq`:
 Things to know, and no findings: the line "unknown" says 0 in `sold`, although nothing was added. With ten sizes or more, a name that begins with 10 comes before 2.
 
 Not tried: Linux, macOS, PostgreSQL and SQL Server.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept, with minor findings, fixed by the reviewer
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+1. Minor, item 4, fixed: "`CAST` makes 0 of a text that has no number at its start" had no case. The case `cast-of-words` is added.

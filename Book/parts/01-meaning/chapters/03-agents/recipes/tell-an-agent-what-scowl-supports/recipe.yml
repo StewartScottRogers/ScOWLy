@@ -120,9 +120,9 @@ cases:
 
   - id: exists-and-paths
     claim: >-
-      FILTER EXISTS and a path with / are answered, so no rule forbids them.
+      FILTER EXISTS and paths with /, ^ and | are answered, so no rule forbids them.
     program: call.cs
-    args: ["ask", "SELECT ?n WHERE { ?s <http://example.com/shop/name> ?n FILTER EXISTS { ?o <http://example.com/shop/placedBy>/<http://example.com/shop/name> ?n } } ORDER BY ?n"]
+    args: ["ask", "SELECT DISTINCT ?n WHERE { ?s <http://example.com/shop/name>|<http://example.com/shop/name> ?n FILTER EXISTS { ?s ^<http://example.com/shop/placedBy>/<http://example.com/shop/total> ?t } } ORDER BY ?n"]
     expect:
       exit: 0
       stdout: |

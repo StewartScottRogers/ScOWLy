@@ -35,7 +35,7 @@ The program stands in for the agent, with no AI model. For each rule about a for
 
 It ends with exit code 1 if that is not so; tried by hand, with a question that is allowed. Run it again when you get a new `scowl-mcp`. A new version may support more, and a rule that is not needed only makes the questions longer.
 
-The program does not read `agent-rules.md`. When you change a rule, change its two questions as well. It does not compare the answers either. For what each form means, see <<add-up-by-meaning>>, <<count-by-size>> and <<sort-the-answers>>.
+The program does not read `agent-rules.md`. When you change a rule, change its two questions as well. It does not compare the answers either. For what each form means, see <<add-up-by-meaning>>, <<count-by-size>>, <<sort-the-answers>> and <<ask-about-a-table-that-points-to-itself>>.
 
 A `SELECT` inside a question has no other form, so the agent must ask two questions. If yours needs that often, make a view in the database; see <<use-a-database-view-where-an-ontology-file-stops>>.
 

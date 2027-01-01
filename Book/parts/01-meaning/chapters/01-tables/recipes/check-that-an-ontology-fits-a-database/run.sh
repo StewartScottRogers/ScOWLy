@@ -63,6 +63,16 @@ ex:InvoiceTable
     rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ; rr:class ex:Invoice ] ;
     rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
 EOF
+cat > texts.ttl <<'EOF'
+@prefix ex:  <http://example.com/shop/> .
+@prefix rr:  <http://www.w3.org/ns/r2rml#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:PhoneTable
+    rr:logicalTable [ rr:tableName "Customer" ] ;
+    rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustomerID}" ] ;
+    rr:predicateObjectMap [ rr:predicate ex:phone ; rr:objectMap [ rr:column "Phone" ; rr:datatype xsd:integer ] ] .
+EOF
 cat > query.ttl <<'EOF'
 @prefix ex: <http://example.com/shop/> .
 @prefix rr: <http://www.w3.org/ns/r2rml#> .

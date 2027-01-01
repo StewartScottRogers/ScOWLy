@@ -138,6 +138,28 @@ cases:
       stdout: |
         0 of 0 linked columns are in the database.
 
+  - id: texts
+    claim: >-
+      If the files call a column of texts numbers, the program does not start, and names the column.
+    fixtures:
+      texts/tables.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:StoreTable
+            rr:logicalTable [ rr:tableName "Store" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ; rr:datatype xsd:integer ] ] .
+    program: start.cs
+    args: ["shop.db", "texts"]
+    expect:
+      exit: 1
+      stdout: |
+        Not started. The database does not fit:
+        Texts, not numbers: Store, column Name. A question cannot compare, sort or calculate with it.
+        2 of 2 linked columns are in the database.
+
   - id: rename
     claim: >-
       For the next claim, somebody renames a column.
@@ -154,6 +176,6 @@ cases:
     expect:
       exit: 1
       stdout: |
-        Not started. The database has changed:
+        Not started. The database does not fit:
         Missing: Orders, column Total
         4 of 5 linked columns are in the database.

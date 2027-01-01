@@ -146,6 +146,13 @@ cases:
       exit: 0
       stderr-matches: '\A(?!.*is mentioned)scowl explain: warning: MINUS shares no variable'
 
+  - id: too-short-exists
+    claim: The same ?sto inside EXISTS, with nothing in common with the rest, gets a warning about EXISTS, and none about the name.
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store <http://example.com/shop/name> ?name FILTER EXISTS { ?order <http://example.com/shop/placedBy> ?sto } }"
+    expect:
+      exit: 0
+      stderr-matches: '\A(?!.*is mentioned)scowl explain: warning: EXISTS shares no variable'
+
   - id: digits
     claim: >-
       Names that differ only in digits are not compared. With ?store1 for ?store, in a pattern that is in neither MINUS nor NOT EXISTS, there is no warning.

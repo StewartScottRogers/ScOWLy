@@ -36,3 +36,11 @@ Checked in the downloaded database with SQL, without `scowl`: the three artists 
 For another repository: the README of ScOWL-Wisdom's Chinook ontology says 977 tracks have no composer. This database has 978. The recipe is right for the file it downloads.
 
 Not tried: Linux, macOS, PostgreSQL, SQL Server, and a computer without a network.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+The sentence on more than one table for a class agrees with the cases `list` and `track`. No findings.

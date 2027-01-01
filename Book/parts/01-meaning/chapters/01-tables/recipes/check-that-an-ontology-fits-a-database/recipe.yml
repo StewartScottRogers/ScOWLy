@@ -65,6 +65,15 @@ fixtures:
         rr:logicalTable [ rr:tableName "Invoice" ] ;
         rr:subjectMap [ rr:template "http://example.com/shop/invoice/{InvoiceID}" ; rr:class ex:Invoice ] ;
         rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column "Total" ] ] .
+  texts.ttl: |
+    @prefix ex:  <http://example.com/shop/> .
+    @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+    @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+    ex:PhoneTable
+        rr:logicalTable [ rr:tableName "Customer" ] ;
+        rr:subjectMap [ rr:template "http://example.com/shop/customer/{CustomerID}" ] ;
+        rr:predicateObjectMap [ rr:predicate ex:phone ; rr:objectMap [ rr:column "Phone" ; rr:datatype xsd:integer ] ] .
   query.ttl: |
     @prefix ex: <http://example.com/shop/> .
     @prefix rr: <http://www.w3.org/ns/r2rml#> .
@@ -98,6 +107,15 @@ cases:
         Missing: Invoice, column InvoiceID
         Missing: Invoice, column Total
         1 of 4 linked columns are in the database.
+
+  - id: texts
+    claim: A column of texts that the files call numbers gets a line, and the exit code is 1.
+    run: scowl check --ontology texts.ttl --database sqlite --connection shop.db
+    expect:
+      exit: 1
+      stdout: |
+        Texts, not numbers: Customer, column Phone. A question cannot compare, sort or calculate with it.
+        2 of 2 linked columns are in the database.
 
   - id: one-way
     claim: A column that the database has and no file names, such as Phone, is not reported.

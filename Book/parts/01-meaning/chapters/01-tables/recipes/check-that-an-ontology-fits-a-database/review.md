@@ -38,3 +38,11 @@ Sent back, with 7 of 7 cases passing.
 6. The kind of database must be in small letters. Fixed, with the case `kind-capitals`.
 
 After the verdict, the writer moved the pointer to `ask-what-a-table-means` to the end of its paragraph, as the minor finding asks. Nothing else changed.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept, with minor findings, fixed by the reviewer
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+1. Moderate, item 5: the recipe was not changed for preview.8, in which `check` also reports a column of texts that the files call numbers, with exit code 1. Fixed, with the case `texts`.

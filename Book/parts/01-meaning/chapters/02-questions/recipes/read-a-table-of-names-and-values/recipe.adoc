@@ -31,7 +31,9 @@ Every value in such a table is a text, also the weight. So `?weight > 9` compare
 
 Give the numbers a column of numbers. The first commands make a view, `Weight`, with `CAST(FactValue AS REAL)`, and `numbers.ttl` links its column as `ex:numberValue`, with `rr:datatype xsd:decimal`. Ask for that one, add `--ontology numbers.ttl`, and `FILTER(?weight > 9)` compares numbers.
 
-SQLite's `CAST` takes the number at the start of a text, and 0 if there is none. So a weight of `heavy` is below 9, and no message says so. A view that takes only digits and points leaves the word out. It does not catch every slip, such as two points. This was not tried on other databases.
+SQLite's `CAST` takes the number at the start of a text, and 0 if there is none. So a weight of `heavy` is below 9, and no message says so.
+
+A view that takes only digits and points leaves the word out. It does not catch every slip, such as two points, as tried by hand. None of this was tried on other databases.
 
 The names are texts too, and nobody checks them. `Colour` and `colour` are two facts. To see which names there are, and how often, group by the name.
 

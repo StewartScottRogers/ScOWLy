@@ -39,7 +39,7 @@ Letters with an accent are after Z here, so `Éclair` comes after `corner Cycles
 
 Numbers that the database holds as text are sorted as texts, so 10 comes before 9. To say `rr:datatype xsd:integer` in the link is not enough: `scowl` then refuses to sort the column, with exit code 1, and names it.
 
-Make the column a number, or make a view with `CAST(Code AS INTEGER)` and link to that, with the datatype. SQLite's `CAST` cuts off fractions, and makes 0 of a code that starts with a letter. Both were tried by hand.
+Make the column a number, or make a view with `CAST(Code AS INTEGER)` and link to that, with the datatype. SQLite's `CAST` to `INTEGER` cuts off fractions, and makes 0 of a code that starts with a letter. For fractions, use `CAST(Code AS REAL)` and `xsd:decimal`. All three were tried by hand.
 
 Dates held as text sort in the right order when each has the year first, and two digits for the month and for the day. `2026-9-1` comes after `2026-10-01`; see <<ask-about-dates>>.
 

@@ -21,3 +21,11 @@ accept, with minor findings, fixed in this folder.
 * `film_category` adds `sk:inCategory` to the film and makes no class.
 * `Actor`, `Customer` and `StaffMember` are each a kind of `sk:Person`, which has no table.
 * Questions are `.rq` files with `.csv` answers; the answers are not taken from `scowl`.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+Only the list that `describe` gives, which now names more tables. The prose stays true. No findings.

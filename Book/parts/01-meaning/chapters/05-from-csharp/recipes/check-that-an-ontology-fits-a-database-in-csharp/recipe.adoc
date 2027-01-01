@@ -21,9 +21,9 @@ The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself.
 
 `ScOWLClients.CreateDefault()` makes a client, and `RunAsync` takes what you would type after `scowl`. `check` compares the columns that the ontology files name with those in the database. The files name them in the RDB to RDF Mapping Language (R2RML); see <<r2rml>>. RDB is a relational database, and RDF the Resource Description Framework.
 
-A `ScOWLResult` has three parts, and `check` needs all of them. Exit code 0 means that every column is there. Exit code 1 has two meanings, and the program tells them apart by where the text is.
+A `ScOWLResult` has three parts, and `check` needs all of them. Exit code 0 means that nothing was found wrong. Exit code 1 says that the files do not fit, or that the check could not be made. The program tells these apart by where the text is.
 
-If a column is missing, its name is in `StandardOutput`. If the check could not be made, the message is in `StandardError`. The database cannot be opened, or an ontology file is missing or broken.
+If a column is missing, or holds texts where the files say numbers, its name is in `StandardOutput`. If the check could not be made, the message is in `StandardError`. The database cannot be opened, or an ontology file is missing or broken.
 
 The difference matters. A missing column needs somebody to change the files. On PostgreSQL, a table that the login may not read is reported as missing too; see <<connect-to-postgresql>>.
 
@@ -31,9 +31,9 @@ A database that cannot be reached may be back in a minute, so there it can be ri
 
 Files that link no table have nothing missing, and `check` ends with exit code 0. The program looks for `0 of 0`, and does not start.
 
-This program ends with exit code 1 if a column is missing, and with 2 if the check could not be made or the files link no table. That is its own choice, and not one of ScOWL{apos}s.
+This program ends with exit code 1 if the files do not fit, and with 2 if the check could not be made or the files link no table. That is its own choice, and not one of ScOWL{apos}s.
 
-The check looks at tables and columns, and not at what is in them. An empty table passes. It also says nothing about a link with a wrong template; see <<ask-about-a-table-that-points-to-itself>>.
+The check looks at tables, columns and the types of columns, and not at the rows. An empty table passes. It also says nothing about a link with a wrong template; see <<ask-about-a-table-that-points-to-itself>>.
 
 For your own data, change the options in the program, and put your own files in the folder `ontology`. The same check fits in an automatic test, against a copy of the database.
 

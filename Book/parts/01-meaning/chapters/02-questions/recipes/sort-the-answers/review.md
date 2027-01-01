@@ -50,3 +50,11 @@ Checked and right:
 Things to know, and no findings: with `SELECT DISTINCT ?name`, sorting by `?key` is refused, and the message says why. With `?key` in `SELECT` too, it works.
 
 Not tried: Linux, macOS, PostgreSQL and SQL Server.
+
+## Move to ScOWL 0.4.0-preview.8
+
+Verdict: accept, with minor findings, fixed by the reviewer
+
+By the ScOWLy Reviewer, which did not write the change, 2027-01-01, against ScOWL 0.4.0-preview.8 on Windows, with SQLite: all cases pass. Linux and macOS were not tried.
+
+1. Moderate, item 5, fixed: the advice for numbers with fractions (`xsd:decimal`) was lost with `+ 0`. The Discussion now says `CAST(Code AS REAL)` and `xsd:decimal`, tried by hand.
