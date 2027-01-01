@@ -13,11 +13,11 @@ references: [sparql11, sparql-json, sqlite-cli]
 
 fixtures:
   shop.sql: |
-    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT, Employees INTEGER, Discount NUMERIC, Distance REAL, IsOpen BOOLEAN, OpenedAt TIMESTAMP, LeaseEnds DATE);
+    CREATE TABLE IF NOT EXISTS Store (StoreID INTEGER PRIMARY KEY, Name TEXT, Phone TEXT, Employees INTEGER, Discount NUMERIC, Distance REAL, IsOpen BOOLEAN, OpenedAt TIMESTAMP, LeaseEnds DATE, HasParking INTEGER);
     INSERT OR IGNORE INTO Store VALUES
-      (1, 'Hill Bikes', '555-0101', 12, 7.5, 3.2, 1, '2019-04-01 09:00:00', '2029-03-31'),
-      (2, 'Lake Cycles', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-      (3, 'Town Wheels', '', 7, 0, 0.00005, 0, '2021-10-15 10:30:00', '2026-12-31');
+      (1, 'Hill Bikes', '555-0101', 12, 7.5, 3.2, 1, '2019-04-01 09:00:00', '2029-03-31', 1),
+      (2, 'Lake Cycles', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+      (3, 'Town Wheels', '', 7, 0, 0.00005, 0, '2021-10-15 10:30:00', '2026-12-31', 0);
   ontology/meaning.ttl: |
     @prefix ex:   <http://example.com/shop/> .
     @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -120,31 +120,43 @@ cases:
 
   - id: yes-or-no-as-number
     claim: >-
-      A column of whole numbers that the ontology files call xsd:boolean arrives as 1 or 0, and is still read as yes or no.
+      A column of whole numbers that the ontology files call xsd:boolean is read as yes or no.
     fixtures:
       ontology/visits.ttl: |
         @prefix ex: <http://example.com/shop/> .
         @prefix rr: <http://www.w3.org/ns/r2rml#> .
         @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-        ex:StoreVisits
+        ex:StoreParking
             rr:logicalTable [ rr:tableName "Store" ] ;
             rr:subjectMap [ rr:template "http://example.com/shop/store/{StoreID}" ] ;
-            rr:predicateObjectMap [ rr:predicate ex:hasFirstNumber ; rr:objectMap [ rr:column "StoreID" ; rr:datatype xsd:boolean ] ] .
+            rr:predicateObjectMap [ rr:predicate ex:hasParking ; rr:objectMap [ rr:column "HasParking" ; rr:datatype xsd:boolean ] ] .
       visits.rq: |
         PREFIX ex: <http://example.com/shop/>
-        SELECT ?name ?first WHERE {
-          ?store ex:name ?name ; ex:hasFirstNumber ?first FILTER(?name = 'Hill Bikes')
-        }
+        SELECT ?name ?parking WHERE {
+          ?store ex:name ?name ; ex:hasParking ?parking
+        } ORDER BY ?name
     program: answers.cs
     args: ["visits.rq"]
     expect:
       exit: 0
       stdout: |
         name: "Hill Bikes" (String)
-        first: True (Boolean)
+        parking: True (Boolean)
 
-        Answers: 1
+        name: "Town Wheels" (String)
+        parking: False (Boolean)
+
+        Answers: 2
+
+  - id: arrives-as-number
+    claim: >-
+      In the JSON, those values arrive as 1 and 0, with the datatype xsd:boolean.
+    program: raw.cs
+    args: ["visits.rq"]
+    expect:
+      exit: 0
+      stdout-matches: '"Hill Bikes".*?"value"\s*:\s*"1"\s*,\s*"datatype"\s*:\s*"[^"]*#boolean".*"Town Wheels".*?"value"\s*:\s*"0"\s*,\s*"datatype"\s*:\s*"[^"]*#boolean"'
 
   - id: no-answers
     claim: >-
