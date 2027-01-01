@@ -80,7 +80,22 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "scowl ask:"
+      stderr-contains: "is not a calculation"
+
+  - id: two-averages
+    claim: >-
+      HAVING with AVG on both sides is refused too, because it compares with a value only.
+    fixtures:
+      two-averages.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?name WHERE {
+          ?product ex:name ?name ; ex:price ?price . ?any ex:price ?each
+        } GROUP BY ?product ?name ?price HAVING (AVG(?price) > AVG(?each))
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file two-averages.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "supports only a value here"
 
   - id: own-kind
     claim: >-
@@ -177,7 +192,7 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "scowl ask:"
+      stderr-contains: "values that the ontology files call numbers"
 
   - id: offers
     claim: >-
@@ -256,6 +271,29 @@ cases:
       exit: 0
       stdout: |
         name
+        C
+        E
+
+  - id: cents-double
+    claim: >-
+      With xsd:double, the one that costs exactly the average comes out above it.
+    fixtures:
+      double.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:TyreTable
+            rr:logicalTable [ rr:tableName "Tyre" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/tyre/{TyreID}" ; rr:class ex:Product ] ;
+            rr:predicateObjectMap [ rr:predicate ex:name ; rr:objectMap [ rr:column "Name" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:double ] ] .
+    run: scowl ask --ontology double.ttl --database sqlite --connection shop.db --query-file tyres.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        A
         C
         E
 

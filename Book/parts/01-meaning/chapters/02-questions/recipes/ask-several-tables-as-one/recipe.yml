@@ -183,3 +183,47 @@ cases:
           Anyone who buys from us.
           In the database: Person, Store
           Kinds of it: Person, Store
+
+  - id: union
+    claim: >-
+      UNION gives the same names without meaning.ttl, when the question names both classes and both properties.
+    run: scowl ask --ontology ontology/tables.ttl --database sqlite --connection shop.db --query "SELECT ?name WHERE { { ?customer a <http://example.com/shop/Store> ; <http://example.com/shop/storeName> ?name } UNION { ?customer a <http://example.com/shop/Person> ; <http://example.com/shop/fullName> ?name } } ORDER BY ?name"
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Ann Lee
+        Bo Park
+        Hill Bikes
+        Lake Cycles
+
+  - id: nameless
+    claim: >-
+      For the next claims, there is one more person, without a name.
+    run: sqlite3 shop.db "INSERT INTO Person VALUES (3, NULL)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: nameless-counted
+    claim: >-
+      That person is a customer, and the count is 5.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT (COUNT(?customer) AS ?customers) WHERE { ?customer a <http://example.com/shop/Customer> }"
+    expect:
+      exit: 0
+      stdout: |
+        customers
+        5
+
+  - id: nameless-left-out
+    claim: >-
+      The question of the solution leaves that person out.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file customers.rq
+    expect:
+      exit: 0
+      stdout: |
+        customer,name
+        http://example.com/shop/person/1,Ann Lee
+        http://example.com/shop/person/2,Bo Park
+        http://example.com/shop/store/1,Hill Bikes
+        http://example.com/shop/store/2,Lake Cycles

@@ -35,7 +35,7 @@ For the stores that bought in January and not in February, ask for an order in t
 
 The days here are texts with the year first, and the totals are numbers. In `tables.ttl`, `rr:datatype` tells `scowl` that a total is a number, and the minus needs that.
 
-Write `xsd:decimal` there, for whole numbers too. With `xsd:integer`, the fractions are cut off in `?change` and not in the two sums, and no message says so.
+Write `xsd:decimal` there, for whole numbers too. With `xsd:integer`, the fractions are cut off where `?change` is calculated, in the January part, and not in the two sums. No message says so.
 
 SQLite keeps fractions as approximations, so a difference of 0 can show as a very small number. That was tried by hand.
 

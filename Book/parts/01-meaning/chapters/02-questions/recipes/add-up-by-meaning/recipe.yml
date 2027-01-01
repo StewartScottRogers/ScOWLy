@@ -322,3 +322,54 @@ cases:
       stdout: |
         sum
         0
+
+  - id: comma-text
+    claim: >-
+      SQLite takes the number at the start of a text: 1,200 is counted as 1.
+    fixtures:
+      notes.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:NoteTable
+            rr:logicalTable [ rr:tableName "Note" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/note/{NoteID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:amount ; rr:objectMap [ rr:column "Amount" ] ] .
+      notes.sql: |
+        CREATE TABLE IF NOT EXISTS Note (NoteID INTEGER PRIMARY KEY, Amount TEXT);
+        INSERT OR IGNORE INTO Note VALUES (1, '1,200');
+    run: sqlite3 shop.db ".read notes.sql"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: comma-sum
+    claim: >-
+      The sum of that one text is 1.
+    run: scowl ask --ontology notes.ttl --database sqlite --connection shop.db --query "SELECT (SUM(?amount) AS ?sum) WHERE { ?note <http://example.com/shop/amount> ?amount }"
+    expect:
+      exit: 0
+      stdout: |
+        sum
+        1
+
+  - id: storeless-order
+    claim: >-
+      For the next claim, there is one more order, of 1000, without a store.
+    run: sqlite3 shop.db "INSERT INTO Orders VALUES (17, NULL, 1000)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: in-no-store
+    claim: >-
+      It is in no store's sum.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file store-totals.rq
+    expect:
+      exit: 0
+      stdout: |
+        name,sum
+        Hill Bikes,330
+        Lake Cycles,200
+        Hill Bikes,60
+        Town Wheels,0

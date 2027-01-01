@@ -212,6 +212,26 @@ cases:
       exit: 0
       stdout-matches: "shop/order/17"
 
+  - id: timestamp-table
+    claim: >-
+      For the next claim, a third database has the same order in a TIMESTAMP column.
+    fixtures:
+      stamps.sql: |
+        CREATE TABLE IF NOT EXISTS Orders (OrderID INTEGER PRIMARY KEY, PlacedAt TIMESTAMP);
+        INSERT OR IGNORE INTO Orders VALUES (18, '2026-02-01 01:00:00+02:00');
+    run: sqlite3 stamps.db ".read stamps.sql"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: timestamp-moment
+    claim: >-
+      A TIMESTAMP column is compared as a moment too.
+    run: scowl ask --ontology ontology --database sqlite --connection stamps.db --query-file january.rq
+    expect:
+      exit: 0
+      stdout-matches: "shop/order/18"
+
   - id: now
     claim: >-
       So is NOW, the moment of the question.

@@ -6,7 +6,7 @@ title: Counting by Size
 protocols: [ask]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
-exit-codes: [0, 1]
+exit-codes: [0]
 references: [sparql11, sqlite-cli]
 
 fixtures:
