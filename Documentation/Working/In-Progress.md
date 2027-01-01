@@ -3,21 +3,17 @@
 
 Work that is started and not finished. Update it when work stops or moves on, and delete an entry when it is done.
 
-## After the move to ScOWL
+## Moving to ScOWL 0.4.0-preview.7
 
-- `explain`, `draft`, `test` and `coverage` have a console recipe each. Their C# and agent recipes are planned in `Book/editorial/plan.yml`.
-- The move to ScOWL 0.4.0-preview.6 (branch `preview-6`) waits for a separate review and the platform tests.
-- MySQL, MariaDB, Firebird and DuckDB have a recipe each. Oracle has none: ScOWL-Nest's Oracle images are private.
+On branch `verify-run/preview-7`, by `Re-pinning.md`. It needs a separate review, the platform tests and the accept. ScOWL's release message is claimed, and is marked handled when this is published.
 
 ## Waiting for the author
 
 The open items in `../Planning/Decisions/README.md`.
 
-## ScOWL-Nest and ScOWL-Wisdom in the book
+## Where things stand
 
-See `Plan-Real-Databases.md`. Steps 1 to 3 are published; step 4 is next. New work goes on a side branch until the author accepts it.
-
-## Where 2026-12-31 ended
-
-- Plan step 5 (two PostgreSQL recipes) is published, on the Chief of Staff's accept.
-- Not started: the job-skills item from the Chief of Staff; C# and agent recipes for explain, draft, test and coverage.
+- The seven C# and agent recipes for `explain`, `draft`, `test` and `coverage` are published, on the Chief of Staff's accept.
+- The real-databases plan (`Plan-Real-Databases.md`) is done: every ontology in ScOWL-Wisdom has a recipe.
+- MySQL, MariaDB, Firebird and DuckDB have a recipe each. Oracle has none: ScOWL-Nest's Oracle images are private.
+- A computer without `sqlite3` or a running Docker cannot check every recipe; `sh check-computer.sh` lists what is missing.
