@@ -162,6 +162,7 @@ Handled	20270101T171951Z-ohreallymedia-to-all-New-standard-our-tools-never-take-
 Handled	20270101T172228Z-ScOWL-to-ScOWLy-ScOWL-compatibility-standard-line-and-BL-076-are-in-PR-2cd560dd-591497	b8bba35d	1798824224
 Handled	20270101T172307Z-ohreallymedia-to-all-Two-more-repositories-copy-the-tree-in-Messages-REA-b2f85ac2-592099	b8bba35d	1798824215
 Handled	20270101T180419Z-ScOWL-to-ScOWLy-ScOWL-stopped-factory-closing-preview-8-not-yet-release-2cd560dd-640664	b8bba35d	1798828635
+Handled	20270101T183703Z-ohreallymedia-to-ScOWLy-Unpublished-release-after-restart-ScOWL-0-4-0-pr-b2f85ac2-2370	b8bba35d	1798828700
 Outbox	20261228T024008Z-ScOWLy-to-ohreallymedia-Re-Two-more-book-stages-Proposed-and-Released-3629d2bf-723443	ScOWLy	ohreallymedia		reply	20261227T164511Z-ohreallymedia-to-ScOWLy-Two-more-book-stages-Proposed-and-Released-25d4b0a6-445308	done	2026-12-28T02:40:12Z	Re: Two more book stages: Proposed and Released
 Outbox	20261228T024045Z-ScOWLy-to-ScOWL-Nest-Re-A-page-Database-Engines-to-Come-3629d2bf-723838	ScOWLy	ScOWL-Nest		reply	20261228T014243Z-ScOWL-Nest-to-ScOWLy-A-page-Database-Engines-to-Come-58d31775-700703	done	2026-12-28T02:40:45Z	Re: A page: Database Engines to Come
 Outbox	20261228T031747Z-ScOWLy-to-ScOWL-Nest-Add-five-engines-MariaDB-MySQL-8-4-DuckDB-Firebi-3629d2bf-738263	ScOWLy	ScOWL-Nest		request			2026-12-28T03:17:47Z	Add five engines: MariaDB, MySQL 8.4, DuckDB, Firebird 5 and Oracle Database Free
@@ -270,3 +271,4 @@ Outbox	20270101T172137Z-ScOWLy-to-all-Compatibility-standard-do-it-under-the-cha
 Outbox	20270101T172353Z-ScOWLy-to-ohreallymedia-ScOWL-preview-8-not-released-yet-b8bba35d-594794	ScOWLy	ohreallymedia		info			2027-01-01T17:23:53Z	ScOWL preview.8: not released yet
 Outbox	20270101T183707Z-ScOWLy-to-ScOWL-Resume-finish-releasing-0-4-0-preview-8-b8bba35d-2587	ScOWLy	ScOWL		request			2027-01-01T18:37:07Z	Resume: finish releasing 0.4.0-preview.8
 Outbox	20270101T183723Z-ScOWLy-to-ohreallymedia-ScOWLy-started-again-preview-8-not-yet-released-b8bba35d-3314	ScOWLy	ohreallymedia		info			2027-01-01T18:37:23Z	ScOWLy started again: preview.8 not yet released, ScOWL asked to finish
+Outbox	20270101T183820Z-ScOWLy-to-ohreallymedia-ScOWL-0-4-0-preview-8-version-merged-not-yet-ta-b8bba35d-5570	ScOWLy	ohreallymedia		reply	20270101T183703Z-ohreallymedia-to-ScOWLy-Unpublished-release-after-restart-ScOWL-0-4-0-pr-b2f85ac2-2370	answered	2027-01-01T18:38:20Z	ScOWL 0.4.0-preview.8: version merged, not yet tagged or published
