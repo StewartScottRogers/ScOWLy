@@ -39,7 +39,7 @@ The days here are texts with the year first, which sort in the right order; see 
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query` takes a question on the command line in place of `--query-file`; see <<ask-a-database-by-meaning>>.
 
-For the newest order of all, this is the wrong recipe. `ORDER BY DESC(?day) LIMIT 1` is enough.
+For the newest order of all, this is the wrong recipe. `ORDER BY DESC(?day) DESC(?number) LIMIT 1` is enough. Without `DESC(?number)`, nothing says which of two orders of the newest day you get.
 
 This recipe was run on SQLite only.
 

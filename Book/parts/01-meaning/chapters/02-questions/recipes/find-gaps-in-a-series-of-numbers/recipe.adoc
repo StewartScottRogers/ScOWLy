@@ -41,7 +41,7 @@ A number that is used twice is not reported. For those, see <<find-duplicates>>.
 
 A gap is a question and not yet a fault. A cancelled invoice can leave one, and so can a database that gives out a number and then does not use it.
 
-For days without orders, this is the wrong recipe, because `scowl` does not calculate with dates.
+For days without orders, this is the wrong recipe, because `scowl` does not calculate with dates. With dates for numbers, linked as `xsd:date`, `?number + 1` finds no next day, and the question reports a gap after every day but the last, with no message.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
 

@@ -80,6 +80,7 @@ cases:
       exit: 0
       stdout: |
         store,name
+      stderr-matches: '\A\Z'
 
   - id: in
     claim: >-
@@ -154,7 +155,7 @@ cases:
           ?order ex:placedBy ?store .
           ?line ex:partOf ?order ; ex:product ?product
           FILTER(?product IN ("Helmet", "Bell"))
-        } GROUP BY ?store ?name HAVING(?products = 2) ORDER BY ?name
+        } GROUP BY ?store ?name HAVING (COUNT(DISTINCT ?product) = 2) ORDER BY ?name
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file by-counting.rq
     expect:
       exit: 0
@@ -174,12 +175,13 @@ cases:
           ?order ex:placedBy ?store .
           ?line ex:partOf ?order ; ex:product ?product
           FILTER(?product IN ("Helmet", "Bell", "Lamp"))
-        } GROUP BY ?store ?name HAVING(?products = 2) ORDER BY ?name
+        } GROUP BY ?store ?name HAVING (COUNT(DISTINCT ?product) = 2) ORDER BY ?name
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file old-number.rq
     expect:
       exit: 0
       stdout: |
         store,name,products
+      stderr-matches: '\A\Z'
 
   - id: one-without-the-other
     claim: >-

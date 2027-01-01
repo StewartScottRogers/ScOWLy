@@ -233,7 +233,7 @@ cases:
   - id: having
     claim: >-
       HAVING keeps the groups whose sum is large enough.
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?store <http://example.com/shop/name> ?name } GROUP BY ?store ?name HAVING (?sum > 100) ORDER BY DESC(?sum)"
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total . ?store <http://example.com/shop/name> ?name } GROUP BY ?store ?name HAVING (SUM(?total) > 100) ORDER BY DESC(?sum)"
     expect:
       exit: 0
       stdout: |
@@ -267,8 +267,8 @@ cases:
 
   - id: having-low
     claim: >-
-      HAVING (?sum < 100) leaves out the store that has no orders, although its sum is printed as 0.
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total } } GROUP BY ?store ?name HAVING (?sum < 100)"
+      HAVING (SUM(?total) < 100) leaves out the store that has no orders, although its sum is printed as 0.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name (SUM(?total) AS ?sum) WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/total> ?total } } GROUP BY ?store ?name HAVING (SUM(?total) < 100)"
     expect:
       exit: 0
       stdout: |

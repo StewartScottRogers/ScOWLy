@@ -25,7 +25,7 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 `COUNT(DISTINCT ?order)` counts orders. An order with lamps on two lines would count twice without `DISTINCT`.
 
-A pair that is in one order says little. Put `HAVING(?orders >= 2)` before `ORDER BY` to leave those out. A product that is in nearly every order also makes many pairs, and that says little about the other product.
+A pair that is in one order says little. Put `HAVING (COUNT(DISTINCT ?order) >= 2)` before `ORDER BY` to leave those out. A product that is in nearly every order also makes many pairs, and that says little about the other product.
 
 For one product, write its name after the first `ex:product`, as in `ex:product "Lamp"`. Change the `FILTER` to `FILTER(?other != "Lamp")`, and take `?one` out of the other lines. The question then finds what goes with a lamp.
 

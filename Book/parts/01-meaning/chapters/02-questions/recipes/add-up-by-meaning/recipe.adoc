@@ -39,7 +39,7 @@ A missing value is left out. One order here has no total, so there are seven ord
 
 To leave out single orders before they are added, put `FILTER(?total > 100)` inside the braces of `OPTIONAL`. After them, it also leaves out every store with no such order.
 
-To keep only some of the groups, put `HAVING (?sum > 100)` after `GROUP BY`. Be careful with small sums: `HAVING (?sum < 100)` leaves out a store without orders, although its sum is printed as 0. `HAVING (COUNT(?order) = 0)` finds it.
+To keep only some of the groups, put `HAVING (SUM(?total) > 100)` after `GROUP BY`. Be careful with small sums: `HAVING (SUM(?total) < 100)` leaves out a store without orders, although its sum is printed as 0. `HAVING (COUNT(?order) = 0)` finds it.
 
 For the largest group only, sort with `ORDER BY DESC(?sum)` and add `LIMIT 1`.
 

@@ -6,7 +6,7 @@ title: Finding What Changed between Two Tables
 protocols: [ask]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
-exit-codes: [0]
+exit-codes: [0, 1, 2]
 references: [sparql11, sqlite-cli]
 
 fixtures:
@@ -75,6 +75,40 @@ cases:
         code,old,new,more
         helmet,60,65,5
 
+  - id: no-datatype
+    claim: >-
+      Without rr:datatype in the links, the calculation is refused with exit code 1.
+    fixtures:
+      plain.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+
+        ex:OldPriceTable
+            rr:logicalTable [ rr:tableName "OldPrice" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{Code}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:oldCode ; rr:objectMap [ rr:column "Code" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:oldPrice ; rr:objectMap [ rr:column "Price" ] ] .
+
+        ex:NewPriceTable
+            rr:logicalTable [ rr:tableName "NewPrice" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{Code}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:newCode ; rr:objectMap [ rr:column "Code" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:newPrice ; rr:objectMap [ rr:column "Price" ] ] .
+    run: scowl ask --ontology plain.ttl --database sqlite --connection shop.db --query-file up.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "calculate only with values"
+
+  - id: two-databases
+    claim: >-
+      One run asks one database. A second --connection ends with exit code 2.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --connection other.db --query-file changes.rq
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "--connection can be given only once"
+
   - id: other-addresses
     claim: >-
       If the two links make different addresses, no product is in both tables, and everything is gone or new.
@@ -128,6 +162,7 @@ cases:
         changed,helmet,60,65
         gone,lamp,25,
         new,pump,,30
+      stderr-matches: '\A\Z'
 
   - id: removed-one-question
     claim: >-
@@ -253,3 +288,63 @@ cases:
       stdout: |
         code,old,new,more
         bell,8.5,8.99,0.49
+
+  - id: text-prices
+    claim: >-
+      For the next claim, two tables hold a price as text, which rose from 60 to 100.
+    run: sqlite3 shop.db "CREATE TABLE OldTag (Code TEXT, Price TEXT); CREATE TABLE NewTag (Code TEXT, Price TEXT); INSERT INTO OldTag VALUES ('bell', '60'); INSERT INTO NewTag VALUES ('bell', '100')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: text-rise-missed
+    claim: >-
+      As text, 60 comes above 100, and the rise is not among the prices that went up.
+    fixtures:
+      tags.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:OldTagTable
+            rr:logicalTable [ rr:tableName "OldTag" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{Code}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:oldCode ; rr:objectMap [ rr:column "Code" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:oldPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .
+
+        ex:NewTagTable
+            rr:logicalTable [ rr:tableName "NewTag" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/product/{Code}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:newCode ; rr:objectMap [ rr:column "Code" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:newPrice ; rr:objectMap [ rr:column "Price" ; rr:datatype xsd:integer ] ] .
+    run: scowl ask --ontology tags.ttl --database sqlite --connection shop.db --query-file up.rq
+    expect:
+      exit: 0
+      stdout: |
+        code,old,new,more
+      stderr-matches: '\A\Z'
+
+  - id: other-writing
+    claim: >-
+      For the next claim, the new list writes Bell with a capital, and lock with a space after it.
+    run: sqlite3 shop.db "UPDATE NewPrice SET Code = 'Bell' WHERE Code = 'bell'; UPDATE NewPrice SET Code = 'lock ' WHERE Code = 'lock'"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: other-writing-apart
+    claim: >-
+      Each is then another product, and both ways of writing it are listed, as gone and as new.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file changes.rq
+    expect:
+      exit: 0
+      stdout: |
+        change,code,old,new
+        changed,helmet,60,65
+        gone,bell,,
+        gone,lamp,25,
+        gone,lock,55,
+        new,Bell,,10
+        new,horn,,
+        new,lock ,,
+        new,pump,,30
