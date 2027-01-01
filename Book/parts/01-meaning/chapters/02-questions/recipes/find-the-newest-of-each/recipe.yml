@@ -129,6 +129,7 @@ cases:
         Hill Bikes,2026-02-02,250
         Lake Cycles,2026-01-09,120
         Valley Cycles,2026-01-20,10
+      stderr-matches: '\A\Z'
 
   - id: largest-optional
     claim: >-
@@ -196,3 +197,46 @@ cases:
       stdout: |
         number
         14
+
+  - id: oldest-ties
+    claim: >-
+      With < and no comparison of the numbers, two orders of the same oldest day are both listed.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?day ?number WHERE { ?store <http://example.com/shop/name> ?name . ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/number> ?number ; <http://example.com/shop/placedOn> ?day FILTER NOT EXISTS { ?other <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/placedOn> ?otherDay FILTER(?otherDay < ?day) } } ORDER BY ?number"
+    expect:
+      exit: 0
+      stdout: |
+        name,day,number
+        Hill Bikes,2026-01-02,10
+        Lake Cycles,2026-01-09,12
+        Lake Cycles,2026-01-09,13
+        Valley Cycles,2026-01-05,15
+
+  - id: oldest-one-each
+    claim: >-
+      With < for the days and for the numbers, each store has one line.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?day ?number WHERE { ?store <http://example.com/shop/name> ?name . ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/number> ?number ; <http://example.com/shop/placedOn> ?day FILTER NOT EXISTS { ?other <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/placedOn> ?otherDay ; <http://example.com/shop/number> ?otherNumber FILTER(?otherDay < ?day || ?otherDay = ?day && ?otherNumber < ?number) } } ORDER BY ?number"
+    expect:
+      exit: 0
+      stdout: |
+        name,day,number
+        Hill Bikes,2026-01-02,10
+        Lake Cycles,2026-01-09,12
+        Valley Cycles,2026-01-05,15
+
+  - id: second-newest-order
+    claim: >-
+      For the next claim, a second order has the newest day of all.
+    run: sqlite3 shop.db "INSERT INTO Orders VALUES (17, 2, 5, '2026-02-02')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: newest-of-all-tie
+    claim: >-
+      With DESC(?number) after DESC(?day), LIMIT 1 gives the higher number of the two.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?day ?number WHERE { ?store <http://example.com/shop/name> ?name . ?order <http://example.com/shop/placedBy> ?store ; <http://example.com/shop/number> ?number ; <http://example.com/shop/placedOn> ?day } ORDER BY DESC(?day) DESC(?number) LIMIT 1"
+    expect:
+      exit: 0
+      stdout: |
+        name,day,number
+        Lake Cycles,2026-02-02,17

@@ -96,7 +96,7 @@ cases:
           ?line1 ex:partOf ?order ; ex:product ?one .
           ?line2 ex:partOf ?order ; ex:product ?other
           FILTER(?one < ?other)
-        } GROUP BY ?one ?other HAVING(?orders >= 2) ORDER BY DESC(?orders) ?one ?other
+        } GROUP BY ?one ?other HAVING (COUNT(DISTINCT ?order) >= 2) ORDER BY DESC(?orders) ?one ?other
     run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file at-least-two.rq
     expect:
       exit: 0

@@ -239,3 +239,19 @@ cases:
     expect:
       exit: 2
       stderr-contains: "unknown option '--format'"
+
+  - id: long-names
+    claim: >-
+      Two names of eight letters that differ in two of them are warned about.
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?abcdefgh <http://example.com/shop/name> ?name . ?order <http://example.com/shop/placedBy> ?abcdefXY }"
+    expect:
+      exit: 0
+      stderr-matches: '\?abcdefgh is mentioned only once, and there is also \?abcdefXY\.'
+
+  - id: short-names
+    claim: >-
+      Two names of four letters that differ in two of them are not.
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?abcd <http://example.com/shop/name> ?name . ?order <http://example.com/shop/placedBy> ?abXY }"
+    expect:
+      exit: 0
+      stderr-matches: '\A\Z'

@@ -6,7 +6,7 @@ title: Finding Bookings That Overlap
 protocols: [ask]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
-exit-codes: [0]
+exit-codes: [0, 1]
 references: [sparql11, sqlite-cli]
 
 fixtures:
@@ -129,6 +129,69 @@ cases:
       stdout: |
         room
         Blue
+
+  - id: each-with-itself
+    claim: >-
+      With no condition on the numbers, each booking overlaps itself.
+    fixtures:
+      self.rq: |
+        PREFIX ex: <http://example.com/rooms/>
+        SELECT ?room ?first ?second WHERE {
+          ?a ex:room ?room ; ex:number ?first ; ex:startsAt ?startA ; ex:endsAt ?endA .
+          ?b ex:room ?room ; ex:number ?second ; ex:startsAt ?startB ; ex:endsAt ?endB
+          FILTER(?startA < ?endB && ?startB < ?endA)
+        } ORDER BY ?room ?first ?second
+    run: scowl ask --ontology ontology --database sqlite --connection rooms.db --query-file self.rq
+    expect:
+      exit: 0
+      stdout: |
+        room,first,second
+        Blue,4,4
+        Blue,4,5
+        Blue,5,4
+        Blue,5,5
+        Red,1,1
+        Red,1,2
+        Red,2,1
+        Red,2,2
+        Red,3,3
+
+  - id: break-refused
+    claim: >-
+      The length of a break, one time less another, is refused with exit code 1.
+    fixtures:
+      break.rq: |
+        PREFIX ex: <http://example.com/rooms/>
+        SELECT (?startB - ?endA AS ?break) WHERE {
+          ?a ex:number 1 ; ex:endsAt ?endA .
+          ?b ex:number 3 ; ex:startsAt ?startB
+        }
+    run: scowl ask --ontology ontology --database sqlite --connection rooms.db --query-file break.rq
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "calculate only with values"
+
+  - id: break-empty
+    claim: >-
+      With links that call the times xsd:dateTime, the break is an empty place, and no message says so.
+    fixtures:
+      times.ttl: |
+        @prefix ex:  <http://example.com/rooms/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:BookingTable
+            rr:logicalTable [ rr:tableName "Booking" ] ;
+            rr:subjectMap [ rr:template "http://example.com/rooms/booking/{BookingID}" ] ;
+            rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "BookingID" ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:startsAt ; rr:objectMap [ rr:column "StartsAt" ; rr:datatype xsd:dateTime ] ] ;
+            rr:predicateObjectMap [ rr:predicate ex:endsAt ; rr:objectMap [ rr:column "EndsAt" ; rr:datatype xsd:dateTime ] ] .
+    run: scowl ask --ontology times.ttl --database sqlite --connection rooms.db --query-file break.rq
+    expect:
+      exit: 0
+      stdout: "break\n\n"
+      stderr-matches: '\A\Z'
 
   - id: open-booking
     claim: >-

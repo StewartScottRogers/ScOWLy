@@ -21,7 +21,9 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 `?a` and `?b` are two bookings with the same `?room`. The two conditions on the times are enough for every kind of overlap. Bookings 1 and 2 overlap partly, and booking 5 lies inside booking 4.
 
-Booking 3 starts at the moment that booking 2 ends, and that is no overlap. To find bookings with no time at all between them as well, write `+<=+` in place of `<` for the times. That does not find a break that is too short: `scowl` does not calculate with times.
+Booking 3 starts at the moment that booking 2 ends, and that is no overlap. To find bookings with no time at all between them as well, write `+<=+` in place of `<` for the times.
+
+That does not find a break that is too short, because `scowl` does not subtract one time from another. With the links here, `?startB - ?endA` is refused, with exit code 1. With `rr:datatype xsd:dateTime` in the links, it comes out empty, and no message says so.
 
 `?first < ?second` gives each pair once. With `!=` it comes twice, the second time turned round. With no such condition, each booking would overlap itself.
 

@@ -19,17 +19,19 @@ include::.generated/solution.adoc[]
 
 The first commands make a small SQLite database to try this on; see <<sqlite-cli>>. The question, `no-orders.rq`, is in SPARQL; see <<sparql11>>. It asks for every store and its name, and leaves out each store that an order was placed by.
 
-The question asks for the name too, so a store without a name is not in the answer. If yours can lack one, ask for `?store` as well, and put the name in `OPTIONAL`. That was tried by hand, with a store that has no name.
+The question asks for the name too, so a store without a name is not in the answer. If yours can lack one, ask for `?store` as well, and put the name in `OPTIONAL`.
 
 For your own data, use your ontology{apos}s address after `PREFIX ex:`, and its words for `Store`, `name` and `placedBy`.
 
-Use the same variable inside the braces and outside. `?store` ties the order to the store that is being looked at. Write `?shop` inside, and the condition is about any order of any store. No store is found, and no message says why.
+Use the same variable inside the braces and outside. `?store` ties the order to the store that is being looked at. Write `?shop` inside, and the condition is about any order of any store. No store is found, and `scowl ask` gives no message. `scowl explain` warns about it; see <<find-a-misspelled-variable-in-a-question>>.
 
 The same form finds a missing value. Lake Cycles has no phone number in the table, so it has no `phone`.
 
 An empty text is not a missing value. Town Wheels has an empty phone number, and `FILTER NOT EXISTS` passes it by. `ex:phone ''` finds it. For both kinds at once, put the phone in `OPTIONAL` and add `FILTER(!BOUND(?phone) || ?phone = '')`.
 
-A list with `OPTIONAL` around the phone keeps the stores without one, but does not show which kind is which: a missing number and an empty one look the same.
+A list with `OPTIONAL` around the phone keeps the stores without one, but does not show which kind is which: in the comma-separated values (CSV) that `scowl ask` prints, a missing number and an empty one look the same.
+
+With `--format json`, in JavaScript Object Notation (JSON), a missing number has no `phone` key, and an empty one has the value `""`.
 
 A condition inside the braces makes the question sharper. With `ex:total ?total FILTER(?total > 100)` there, it finds the stores with no order over 100. Lake Cycles has an order, a smaller one, and is found too.
 

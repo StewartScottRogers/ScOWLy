@@ -116,6 +116,7 @@ cases:
       stdout: |
         number,next
         1002,1004
+      stderr-matches: '\A\Z'
 
   - id: no-datatype
     claim: >-
@@ -133,7 +134,7 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "number"
+      stderr-contains: "calculate only with values"
 
   - id: number-twice
     claim: >-
@@ -153,6 +154,7 @@ cases:
         number,next
         1002,1004
         1004,1007
+      stderr-matches: '\A\Z'
 
   - id: short-once
     claim: >-
@@ -194,6 +196,7 @@ cases:
         number,next
         1000,1003
         1003,998
+      stderr-matches: '\A\Z'
 
   - id: text-view
     claim: >-
@@ -261,3 +264,79 @@ cases:
       stdout: |
         number,next
         1002,1004
+
+  - id: orders-numbered
+    claim: >-
+      For the next claims, there is an order with the number 1003.
+    run: sqlite3 shop.db "CREATE TABLE Orders (OrderID INTEGER PRIMARY KEY, Number INTEGER); INSERT INTO Orders VALUES (1, 1003)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: order-counted
+    claim: >-
+      Without a ex:Invoice, the number of the order counts as used, and the gap after 1002 is gone.
+    fixtures:
+      orders.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:OrderTable
+            rr:logicalTable [ rr:tableName "Orders" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/order/{OrderID}" ; rr:class ex:Order ] ;
+            rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "Number" ; rr:datatype xsd:integer ] ] .
+      any-number.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?number (MIN(?later) AS ?next) WHERE {
+          ?invoice ex:number ?number .
+          ?other ex:number ?later FILTER(?later > ?number)
+          FILTER NOT EXISTS { ?follower ex:number ?following FILTER(?following = ?number + 1) }
+        } GROUP BY ?number ORDER BY ?number
+    run: scowl ask --ontology ontology --ontology orders.ttl --database sqlite --connection shop.db --query-file any-number.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,next
+        1004,1007
+
+  - id: order-not-counted
+    claim: >-
+      With a ex:Invoice, the order does not count.
+    run: scowl ask --ontology ontology --ontology orders.ttl --database sqlite --connection shop.db --query-file gaps.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,next
+        1002,1004
+        1004,1007
+
+  - id: days
+    claim: >-
+      For the next claim, a table has three days, one after another.
+    run: sqlite3 shop.db "CREATE TABLE Day (PlacedOn TEXT); INSERT INTO Day VALUES ('2026-03-01'), ('2026-03-02'), ('2026-03-03')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: days-wrong
+    claim: >-
+      With days for numbers, each day but the last is given as the start of a gap, although none is missing, and no message says so.
+    fixtures:
+      days.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix rr:  <http://www.w3.org/ns/r2rml#> .
+        @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+        ex:InvoiceTable
+            rr:logicalTable [ rr:tableName "Day" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/day/{PlacedOn}" ; rr:class ex:Invoice ] ;
+            rr:predicateObjectMap [ rr:predicate ex:number ; rr:objectMap [ rr:column "PlacedOn" ; rr:datatype xsd:date ] ] .
+    run: scowl ask --ontology days.ttl --database sqlite --connection shop.db --query-file gaps.rq
+    expect:
+      exit: 0
+      stdout: |
+        number,next
+        2026-03-01,2026-03-02
+        2026-03-02,2026-03-03
+      stderr-matches: '\A\Z'

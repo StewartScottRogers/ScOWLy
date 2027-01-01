@@ -67,6 +67,7 @@ cases:
         Bicycle,900
         Trailer,300
         Helmet,60
+      stderr-matches: '\A\Z'
 
   - id: without-optional
     claim: >-
@@ -161,6 +162,7 @@ cases:
         name,price,above
         Helmet,60,2
         Lock,60,2
+      stderr-matches: '\A\Z'
 
   - id: tie-higher-up
     claim: >-

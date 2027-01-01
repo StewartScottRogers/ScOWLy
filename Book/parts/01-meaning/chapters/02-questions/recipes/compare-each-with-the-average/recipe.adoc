@@ -21,7 +21,7 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 `?product` is the one in the answer. `?any` is every product with a price, itself too, so `AVG(?each)` is the average of them all. It is the same on every line.
 
-`AVG(?price - ?each)` is how far the price is above that average, and `HAVING (?above > 0)` keeps those that are above it. For those below, write `<`.
+`AVG(?price - ?each)` is how far the price is above that average, and `HAVING (AVG(?price - ?each) > 0)` keeps those that are above it. For those below, write `<`.
 
 `HAVING` compares with a fixed value only. `HAVING (?price > AVG(?each))` is refused, with exit code 1, and so the question compares the difference with 0.
 

@@ -33,7 +33,7 @@ For a value without capitals, such as a phone number, use one variable for both:
 
 A missing value is not a duplicate of another. The two stores without a phone number are not in the answer. Put the phone in `OPTIONAL`, and they become a group with an empty place, which says nothing about duplicates.
 
-An empty text is not missing. Stores that have one are a group, which looks the same. That was tried by hand.
+An empty text is not missing. Stores that have one are a group. In the comma-separated values (CSV) that `scowl ask` prints, it looks the same as the group without a phone number. With `--format json`, in JavaScript Object Notation (JSON), the missing number has no `phone` key, and the empty one has the value `""`.
 
 This finds what is equal, and not what is similar. `Hill  Bikes`, with two spaces, is missed. `REPLACE`, which could remove one, is refused with exit code 1. For what `scowl` supports, see <<scowl-readme>>.
 

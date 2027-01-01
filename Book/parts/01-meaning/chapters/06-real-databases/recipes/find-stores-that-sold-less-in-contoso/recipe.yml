@@ -55,7 +55,7 @@ cases:
           { ?line ct:quantity ?n ; ct:netPrice ?each . ?day ct:year 2022 BIND(?n * ?each AS ?before) }
           UNION
           { ?line ct:quantity ?n ; ct:netPrice ?each . ?day ct:year 2023 BIND(?n * ?each AS ?after) }
-        } GROUP BY ?shop ?store HAVING (?in2023 < ?in2022) ORDER BY ?store
+        } GROUP BY ?shop ?store HAVING (SUM(?after) < SUM(?before)) ORDER BY ?store
     program: find-stores-that-sold-less-in-contoso.cs
     args: ["having.rq"]
     expect:

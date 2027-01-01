@@ -73,6 +73,7 @@ cases:
       exit: 0
       stdout: |
         name
+      stderr-matches: '\A\Z'
 
   - id: inside-a-word
     claim: >-

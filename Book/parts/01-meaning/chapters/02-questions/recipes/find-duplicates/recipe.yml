@@ -164,3 +164,31 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "does not support REPLACE yet"
+
+  - id: empty-phones
+    claim: >-
+      For the next claims, two stores get an empty text for a phone number.
+    run: sqlite3 shop.db "UPDATE Store SET Phone = '' WHERE StoreID IN (5, 6)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: empty-group
+    claim: >-
+      Stores with an empty phone number are a group, which in CSV looks the same as the group without one.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?phone (COUNT(?store) AS ?stores) WHERE { ?store a <http://example.com/shop/Store> OPTIONAL { ?store <http://example.com/shop/phone> ?phone } } GROUP BY ?phone HAVING (COUNT(?store) > 1) ORDER BY ?phone"
+    expect:
+      exit: 0
+      stdout: |
+        phone,stores
+        ,2
+        ,2
+        555-0101,2
+
+  - id: empty-group-json
+    claim: >-
+      In JSON, the group of missing numbers has no phone key, and the group of empty ones has an empty value.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?phone (COUNT(?store) AS ?stores) WHERE { ?store a <http://example.com/shop/Store> OPTIONAL { ?store <http://example.com/shop/phone> ?phone } } GROUP BY ?phone HAVING (COUNT(?store) > 1) ORDER BY ?phone" --format json
+    expect:
+      exit: 0
+      stdout-matches: '"bindings":\[\s*\{"stores":(?s:.)*"phone":\{"type":"literal","value":""\}'

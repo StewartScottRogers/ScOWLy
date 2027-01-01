@@ -23,7 +23,7 @@ Look at `rr:template` in `tables.ttl`. Both links make the same address from the
 
 That is what everything depends on. With `old/{Code}` in one link and `new/{Code}` in the other, no product is in both lists. The answer then says that all are gone and all are new, with exit code 0.
 
-The same happens to a code that is written in another way. `Bell` and `bell` are two products, and so are `lock` with and without a space after it. That was tried by hand.
+The same happens to a code that is written in another way. `Bell` and `bell` are two products, and so are `lock` with and without a space after it.
 
 The question has three parts with `UNION` between them. The first compares the two prices. The second gives the products with no code in the new table, and the third those with no code in the old one. `BIND` puts a word before each line, to say which part it came from.
 
@@ -31,13 +31,13 @@ An empty place in the answer is a value that does not exist: the lamp has no new
 
 For the size of a change, write `(?new - ?old AS ?more)` after `SELECT`. With `FILTER(?new > ?old)`, you get only the prices that went up. Calculations need `rr:datatype` in the link, as here.
 
-For prices with cents, write `xsd:decimal` in both links. With `xsd:integer`, a rise from 8.50 to 8.99 is given as 0. The prices must be numbers in the database too. As text, 60 comes above 100; that was tried by hand.
+For prices with cents, write `xsd:decimal` in both links. With `xsd:integer`, a rise from 8.50 to 8.99 is given as 0. The prices must be numbers in the database too. As text, 60 comes above 100, and a rise from 60 to 100 is not among the prices that went up.
 
 Two kinds of change are in none of the three parts: a product in both tables that lost its price, and one that got its first. Neither is gone or new, and there are no two prices to compare.
 
 If your prices can be missing, add a part for each. For a lost price, that is `?product ex:oldCode ?code ; ex:newCode ?code ; ex:oldPrice ?old` with `FILTER NOT EXISTS { ?product ex:newPrice ?none }`. The other is the reverse.
 
-The two tables must be in one database. For two databases, see <<join-answers-from-two-databases-in-csharp>>.
+One run of `scowl ask` asks one database, so the two tables must be in the same one. A second `--connection` ends with exit code 2. For two databases, see <<join-answers-from-two-databases-in-csharp>>.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
 

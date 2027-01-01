@@ -64,17 +64,6 @@ cases:
         name
         Town Wheels
 
-  - id: store-without-a-name
-    claim: >-
-      With the name in OPTIONAL, the question gives each store without orders, with its identifier and its name.
-    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?store ?name WHERE { ?store a <http://example.com/shop/Store> OPTIONAL { ?store <http://example.com/shop/name> ?name } FILTER NOT EXISTS { ?order <http://example.com/shop/placedBy> ?store } }"
-    expect:
-      exit: 0
-      stdout: |
-        store,name
-        http://example.com/shop/store/3,Town Wheels
-      stderr-matches: "^$"
-
   - id: no-value
     claim: >-
       A store whose phone number is a missing value has no phone.
@@ -178,6 +167,7 @@ cases:
       exit: 0
       stdout: |
         name
+      stderr-matches: '\A\Z'
 
   - id: minus
     claim: >-
@@ -200,3 +190,49 @@ cases:
         Hill Bikes
         Lake Cycles
         Town Wheels
+
+  - id: other-variable-warned
+    claim: >-
+      scowl explain warns about the same question.
+    run: scowl explain --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name WHERE { ?store a <http://example.com/shop/Store> ; <http://example.com/shop/name> ?name FILTER NOT EXISTS { ?order <http://example.com/shop/placedBy> ?shop } }"
+    expect:
+      exit: 0
+      stderr-contains: "NOT EXISTS shares no variable with what stands outside it"
+
+  - id: everything-json
+    claim: >-
+      In JSON, a missing phone number has no key, and an empty one is an empty text.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?name ?phone WHERE { ?store <http://example.com/shop/name> ?name OPTIONAL { ?store <http://example.com/shop/phone> ?phone } } ORDER BY ?name" --format json
+    expect:
+      exit: 0
+      stdout-matches: '"value":"Lake Cycles"\}\}\s*,\{"name":\{"type":"literal","value":"Town Wheels"\},"phone":\{"type":"literal","value":""\}'
+
+  - id: nameless-store
+    claim: >-
+      For the next claims, a store without a name, and without orders, is added.
+    run: sqlite3 shop.db "INSERT INTO Store VALUES (4, NULL, '555-0104')"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: nameless-left-out
+    claim: >-
+      The question of the solution does not give the store without a name.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file no-orders.rq
+    expect:
+      exit: 0
+      stdout: |
+        name
+        Town Wheels
+
+  - id: store-without-a-name
+    claim: >-
+      With the name in OPTIONAL, the question gives each store without orders, with its identifier and its name.
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query "SELECT ?store ?name WHERE { ?store a <http://example.com/shop/Store> OPTIONAL { ?store <http://example.com/shop/name> ?name } FILTER NOT EXISTS { ?order <http://example.com/shop/placedBy> ?store } } ORDER BY ?store"
+    expect:
+      exit: 0
+      stdout: |
+        store,name
+        http://example.com/shop/store/3,Town Wheels
+        http://example.com/shop/store/4,
+      stderr-matches: '\A\Z'

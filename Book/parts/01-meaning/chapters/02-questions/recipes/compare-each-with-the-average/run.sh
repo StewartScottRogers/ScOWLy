@@ -27,7 +27,7 @@ PREFIX ex: <http://example.com/shop/>
 SELECT ?name ?price (AVG(?each) AS ?average) (AVG(?price - ?each) AS ?above) WHERE {
   ?product a ex:Product ; ex:name ?name ; ex:price ?price .
   ?any a ex:Product ; ex:price ?each
-} GROUP BY ?product ?name ?price HAVING (?above > 0) ORDER BY DESC(?above) ?name
+} GROUP BY ?product ?name ?price HAVING (AVG(?price - ?each) > 0) ORDER BY DESC(?above) ?name
 EOF
 sqlite3 shop.db ".read shop.sql"
 scowl ask --ontology ontology --database sqlite --connection shop.db --query-file above-average.rq
