@@ -28,6 +28,17 @@ fixtures:
     CREATE SCHEMA IF NOT EXISTS sales;
     CREATE TABLE IF NOT EXISTS sales.Invoice (InvoiceID INTEGER PRIMARY KEY, Amount INTEGER);
     GRANT SELECT ON sales.Invoice TO shop_reader;
+    CREATE SCHEMA IF NOT EXISTS stock;
+    CREATE TABLE IF NOT EXISTS stock.Item (ItemID INTEGER PRIMARY KEY, Price INTEGER);
+    GRANT USAGE ON SCHEMA stock TO shop_reader;
+    GRANT SELECT ON stock.Item TO shop_reader;
+    SELECT 'CREATE ROLE shop_signs LOGIN PASSWORD ''A@b/c#d?e%f'''
+      WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'shop_signs') \gexec
+    GRANT SELECT ON Store, Orders TO shop_signs;
+    CREATE OR REPLACE VIEW Link AS
+      SELECT 1 AS LinkID, CASE WHEN ssl THEN 'yes' ELSE 'no' END AS Encrypted
+      FROM pg_stat_ssl WHERE pid = pg_backend_pid();
+    GRANT SELECT ON Link TO shop_reader;
   ontology/meaning.ttl: |
     @prefix ex:   <http://example.com/shop/> .
     @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -155,6 +166,36 @@ cases:
         5 of 5 linked columns are in the database.
 
 
+  - id: signs
+    claim: >-
+      The password A@b/c#d?e%f works in an address when its five signs are written as codes.
+    run: scowl check --ontology ontology --database postgresql --connection "postgresql://shop_signs:A%40b%2Fc%23d%3Fe%25f@{{postgresql}}/shop"
+    expect:
+      exit: 0
+      stdout: |
+        5 of 5 linked columns are in the database.
+
+
+  - id: encrypted
+    claim: >-
+      Without sslmode, the connection to a server that can encrypt is encrypted, although the server made its own certificate.
+    fixtures:
+      link.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:LinkView
+            rr:logicalTable [ rr:tableName "Link" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/link/{LinkID}" ; rr:class ex:Link ] ;
+            rr:predicateObjectMap [ rr:predicate ex:encrypted ; rr:objectMap [ rr:column "Encrypted" ] ] .
+    run: scowl ask --query "SELECT ?encrypted WHERE { ?link <http://example.com/shop/encrypted> ?encrypted }" --ontology link.ttl --database postgresql --connection "postgresql://shop_reader:Change-Me-1@{{postgresql}}/shop"
+    expect:
+      exit: 0
+      stdout: |
+        encrypted
+        yes
+
+
   - id: wrong-password
     claim: >-
       A wrong password ends with exit code 1. The message names the login, and not the password.
@@ -225,6 +266,25 @@ cases:
         Missing: sales.Invoice, column InvoiceID
         Missing: sales.Invoice, column Amount
         0 of 2 linked columns are in the database.
+
+  - id: schema-right
+    claim: >-
+      A table in another schema is found when the login may use the schema and read the table.
+    fixtures:
+      item.ttl: |
+        @prefix ex: <http://example.com/shop/> .
+        @prefix rr: <http://www.w3.org/ns/r2rml#> .
+
+        ex:ItemTable
+            rr:logicalTable [ rr:tableName "stock.Item" ] ;
+            rr:subjectMap [ rr:template "http://example.com/shop/item/{ItemID}" ; rr:class ex:Item ] ;
+            rr:predicateObjectMap [ rr:predicate ex:price ; rr:objectMap [ rr:column "Price" ] ] .
+    run: scowl check --ontology item.ttl --database postgresql --connection "postgresql://shop_reader:Change-Me-1@{{postgresql}}/shop"
+    expect:
+      exit: 0
+      stdout: |
+        2 of 2 linked columns are in the database.
+
 
   - id: require
     claim: >-

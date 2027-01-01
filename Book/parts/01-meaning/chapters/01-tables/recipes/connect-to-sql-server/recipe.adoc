@@ -17,15 +17,17 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-You need Microsoft{apos}s driver for Open Database Connectivity (ODBC), version 17 or 18; see <<odbc-driver>>. `scowl` finds it by itself, and takes 18 if you have both.
+You need Microsoft{apos}s driver for Open Database Connectivity (ODBC), version 17 or 18; see <<odbc-driver>>. `scowl` finds it by itself, and takes 18 if you have both. A `Driver` part in the string chooses one.
 
-The first commands are for trying this on a test server. `sqlcmd` asks for the password of the administrator, `sa`, and runs `shop.sql`; see <<sqlcmd>>. `-C` trusts the server{apos}s certificate without checking it, and `-b` stops at an error. The script makes a small database, and a login, `shop_reader`, that can read it and not change it.
+The first commands are for trying this on a test server. `sqlcmd` asks for the password of the administrator, `sa`, and runs `shop.sql`; see <<sqlcmd>>. `-C` trusts the server{apos}s certificate without checking it, and `-b` stops at an error.
 
-With a database of your own, you need the last command, your own ontology files, and a login that can only read. The last lines of `shop.sql` show how an administrator makes one: `CREATE LOGIN`, `CREATE USER` in your database, and the role `db_datareader`. Choose your own password; the one here is printed in this book.
+The script makes a small database, and a login, `shop_reader`, that can read it and not change it. It also makes a login `shop_semicolon`, which only a checked claim uses.
+
+With a database of your own, you need the last command, your own ontology files, and a login that can only read. `shop.sql` shows how an administrator makes one: `CREATE LOGIN`, `CREATE USER` in your database, and the role `db_datareader`. Choose your own password; the one here is printed in this book.
 
 `scowl` never writes, but a login that cannot is protection that does not depend on `scowl`.
 
-`--database` is the kind of database, and `--connection` says which one. The string has parts with semicolons between them: `Server`, `Database`, and `UID` and `PWD` for the login. A port follows a comma, as in `localhost,1433`. `--ontology` takes the files, as in <<check-that-an-ontology-fits-a-database>>.
+`--database` is the kind of database, and `--connection` says which one. The string has parts with semicolons between them: `Server`, `Database`, and `UID` and `PWD` for the login. `--ontology` takes the files, as in <<check-that-an-ontology-fits-a-database>>.
 
 These are ODBC{apos}s names; see <<odbc-keywords>>. A string copied from a .NET program can fail: `Password` is not `PWD`, and `True` is not `yes`. For `Password`, the message says that the login failed, and also `Invalid connection string attribute`: look for that part. For `True`, it names `TrustServerCertificate`. Put braces around a password that contains a semicolon: `PWD={...}`.
 

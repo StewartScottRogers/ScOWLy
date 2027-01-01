@@ -11,4 +11,7 @@ END
 IF SUSER_ID('shop_reader') IS NULL CREATE LOGIN shop_reader WITH PASSWORD = 'Change-Me-1';
 IF USER_ID('shop_reader') IS NULL CREATE USER shop_reader FOR LOGIN shop_reader;
 ALTER ROLE db_datareader ADD MEMBER shop_reader;
+IF SUSER_ID('shop_semicolon') IS NULL CREATE LOGIN shop_semicolon WITH PASSWORD = 'Change;Me-1';
+IF USER_ID('shop_semicolon') IS NULL CREATE USER shop_semicolon FOR LOGIN shop_semicolon;
+ALTER ROLE db_datareader ADD MEMBER shop_semicolon;
 GO

@@ -25,6 +25,9 @@ fixtures:
     IF SUSER_ID('shop_reader') IS NULL CREATE LOGIN shop_reader WITH PASSWORD = 'Change-Me-1';
     IF USER_ID('shop_reader') IS NULL CREATE USER shop_reader FOR LOGIN shop_reader;
     ALTER ROLE db_datareader ADD MEMBER shop_reader;
+    IF SUSER_ID('shop_semicolon') IS NULL CREATE LOGIN shop_semicolon WITH PASSWORD = 'Change;Me-1';
+    IF USER_ID('shop_semicolon') IS NULL CREATE USER shop_semicolon FOR LOGIN shop_semicolon;
+    ALTER ROLE db_datareader ADD MEMBER shop_semicolon;
     GO
   ontology/meaning.ttl: |
     @prefix ex:   <http://example.com/shop/> .
@@ -93,6 +96,15 @@ cases:
       stdout: ""
       stderr-matches: "(?i)certificate"
 
+  - id: both-drivers
+    claim: >-
+      With no Driver in the string and both drivers installed, scowl takes 18, which refuses the server's certificate.
+    run: scowl check --ontology ontology --database sqlserver --connection "Server={{sqlserver}};Database=Shop;UID=shop_reader;PWD=Change-Me-1"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-matches: "(?i)certificate"
+
   - id: driver-17-does-not-check
     claim: >-
       Driver 17 connects to the same server without a word about its certificate.
@@ -127,7 +139,7 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "Invalid connection string attribute"
+      stderr-matches: '^(?=.*Login failed)(?=.*Invalid connection string attribute)'
 
   - id: wrong-password
     claim: >-
@@ -148,8 +160,8 @@ cases:
 
   - id: braces
     claim: >-
-      The password can have braces around it.
-    run: scowl check --ontology ontology --database sqlserver --connection "Server={{sqlserver}};Database=Shop;UID=shop_reader;PWD={Change-Me-1};TrustServerCertificate=yes"
+      A password that contains a semicolon works with braces around it.
+    run: scowl check --ontology ontology --database sqlserver --connection "Server={{sqlserver}};Database=Shop;UID=shop_semicolon;PWD={Change;Me-1};TrustServerCertificate=yes"
     expect:
       exit: 0
       stdout: |
@@ -172,3 +184,11 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "set the variable SCOWL_CONNECTION instead"
+
+  - id: cannot-write
+    claim: >-
+      The login that the script makes cannot change the data.
+    run: sqlcmd -S {{sqlserver}} -U shop_reader -P Change-Me-1 -C -b -d Shop -Q "DELETE FROM Store"
+    expect:
+      exit: 1
+      stdout-matches: "DELETE permission was denied on the object 'Store'"

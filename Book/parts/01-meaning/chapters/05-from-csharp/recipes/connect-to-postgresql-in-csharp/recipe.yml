@@ -168,3 +168,59 @@ cases:
       stdout: |
         placedAt
         2026-01-31T21:30:00Z
+
+  - id: timeout
+    claim: >-
+      Timeout is refused by name, with exit code 1.
+    env:
+      ConnectionStrings__Shop: "Host={{postgresql-host}};Port={{postgresql-port}};Database=bikes;Username=bikes_reader;Password=\"Change;Me-1\";Timeout=5"
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not know the PostgreSQL setting 'timeout'"
+
+  - id: error-detail
+    claim: >-
+      Include Error Detail is refused by name, with exit code 1.
+    env:
+      ConnectionStrings__Shop: "Host={{postgresql-host}};Port={{postgresql-port}};Database=bikes;Username=bikes_reader;Password=\"Change;Me-1\";Include Error Detail=true"
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not know the PostgreSQL setting 'include error detail'"
+
+  - id: no-quotes
+    claim: >-
+      Without quotes, and with a setting after the password, the message shows the part after the semicolon.
+    env:
+      ConnectionStrings__Shop: "Host={{postgresql-host}};Port={{postgresql-port}};Database=bikes;Username=bikes_reader;Password=Change;Me-1;SslMode=Require"
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not know the PostgreSQL setting 'me-1;sslmode'"
+
+  - id: no-quotes-last
+    claim: >-
+      Without quotes, and with no setting after the password, the string is not a connection string. The message shows no part of the password.
+    env:
+      ConnectionStrings__Shop: "Host={{postgresql-host}};Port={{postgresql-port}};Database=bikes;Username=bikes_reader;Password=Change;Me-1"
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-matches: '(?i)^(?!.*Me-1).*is not a connection string' 
+
+  - id: cannot-write
+    claim: >-
+      The login that the script makes cannot change the data.
+    run: psql -c "DELETE FROM Store" postgresql://bikes_reader:Change%3BMe-1@{{postgresql}}/bikes
+    expect:
+      exit: 1
+      stderr-contains: "permission denied for table store"

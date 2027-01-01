@@ -14,3 +14,14 @@ GRANT SELECT ON Store, Orders TO shop_reader;
 CREATE SCHEMA IF NOT EXISTS sales;
 CREATE TABLE IF NOT EXISTS sales.Invoice (InvoiceID INTEGER PRIMARY KEY, Amount INTEGER);
 GRANT SELECT ON sales.Invoice TO shop_reader;
+CREATE SCHEMA IF NOT EXISTS stock;
+CREATE TABLE IF NOT EXISTS stock.Item (ItemID INTEGER PRIMARY KEY, Price INTEGER);
+GRANT USAGE ON SCHEMA stock TO shop_reader;
+GRANT SELECT ON stock.Item TO shop_reader;
+SELECT 'CREATE ROLE shop_signs LOGIN PASSWORD ''A@b/c#d?e%f'''
+  WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'shop_signs') \gexec
+GRANT SELECT ON Store, Orders TO shop_signs;
+CREATE OR REPLACE VIEW Link AS
+  SELECT 1 AS LinkID, CASE WHEN ssl THEN 'yes' ELSE 'no' END AS Encrypted
+  FROM pg_stat_ssl WHERE pid = pg_backend_pid();
+GRANT SELECT ON Link TO shop_reader;

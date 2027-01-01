@@ -19,7 +19,9 @@ include::.generated/solution.adoc[]
 
 You need no driver. `scowl` speaks PostgreSQL{apos}s network protocol itself; see <<scowl-readme>>.
 
-The first commands are for trying this on a test server. `psql` asks for the password of the administrator, `postgres`, and runs `shop.sql`; see <<psql>>. `-v ON_ERROR_STOP=1` stops at an error. The script makes a small database, and a login, `shop_reader`, that can read the two tables of this recipe and not change them.
+The first commands are for trying this on a test server. `psql` asks for the password of the administrator, `postgres`, and runs `shop.sql`; see <<psql>>. `-v ON_ERROR_STOP=1` stops at an error.
+
+The script makes a small database, and a login, `shop_reader`, that can read the two tables of this recipe and not change them. It also makes other tables, a view and a login, which only the checked claims below use.
 
 With a database of your own, you need the last command, your own ontology files, and a login that can only read. An administrator makes one with `CREATE ROLE` and gives it the tables with `GRANT SELECT`, as `shop.sql` does. Choose your own password; the one here is printed in this book.
 
@@ -35,7 +37,7 @@ The files say `Store`, and the table is `store`: PostgreSQL turns a name into sm
 
 *Missing* can mean that the login may not read the table. `shop.sql` makes a table `Payment` and does not grant it, and `scowl check` reports its columns as missing. Before you change the files, ask the administrator what the login can read.
 
-If the tables are in a schema other than `public`, such as `sales`, the login also needs `GRANT USAGE ON SCHEMA sales`. Without it, `scowl check` reports them as missing.
+If the tables are in a schema other than `public`, such as `sales`, the login also needs `GRANT USAGE ON SCHEMA sales`. Without it, `scowl check` reports them as missing; with it, and the right to read them, it finds them.
 
 `scowl` encrypts the connection if the server can, but then trusts any certificate, so you do not know that you reached the right server. Over a network, put `?sslmode=verify-full` after the database. `scowl` then refuses a server whose certificate your computer does not trust.
 

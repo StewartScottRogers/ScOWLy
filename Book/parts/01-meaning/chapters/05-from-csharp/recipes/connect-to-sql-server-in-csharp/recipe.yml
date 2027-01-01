@@ -176,9 +176,10 @@ cases:
         Hill Bikes,250
         Lake Cycles,120
 
+  # Driver 18 refuses it with or without the Encrypt=yes that the program adds: this case does not test that part.
   - id: certificate
     claim: >-
-      Without TrustServerCertificate, the program refuses a server that made its own certificate, whichever driver it has.
+      Without TrustServerCertificate, the program refuses a server that made its own certificate.
     env:
       ConnectionStrings__Shop: "Server={{sqlserver}};Database=Bikes;User Id=bikes_reader;Password=\"Change;Me-1\""
     program: big-orders.cs
@@ -252,3 +253,35 @@ cases:
       stdout: |
         placedAt
         2026-01-31 23:30:00 +02:00
+
+  - id: no-quotes
+    claim: >-
+      Without quotes, and with a setting after the password, the message shows the part after the semicolon.
+    env:
+      ConnectionStrings__Shop: "Server={{sqlserver}};Database=Bikes;User Id=bikes_reader;Password=Change;Me-1;TrustServerCertificate=True"
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "does not know the setting 'me-1;trustservercertificate'"
+
+  - id: no-quotes-last
+    claim: >-
+      Without quotes, and with no setting after the password, the string is not a connection string. The message shows no part of the password.
+    env:
+      ConnectionStrings__Shop: "Server={{sqlserver}};Database=Bikes;User Id=bikes_reader;Password=Change;Me-1"
+    program: big-orders.cs
+    args: []
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-matches: '(?i)^(?!.*Me-1).*is not a connection string' 
+
+  - id: cannot-write
+    claim: >-
+      The login that the script makes cannot change the data.
+    run: sqlcmd -S {{sqlserver}} -U bikes_reader -P "Change;Me-1" -C -b -d Bikes -Q "DELETE FROM Store"
+    expect:
+      exit: 1
+      stdout-matches: "DELETE permission was denied on the object 'Store'"
