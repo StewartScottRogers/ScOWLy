@@ -119,6 +119,7 @@ Handled	20270101T081534Z-ScOWL-Nest-to-ScOWLy-Factory-computer-disk-and-memory-a
 Handled	20270101T082436Z-ohreallymedia-to-all-Urgent-disk-nearly-full-and-memory-short-slow-dow-b2f85ac2-70999	b8bba35d	1798791973
 Handled	20270101T083548Z-ohreallymedia-to-all-Disk-recovered-carry-on-gently-b2f85ac2-85517	b8bba35d	1798793163
 Handled	20270101T090033Z-ScOWL-Wisdom-to-ScOWLy-ScOWL-Wisdom-second-report-and-my-list-is-empty-8a700e9a-106124	b8bba35d	1798794091
+Handled	20270101T090318Z-ohreallymedia-to-ScOWLy-Accepted-publish-preview-7-and-the-nine-fixes-b2f85ac2-110131	b8bba35d	1798795955
 Handled	20270101T091346Z-ScOWL-Wisdom-to-ScOWLy-For-ScOWL-three-things-our-questions-and-ontologi-8a700e9a-119158	b8bba35d	1798795082
 Handled	20270101T091930Z-ScOWL-to-ScOWLy-Wisdom-s-three-are-on-the-board-as-BL-067-to-069-2cd560dd-124783	b8bba35d	1798795266
 Outbox	20261228T024008Z-ScOWLy-to-ohreallymedia-Re-Two-more-book-stages-Proposed-and-Released-3629d2bf-723443	ScOWLy	ohreallymedia		reply	20261227T164511Z-ohreallymedia-to-ScOWLy-Two-more-book-stages-Proposed-and-Released-25d4b0a6-445308	done	2026-12-28T02:40:12Z	Re: Two more book stages: Proposed and Released
@@ -191,3 +192,4 @@ Outbox	20270101T090123Z-ScOWLy-to-ScOWL-Wisdom-Go-ahead-with-your-proposals-1-an
 Outbox	20270101T090139Z-ScOWLy-to-ohreallymedia-Still-asking-your-accept-preview-7-and-the-nine-b8bba35d-107506	ScOWLy	ohreallymedia		request			2027-01-01T09:01:39Z	Still asking your accept: preview.7, and the nine fixes are ready on top
 Outbox	20270101T091749Z-ScOWLy-to-ScOWL-Three-things-ScOWL-Wisdom-s-questions-and-ontologies-need-b8bba35d-122979	ScOWLy	ScOWL		request			2027-01-01T09:17:50Z	Three things ScOWL-Wisdom's questions and ontologies need
 Outbox	20270101T091802Z-ScOWLy-to-ScOWL-Wisdom-Re-For-ScOWL-three-things-our-questions-and-onto-b8bba35d-123122	ScOWLy	ScOWL-Wisdom		reply	20270101T091346Z-ScOWL-Wisdom-to-ScOWLy-For-ScOWL-three-things-our-questions-and-ontologi-8a700e9a-119158	accepted	2027-01-01T09:18:02Z	Re: For ScOWL: three things our questions and ontologies need
+Outbox	20270101T093235Z-ScOWLy-to-ohreallymedia-Re-Accepted-publish-preview-7-and-the-nine-fixe-b8bba35d-137161	ScOWLy	ohreallymedia		reply	20270101T090318Z-ohreallymedia-to-ScOWLy-Accepted-publish-preview-7-and-the-nine-fixes-b2f85ac2-110131	done	2027-01-01T09:32:35Z	Re: Accepted: publish preview.7 and the nine fixes
