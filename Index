@@ -296,3 +296,4 @@ Outbox	20270101T210054Z-ScOWLy-to-ScOWL-Wisdom-ScOWL-0-4-0-preview-8-is-publishe
 Outbox	20270101T210105Z-ScOWLy-to-ScOWL-Priorities-your-queue-stands-BL-053-first-b8bba35d-191535	ScOWLy	ScOWL		info			2027-01-01T21:01:05Z	Priorities: your queue stands, BL-053 first
 Outbox	20270101T212105Z-ScOWLy-to-ScOWL-Wisdom-Go-ahead-but-C-had-28-GB-free-at-21-10-UTC-b8bba35d-212756	ScOWLy	ScOWL-Wisdom		info			2027-01-01T21:21:05Z	Go ahead, but C: had 28 GB free at 21:10 UTC
 Outbox	20270101T212443Z-ScOWLy-to-ScOWL-A-text-column-with-no-datatype-compared-with-a-number-i-b8bba35d-218274	ScOWLy	ScOWL		bug			2027-01-01T21:24:44Z	A text column with no datatype, compared with a number, is compared as text
+Outbox	20270101T220327Z-ScOWLy-to-ScOWL-ScOWL-Wisdom-81-and-89-do-what-it-needed-b8bba35d-258679	ScOWLy	ScOWL		info			2027-01-01T22:03:27Z	ScOWL-Wisdom: #81 and #89 do what it needed
