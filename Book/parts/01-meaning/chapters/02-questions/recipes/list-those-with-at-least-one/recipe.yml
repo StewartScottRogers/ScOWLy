@@ -81,6 +81,19 @@ cases:
         Hill Bikes
         Lake Cycles
 
+  - id: distinct-store
+    claim: >-
+      DISTINCT on the store and the name gives the same answer as the solution.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT DISTINCT ?store ?name WHERE { ?store a ex:Store ; ex:name ?name . ?order ex:placedBy ?store } ORDER BY ?name ?store"
+    expect:
+      exit: 0
+      stdout: |
+        store,name
+        http://example.com/shop/store/1,Hill Bikes
+        http://example.com/shop/store/4,Hill Bikes
+        http://example.com/shop/store/2,Lake Cycles
+
   - id: count
     claim: >-
       COUNT with FILTER EXISTS counts the stores that have ordered.
@@ -102,6 +115,17 @@ cases:
       stdout: |
         stores
         4
+
+  - id: count-distinct
+    claim: >-
+      COUNT DISTINCT of the store counts the stores that have ordered, without FILTER EXISTS.
+    run: >-
+      scowl ask --ontology ontology --database sqlite --connection shop.db --query "PREFIX ex: <http://example.com/shop/> SELECT (COUNT(DISTINCT ?store) AS ?stores) WHERE { ?store a ex:Store . ?order ex:placedBy ?store }"
+    expect:
+      exit: 0
+      stdout: |
+        stores
+        3
 
   - id: condition
     claim: >-

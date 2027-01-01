@@ -21,9 +21,9 @@ The first commands make a small SQLite database to try this on; see <<sqlite-cli
 
 `FILTER EXISTS` asks a yes or no question about each store. It adds no rows and no columns. Two stores called Hill Bikes stay two, because `?store` is in the answers.
 
-With the order as an ordinary statement, Hill Bikes has two orders and comes twice. `DISTINCT ?name` takes the repeats out, and the second Hill Bikes with them.
+With the order as an ordinary statement, Hill Bikes has two orders and comes twice. `DISTINCT ?name` takes the repeats out, and the second Hill Bikes with them. `DISTINCT ?store ?name` keeps both, and is the other way to write the solution.
 
-Counting goes the same way. With `FILTER EXISTS`, `COUNT(?store)` is the number of stores that ordered. Without it, it is the number of orders.
+Counting goes the same way. With `FILTER EXISTS`, `COUNT(?store)` is the number of stores that ordered. Without it, it is the number of orders, unless you write `COUNT(DISTINCT ?store)`; see <<count-each-thing-once>>.
 
 A condition inside the braces sharpens the question, here to an order over 100. With a `FILTER NOT EXISTS` beside it, you get the stores that ordered, and never that much; see <<find-what-is-missing>>.
 
@@ -44,3 +44,4 @@ include::.generated/claims.adoc[]
 * <<find-what-is-missing>> for the stores that have none.
 * <<find-things-that-have-both>> for stores that bought two particular things.
 * <<count-including-those-with-none>> for the number of orders of each store.
+* <<count-each-thing-once>> for counting different things.

@@ -51,4 +51,5 @@ include::.generated/claims.adoc[]
 
 * <<link-a-table-that-joins-two-others>> for a table that lies between two others.
 * <<find-what-is-missing>> for more on `FILTER NOT EXISTS`.
+* <<follow-links-across-several-tables>> for paths across different tables.
 * <<write-an-ontology-for-a-table>> for the two files, from the start.

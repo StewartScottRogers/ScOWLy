@@ -29,7 +29,7 @@ A property of your own is made with `rdfs:subPropertyOf`: the shared property fi
 
 `ex:Store` still means what it did. `check` takes both `--ontology` options too.
 
-To give a shared class a second name, the same kind of line works: every store is then also a `my:Shop`.
+To give a shared class a second name, the same kind of line works: every store is then also a `my:Shop`. It goes one way only. For two words that mean the same, see <<say-that-two-words-mean-the-same>>.
 
 `--ontology`, `--database` and `--connection` say which files and which database, and `--query-file` names the question; see <<ask-a-database-by-meaning>>. This recipe was run on SQLite only.
 
@@ -37,6 +37,7 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
+* <<say-that-two-words-mean-the-same>> for a second word that works both ways.
 * <<ask-several-tables-as-one>> for classes and narrower classes.
 * <<write-an-ontology-for-a-table>> for files of your own from the start.
 * <<check-that-an-ontology-fits-a-database>> to test the files together.

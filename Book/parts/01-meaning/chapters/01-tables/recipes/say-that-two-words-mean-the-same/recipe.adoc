@@ -27,7 +27,9 @@ It does not matter which of the two words you write first. The older words work 
 
 Equivalent words share their tables both ways. A table linked to `my:Shop` is then found when you ask for an `ex:Store`. If one is only a kind of the other, use `rdfs:subClassOf` instead; see <<add-your-own-words-to-a-shared-ontology>>.
 
-`owl:inverseOf` needs values that are things. The inverse of a name, which is a text, gets a warning and no answers. So does equivalence with a description of a class, in place of a name.
+`owl:inverseOf` needs values that are things. The inverse of a name, which is a text, gets a warning, and the word is refused with exit code 1.
+
+Equivalence with a description of a class, in place of a name, is not used either. There is a warning, and the rest is answered.
 
 A misspelled name gives no warning when the files are read. `check` passes, and your word is refused when you ask for it.
 
