@@ -5,7 +5,12 @@ Work that is started and not finished. Update it when work stops or moves on, an
 
 ## Moving to ScOWL 0.4.0-preview.7
 
-On branch `verify-run/preview-7`, by `Re-pinning.md`. It needs a separate review, the platform tests and the accept. ScOWL's release message is claimed, and is marked handled when this is published.
+Stopped on 2027-01-01, when Stewart closed the factory. This note is on branch `handoff/close-factory`; the work is on `verify-run/preview-7`, committed and pushed.
+
+- Done: pins, recipes, fact sheets, and a separate review (accept, with minor fixes). Checked on Windows without Docker, PostgreSQL or SQL Server.
+- Running when stopped: test run 53106003967 on GitHub (`gh run view 53106003967`). Nobody is watching it.
+- Next: if all three platforms pass, ask the Chief of Staff's accept. On the accept, merge to `master`, set the log row, watch the Book run and check the site. Then mark ScOWL's release message handled (claimed, `20270101T065041Z-...`).
+- A macOS failure on an image pull or download is a network fault: rerun the failed job. Loosen no check.
 
 ## Waiting for the author
 
