@@ -18,5 +18,5 @@ THE MARK. The owl drawing (images/owl.svg), its head (images/mark.svg) and the
 cover (images/cover.svg) are the book's marks, copyright Stewart Rogers, all
 rights reserved; they are not covered by the Creative Commons licence above.
 
-The ScOWL program the recipes will run is open source under the MIT licence, in
+The ScOWL program the recipes run is open source under the MIT licence, in
 https://github.com/StewartScottRogers/ScOWL.
