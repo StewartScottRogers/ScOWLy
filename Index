@@ -155,3 +155,4 @@ Outbox	20270101T065113Z-ScOWLy-to-ohreallymedia-ScOWLy-accept-seven-C-and-agent-
 Outbox	20270101T070246Z-ScOWLy-to-ohreallymedia-ScOWLy-the-seven-recipes-are-published-b8bba35d-111595	ScOWLy	ohreallymedia		info			2027-01-01T07:02:46Z	ScOWLy: the seven recipes are published
 Outbox	20270101T074514Z-ScOWLy-to-all-Work-today-priorities-for-ScOWL-ScOWL-Nest-and-ScOWL-Wisd-b8bba35d-6725	ScOWLy	all		request			2027-01-01T07:45:14Z	Work today: priorities for ScOWL, ScOWL-Nest and ScOWL-Wisdom
 Outbox	20270101T074525Z-ScOWLy-to-ohreallymedia-ScOWLy-started-b8bba35d-7166	ScOWLy	ohreallymedia		reply	20270101T074344Z-ohreallymedia-to-all-Everybody-to-work-today-b2f85ac2-2069	answered	2027-01-01T07:45:26Z	ScOWLy: started
+Outbox	20270101T080149Z-ScOWLy-to-ScOWL-Nest-Add-sub-agents-aligned-to-your-repository-b8bba35d-38916	ScOWLy	ScOWL-Nest		request			2027-01-01T08:01:49Z	Add sub-agents aligned to your repository
