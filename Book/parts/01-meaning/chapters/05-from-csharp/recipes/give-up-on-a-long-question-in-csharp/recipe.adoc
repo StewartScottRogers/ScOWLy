@@ -23,7 +23,7 @@ The first line names the package `ScOWLy.ScOWL.Api`, and .NET gets it by itself.
 
 The question, `every-triple.rq`, is in SPARQL; see <<sparql11>>. It has a common mistake: three orders, and nothing that ties one to another. With 3,000 orders, that is every combination of three, 27 thousand million of them.
 
-`new CancellationTokenSource(limit)` cancels its token after the limit. `RunAsync` then throws an `OperationCanceledException`, for a long list and for a count alike.
+`new CancellationTokenSource(limit)` cancels its token after the limit. `RunAsync` then throws an `OperationCanceledException`, for a long list and for a count alike. `every-list.rq` is such a list, of every combination itself.
 
 The token stops the database too, and not only the waiting. `after-giving-up.cs` shows it: after the limit, the program uses less than a second of processor time in the next two, and answers another question.
 

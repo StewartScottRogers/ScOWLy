@@ -7,7 +7,7 @@
 - Index of every written recipe, with key, problem, commands, options, exit codes, status: generated/index.json
 - One recipe's source: parts/<part>/chapters/<chapter>/recipes/<key>/recipe.adoc (the key is stable; the path may move)
 - Rendered book: out/scowly.html
-- The published book's address, once it is published: https://scowly.ohreallymedia.com/llms.txt
+- The published book: https://scowly.ohreallymedia.com/llms.txt
 - The scowl commands: references/protocols.yml (the appendix The Commands)
 - Off-site sources by citation key: references/bibliography.adoc
 - The program: https://github.com/StewartScottRogers/ScOWL (open source, MIT); ../ScOWL/ is a placeholder

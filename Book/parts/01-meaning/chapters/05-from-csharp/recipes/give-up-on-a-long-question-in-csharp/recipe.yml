@@ -36,6 +36,11 @@ fixtures:
     SELECT (COUNT(?a) AS ?count) WHERE {
       ?a a ex:Order . ?b a ex:Order . ?c a ex:Order
     }
+  every-list.rq: |
+    PREFIX ex: <http://example.com/shop/>
+    SELECT ?a ?b ?c WHERE {
+      ?a a ex:Order . ?b a ex:Order . ?c a ex:Order
+    }
   every-order.rq: |
     PREFIX ex: <http://example.com/shop/>
     SELECT (COUNT(?order) AS ?count) WHERE { ?order a ex:Order }
@@ -69,12 +74,6 @@ cases:
   - id: long-list
     claim: >-
       A list that has no end in sight is given up in the same way.
-    fixtures:
-      every-list.rq: |
-        PREFIX ex: <http://example.com/shop/>
-        SELECT ?a ?b ?c WHERE {
-          ?a a ex:Order . ?b a ex:Order . ?c a ex:Order
-        }
     program: ask-with-a-limit.cs
     args: ["every-list.rq", "2"]
     expect:

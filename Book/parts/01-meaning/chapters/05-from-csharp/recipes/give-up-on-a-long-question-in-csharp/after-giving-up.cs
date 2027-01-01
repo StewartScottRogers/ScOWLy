@@ -9,6 +9,10 @@ using ScOWL.Api;
 ScOWLClient scowl = ScOWLClients.CreateDefault();
 string[] options = ["--ontology", "ontology", "--database", "sqlite", "--connection", "shop.db"];
 
+// The first question of a program is slow to start. Ask one before the clock runs, so that the limit
+// ends a question that the database already has.
+await scowl.RunAsync(["ask", .. options, "--query-file", "every-order.rq"]);
+
 using CancellationTokenSource stop = new(TimeSpan.FromSeconds(1));
 try
 {

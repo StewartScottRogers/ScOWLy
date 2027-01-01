@@ -7,7 +7,7 @@ protocols: [check, ask]
 tier: meaning
 scowl-options: ["--ontology", "--database", "--connection", "--query-file"]
 exit-codes: [0, 1]
-references: [sparql11, scowl-wisdom, mysql-collation]
+references: [sparql11, scowl-wisdom, mysql-collation, sakila]
 needs: [docker]
 
 fixtures:

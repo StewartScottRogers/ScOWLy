@@ -8,7 +8,7 @@ tier: meaning
 surface: csharp
 api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
 exit-codes: [0, 1]
-references: [sparql11, r2rml, scowl-wisdom, duckdb-install]
+references: [sparql11, r2rml, scowl-wisdom, duckdb-install, contoso]
 
 fixtures:
   add-up-units-by-category-in-duckdb.rq: |

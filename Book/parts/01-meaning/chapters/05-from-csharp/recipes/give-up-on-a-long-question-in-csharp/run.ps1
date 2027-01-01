@@ -6,6 +6,7 @@ New-Item -ItemType Directory -Force -Path 'ontology' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'ontology/meaning.ttl'), "@prefix ex:   <http://example.com/shop/> .`n@prefix owl:  <http://www.w3.org/2002/07/owl#> .`n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .`n`nex:Order a owl:Class ;`n    rdfs:comment `"What a store bought at one time.`" .`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'ontology/tables.ttl'), "@prefix ex: <http://example.com/shop/> .`n@prefix rr: <http://www.w3.org/ns/r2rml#> .`n`nex:OrderTable`n    rr:logicalTable [ rr:tableName `"Orders`" ] ;`n    rr:subjectMap [ rr:template `"http://example.com/shop/order/{OrderID}`" ; rr:class ex:Order ] ;`n    rr:predicateObjectMap [ rr:predicate ex:total ; rr:objectMap [ rr:column `"Total`" ] ] .`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'every-triple.rq'), "PREFIX ex: <http://example.com/shop/>`nSELECT (COUNT(?a) AS ?count) WHERE {`n  ?a a ex:Order . ?b a ex:Order . ?c a ex:Order`n}`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'every-list.rq'), "PREFIX ex: <http://example.com/shop/>`nSELECT ?a ?b ?c WHERE {`n  ?a a ex:Order . ?b a ex:Order . ?c a ex:Order`n}`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'every-order.rq'), "PREFIX ex: <http://example.com/shop/>`nSELECT (COUNT(?order) AS ?count) WHERE { ?order a ex:Order }`n")
 cmd /c 'sqlite3 shop.db ".read shop.sql"'
 dotnet run ask-with-a-limit.cs -- every-triple.rq 2

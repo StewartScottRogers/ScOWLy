@@ -32,6 +32,12 @@ SELECT (COUNT(?a) AS ?count) WHERE {
   ?a a ex:Order . ?b a ex:Order . ?c a ex:Order
 }
 EOF
+cat > every-list.rq <<'EOF'
+PREFIX ex: <http://example.com/shop/>
+SELECT ?a ?b ?c WHERE {
+  ?a a ex:Order . ?b a ex:Order . ?c a ex:Order
+}
+EOF
 cat > every-order.rq <<'EOF'
 PREFIX ex: <http://example.com/shop/>
 SELECT (COUNT(?order) AS ?count) WHERE { ?order a ex:Order }

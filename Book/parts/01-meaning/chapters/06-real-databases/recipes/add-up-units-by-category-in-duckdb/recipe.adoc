@@ -17,6 +17,8 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
+Where the example data comes from: <<contoso>>.
+
 You need the .NET 10 software development kit (SDK) and `curl`, and no database server. `ScOWLy.Nest.DuckDb` holds loaded DuckDB files, and copies them beside the built program. Contoso is a made-up electronics retailer.
 
 ScOWL does not carry DuckDB{apos}s own library. It looks for the library beside the program first, and then where an installed one may be; to install DuckDB yourself, see <<duckdb-install>>. The `DuckDB.NET.Bindings.Full` package brings the library, and `UseCurrentRuntimeIdentifier` puts it beside the program.

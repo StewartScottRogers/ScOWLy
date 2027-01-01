@@ -17,6 +17,8 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
+Where the example data comes from: <<northwind>>.
+
 You need Docker running Linux containers, and `curl`. The image holds PostgreSQL 18 with Northwind, a small made-up trading company, already loaded. It is public, so no sign-in is needed. The appendix of Docker images lists the others.
 
 `-p 127.0.0.1:...:5432` lets only your own computer reach the server. Keep it that way: the password, `Nest-Read-1`, is public.

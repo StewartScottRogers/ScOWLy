@@ -27,9 +27,11 @@ ScOWL supports a part of SPARQL. An AI model has learned all of it, and does not
 
 The first three rules are about other things that go wrong: words that the ontology does not have, errors that nobody looked at, and a list that ended at 200.
 
+A list that was cut off is not marked as an error. Its warning is a second text in the result, so the agent must read every text.
+
 `describe` lists the properties of a class only if the ontology has `rdfs:domain` for them, as `meaning.ttl` does here. Without that, the first rule leads nowhere.
 
-The program stands in for the agent, with no AI model. For each rule about a form it sends two questions. `refused, instead: answered` means that ScOWL refuses the one and takes the other.
+The program stands in for the agent, with no AI model. For each rule about a form, except the one about a `SELECT` inside a question, it sends two questions. `refused, instead: answered` means that ScOWL refuses the one and takes the other.
 
 It ends with exit code 1 if that is not so; tried by hand, with a question that is allowed. Run it again when you get a new `scowl-mcp`. A new version may support more, and a rule that is not needed only makes the questions longer.
 

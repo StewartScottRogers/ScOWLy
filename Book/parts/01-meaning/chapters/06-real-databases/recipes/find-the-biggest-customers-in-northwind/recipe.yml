@@ -8,7 +8,7 @@ tier: meaning
 surface: csharp
 api-types: [ScOWLClients, ScOWLClient, ScOWLResult]
 exit-codes: [0, 1]
-references: [sparql11, r2rml, scowl-wisdom]
+references: [sparql11, r2rml, scowl-wisdom, northwind]
 
 fixtures:
   find-the-biggest-customers-in-northwind.rq: |

@@ -17,6 +17,8 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
+Where the example data comes from: <<sakila>>.
+
 You need Docker running Linux containers, and `curl`. The image is ScOWL-Nest{apos}s MySQL 8.4 with Sakila, a made-up DVD rental shop. The words of the question come from ScOWL-Wisdom, at one commit; see <<scowl-wisdom>>.
 
 The question is in SPARQL, a language for questions; see <<sparql11>>. ScOWL lets the database compare values by its own rules. This MySQL database ignores capitals and accents, so `irby` finds `IRBY`; see <<mysql-collation>>. It does not ignore a space at the end.
