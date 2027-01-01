@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 // Shows that a question that is given up no longer takes the processor.
 // Run it with: dotnet run after-giving-up.cs
-#:package ScOWLy.ScOWL.Api@0.4.0-preview.7
+#:package ScOWLy.ScOWL.Api@0.4.0-preview.8
 
 using System.Diagnostics;
 using ScOWL.Api;
