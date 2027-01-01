@@ -162,3 +162,48 @@ cases:
       stdout: |
         NOT ASKED: no-price
       stderr-contains: "price"
+
+  - id: two-before-one
+    claim: >-
+      When one check cannot be asked and others find something, the exit code is 2 and not 1.
+    fixtures:
+      mixed/a-is-250.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?order WHERE { ?order ex:total ?total FILTER(?total = 250) }
+      mixed/b-no-price.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?product WHERE { ?product ex:price ?price FILTER(?price < 0) }
+      mixed/c-also-250.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?order WHERE { ?order ex:total ?total FILTER(?total = 250) }
+    program: check-data.cs
+    args: ["mixed"]
+    expect:
+      exit: 2
+      stdout: |
+        WRONG: a-is-250, 1 found
+          http://example.com/shop/order/10
+        NOT ASKED: b-no-price
+        WRONG: c-also-250, 1 found
+          http://example.com/shop/order/10
+      stderr-contains: "price"
+
+  - id: rename-table
+    claim: >-
+      For the next claim, somebody renames the table of orders.
+    run: sqlite3 shop.db "ALTER TABLE Orders RENAME TO Purchase"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: renamed-table
+    claim: >-
+      Both checks use that table, neither can be asked, and the exit code is 2.
+    program: check-data.cs
+    args: []
+    expect:
+      exit: 2
+      stdout: |
+        NOT ASKED: order-without-store
+        NOT ASKED: total-below-zero
+      stderr-contains: "Orders"

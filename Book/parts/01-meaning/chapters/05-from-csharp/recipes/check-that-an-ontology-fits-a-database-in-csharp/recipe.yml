@@ -114,6 +114,30 @@ cases:
       stdout: |
         Not started. The ontology files link no table.
 
+  - id: no-database-check
+    claim: >-
+      scowl check itself ends with exit code 1 when the database cannot be opened, and writes the message to standard error.
+    run: scowl check --ontology ontology --database sqlite --connection missing.db
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "scowl check: unable to open database file"
+
+  - id: no-links-check
+    claim: >-
+      scowl check itself ends with exit code 0 when the files link no table, and says 0 of 0.
+    fixtures:
+      classes-only/meaning.ttl: |
+        @prefix ex:  <http://example.com/shop/> .
+        @prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+        ex:Store a owl:Class .
+    run: scowl check --ontology classes-only --database sqlite --connection shop.db
+    expect:
+      exit: 0
+      stdout: |
+        0 of 0 linked columns are in the database.
+
   - id: rename
     claim: >-
       For the next claim, somebody renames a column.

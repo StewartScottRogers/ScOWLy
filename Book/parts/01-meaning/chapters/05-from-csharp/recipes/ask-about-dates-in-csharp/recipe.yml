@@ -92,6 +92,23 @@ cases:
       stdout: |
         Give a month, such as 2026-01.
 
+  - id: one-digit-in-question
+    claim: >-
+      A question that asks from 2026-1-01 up to 2026-2-01 finds the order of October, and none of January.
+    fixtures:
+      one-digit.rq: |
+        PREFIX ex: <http://example.com/shop/>
+        SELECT ?when WHERE {
+          ?order ex:placedAt ?when
+          FILTER(?when >= "2026-1-01" && ?when < "2026-2-01")
+        } ORDER BY ?when
+    run: scowl ask --ontology ontology --database sqlite --connection shop.db --query-file one-digit.rq
+    expect:
+      exit: 0
+      stdout: |
+        when
+        2026-10-05 09:15:00
+
   - id: offset
     claim: >-
       For this claim, one order has a time with an offset. The program prints it as it is stored.
