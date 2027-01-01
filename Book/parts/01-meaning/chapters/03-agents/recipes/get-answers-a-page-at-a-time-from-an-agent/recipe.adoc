@@ -31,7 +31,7 @@ The message is there only if the question asks for more than 200. With `LIMIT 20
 
 If the number of answers is a multiple of 200, the last page is empty: the line of names and nothing below it. That is not an error, and the program stops there.
 
-The program counts lines, and a value with a line break in it takes more than one. No page is lost, because `OFFSET` counts pages, but the number at the end is too high. Read such answers with a program for comma-separated values.
+The program counts lines, and a value with a line break in it takes more than one. No answer is lost, because the program moves `OFFSET` on by 200 for each page, whatever it counted. The number at the end is too high. Read such answers with a program for comma-separated values.
 
 Before all this, ask whether the agent needs the list. For a number or a sum, `COUNT` or `SUM` in the question works on every row, in one call. A long list also takes up much of what an AI model can read at once.
 
