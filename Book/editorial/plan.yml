@@ -11,6 +11,7 @@ recipes:
   task: You have a database with a table called `Customer`, and ontology files that say what its data means. You want to know
     what a customer is, not only which columns the table has.
   batch: part-1
+  triplet: ask-what-a-table-means
   status: accepted
 - key: check-that-an-ontology-fits-a-database
   title: Checking That an Ontology Fits a Database
