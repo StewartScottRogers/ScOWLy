@@ -22,6 +22,7 @@ The book is on ScOWL 0.4.0-preview.8 and ScOWL-Nest 0.1.0-preview.2, and publish
 - Merged after preview.8: a cancelled call, or one over `--timeout`, now ends when a PostgreSQL, MySQL, MariaDB or Firebird server stops answering (#112). SQL Server and Oracle are still unbounded there.
 - Merged after preview.8: the AdventureWorks sample gains `aw:store`, `aw:person` and `aw:firstName` (#113). `describe Customer` prints two more lines and `check` finds 12 linked columns, not 11: check the AdventureWorks recipes at the re-pin.
 - Merged after preview.8: every `scowl-mcp` tool call has a time limit (120 seconds, or `--timeout`); the file `darkfactory/tools-off`, or three tools that crash or do not stop, turn the tools off until a restart; a database that cannot be opened is reported as "The <kind> database cannot be opened: ...", also by `scowl` (#114). Check the agent recipes and any that show that error.
+- Merged after preview.8: a question with more than 2,000 statements, `FILTER`s, `BIND`s and other parts is refused while it is read (#116). The values after `VALUES` do not count.
 - Perhaps a recipe on stopping a question with Ctrl+C.
 
 
