@@ -23,7 +23,7 @@ Monorepo for *ScOWLy: The ScOWL Cookbook*, the sibling of Surly and Snippy. `Boo
 
 ## Databases and ontologies for recipes
 - [ScOWL-Nest](https://github.com/StewartScottRogers/ScOWL-Nest) starts loaded test databases for checking a recipe. Its `AGENTS.md` has the commands.
-- [ScOWL-Wisdom](https://github.com/StewartScottRogers/ScOWL-Wisdom) has the ontologies for the well-known ones, with checked questions.
+- [`Wisdom/` in ScOWL](https://github.com/StewartScottRogers/ScOWL/tree/master/Wisdom) has the ontologies for the well-known ones, with checked questions. ScOWL-Wisdom was merged into ScOWL on 2027-01-02 and is archived: send it nothing.
 - An ontology that only one recipe uses stays here.
 
 ## Messages from the other repositories

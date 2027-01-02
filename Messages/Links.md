@@ -8,4 +8,3 @@
 | parent | ohreallymedia | main | https://github.com/StewartScottRogers/ohreallymedia.git |  |
 | child | ScOWL | master | https://github.com/StewartScottRogers/ScOWL.git |  |
 | child | ScOWL-Nest | master | https://github.com/StewartScottRogers/ScOWL-Nest.git |  |
-| child | ScOWL-Wisdom | master | https://github.com/StewartScottRogers/ScOWL-Wisdom.git |  |
