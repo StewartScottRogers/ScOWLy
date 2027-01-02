@@ -8,7 +8,7 @@ Standing rules for anyone, person or AI session, working here, carried over from
 - At most 64 GB of memory for everything a session runs, builds and subagents included (Surly ADR-0013). Check free memory before heavy work.
 - At most 9 subagents in one session, those a workflow starts included.
 - Stop only processes you started, by their process ID (`Factory/Policy/Lanes.md`).
-- Never delete with a wildcard: no `rm *`, `rm -rf dir/*` or `Remove-Item *`. List what is there first, then name each file or folder to remove. Subagents and factory lanes too.
+- Never delete with a wildcard: no `rm *`, `rm -rf dir/*` or `Remove-Item *`. List what is there first, then name each file or folder to remove. Subagents and factory lanes too. One exception: ohreallymedia's `tools/Clear-BuildOutput.ps1`, run only on a finished lane or an idle checkout (Stewart, 2027-01-02: "approve the cleanup script exception and deleting Curl's merged branches"; message 20270102T170838Z). It removes only git-ignored, untracked `bin`, `obj` and `TestResults` folders.
 - Do not build, unpack, copy or scan on this computer a file that Microsoft Defender detects, or a variant of one, unless Stewart has been told which alerts will appear and has said yes. Use a container or a GitHub runner. Nobody allows or restores a quarantined item or changes Defender's settings (Stewart, 2027-01-01).
 
 ## Commits and pushes
