@@ -12,8 +12,8 @@ Our one such tool here is the `SessionStart` hook. Since 2027-01-01 it is AgentJ
 Wound down on 2027-01-02 on Stewart's order, to add disk space (message 20270102T102749Z). Nothing of this repository was left running or unpushed.
 
 1. Start-up as in `CLAUDE.md`. ScOWL is the only child now.
-2. Read ScOWL's closing report: its PR 123 (BL-079) had a check running.
-3. Parked in ScOWL: the airline views (branch `BL-123-airline-views`, task BL-123; two engine jobs to verify), and BL-131 (a DuckDB cancellation test once over its bound).
+2. ScOWL closed at master 89b57e4 (message 20270102T111746Z). Its first job: look at the `nest-weekly.yml` run of 2027-01-04, 03:17 UTC; if green, its BL-083 is done.
+3. Parked in ScOWL: the airline views (branch `BL-123-airline-views`, task BL-123; two engine jobs to verify), and two timing tests that failed once on Windows (BL-131, BL-132).
 4. Here: at the next ScOWL release, re-pin and take the changes under "For the next ScOWL release"; then move the book's links to `Wisdom/` and `Nest/`.
 
 ## Merging ScOWL-Wisdom and ScOWL-Nest into ScOWL
@@ -26,7 +26,7 @@ The book is on ScOWL 0.4.0-preview.8 and ScOWL-Nest 0.1.0-preview.2, and publish
 
 - Name the re-pin branch `verify-run/release-<name>`, so that macOS runs too.
 - ScOWL BL-078: a text column with no datatype compared with a number is compared as text. `read-a-table-of-names-and-values` describes it. Merged in ScOWL after preview.8 (#106): it will be refused, except between two untyped columns.
-- ScOWL BL-079: a `^` path that starts at a text is refused. No recipe claims it; the review of `follow-links-across-several-tables` notes it.
+- ScOWL BL-079: a `^` path that starts at a text or a number is answered since #123, after preview.8; it was refused. No recipe claims it; the review of `follow-links-across-several-tables` notes it.
 - Merged after preview.8: `CEIL`, `FLOOR`, `REPLACE`, the XSD conversions and a `SELECT` inside a question. Recipes that show these refused will change. Also merged, and changing what the book may describe: answers follow `rr:datatype` or refuse (#108), a word in a SQLite number column gives no value (#109), and `--timeout` on `ask`, `test` and `scowl-mcp` (#110).
 - Merged after preview.8: a cancelled call, or one over `--timeout`, now ends when a PostgreSQL, MySQL, MariaDB or Firebird server stops answering (#112). SQL Server and Oracle are still unbounded there.
 - Merged after preview.8: the AdventureWorks sample gains `aw:store`, `aw:person` and `aw:firstName` (#113). `describe Customer` prints two more lines and `check` finds 12 linked columns, not 11: check the AdventureWorks recipes at the re-pin.
