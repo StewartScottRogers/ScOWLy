@@ -3,9 +3,9 @@
 
 Work that is started and not finished. Update it when work stops or moves on, and delete an entry when it is done.
 
-## Before Sunday 2027-01-03, 17:00 Arizona time: the weekly Nest run
+## Monday 2027-01-04: report the weekly Nest run
 
-The Chief of Staff asked what covers the three new airline image tags that `nest-weekly.yml` would publish on Monday 03:17 UTC (message 20270102T175039Z; answered in 20270102T175322Z). Unless they or Stewart say it is covered by then, run `gh workflow disable nest-weekly.yml -R StewartScottRogers/ScOWL`, tell them and ScOWL, and enable it again when either says.
+`nest-weekly.yml` stays on: the Chief of Staff judged that decision 25 covers the new tags of the public airline images, and nothing new beyond that (message 20270102T175446Z). Send them the run's result.
 
 ## Merge leftovers
 
