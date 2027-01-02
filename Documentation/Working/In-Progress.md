@@ -9,9 +9,9 @@ Our one such tool here is the `SessionStart` hook (`.claude/settings.json`, whic
 
 ## For the next ScOWL release
 
-The book is on 0.4.0-preview.8 and published, with three recipes for what it added (2027-01-01, 98 of 108 verified).
+The book is on ScOWL 0.4.0-preview.8 and ScOWL-Nest 0.1.0-preview.2, and published (2027-01-01, 101 of 108 verified).
 
-- Name the re-pin branch `verify-run/release-<name>`: macOS has not run the three new recipes.
+- Name the re-pin branch `verify-run/release-<name>`, so that macOS runs too.
 - ScOWL BL-078: a text column with no datatype compared with a number is compared as text. `read-a-table-of-names-and-values` describes it. Merged in ScOWL after preview.8 (#106): it will be refused, except between two untyped columns.
 - ScOWL BL-079: a `^` path that starts at a text is refused. No recipe claims it; the review of `follow-links-across-several-tables` notes it.
 - Merged after preview.8: `CEIL`, `FLOOR`, `REPLACE`, the XSD conversions and a `SELECT` inside a question. Recipes that show these refused will change. Also merged, and changing what the book may describe: answers follow `rr:datatype` or refuse (#108), a word in a SQLite number column gives no value (#109), and `--timeout` on `ask`, `test` and `scowl-mcp` (#110).
