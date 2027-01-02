@@ -22,7 +22,7 @@ The book is on 0.4.0-preview.8 and published, with three recipes for what it add
 
 The open items in `../Planning/Decisions/README.md`.
 
-A licence question, sent to the Chief of Staff for Stewart on 2027-01-01: may a repository under another licence hold AgentJig.Claude's Apache 2.0 hook files? ScOWL-Nest PR 24 and ScOWL-Wisdom PR 3 wait for it, and so does our own hook.
+Licences: Stewart decided on 2027-01-01 that the ScOWL repositories may hold AgentJig.Claude's Apache 2.0 hook files beside their own code, with the Apache licence text kept with them (message 20270102T024506Z). So our own hook can be brought up to the compatibility standard with those files.
 
 ## Where things stand
 
