@@ -3,7 +3,7 @@
 // Run it with: dotnet run find-the-biggest-customers-in-northwind.cs
 // A first argument is another question file.
 #:package ScOWLy.ScOWL.Api@0.4.0-preview.8
-#:package ScOWLy.Nest.Sqlite@0.1.0-preview.1
+#:package ScOWLy.Nest.Sqlite@0.1.0-preview.2
 
 using System.Globalization;
 using System.Text.Json;

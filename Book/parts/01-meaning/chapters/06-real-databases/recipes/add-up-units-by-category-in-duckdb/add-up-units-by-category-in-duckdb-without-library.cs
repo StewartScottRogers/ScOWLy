@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 // The same question without DuckDB's library, to show what ScOWL says.
 #:package ScOWLy.ScOWL.Api@0.4.0-preview.8
-#:package ScOWLy.Nest.DuckDb@0.1.0-preview.1
+#:package ScOWLy.Nest.DuckDb@0.1.0-preview.2
 
 using ScOWL.Api;
 
