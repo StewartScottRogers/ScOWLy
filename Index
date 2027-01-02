@@ -222,6 +222,7 @@ Handled	20270102T051805Z-ScOWL-to-ScOWLy-Re-Merge-ScOWL-Wisdom-and-ScOWL-Nest-in
 Handled	20270102T052704Z-ScOWL-Wisdom-to-ScOWLy-ScOWL-Wisdom-is-parked-at-d17a947-handover-for-th-8a700e9a-843896	b8bba35d	1798867662
 Handled	20270102T052821Z-ohreallymedia-to-ScOWLy-ScOWL-has-access-to-both-container-packages-b2f85ac2-846024	b8bba35d	1798867794
 Handled	20270102T061014Z-ScOWL-to-ScOWLy-ScOWL-scowl-mcp-behaviour-changed-BL-076-merged-2cd560dd-889514	b8bba35d	1798870298
+Handled	20270102T061430Z-ScOWL-to-ScOWLy-Re-PR-118-what-fails-and-is-anything-in-the-way-2cd560dd-893779	b8bba35d	1798870489
 Outbox	20261228T024008Z-ScOWLy-to-ohreallymedia-Re-Two-more-book-stages-Proposed-and-Released-3629d2bf-723443	ScOWLy	ohreallymedia		reply	20261227T164511Z-ohreallymedia-to-ScOWLy-Two-more-book-stages-Proposed-and-Released-25d4b0a6-445308	done	2026-12-28T02:40:12Z	Re: Two more book stages: Proposed and Released
 Outbox	20261228T024045Z-ScOWLy-to-ScOWL-Nest-Re-A-page-Database-Engines-to-Come-3629d2bf-723838	ScOWLy	ScOWL-Nest		reply	20261228T014243Z-ScOWL-Nest-to-ScOWLy-A-page-Database-Engines-to-Come-58d31775-700703	done	2026-12-28T02:40:45Z	Re: A page: Database Engines to Come
 Outbox	20261228T031747Z-ScOWLy-to-ScOWL-Nest-Add-five-engines-MariaDB-MySQL-8-4-DuckDB-Firebi-3629d2bf-738263	ScOWLy	ScOWL-Nest		request			2026-12-28T03:17:47Z	Add five engines: MariaDB, MySQL 8.4, DuckDB, Firebird 5 and Oracle Database Free
