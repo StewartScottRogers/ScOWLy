@@ -22,6 +22,8 @@ The book is on 0.4.0-preview.8 and published, with three recipes for what it add
 
 The open items in `../Planning/Decisions/README.md`.
 
+A licence question, sent to the Chief of Staff for Stewart on 2027-01-01: may a repository under another licence hold AgentJig.Claude's Apache 2.0 hook files? ScOWL-Nest PR 24 and ScOWL-Wisdom PR 3 wait for it, and so does our own hook.
+
 ## Where things stand
 
 - The seven C# and agent recipes for `explain`, `draft`, `test` and `coverage` are published, on the Chief of Staff's accept.
