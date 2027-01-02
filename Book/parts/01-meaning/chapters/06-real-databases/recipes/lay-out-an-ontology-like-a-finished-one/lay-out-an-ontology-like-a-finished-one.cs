@@ -3,7 +3,7 @@
 // Run it with: dotnet run lay-out-an-ontology-like-a-finished-one.cs
 // Other arguments are another command and its options.
 #:package ScOWLy.ScOWL.Api@0.4.0-preview.8
-#:package ScOWLy.Nest.Sqlite@0.1.0-preview.1
+#:package ScOWLy.Nest.Sqlite@0.1.0-preview.2
 
 using ScOWL.Api;
 

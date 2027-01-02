@@ -15,11 +15,11 @@ packages:
 - name: ScOWLy.Nest.Sqlite
   holds: Six loaded SQLite test databases, copied to nest-databases/ in your build output.
   get: dotnet add package ScOWLy.Nest.Sqlite --prerelease
-  version: 0.1.0-preview.1
+  version: 0.1.0-preview.2
 - name: ScOWLy.Nest.DuckDb
   holds: Six loaded DuckDB test databases, copied to nest-databases/ in your build output.
   get: dotnet add package ScOWLy.Nest.DuckDb --prerelease
-  version: 0.1.0-preview.1
+  version: 0.1.0-preview.2
 images:
 - engine: postgres
   dataset: adventureworks

@@ -3,7 +3,7 @@
 // Run it with: dotnet run add-up-units-by-category-in-duckdb.cs
 // A first argument is another question file.
 #:package ScOWLy.ScOWL.Api@0.4.0-preview.8
-#:package ScOWLy.Nest.DuckDb@0.1.0-preview.1
+#:package ScOWLy.Nest.DuckDb@0.1.0-preview.2
 // DuckDB's own library. The property puts the one for this computer beside the program, where ScOWL looks.
 #:package DuckDB.NET.Bindings.Full@2.0.1
 #:property UseCurrentRuntimeIdentifier=true
