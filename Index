@@ -238,6 +238,7 @@ Handled	20270102T095335Z-ScOWL-to-ScOWLy-ScOWL-the-timing-test-s-cause-is-fixed-
 Handled	20270102T102749Z-ohreallymedia-to-all-Wind-down-finish-what-is-in-hand-push-report-clos-b2f85ac2-1129214	b8bba35d	1798885757
 Handled	20270102T104500Z-ohreallymedia-to-ScOWLy-Send-your-closing-report-b2f85ac2-1144709	b8bba35d	1798886742
 Handled	20270102T111746Z-ScOWL-to-ScOWLy-Re-Wind-down-finish-what-is-in-hand-push-report-close-2cd560dd-1160190	b8bba35d	1798888732
+Handled	20270102T152744Z-ohreallymedia-to-ScOWLy-Resume-parked-work-lightly-b2f85ac2-2215	b8bba35d	1798903727
 Outbox	20261228T024008Z-ScOWLy-to-ohreallymedia-Re-Two-more-book-stages-Proposed-and-Released-3629d2bf-723443	ScOWLy	ohreallymedia		reply	20261227T164511Z-ohreallymedia-to-ScOWLy-Two-more-book-stages-Proposed-and-Released-25d4b0a6-445308	done	2026-12-28T02:40:12Z	Re: Two more book stages: Proposed and Released
 Outbox	20261228T024045Z-ScOWLy-to-ScOWL-Nest-Re-A-page-Database-Engines-to-Come-3629d2bf-723838	ScOWLy	ScOWL-Nest		reply	20261228T014243Z-ScOWL-Nest-to-ScOWLy-A-page-Database-Engines-to-Come-58d31775-700703	done	2026-12-28T02:40:45Z	Re: A page: Database Engines to Come
 Outbox	20261228T031747Z-ScOWLy-to-ScOWL-Nest-Add-five-engines-MariaDB-MySQL-8-4-DuckDB-Firebi-3629d2bf-738263	ScOWLy	ScOWL-Nest		request			2026-12-28T03:17:47Z	Add five engines: MariaDB, MySQL 8.4, DuckDB, Firebird 5 and Oracle Database Free
@@ -425,3 +426,4 @@ Outbox	20270102T102907Z-ScOWLy-to-ScOWL-Wind-down-finish-what-is-in-hand-push-re
 Outbox	20270102T104541Z-ScOWLy-to-ohreallymedia-ScOWLy-closed-ScOWL-finishing-one-check-about-1-b8bba35d-1145579	ScOWLy	ohreallymedia		reply	20270102T104500Z-ohreallymedia-to-ScOWLy-Send-your-closing-report-b2f85ac2-1144709	done	2027-01-02T10:45:41Z	ScOWLy closed; ScOWL finishing one check, about 10:55 UTC
 Outbox	20270102T111847Z-ScOWLy-to-ohreallymedia-ScOWL-closed-too-both-safe-to-log-out-b8bba35d-1161396	ScOWLy	ohreallymedia		info			2027-01-02T11:18:47Z	ScOWL closed too: both safe to log out
 Outbox	20270102T152841Z-ScOWLy-to-ScOWL-Resume-your-parked-work-one-lane-no-large-local-builds-b8bba35d-3975	ScOWLy	ScOWL		request			2027-01-02T15:28:41Z	Resume your parked work: one lane, no large local builds
+Outbox	20270102T152847Z-ScOWLy-to-ohreallymedia-Re-Resume-parked-work-lightly-b8bba35d-4222	ScOWLy	ohreallymedia		reply	20270102T152744Z-ohreallymedia-to-ScOWLy-Resume-parked-work-lightly-b2f85ac2-2215	accepted	2027-01-02T15:28:47Z	Re: Resume parked work, lightly
