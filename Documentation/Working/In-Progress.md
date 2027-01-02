@@ -7,6 +7,10 @@ Work that is started and not finished. Update it when work stops or moves on, an
 
 Our one such tool here is the `SessionStart` hook. Since 2027-01-01 it is AgentJig.Claude's `session-sync` (`compat/`, `hooks/session-sync/`, installed with its `compat/install.js`), with our faults injected by `node --test hooks/session-sync/scowly.test.js`. The `Session hook` workflow runs it (approved by the Chief of Staff, 2027-01-01). The start script stays as it is until holding back host updates is shared. `LICENSE.md` has a row for the two Apache folders (Stewart, 2027-01-01). Its sentence on what is not licensed now excepts those files (Stewart, 2027-01-01).
 
+## Merging ScOWL-Wisdom and ScOWL-Nest into ScOWL
+
+Ordered by Stewart, 2027-01-01 (message 20270102T051217Z, which lists the seven steps); it comes before other work. Wisdom goes first, as `Wisdom/`, then Nest, as `Nest/`. ScOWL does the merging when we say; Wisdom and Nest park and report first. Reply done to the Chief of Staff with the ScOWL commit and check runs, and do not archive the old repositories. Afterwards, update `CLAUDE.md`, `Messages/Links.md` and the book's links to the two repositories as the Chief of Staff directs; their existing releases stay where they are.
+
 ## For the next ScOWL release
 
 The book is on ScOWL 0.4.0-preview.8 and ScOWL-Nest 0.1.0-preview.2, and published (2027-01-01, 101 of 108 verified).
