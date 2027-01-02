@@ -3,7 +3,7 @@
 Monorepo for *ScOWLy: The ScOWL Cookbook*, the sibling of Surly and Snippy. `Book/` and `Factory/` are active; `ScOWL/` is a placeholder: the program lives in https://github.com/StewartScottRogers/ScOWL.
 
 - Status: the first recipes are written; `Book/editorial/plan.yml` has the status of each. ScOWL has the commands `describe`, `check`, `ask`, `status`, `explain`, `draft`, `test` and `coverage`, and is on nuget.org as a preview. Never write that something works until a verified recipe shows it.
-- Starting a session: a hook updates this checkout from GitHub (`.claude/settings.json`). If it says the checkout was not updated, tell Stewart why before starting work. Then read `Documentation/Working/In-Progress.md` and follow `Documentation/Working/Working-Rules.md`.
+- Starting a session: a hook updates this checkout from GitHub (`.claude/settings.json`; AgentJig.Claude's `session-sync` in `hooks/`, which needs Node.js and says how to turn it off). If it says the checkout was not updated, tell Stewart why before starting work. Then read `Documentation/Working/In-Progress.md` and follow `Documentation/Working/Working-Rules.md`.
 - Working on the book: read `Book/AI.md` first. It is the whole method.
 - Running or working as the factory: `Factory/README.md` and `Factory/Policy/`.
 - Decisions and their reasons, and what waits for the author: `Documentation/Planning/Decisions/README.md`. Surly's decisions are inherited in `Decisions/Surly/` (ADR-0001).

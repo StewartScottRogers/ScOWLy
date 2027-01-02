@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$CLAUDE_PROJECT_DIR/Messages/messages.sh\" sync || true",
+            "command": "node \"$CLAUDE_PROJECT_DIR/compat/door.js\" \"$CLAUDE_PROJECT_DIR/hooks/session-sync\"",
             "timeout": 60,
             "statusMessage": "Pulling the latest changes from GitHub..."
           }

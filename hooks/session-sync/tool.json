@@ -1,0 +1,24 @@
+{
+  "name": "session-sync",
+  "version": "0.1.0",
+  "kind": "helper",
+  "entry": "sync.js",
+  "timeoutMs": 50000,
+  "testedOn": ["claude-code 2.1.358 on Windows 11", "claude-code 2.1.357 on Windows 11", "claude-code 2.1.356 on Windows 11"],
+  "sample": { "hook_event_name": "SessionStart", "source": "startup", "cwd": "compat" },
+  "reaches": { "programs": ["sh", "git"], "network": true },
+  "outside": { "files": { "Messages/messages.sh": "cd \"$(dirname \"$0\")\" || exit 2\n[ -d origin.git ] || git init -q --bare origin.git\nif git ls-remote ./origin.git >/dev/null 2>&1; then echo 'the kit: fetched'; else echo 'the kit: GitHub could not be reached'; exit 1; fi\n" } },
+  "needs": ["hook_event_name", "cwd"],
+  "hook": {
+    "event": "SessionStart",
+    "matcher": "startup|resume|clear",
+    "timeout": 60,
+    "statusMessage": "Pulling the latest changes from GitHub...",
+    "instead": {
+      "type": "command",
+      "command": "sh \"$CLAUDE_PROJECT_DIR/Messages/messages.sh\" sync || true",
+      "timeout": 60,
+      "statusMessage": "Pulling the latest changes from GitHub..."
+    }
+  }
+}

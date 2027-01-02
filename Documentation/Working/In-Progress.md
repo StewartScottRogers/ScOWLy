@@ -5,7 +5,7 @@ Work that is started and not finished. Update it when work stops or moves on, an
 
 ## Compatibility standard
 
-Our one such tool here is the `SessionStart` hook (`.claude/settings.json`, which runs `Messages/messages.sh sync`). It has a time limit and never fails the start. To meet the standard it still needs: to turn itself off after three failures, a switch outside Claude Code that turns it off (the file `%LOCALAPPDATA%\darkfactory\tools-off`, or `~/.local/share/darkfactory/tools-off` without `LOCALAPPDATA`), and tests with faults injected. The script is the same in every repository, so change it once for all. The start script stays as it is until holding back host updates is shared.
+Our one such tool here is the `SessionStart` hook. Since 2027-01-01 it is AgentJig.Claude's `session-sync` (`compat/`, `hooks/session-sync/`, installed with its `compat/install.js`), with our faults injected by `node --test hooks/session-sync/scowly.test.js`. No workflow runs that test: adding a test gate is Stewart's. The start script stays as it is until holding back host updates is shared. `LICENSE.md` still says nothing outside `Book/` is licensed, which the two Apache folders now contradict: its wording is Stewart's.
 
 ## For the next ScOWL release
 
@@ -22,7 +22,7 @@ The book is on ScOWL 0.4.0-preview.8 and ScOWL-Nest 0.1.0-preview.2, and publish
 
 The open items in `../Planning/Decisions/README.md`.
 
-Licences: Stewart decided on 2027-01-01 that the ScOWL repositories may hold AgentJig.Claude's Apache 2.0 hook files beside their own code, with the Apache licence text kept with them (message 20270102T024506Z). So our own hook can be brought up to the compatibility standard with those files.
+Licences: Stewart decided on 2027-01-01 that the ScOWL repositories may hold AgentJig.Claude's Apache 2.0 hook files beside their own code, with the Apache licence text kept with them (message 20270102T024506Z).
 
 ## Where things stand
 
