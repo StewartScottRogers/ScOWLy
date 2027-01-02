@@ -1,0 +1,21 @@
+# Checks that the SessionStart hook never takes Claude Code down (the compatibility standard).
+# Approved by the Chief of Staff, 2027-01-01 (message 20270102T033730Z).
+name: Session hook
+on:
+  push:
+    branches: [master]
+    paths: &paths [".claude/settings.json", "compat/**", "hooks/**", ".github/workflows/hook.yml"]
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: node --test hooks/session-sync/scowly.test.js

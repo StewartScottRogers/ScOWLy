@@ -5,7 +5,7 @@ Work that is started and not finished. Update it when work stops or moves on, an
 
 ## Compatibility standard
 
-Our one such tool here is the `SessionStart` hook. Since 2027-01-01 it is AgentJig.Claude's `session-sync` (`compat/`, `hooks/session-sync/`, installed with its `compat/install.js`), with our faults injected by `node --test hooks/session-sync/scowly.test.js`. No workflow runs that test: adding a test gate is Stewart's. The start script stays as it is until holding back host updates is shared. `LICENSE.md` still says nothing outside `Book/` is licensed, which the two Apache folders now contradict: its wording is Stewart's.
+Our one such tool here is the `SessionStart` hook. Since 2027-01-01 it is AgentJig.Claude's `session-sync` (`compat/`, `hooks/session-sync/`, installed with its `compat/install.js`), with our faults injected by `node --test hooks/session-sync/scowly.test.js`. The `Session hook` workflow runs it (approved by the Chief of Staff, 2027-01-01). The start script stays as it is until holding back host updates is shared. `LICENSE.md` still says nothing outside `Book/` is licensed, which the two Apache folders now contradict: its wording is Stewart's.
 
 ## For the next ScOWL release
 
