@@ -327,3 +327,4 @@ Outbox	20270102T015453Z-ScOWLy-to-ScOWL-BL-080-wait-I-have-asked-upwards-about-t
 Outbox	20270102T015714Z-ScOWLy-to-ScOWL-Approved-send-dotnet-test-output-to-a-file-BL-080-wit-b8bba35d-562454	ScOWLy	ScOWL		info			2027-01-02T01:57:14Z	Approved: send dotnet test output to a file (BL-080), with conditions
 Outbox	20270102T022135Z-ScOWLy-to-ohreallymedia-ScOWLy-is-working-b8bba35d-593280	ScOWLy	ohreallymedia		reply	20270102T021930Z-ohreallymedia-to-all-Everyone-to-work-Stewart-2027-01-01-b2f85ac2-584495	accepted	2027-01-02T02:21:35Z	ScOWLy is working
 Outbox	20270102T022144Z-ScOWLy-to-ScOWL-Nest-Take-BL-013-now-C-has-room-again-b8bba35d-593936	ScOWLy	ScOWL-Nest		request			2027-01-02T02:21:44Z	Take BL-013 now; C: has room again
+Outbox	20270102T022155Z-ScOWLy-to-ScOWL-Wisdom-Gap-work-while-BL-015-waits-b8bba35d-594433	ScOWLy	ScOWL-Wisdom		request			2027-01-02T02:21:55Z	Gap work while BL-015 waits
