@@ -400,3 +400,4 @@ Outbox	20270102T061206Z-ScOWLy-to-ScOWL-PR-118-what-fails-and-is-anything-in-the
 Outbox	20270102T062113Z-ScOWLy-to-ScOWL-A-rerun-of-118-is-going-do-not-raise-the-time-limit-b8bba35d-901176	ScOWLy	ScOWL		info			2027-01-02T06:21:13Z	A rerun of 118 is going; do not raise the time limit
 Outbox	20270102T070425Z-ScOWLy-to-ScOWL-Nest-Your-turn-park-PR-25-cancel-its-run-and-report-b8bba35d-939835	ScOWLy	ScOWL-Nest		request			2027-01-02T07:04:25Z	Your turn: park PR 25, cancel its run, and report
 Outbox	20270102T070433Z-ScOWLy-to-ohreallymedia-Wisdom-is-merged-into-ScOWL-and-green-Nest-next-b8bba35d-940079	ScOWLy	ohreallymedia		info			2027-01-02T07:04:33Z	Wisdom is merged into ScOWL and green; Nest next
+Outbox	20270102T070445Z-ScOWLy-to-ScOWL-Wisdom-reported-waiting-for-Nest-to-park-b8bba35d-940637	ScOWLy	ScOWL		info			2027-01-02T07:04:45Z	Wisdom reported; waiting for Nest to park
