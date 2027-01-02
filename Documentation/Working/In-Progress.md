@@ -9,7 +9,7 @@ Our one such tool here is the `SessionStart` hook. Since 2027-01-01 it is AgentJ
 
 ## Merging ScOWL-Wisdom and ScOWL-Nest into ScOWL
 
-Ordered by Stewart, 2027-01-01 (message 20270102T051217Z, which lists the seven steps); it comes before other work. Wisdom goes first, as `Wisdom/`, then Nest, as `Nest/`. ScOWL does the merging when we say; Wisdom and Nest park and report first. Reply done to the Chief of Staff with the ScOWL commit and check runs, and do not archive the old repositories. Afterwards, update `CLAUDE.md`, `Messages/Links.md` and the book's links to the two repositories as the Chief of Staff directs; their existing releases stay where they are.
+Ordered by Stewart, 2027-01-01 (message 20270102T051217Z, which lists the seven steps); it comes before other work. Wisdom goes first, as `Wisdom/`, then Nest, as `Nest/`. ScOWL does the merging when we say; Wisdom and Nest park and report first. Reply done to the Chief of Staff with the ScOWL commit and check runs, and do not archive the old repositories. Afterwards, update `CLAUDE.md`, `Messages/Links.md` and the book's links to the two repositories as the Chief of Staff directs; their existing releases stay where they are. ScOWL-Nest's list of its releases, images, licences and what a ScOWL release would need (nuget.org publishing and `ghcr.io` access are Stewart's) is message 20270102T051606Z.
 
 ## For the next ScOWL release
 
