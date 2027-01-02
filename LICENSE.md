@@ -1,6 +1,6 @@
 # Licensing
 
-This repository is not under one licence. Nothing outside `Book/` is licensed.
+This repository is not under one licence. Apart from the Apache 2.0 files named below, nothing outside `Book/` is licensed.
 
 | Folder | Terms |
 |---|---|
