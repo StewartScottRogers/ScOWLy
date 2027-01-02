@@ -3,6 +3,13 @@
 
 Work that is started and not finished. Update it when work stops or moves on, and delete an entry when it is done.
 
+## Merge leftovers
+
+Asked by the Chief of Staff (message 20270102T155916Z), to start after the parked work. ScOWL was sent its share.
+
+- Here: sort every mention of ScOWL-Nest and ScOWL-Wisdom. Folder, product, command and image names (`scowl-nest`, `ghcr.io/.../scowl-nest`) stay; whatever points at an archived repository is fixed: `README.md`, `Book/AI.md`, `Book/build/build.py`, `Book/build/site.py` and the recipes, then the rest. Changes under `Book/` publish the site, so they need an accept.
+- From ScOWL: a plan to move the `data-1` and `data-2` downloads to its own releases. Send it to the Chief of Staff; publish nothing, as a release needs Stewart's word. The book's recipes use neither.
+
 ## Compatibility standard
 
 Our one such tool here is the `SessionStart` hook. Since 2027-01-01 it is AgentJig.Claude's `session-sync` (`compat/`, `hooks/session-sync/`, installed with its `compat/install.js`), with our faults injected by `node --test hooks/session-sync/scowly.test.js`. The `Session hook` workflow runs it (approved by the Chief of Staff, 2027-01-01). The start script stays as it is until holding back host updates is shared. `LICENSE.md` has a row for the two Apache folders (Stewart, 2027-01-01). Its sentence on what is not licensed now excepts those files (Stewart, 2027-01-01).
