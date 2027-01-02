@@ -7,6 +7,15 @@ Work that is started and not finished. Update it when work stops or moves on, an
 
 Our one such tool here is the `SessionStart` hook. Since 2027-01-01 it is AgentJig.Claude's `session-sync` (`compat/`, `hooks/session-sync/`, installed with its `compat/install.js`), with our faults injected by `node --test hooks/session-sync/scowly.test.js`. The `Session hook` workflow runs it (approved by the Chief of Staff, 2027-01-01). The start script stays as it is until holding back host updates is shared. `LICENSE.md` has a row for the two Apache folders (Stewart, 2027-01-01). Its sentence on what is not licensed now excepts those files (Stewart, 2027-01-01).
 
+## First on return
+
+Wound down on 2027-01-02 on Stewart's order, to add disk space (message 20270102T102749Z). Nothing of this repository was left running or unpushed.
+
+1. Start-up as in `CLAUDE.md`. ScOWL is the only child now.
+2. Read ScOWL's closing report: its PR 123 (BL-079) had a check running.
+3. Parked in ScOWL: the airline views (branch `BL-123-airline-views`, task BL-123; two engine jobs to verify), and BL-131 (a DuckDB cancellation test once over its bound).
+4. Here: at the next ScOWL release, re-pin and take the changes under "For the next ScOWL release"; then move the book's links to `Wisdom/` and `Nest/`.
+
 ## Merging ScOWL-Wisdom and ScOWL-Nest into ScOWL
 
 Ordered by Stewart, 2027-01-01 (message 20270102T051217Z, which lists the seven steps); it comes before other work. Wisdom goes first, as `Wisdom/`, then Nest, as `Nest/`. ScOWL does the merging when we say; Wisdom and Nest park and report first. Reply done to the Chief of Staff with the ScOWL commit and check runs, and do not archive the old repositories. Afterwards, update `CLAUDE.md`, `Messages/Links.md` and the book's links to the two repositories as the Chief of Staff directs; their existing releases stay where they are. ScOWL-Nest's list of its releases, images, licences and what a ScOWL release would need (nuget.org publishing and `ghcr.io` access are Stewart's) is message 20270102T051606Z. ScOWL has access to the two `ghcr.io` packages (20270102T052821Z). Before either step is called green, confirm that Wisdom's SQL Server tests and Nest's image publish really ran. Tell the Chief of Staff before the first Nest release from ScOWL: it needs a nuget.org policy. Wisdom is merged and green (ScOWL 36f74dc, 2027-01-02); its board is now https://stewartscottrogers.github.io/ScOWL/board/, and ScOWL-Wisdom is archived. Nest is merged too (ScOWL 1b6b212, all checks green) and reported done; Both old repositories are archived and off `Messages/Links.md`. Its releases stay and are still downloaded from. When both are in, move the links of `README.md`, `Book/AI.md` and the recipes from the old repositories to `Wisdom/` and `Nest/` (a book change, so it needs an accept); the archived addresses still serve the files. The new board addresses also go to the Chief of Staff.
