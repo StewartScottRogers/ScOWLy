@@ -15,6 +15,8 @@ The book is on ScOWL 0.4.0-preview.8 and ScOWL-Nest 0.1.0-preview.2, and publish
 - ScOWL BL-078: a text column with no datatype compared with a number is compared as text. `read-a-table-of-names-and-values` describes it. Merged in ScOWL after preview.8 (#106): it will be refused, except between two untyped columns.
 - ScOWL BL-079: a `^` path that starts at a text is refused. No recipe claims it; the review of `follow-links-across-several-tables` notes it.
 - Merged after preview.8: `CEIL`, `FLOOR`, `REPLACE`, the XSD conversions and a `SELECT` inside a question. Recipes that show these refused will change. Also merged, and changing what the book may describe: answers follow `rr:datatype` or refuse (#108), a word in a SQLite number column gives no value (#109), and `--timeout` on `ask`, `test` and `scowl-mcp` (#110).
+- Merged after preview.8: a cancelled call, or one over `--timeout`, now ends when a PostgreSQL, MySQL, MariaDB or Firebird server stops answering (#112). SQL Server and Oracle are still unbounded there.
+- Merged after preview.8: the AdventureWorks sample gains `aw:store`, `aw:person` and `aw:firstName` (#113). `describe Customer` prints two more lines and `check` finds 12 linked columns, not 11: check the AdventureWorks recipes at the re-pin.
 - Perhaps a recipe on stopping a question with Ctrl+C.
 
 
