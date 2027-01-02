@@ -9,6 +9,8 @@ Our one such tool here is the `SessionStart` hook. Since 2027-01-01 it is AgentJ
 
 ## First on return
 
+Resumed on 2027-01-02: the Chief of Staff put the factory back on (message 20270102T152744Z), with ScOWL kept to one lane and no large local builds until C: is extended. ScOWL was sent items 2 and 3 below.
+
 Wound down on 2027-01-02 on Stewart's order, to add disk space (message 20270102T102749Z). Nothing of this repository was left running or unpushed.
 
 1. Start-up as in `CLAUDE.md`. ScOWL is the only child now.
